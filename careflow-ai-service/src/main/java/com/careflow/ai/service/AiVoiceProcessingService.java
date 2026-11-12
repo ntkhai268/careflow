@@ -15,16 +15,29 @@ public class AiVoiceProcessingService {
 
     private final ElevenLabsClientService elevenLabsClientService;
     private final GeminiClientService geminiClientService;
+    private final DeepSeekClientService deepSeekClientService;
+
+    private VoiceExtractedFields extractFields(String transcript) {
+        // Ưu tiên DeepSeek nếu Gemini không có hoặc gọi lỗi
+        VoiceExtractedFields fields = null;
+        if (deepSeekClientService.isDeepSeekConfigured()) {
+            fields = deepSeekClientService.extractClinicalFieldsFromTranscript(transcript);
+        }
+        if (fields == null) {
+            fields = geminiClientService.extractClinicalFieldsFromTranscript(transcript);
+        }
+        return fields;
+    }
 
     /**
-     * Process audio file: ElevenLabs STT -> Gemini JSON extraction -> VoiceClinicalFieldsResponse
+     * Process audio file: ElevenLabs STT -> AI JSON extraction -> VoiceClinicalFieldsResponse
      */
     public VoiceClinicalFieldsResponse processVoiceToFields(MultipartFile audioFile) {
         log.info("Processing audio recording for clinical field extraction...");
         String transcript = elevenLabsClientService.transcribeAudio(audioFile);
         // Clinical transcript must never be written to application logs.
 
-        VoiceExtractedFields extractedFields = geminiClientService.extractClinicalFieldsFromTranscript(transcript);
+        VoiceExtractedFields extractedFields = extractFields(transcript);
 
         return VoiceClinicalFieldsResponse.builder()
                 .transcriptText(transcript)
@@ -33,13 +46,13 @@ public class AiVoiceProcessingService {
     }
 
     /**
-     * Process direct text: Gemini JSON extraction -> VoiceClinicalFieldsResponse (useful for testing text input)
+     * Process direct text: AI JSON extraction -> VoiceClinicalFieldsResponse (useful for testing text input)
      */
     public VoiceClinicalFieldsResponse processTextToFields(VoiceTextProcessingRequest request) {
         log.info("Processing direct text input for clinical field extraction...");
         String transcript = request.getTranscriptText();
 
-        VoiceExtractedFields extractedFields = geminiClientService.extractClinicalFieldsFromTranscript(transcript);
+        VoiceExtractedFields extractedFields = extractFields(transcript);
 
         return VoiceClinicalFieldsResponse.builder()
                 .transcriptText(transcript)

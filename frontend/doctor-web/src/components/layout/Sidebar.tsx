@@ -13,6 +13,7 @@ const getNavItems = (role?: string) => {
       { label: "Tổng quan Quản trị", href: "/admin" },
       { label: "Thống kê lượt khám", href: "/admin/analytics" },
       { label: "Nguồn hướng dẫn AI", href: "/admin/ai-sources" },
+      { label: "Đánh giá RAG Lâm Sàng", href: "/admin/rag-eval" },
       { label: "Quản lý Tài khoản", href: "/admin/accounts" },
       { label: "Bảo mật nhân viên", href: "/admin/security" },
       { label: "Đối chiếu danh tính", href: "/admin/identity" },
@@ -45,6 +46,7 @@ const getNavItems = (role?: string) => {
     { label: "Bàn giao ca khám", href: "/dashboard/handovers" },
     { label: "Đơn thuốc", href: "/dashboard/prescriptions" },
     { label: "Rà soát nguồn AI", href: "/dashboard/ai-sources" },
+    { label: "Đánh giá RAG Lâm Sàng", href: "/admin/rag-eval" },
   ];
 };
 

@@ -35,6 +35,9 @@ spring:
     virtual:
       enabled: true
 
+ai:
+  primary-provider: ${AI_PRIMARY_PROVIDER:deepseek}
+
 gemini:
   api-key: ${GEMINI_API_KEY:}
   model: ${GEMINI_MODEL:gemini-2.5-flash}

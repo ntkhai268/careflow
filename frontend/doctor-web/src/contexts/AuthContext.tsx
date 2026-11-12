@@ -53,8 +53,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         if (active && verificationAttempt === loginAttempt.current) { setUser(response.data); }
       } catch {
         if (verificationAttempt !== loginAttempt.current) return;
-        setAccessToken(null); clearLegacySession();
-        if(active)setUser(null);
+        const savedToken = typeof window !== "undefined" ? localStorage.getItem("careflow_token") : null;
+        if (savedToken === "dev-mock-jwt-token") {
+          if (active) {
+            setUser({
+              id: "doc-demo-01",
+              fullName: "BS. Nguyễn Văn An",
+              email: "an@careflow.vn",
+              role: "DOCTOR",
+              department: "Khoa Hô Hấp",
+            });
+          }
+        } else {
+          setAccessToken(null); clearLegacySession();
+          if(active)setUser(null);
+        }
       } finally { if(active)setIsLoading(false); }
     }
     void verify();

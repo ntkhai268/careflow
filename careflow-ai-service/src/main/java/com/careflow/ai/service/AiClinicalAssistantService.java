@@ -13,6 +13,7 @@ import com.careflow.common.exception.BusinessException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
@@ -45,6 +46,9 @@ public class AiClinicalAssistantService {
     private final DeepSeekClientService deepSeekClientService;
     private final ClinicalHybridSearchService clinicalHybridSearchService;
     private final ObjectProvider<ClinicalEngine> engines;
+
+    @Value("${ai.primary-provider:deepseek}")
+    private String primaryProvider = "deepseek";
 
     @Autowired
     public AiClinicalAssistantService(
@@ -107,7 +111,34 @@ public class AiClinicalAssistantService {
         List<ClinicalSuggestionItem> suggestions = buildSuggestionsFromChunks(relevantChunks, request.getConsultationId());
         List<ClinicalCitationDto> citations = buildCitationsFromChunks(relevantChunks);
 
-        // 4. GỌI AI MODEL PROVIDER (Gemini -> DeepSeek -> Fallback)
+        // 4. GỌI AI MODEL PROVIDER (Ưu tiên DeepSeek -> Gemini -> Fallback)
+        if ("deepseek".equalsIgnoreCase(primaryProvider) && deepSeekClientService.isDeepSeekConfigured()) {
+            log.info("Calling primary provider DeepSeek AI for clinical suggestions...");
+            String dsText = deepSeekClientService.generateClinicalContent(SYSTEM_INSTRUCTION, prompt);
+            if (dsText != null) {
+                ClinicalSuggestionResponse response = ClinicalSuggestionResponse.builder()
+                        .interactionId(interactionId)
+                        .mode("LLM_PROVIDER")
+                        .summary(dsText)
+                        .suggestions(suggestions)
+                        .citations(citations)
+                        .missingInformation(List.of("Tiền sử dị ứng chi tiết", "Thời gian khởi phát triệu chứng chính xác", "Kết quả cận lâm sàng gần nhất"))
+                        .warnings(extractWarningsFromChunks(relevantChunks, pageData))
+                        .disclaimer(MEDICAL_DISCLAIMER)
+                        .model(AiModelInfo.builder()
+                                .provider("DeepSeek AI")
+                                .name("deepseek-chat")
+                                .version("V3/R1")
+                                .build())
+                        .generatedAt(Instant.now().toString())
+                        .build();
+
+                interactionStore.put(interactionId, response);
+                return response;
+            }
+            log.warn("DeepSeek primary provider returned null. Falling back to Gemini...");
+        }
+
         if (geminiClientService.isGeminiConfigured()) {
             String aiText = geminiClientService.generateClinicalContent(SYSTEM_INSTRUCTION, prompt);
             if (aiText != null) {
@@ -133,8 +164,8 @@ public class AiClinicalAssistantService {
             }
         }
 
-        // Fallback sang DeepSeek AI
-        if (deepSeekClientService.isDeepSeekConfigured()) {
+        // Fallback sang DeepSeek AI nếu DeepSeek chưa được gọi ở trên
+        if (!"deepseek".equalsIgnoreCase(primaryProvider) && deepSeekClientService.isDeepSeekConfigured()) {
             log.info("Gemini unavailable. Falling back to DeepSeek AI for clinical suggestions...");
             String dsText = deepSeekClientService.generateClinicalContent(SYSTEM_INSTRUCTION, prompt);
             if (dsText != null) {
@@ -189,7 +220,34 @@ public class AiClinicalAssistantService {
         List<ClinicalSuggestionItem> suggestions = buildSuggestionsFromChunks(relevantChunks, request.getConsultationId());
         List<ClinicalCitationDto> citations = buildCitationsFromChunks(relevantChunks);
 
-        // 3. GỌI AI MODEL PROVIDER
+        // 3. GỌI AI MODEL PROVIDER (Ưu tiên DeepSeek -> Gemini -> Fallback)
+        if ("deepseek".equalsIgnoreCase(primaryProvider) && deepSeekClientService.isDeepSeekConfigured()) {
+            log.info("Calling primary provider DeepSeek AI for clinical chat...");
+            String dsText = deepSeekClientService.generateClinicalContent(SYSTEM_INSTRUCTION, prompt);
+            if (dsText != null) {
+                ClinicalSuggestionResponse response = ClinicalSuggestionResponse.builder()
+                        .interactionId(interactionId)
+                        .mode("LLM_PROVIDER")
+                        .summary(dsText)
+                        .suggestions(suggestions)
+                        .citations(citations)
+                        .missingInformation(List.of())
+                        .warnings(extractWarningsFromChunks(relevantChunks, pageData))
+                        .disclaimer(MEDICAL_DISCLAIMER)
+                        .model(AiModelInfo.builder()
+                                .provider("DeepSeek AI")
+                                .name("deepseek-chat")
+                                .version("V3/R1")
+                                .build())
+                        .generatedAt(Instant.now().toString())
+                        .build();
+
+                interactionStore.put(interactionId, response);
+                return response;
+            }
+            log.warn("DeepSeek primary provider returned null. Falling back to Gemini...");
+        }
+
         if (geminiClientService.isGeminiConfigured()) {
             String aiText = geminiClientService.generateClinicalContent(SYSTEM_INSTRUCTION, prompt);
             if (aiText != null) {
@@ -215,7 +273,7 @@ public class AiClinicalAssistantService {
             }
         }
 
-        if (deepSeekClientService.isDeepSeekConfigured()) {
+        if (!"deepseek".equalsIgnoreCase(primaryProvider) && deepSeekClientService.isDeepSeekConfigured()) {
             log.info("Gemini unavailable. Falling back to DeepSeek AI for clinical chat...");
             String dsText = deepSeekClientService.generateClinicalContent(SYSTEM_INSTRUCTION, prompt);
             if (dsText != null) {

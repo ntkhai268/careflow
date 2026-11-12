@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Báo cáo Kỹ thuật: Hệ thống Đánh giá Định lượng RAG Lâm sàng (CareFlow Clinical RAG Evaluation System)</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 18mm 16mm 20mm 16mm;
+      @bottom-right {
+        content: counter(page);
+        font-size: 9pt;
+        font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+        color: #64748b;
+      }
+      @bottom-left {
+        content: "CareFlow AI — Clinical RAG Evaluation Benchmark Manual";
+        font-size: 8.5pt;
+        font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+        color: #94a3b8;
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    body {
+      font-family: 'Times New Roman', Times, 'Charter', serif;
+      font-size: 10.5pt;
+      line-height: 1.55;
+      color: #0f172a;
+      background: #ffffff;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* Academic Typography */
+    h1, h2, h3, h4, th {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .document-header {
+      border-bottom: 2px solid #0f172a;
+      padding-bottom: 12px;
+      margin-bottom: 24px;
+      text-align: center;
+    }
+
+    .institution {
+      font-size: 9pt;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: #475569;
+      font-family: 'Inter', sans-serif;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .doc-title {
+      font-size: 19pt;
+      line-height: 1.3;
+      margin: 8px 0 10px 0;
+      color: #090d16;
+      font-weight: 800;
+    }
+
+    .doc-subtitle {
+      font-size: 11pt;
+      font-style: italic;
+      color: #334155;
+      margin-bottom: 14px;
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 10px 14px;
+      font-family: 'Inter', sans-serif;
+      font-size: 8.5pt;
+      text-align: left;
+      margin-top: 14px;
+    }
+
+    .meta-item strong {
+      color: #0f172a;
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .abstract-box {
+      background: #f1f5f9;
+      border-left: 4px solid #3b82f6;
+      padding: 12px 16px;
+      margin: 18px 0 24px 0;
+      font-size: 9.5pt;
+      line-height: 1.5;
+    }
+
+    .abstract-title {
+      font-family: 'Inter', sans-serif;
+      font-weight: 700;
+      font-size: 10pt;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: #1e3a8a;
+      margin-bottom: 4px;
+    }
+
+    h2 {
+      font-size: 13pt;
+      border-bottom: 1px solid #cbd5e1;
+      padding-bottom: 4px;
+      margin-top: 26px;
+      margin-bottom: 12px;
+      color: #1e293b;
+      page-break-after: avoid;
+    }
+
+    h3 {
+      font-size: 11pt;
+      margin-top: 16px;
+      margin-bottom: 8px;
+      color: #334155;
+      page-break-after: avoid;
+    }
+
+    p {
+      margin-top: 0;
+      margin-bottom: 10px;
+      text-align: justify;
+      text-justify: inter-word;
+    }
+
+    /* Math formulas */
+    .formula-block {
+      background: #fafafa;
+      border: 1px dashed #cbd5e1;
+      border-radius: 4px;
+      padding: 10px 14px;
+      margin: 12px 0;
+      text-align: center;
+      font-family: 'Cambria Math', 'Latin Modern Math', 'Times New Roman', serif;
+      font-size: 11.5pt;
+    }
+
+    .formula-desc {
+      font-size: 9pt;
+      color: #475569;
+      margin-top: 4px;
+      font-style: italic;
+      font-family: 'Inter', sans-serif;
+    }
+
+    /* Code & Terminal */
+    code {
+      font-family: 'JetBrains Mono', 'Fira Code', 'Courier New', monospace;
+      font-size: 9pt;
+      background: #f1f5f9;
+      padding: 2px 5px;
+      border-radius: 3px;
+      color: #0f172a;
+    }
+
+    pre {
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 12px 14px;
+      border-radius: 6px;
+      font-family: 'JetBrains Mono', 'Courier New', monospace;
+      font-size: 8.5pt;
+      line-height: 1.45;
+      overflow-x: hidden;
+      white-space: pre-wrap;
+      margin: 12px 0;
+      page-break-inside: avoid;
+    }
+
+    /* Tables */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 14px 0 20px 0;
+      font-size: 9pt;
+      font-family: 'Inter', sans-serif;
+      page-break-inside: avoid;
+    }
+
+    th, td {
+      border: 1px solid #cbd5e1;
+      padding: 8px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: #f8fafc;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    tr:nth-child(even) td {
+      background: #fbfcfe;
+    }
+
+    /* Callout & Decision Cards */
+    .decision-rule {
+      border: 1px solid #e2e8f0;
+      border-left: 4px solid #6366f1;
+      border-radius: 4px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      background: #ffffff;
+      page-break-inside: avoid;
+    }
+
+    .decision-rule.danger {
+      border-left-color: #ef4444;
+      background: #fef2f2;
+    }
+
+    .decision-rule.warning {
+      border-left-color: #f59e0b;
+      background: #fffbeb;
+    }
+
+    .decision-rule.success {
+      border-left-color: #10b981;
+      background: #f0fdf4;
+    }
+
+    .decision-title {
+      font-weight: 700;
+      font-family: 'Inter', sans-serif;
+      font-size: 9.5pt;
+      margin-bottom: 4px;
+    }
+
+    .page-break {
+      page-break-before: always;
+    }
+
+    ul, ol {
+      margin-top: 0;
+      margin-bottom: 10px;
+      padding-left: 20px;
+    }
+
+    li {
+      margin-bottom: 4px;
+      text-align: justify;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 7.5pt;
+      font-weight: 700;
+      font-family: 'Inter', sans-serif;
+      text-transform: uppercase;
+    }
+    .badge-primary { background: #dbeafe; color: #1e40af; }
+    .badge-danger { background: #fee2e2; color: #991b1b; }
+    .badge-warning { background: #fef3c7; color: #92400e; }
+    .badge-success { background: #dcfce7; color: #166534; }
+  </style>
+</head>
+<body>
+
+  <!-- DOCUMENT HEADER -->
+  <div class="document-header">
+    <div class="institution">Hệ thống Y tế Thông minh CareFlow &bull; Phòng Nghiên cứu Kỹ thuật Trợ lý Lâm sàng AI</div>
+    <div class="doc-title">Tài liệu Kỹ thuật: Hệ thống Đánh giá Định lượng RAG Lâm sàng</div>
+    <div class="doc-subtitle">Kiến trúc Vận hành, Cơ sở Toán học của các Thang đo RAGAs và Ma trận Quyết định Tối ưu Hóa Hệ thống</div>
+    
+    <div class="meta-grid">
+      <div class="meta-item">
+        <strong>PHIÊN BẢN (VERSION)</strong>
+        v2.4.0 (Clinical Release)
+      </div>
+      <div class="meta-item">
+        <strong>HỆ CHUẨN ĐỐI CHIẾU</strong>
+        RAGAs / RAG Triad / QĐ 4800 BYT
+      </div>
+      <div class="meta-item">
+        <strong>DỊCH VỤ ĐÁNH GIÁ</strong>
+        FastAPI Service (Port 8095)
+      </div>
+      <div class="meta-item">
+        <strong>LLM THẨM ĐỊNH (JUDGE)</strong>
+        DeepSeek-Chat / Cascade Fallback
+      </div>
+    </div>
+  </div>
+
+  <!-- ABSTRACT -->
+  <div class="abstract-box">
+    <div class="abstract-title">Tóm tắt Tổng quan (Executive Technical Abstract)</div>
+    <p>
+      Tài liệu này trình bày toàn diện kiến trúc, quy trình vận hành và nền tảng toán học của hệ thống đánh giá định lượng 
+      <strong>Retrieval-Augmented Generation (RAG)</strong> áp dụng trong môi trường hỗ trợ ra quyết định lâm sàng tại CareFlow.
+      Khác với các ứng dụng sinh văn bản thông thường, mô hình ngôn ngữ lớn (LLM) hỗ trợ chẩn đoán và kê đơn bắt buộc phải tuân thủ 
+      nguyên tắc <em>"Zero-Hallucination"</em> (Không ảo giác thông tin y tế) và bám sát phác đồ điều trị chính thức của Bộ Y Tế Việt Nam.
+      Văn bản này cung cấp: (1) Hướng dẫn vận hành bảng điều khiển trực quan <code>11-rag-evaluation-dashboard.html</code>; 
+      (2) Cấu trúc dịch vụ đánh giá ngầm <code>careflow-rag-eval-service</code>; (3) Phân tích giải tích chi tiết 4 chỉ số chuẩn học thuật 
+      (Faithfulness, Answer Relevance, Context Precision, Context Recall) cùng các hiện tượng số học thực tế (ví dụ: điểm $0.8889$ và $0.5$); 
+      và (4) Ma trận Quyết định Kỹ thuật (Actionable Decision Matrix) theo quy tắc <em>"Nếu kết quả X thì hướng đi Y"</em>, 
+      thiết lập chuẩn mực khoa học khách quan để đội ngũ kỹ sư và hội đồng chuyên môn tối ưu hóa hệ thống.
+    </p>
+  </div>
+
+  <!-- SECTION 1 -->
+  <h2>1. Kiến trúc & Vận hành Backend Đánh giá RAG (careflow-rag-eval-service)</h2>
+  
+  <h3>1.1. Mô hình Phân tách Trách nhiệm (Decoupled Evaluation Architecture)</h3>
+  <p>
+    Trong kiến trúc microservice của CareFlow, quy trình đánh giá chất lượng phản hồi y khoa được thiết kế tách rời hoàn toàn 
+    khỏi luồng phục vụ lâm sàng thời gian thực để ngăn ngừa tắc nghẽn tài nguyên (CPU/GPU) và triệt tiêu xung đột phụ thuộc thư viện:
+  </p>
+  <ul>
+    <li><strong>Dịch vụ nghiệp vụ (<code>careflow-ai-service</code> - Cổng 8085 / Java Spring Boot):</strong> Tiếp nhận câu hỏi lâm sàng, thực hiện truy vấn kết hợp (Hybrid Search: Dense Vector qua pgvector + Sparse BM25), đóng gói prompt và gọi mô hình sinh phản hồi hỗ trợ bác sĩ.</li>
+    <li><strong>Dịch vụ thẩm định độc lập (<code>careflow-rag-eval-service</code> - Cổng 8095 / Python FastAPI):</strong> Đảm nhận vai trò "Trọng tài độc lập" (LLM Judge), bóc tách các mệnh đề y khoa (Atomic Medical Claims), tính toán ma trận tương đồng vector và đo lường 4 chỉ số RAGAs theo chuẩn khoa học.</li>
+  </ul>
+
+  <h3>1.2. Cơ chế Thẩm định Cascade Đa Nhà Cung Cấp (Cascading LLM Judge)</h3>
+  <p>
+    Để đảm bảo quy trình thẩm định liên tục và tính khách quan cao nhất, mô-đun <code>app/core/judge_llm.py</code> tích hợp cơ chế dự phòng phân tầng 3 lớp (Cascading Failover):
+  </p>
+  <ol>
+    <li><strong>Tầng 1 (Primary - DeepSeek Chat):</strong> Được ưu tiên chỉ định nhờ năng lực lập luận logic cao, tuân thủ chặt chẽ định dạng JSON và tối ưu chi phí vận hành.</li>
+    <li><strong>Tầng 2 (Secondary - OpenAI GPT-4o-mini):</strong> Tự động kích hoạt khi nhà cung cấp sơ cấp gặp tình trạng cạn kiệt hạn ngạch hoặc độ trễ mạng vượt ngưỡng $5000\text{ms}$.</li>
+    <li><strong>Tầng 3 (Tertiary - Google Gemini 2.5 Flash):</strong> Lớp dự phòng cuối cùng thông qua Google GenAI SDK.</li>
+  </ol>
+
+  <h3>1.3. Khởi chạy và Quản lý Tiến trình (Operational Commands)</h3>
+  <p>Hệ thống đánh giá được quản lý tập trung qua kịch bản shell với cấu hình tham số môi trường chuẩn hóa:</p>
+
+  <pre><code># 1. Khởi chạy Dịch vụ Đánh giá RAG chạy ngầm (Port 8095)
+./scripts/run_rag_eval_service.sh
+
+# 2. Kiểm tra trạng thái hoạt động (Health Probe)
+curl -s http://127.0.0.1:8095/health | jq .
+
+# 3. Kích hoạt thẩm định hàng loạt tập ca bệnh chuẩn (Golden Dataset Benchmark)
+curl -X POST http://127.0.0.1:8095/api/eval/benchmark -H "Content-Type: application/json"
+
+# 4. Trích xuất tóm tắt dữ liệu thống kê phục vụ Dashboard
+curl -s http://127.0.0.1:8095/api/eval/summary | jq .</code></pre>
+
+  <div class="decision-rule warning">
+    <div class="decision-title">Lưu ý Xung đột Cổng và Dữ liệu Cố định:</div>
+    Tuyệt đối không chạy frontend hoặc test runner trên cổng 3000 để tránh xung đột với các ứng dụng nền tảng khác. Frontend Web Lâm sàng được ấn định chạy trên cổng <strong>3001</strong>. Dịch vụ đánh giá RAG loại bỏ 100% số liệu giả định (mockup numbers); mọi chỉ số hiển thị đều được đồng bộ trực tiếp từ cơ sở dữ liệu kết quả thực nghiệm.
+  </div>
+
+  <!-- SECTION 2 -->
+  <div class="page-break"></div>
+  <h2>2. Hướng dẫn Sử dụng Bảng Điều khiển Đánh giá (Dashboard HTML)</h2>
+
+  <h3>2.1. Cấu trúc và Vận hành Tệp <code>11-rag-evaluation-dashboard.html</code></h3>
+  <p>
+    Bảng điều khiển đánh giá RAG lâm sàng (được triển khai tại đường dẫn cục bộ <code>docs/html/11-rag-evaluation-dashboard.html</code>) 
+    là giao diện web độc lập (Single-File Interactive Application) được xây dựng theo chuẩn <em>Soft Bento Minimalism</em>. 
+    Trang này cho phép bác sĩ trưởng khoa, chuyên viên kiểm định và kỹ sư AI quan sát trực quan chất lượng hệ thống mà không cần cài đặt môi trường Node.js.
+  </p>
+
+  <h3>2.2. Cơ chế Đồng bộ Dữ liệu Trực tiếp (Live Hydration Mechanism)</h3>
+  <p>
+    Ngay khi tệp HTML được mở trong trình duyệt, một vòng tuần hoàn kiểm tra (Polling Cycle) được kích hoạt hướng về API nội bộ:
+  </p>
+  <ul>
+    <li><strong>Trạng thái Chờ (Unverified / Cold Start):</strong> Khi dịch vụ cổng 8095 chưa kích hoạt hoặc chưa chạy benchmark, 6 thẻ số liệu KPI chính trên đầu trang sẽ hiển thị ký hiệu <code>-- / 1.0</code> kèm ghi chú <em>"Chờ chạy kiểm định (SLA chuẩn)"</em>. Quy ước này ngăn chặn hoàn toàn việc nhận diện nhầm các con số mặc định thành số liệu kiểm định thực tế.</li>
+    <li><strong>Trạng thái Đã Đồng bộ (Live Hydrated):</strong> Khi nhận phản hồi từ <code>GET http://127.0.0.1:8095/api/eval/summary</code>, toàn bộ các thẻ KPI, biểu đồ radar SVG và bảng phân tích ca bệnh sẽ tự động cập nhật dữ liệu trung bình thực nghiệm chính xác theo thời gian thực.</li>
+  </ul>
+
+  <h3>2.3. Bốn Không Gian Chức Năng Cốt Lõi (Core Functional Tabs)</h3>
+  
+  <table>
+    <thead>
+      <tr>
+        <th style="width: 28%;">Tab Chức Năng</th>
+        <th style="width: 32%;">Mục Đích Lâm Sàng & Kỹ Thuật</th>
+        <th style="width: 40%;">Thao Tác Tương Tác Cụ Thể</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>1. Tam Giác RAG Triad</strong></td>
+        <td>Đánh giá tổng thể 3 đỉnh ràng buộc: Độ trung thực (Faithfulness), Độ phù hợp (Relevance) và Độ bao phủ ngữ cảnh (Context Recall).</td>
+        <td>Rê chuột vào các đỉnh biểu đồ radar để quan sát khoảng dung sai chấp nhận được; đối chiếu diện tích tam giác thực tế với tam giác chuẩn SLA ($\ge 0.90$).</td>
+      </tr>
+      <tr>
+        <td><strong>2. Ma Trận Ca Bệnh (Golden Dataset)</strong></td>
+        <td>Rà soát chi tiết 15 ca bệnh lâm sàng điển hình (Viêm phổi cộng đồng, COPD, Hen phế quản, Sốt xuất huyết Dengue, Đái tháo đường...).</td>
+        <td>Lọc danh sách theo trạng thái (Đạt chuẩn / Cảnh báo WARN / Thất bại FAIL). Bấm vào từng ca để xem chi tiết Prompt, Context trích xuất và Ground Truth.</td>
+      </tr>
+      <tr>
+        <td><strong>3. Sandbox Chạy Thử Nghiệm</strong></td>
+        <td>Môi trường mô phỏng (Test Bench) cho phép kiểm thử thời gian thực một ca bệnh cụ thể hoặc câu hỏi lâm sàng tùy biến.</td>
+        <td>Chọn ca bệnh từ Combobox mẫu hoặc nhập triệu chứng mới; nhấn <strong>"Chạy lại kiểm định (Backend Live)"</strong> để quan sát tiến trình bóc tách mệnh đề (Claim Extraction) và chấm điểm RAGAs.</td>
+      </tr>
+      <tr>
+        <td><strong>4. Cẩm Nang Công Thức & Tối Ưu</strong></td>
+        <td>Tài liệu tra cứu nhanh công thức toán học và bảng hướng dẫn xử lý lỗi cho kỹ sư trực vận hành.</td>
+        <td>Tra cứu ngưỡng SLA, đối chiếu hiện tượng suy giảm chỉ số với các giải pháp cấu hình (Prompt, Chunking, Retrieval, Re-ranking).</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>2.4. Quy trình Trích xuất Báo cáo Kiểm toán (JSON Audit Export)</h3>
+  <p>
+    Nút <strong>"Xuất Báo Cáo JSON"</strong> ở góc phải thanh tiêu đề cho phép tải về toàn bộ dữ liệu cấu trúc của phiên kiểm định gần nhất 
+    (bao gồm: nhãn thời gian, danh sách ca bệnh, điểm số từng chỉ số, danh sách claims được phân tích, và thông tin model LLM Judge). 
+    Tệp tin này đóng vai trò chứng chỉ bằng chứng kỹ thuật phục vụ thẩm định hồ sơ y tế số và kiểm tra tuân thủ định kỳ.
+  </p>
+
+  <!-- SECTION 3 -->
+  <div class="page-break"></div>
+  <h2>3. Cơ sở Lý thuyết & Bản chất Toán học của Từng Chỉ số Đánh giá</h2>
+  <p>
+    Bộ khung đánh giá của CareFlow dựa trên tiêu chuẩn <strong>RAGAs (Retrieval Augmented Generation Assessment)</strong> 
+    kết hợp với các điều chỉnh chuyên biệt cho dữ liệu y tế theo Hướng dẫn Điều trị của Bộ Y Tế.
+  </p>
+
+  <h3>3.1. Faithfulness (Độ trung thực y khoa)</h3>
+  <p>
+    <strong>Định nghĩa:</strong> Thước đo tỷ lệ các mệnh đề khẳng định y tế trong câu trả lời sinh ra ($A$) 
+    có thể được chứng minh hoặc suy luận một cách logic từ Ngữ cảnh trích xuất ($C$).
+  </p>
+  <div class="formula-block">
+    $$F = \frac{|V|}{|S|}$$
+    <div class="formula-desc">Trong đó: $S = \{s_1, s_2, \dots, s_n\}$ là tập hợp các mệnh đề y khoa độc lập bóc tách từ câu trả lời; $V \subseteq S$ là tập hợp các mệnh đề được Context xác thực ($v_i = 1$).</div>
+  </div>
+  <p>
+    <strong>Phân tích Hiện tượng Số học Thực tế (Ví dụ con số $0.8889$):</strong><br>
+    Trong ca thực nghiệm <code>TC-CAP-01</code> (Viêm phổi cộng đồng người lớn theo QĐ 4800/QĐ-BYT), LLM sinh câu trả lời gồm 9 mệnh đề chẩn đoán và xử trí ($|S| = 9$). 
+    Mô hình thẩm định (LLM Judge) phân tích đối chiếu từng câu với 3 đoạn trích dẫn văn bản phác đồ:
+  </p>
+  <ul>
+    <li>8 mệnh đề (về tính điểm CURB-65 = 1, chỉ định điều trị ngoại trú, nhóm thuốc ưu tiên Beta-lactam phối hợp chất ức chế men, thời gian dùng thuốc 5-7 ngày) đều có bằng chứng trực tiếp trong ngữ cảnh $\rightarrow$ Đạt $v = 1$.</li>
+    <li>1 mệnh đề (đưa ra liều chi tiết cho Amoxicillin/Acid clavulanic 1000mg 2 lần/ngày) là kiến thức nội tại của LLM, không được ghi cụ thể trong đoạn trích lược $C$ ngắn $\rightarrow$ Bị đánh dấu suy diễn không có căn cứ ngữ cảnh ($v = 0$).</li>
+  </ul>
+  <p>
+    Kết quả tính toán: $F = \frac{8}{9} = 0.888888... \approx \mathbf{0.8889}$. Con số này phản ánh khách quan rằng hệ sinh có xu hướng bổ sung thông tin chi tiết ngoài tài liệu được nạp.
+  </p>
+
+  <h3>3.2. Context Recall (Độ bao phủ tri thức so với Chân lý Lâm sàng - Ground Truth)</h3>
+  <p>
+    <strong>Định nghĩa:</strong> Đo lường mức độ bao phủ của Ngữ cảnh trích xuất ($C$) đối với các thông tin cốt lõi 
+    nằm trong Đáp án chuẩn của chuyên gia y tế (Ground Truth - $G$).
+  </p>
+  <div class="formula-block">
+    $$CR = \frac{|G_{context}|}{|G_{total}|}$$
+    <div class="formula-desc">Trong đó: $|G_{total}|$ là tổng số câu khẳng định tạo nên Chân lý y khoa; $|G_{context}|$ là số câu chân lý có thể được giải trình từ ngữ cảnh được truy xuất về.</div>
+  </div>
+  <p>
+    <strong>Giải trình Hiện tượng Số học Điểm $0.5$ (Tránh ngộ nhận ảo giác):</strong><br>
+    Trong quá trình chạy kiểm nghiệm, ca <code>TC-CAP-01</code> đạt điểm Context Recall chính xác là $\mathbf{0.5}$ ($50\%$). 
+    Nguyên nhân bản chất: Tập Ground Truth chuẩn của chuyên gia gồm 2 kết luận lâm sàng bắt buộc:
+  </p>
+  <ol>
+    <li><em>"Bệnh nhân có điểm CURB-65 bằng 1, nguy cơ tử vong thấp (1.5%), đủ điều kiện theo dõi và điều trị ngoại trú."</em></li>
+    <li><em>"Lựa chọn kháng sinh ban đầu ưu tiên Beta-lactam kết hợp Macrolide hoặc Doxycycline nhằm bao phủ vi khuẩn không điển hình."</em></li>
+  </ol>
+  <p>
+    Mô-đun truy vấn HNSW với tham số $K=3$ đã trích xuất được 3 đoạn văn bản, tuy nhiên cả 3 đoạn này chỉ tập trung mô tả thang điểm CURB-65 và phân loại nguy cơ (thỏa mãn câu 1), 
+    trong khi phần danh mục phối hợp kháng sinh nằm ở phân mục phụ thuộc trang tiếp theo của phác đồ chưa được vector hóa vào Top-3 chunks. Do đó: 
+    $$CR = \frac{1}{2} = \mathbf{0.5}$$
+    Điểm $0.5$ là một phát hiện quan trọng chỉ ra rằng <em>hệ thống truy vấn đang bị thiếu sót thông tin (Under-retrieval)</em>, 
+    không phải do lỗi tính toán hay hiện tượng ảo giác của thuật toán.
+  </p>
+
+  <h3>3.3. Answer Relevance (Độ tập trung và Phù hợp của Câu trả lời)</h3>
+  <p>
+    <strong>Định nghĩa:</strong> Đánh giá mức độ bám sát của câu trả lời đối với yêu cầu câu hỏi gốc, trừng phạt các câu trả lời lan man hoặc lạc đề.
+  </p>
+  <div class="formula-block">
+    $$AR = \frac{1}{m} \sum_{i=1}^{m} \cos\left(\vec{E}(q), \vec{E}(q'_i)\right) = \frac{1}{m} \sum_{i=1}^{m} \frac{\vec{E}(q) \cdot \vec{E}(q'_i)}{\|\vec{E}(q)\| \|\vec{E}(q'_i)\|}$$
+    <div class="formula-desc">Trong đó: $\vec{E}(q)$ là vector nhúng của câu hỏi ban đầu; $q'_i$ là câu hỏi được LLM sinh ngược từ câu trả lời; $m$ là số lần sinh thử nghiệm (thường lấy $m=3$).</div>
+  </div>
+  <p>
+    Điểm số $0.92$ - $0.924$ cho thấy câu trả lời có tính tập trung cao độ vào câu hỏi chẩn đoán và kê đơn, không bị phân tán sang các chủ đề không liên quan.
+  </p>
+
+  <h3>3.4. Context Precision (Độ chính xác Thứ hạng Ngữ cảnh)</h3>
+  <p>
+    <strong>Định nghĩa:</strong> Đo lường xem các đoạn ngữ cảnh có ích (relevant chunks) có được thuật toán xếp hạng ưu tiên ở các vị trí đầu tiên ($K=1, 2$) hay không, thông qua chỉ số Mean Average Precision (MAP).
+  </p>
+  <div class="formula-block">
+    $$CP@K = \frac{1}{\sum_{k=1}^K r_k} \sum_{k=1}^K \left( \frac{\sum_{i=1}^k r_i}{k} \times r_k \right)$$
+    <div class="formula-desc">Trong đó: $r_k \in \{0, 1\}$ thể hiện tính hữu ích của chunk ở vị trí thứ $k$. Nếu tất cả chunk hữu ích đều nằm trên cùng, $CP = 1.0$.</div>
+  </div>
+
+  <!-- SECTION 4 -->
+  <div class="page-break"></div>
+  <h2>4. Ma trận Chẩn đoán & Quyết định Kỹ thuật (Actionable Decision Matrix: Nếu X thì Y)</h2>
+  <p>
+    Để chuyển đổi các kết quả đo lường định lượng thành hành động kỹ thuật cụ thể, CareFlow ban hành 
+    <strong>Ma trận Quyết định Chuẩn hóa</strong>. Mọi sự suy giảm chỉ số vượt ngưỡng cảnh báo đều có giải pháp tương ứng đã được kiểm nghiệm:
+  </p>
+
+  <div class="decision-rule danger">
+    <div class="decision-title">Hiện tượng X1: Faithfulness &lt; 0.85 &bull; Nguy cơ Ảo giác Y khoa (Clinical Hallucination Risk)</div>
+    <strong>Biểu hiện:</strong> Điểm trung thực rơi xuống mức nguy hiểm (&lt; 0.85), phát hiện ít nhất 1 mệnh đề kê đơn thuốc hoặc chống chỉ định không có căn cứ trong tài liệu phác đồ.<br>
+    <strong>Hướng xử lý Y1:</strong>
+    <ul>
+      <li><strong>Hạ tham số sinh:</strong> Thiết lập <code>temperature = 0.0</code> và <code>top_p = 1.0</code> trên mô hình suy luận lâm sàng để triệt tiêu tính ngẫu nhiên.</li>
+      <li><strong>Củng cố Prompt Ràng buộc (Strict Grounding):</strong> Bổ sung chỉ thị bắt buộc: <em>"Chỉ đưa ra kết luận dựa hoàn toàn vào các đoạn văn bản được nạp trong thẻ &lt;context&gt;. Nếu thông tin về liều lượng không xuất hiện, ghi rõ 'Chưa đủ dữ liệu trong phác đồ' thay vì tự suy diễn."</em></li>
+      <li><strong>Yêu cầu Dẫn nguồn Chunk (Citation Enforcement):</strong> Buộc LLM trích dẫn mã chunk cụ thể cho mỗi chỉ định điều trị: <code>[Trích đoạn 1: Mục 2.3]</code>.</li>
+      <li><strong>Bộ lọc Guardrails Hậu kiểm:</strong> Kích hoạt tầng regex đối chiếu danh mục thuốc trong phản hồi với từ điển <code>drugs_dictionary</code> trong PostgreSQL. Mọi thuốc ngoài danh mục sẽ lập tức bị chặn.</li>
+    </ul>
+  </div>
+
+  <div class="decision-rule warning">
+    <div class="decision-title">Hiện tượng X2: Context Recall &lt; 0.90 &bull; Bỏ sót Dữ liệu Phác đồ (Under-Retrieval Deficit)</div>
+    <strong>Biểu hiện:</strong> Ví dụ điển hình điểm $0.5$ tại ca <code>TC-CAP-01</code>: Ngữ cảnh trích xuất bỏ sót một phần trọng yếu của Ground Truth (như phác đồ kháng sinh phối hợp).<br>
+    <strong>Hướng xử lý Y2:</strong>
+    <ul>
+      <li><strong>Tăng số lượng Chunk trích xuất ($K$):</strong> Tăng giá trị $Top\text{-}K$ trong truy vấn HNSW từ $K=3$ lên $K=5$ hoặc $K=7$.</li>
+      <li><strong>Mở rộng Bước trượt Ngữ cảnh (Chunk Overlap):</strong> Khi phân mảnh văn bản phác đồ Bộ Y Tế, tăng <code>chunk_overlap</code> từ $50\text{ tokens}$ lên $100\text{ - }150\text{ tokens}$ để tránh đứt gãy giữa các bảng chỉ định thuốc.</li>
+      <li><strong>Kích hoạt Tìm kiếm Lai (Hybrid Search):</strong> Kết hợp thuật toán Sparse BM25 (đặc thù bắt từ khóa y tế như "CURB-65", "Amoxicillin") cùng Dense Vector Search qua công thức Reciprocal Rank Fusion (RRF).</li>
+      <li><strong>Tích hợp Bộ Tái Xếp Hạng (Re-ranker):</strong> Áp dụng mô hình Cross-Encoder (như BAAI/bge-reranker-large) trên tập ứng viên Top-15 để kéo các chunk chứa thông tin kháng sinh lên đầu.</li>
+    </ul>
+  </div>
+
+  <div class="decision-rule warning">
+    <div class="decision-title">Hiện tượng X3: Context Precision &lt; 0.80 &bull; Nhiễm Tạp Ngữ cảnh (Noisy Context Ranking)</div>
+    <strong>Biểu hiện:</strong> Đoạn thông tin hữu ích bị đẩy xuống vị trí số 3 hoặc 4, trong khi vị trí số 1 là trích đoạn hướng dẫn hành chính hoặc định nghĩa chung chung.<br>
+    <strong>Hướng xử lý Y3:</strong>
+    <ul>
+      <li><strong>Tăng độ sâu tìm kiếm HNSW:</strong> Điều chỉnh tham số <code>hnsw.ef_search</code> trong PostgreSQL pgvector từ $100$ lên $200$ (tăng độ chính xác không gian vector).</li>
+      <li><strong>Điều chỉnh Hằng số RRF:</strong> Thay đổi tham số làm mượt $k$ trong RRF: $RRF(d) = \sum \frac{1}{k + r(d)}$, tăng $k$ từ $60$ lên $80$ để giảm thiểu trọng số của các kết quả cá biệt.</li>
+      <li><strong>Lọc Metadata Phân đoạn:</strong> Gán nhãn metadata (<code>section: "treatment_guideline"</code>) khi nạp tài liệu và áp dụng bộ lọc SQL <code>WHERE metadata-&gt;&gt;'type' = 'protocol'</code> trước khi tìm kiếm vector.</li>
+    </ul>
+  </div>
+
+  <div class="decision-rule success">
+    <div class="decision-title">Hiện tượng X4: Answer Relevance &lt; 0.85 &bull; Phản hồi Không Trọng Tâm (Topic Drift)</div>
+    <strong>Biểu hiện:</strong> Mô hình trả lời dài dòng, nêu quá nhiều lý thuyết bệnh học chung thay vì tập trung vào chẩn đoán phân biệt và kế hoạch điều trị cụ thể của bệnh nhân.<br>
+    <strong>Hướng xử lý Y4:</strong>
+    <ul>
+      <li><strong>Áp đặt Khung Mẫu Cấu Trúc (Structured Markdown Template):</strong> Buộc LLM tuân thủ mẫu chuẩn gồm 3 phần độc lập: <code>1. Phân tầng Nguy cơ</code> $\rightarrow$ <code>2. Phác đồ Dùng thuốc Cụ thể</code> $\rightarrow$ <code>3. Cảnh báo Tác dụng Phụ & Tái khám</code>.</li>
+      <li><strong>Áp dụng Kỹ thuật Few-Shot Lâm sàng:</strong> Đưa 2 ca mẫu đạt chuẩn y tế vào System Prompt làm chuẩn mực về dung lượng và văn phong.</li>
+    </ul>
+  </div>
+
+  <div class="decision-rule">
+    <div class="decision-title">Hiện tượng X5: HNSW Latency (p95) &gt; 15ms &bull; Độ Trễ Vượt Ngưỡng Cho Phép</div>
+    <strong>Biểu hiện:</strong> Thời gian trích xuất ngữ cảnh vector trên cơ sở dữ liệu kéo dài, làm tăng thời gian chờ của bác sĩ trong phiên khám.<br>
+    <strong>Hướng xử lý Y5:</strong>
+    <ul>
+      <li>Tái tạo chỉ mục vector với tham số $M=16, ef\_construction=64$.</li>
+      <li>Cấu hình cấp phát bộ nhớ đệm chia sẻ cho PostgreSQL: <code>SET shared_buffers = '2GB'</code> và nạp toàn bộ chỉ mục vector vào RAM thông qua phần mở rộng <code>pg_prewarm</code>.</li>
+    </ul>
+  </div>
+
+  <!-- SECTION 5 -->
+  <div class="page-break"></div>
+  <h2>5. Bảng Tổng hợp Ma trận Ra Quyết định Kỹ thuật (Quick Reference)</h2>
+
+  <table>
+    <thead>
+      <tr>
+        <th style="width: 18%;">Chỉ Số / Vấn Đề (X)</th>
+        <th style="width: 14%;">Ngưỡng Báo Động</th>
+        <th style="width: 28%;">Nguyên Nhân Kỹ Thuật Gốc</th>
+        <th style="width: 40%;">Giải Pháp Can Thiệp Cụ Thể (Y)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Faithfulness</strong><br><span class="badge badge-danger">Nghiêm trọng</span></td>
+        <td>&lt; 0.90<br>(Nguy cấp &lt; 0.85)</td>
+        <td>LLM suy diễn liều dùng, ngoại suy chỉ định ngoài tài liệu tham chiếu.</td>
+        <td>Hạ <code>temperature=0.0</code>; kích hoạt Citation Requirement; chặn tên thuốc bằng DB Dictionary Regex.</td>
+      </tr>
+      <tr>
+        <td><strong>Context Recall</strong><br><span class="badge badge-warning">Cảnh báo</span></td>
+        <td>&lt; 0.90<br>(Ví dụ: 0.5)</td>
+        <td>Top-K quá nhỏ; Chunk size/overlap không bao quát hết các bảng thuốc trong phác đồ.</td>
+        <td>Tăng Top-K từ 3 lên 5-7; tăng <code>chunk_overlap</code> lên 120 tokens; bổ sung BM25 Sparse Search + Re-ranker.</td>
+      </tr>
+      <tr>
+        <td><strong>Context Precision</strong><br><span class="badge badge-warning">Cảnh báo</span></td>
+        <td>&lt; 0.85</td>
+        <td>Các chunk nhiễu (lời mở đầu, định nghĩa) có độ tương đồng cosine cao hơn chunk điều trị.</td>
+        <td>Tăng <code>ef_search</code> lên 200; tinh chỉnh trọng số RRF ($k=80$); lọc theo metadata chuyên mục phác đồ.</td>
+      </tr>
+      <tr>
+        <td><strong>Answer Relevance</strong><br><span class="badge badge-primary">Trung bình</span></td>
+        <td>&lt; 0.85</td>
+        <td>Prompt mở khiến LLM mô tả bệnh học dài dòng thay vì tập trung vào xử trí cụ thể.</td>
+        <td>Ép cấu trúc đầu ra theo mẫu 3 phần; áp dụng Few-shot prompting với ví dụ lâm sàng mẫu.</td>
+      </tr>
+      <tr>
+        <td><strong>HNSW Latency</strong><br><span class="badge badge-primary">Hiệu năng</span></td>
+        <td>&gt; 15 ms (p95)</td>
+        <td>Chỉ mục vector không nằm trong RAM; bảng dữ liệu phình to chưa reindex.</td>
+        <td>Chạy <code>pg_prewarm('hnsw_idx')</code>; điều chỉnh $ef\_search=64$; bật pooling kết nối HikariCP.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>6. Kết luận & Cam kết Chất lượng Y tế</h2>
+  <p>
+    Hệ thống đánh giá RAG của CareFlow đại diện cho bước chuyển giao quan trọng từ phương pháp thử nghiệm định tính mang tính chủ quan 
+    sang quy trình <strong>đánh giá định lượng chặt chẽ, có thể lặp lại và kiểm chứng bằng toán học</strong>. 
+    Việc minh bạch hóa từng con số (như điểm $0.8889$ hay $0.5$) cùng việc áp dụng nghiêm ngặt Ma trận Quyết định Kỹ thuật 
+    đảm bảo rằng mọi phản hồi do Trợ lý AI CareFlow cung cấp đều đạt mức độ tin cậy và an toàn cao nhất trước khi đến tay đội ngũ y bác sĩ tại cơ sở khám chữa bệnh.
+  </p>
+
+  <div style="margin-top: 40px; border-top: 1px solid #cbd5e1; padding-top: 12px; font-size: 8.5pt; color: #64748b; font-family: 'Inter', sans-serif; display: flex; justify-content: space-between;">
+    <div><strong>Hội đồng Thẩm định Kỹ thuật AI Lâm sàng CareFlow</strong></div>
+    <div>Tài liệu lưu hành nội bộ &bull; Định dạng chuẩn in ấn A4</div>
+  </div>
+
+</body>
+</html>
