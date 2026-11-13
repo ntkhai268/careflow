@@ -386,13 +386,13 @@ tr:hover td {
             <button class="triad-edge-btn" id="edge-prec" onclick="selectTriad('PRECISION')">
               <strong>Context Precision</strong><br>
               <span style="font-size:10px; color:var(--text-muted);">Truy xuất đúng Top-K</span><br>
-              <span style="color:#60A5FA; font-weight:700;">0.891</span>
+              <span style="color:#60A5FA; font-weight:700;" id="edge-prec-val">--</span>
             </button>
 
             <button class="triad-edge-btn" id="edge-rel" onclick="selectTriad('RELEVANCE')">
               <strong>Answer Relevance</strong><br>
               <span style="font-size:10px; color:var(--text-muted);">Bám sát câu hỏi</span><br>
-              <span style="color:var(--primary-light); font-weight:700;">0.924</span>
+              <span style="color:var(--primary-light); font-weight:700;" id="edge-rel-val">--</span>
             </button>
           </div>
 
@@ -481,71 +481,110 @@ tr:hover td {
     <div class="triad-layout">
       <div class="card">
         <div class="card-header">Môi Trường Thẩm Định Tự Động (Sandbox)</div>
-        <div class="card-desc">Kích hoạt quy trình đánh giá RAGAs trên ca bệnh thực nghiệm.</div>
+        <div class="card-desc">Kích hoạt quy trình đánh giá RAGAs trên ca bệnh thực nghiệm hoặc kiểm thử bắt lỗi ảo giác.</div>
+
+        <div style="display:grid; grid-template-columns:2fr 1fr; gap:10px; margin-bottom:14px;">
+          <div>
+            <label style="font-size:12px; color:var(--text-muted); display:block; margin-bottom:6px;">Chọn Kịch Bản / Ca Bệnh:</label>
+            <select id="runner-select" onchange="loadRunnerCase()" style="width:100%; padding:10px; background:#0B1120; border:1px solid #1E293B; border-radius:8px; color:#FFF; font-family:inherit;">
+              <option value="0">TC-CAP-01 — Viêm phổi cộng đồng người lớn (QĐ 4800)</option>
+              <option value="1">TC-HTN-01 — Tăng huyết áp độ 2 kèm hen (QĐ 5968)</option>
+              <option value="2">TC-T2DM-01 — Đái tháo đường típ 2 suy thận eGFR 42 (QĐ 5481)</option>
+              <option value="3">TC-DDI-01 — Tương tác Clopidogrel + Omeprazole (QĐ 5948)</option>
+              <option value="4">TC-CAP-02 — Viêm phổi dị ứng Penicillin (QĐ 4800)</option>
+              <option value="custom">TÙY CHỈNH — Nhập câu hỏi / ca bệnh bất kỳ</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size:12px; color:var(--text-muted); display:block; margin-bottom:6px;">Chuyên Khoa Truy Xuất:</label>
+            <select id="runner-spec" style="width:100%; padding:10px; background:#0B1120; border:1px solid #1E293B; border-radius:8px; color:#FFF; font-family:inherit;">
+              <option value="HO_HAP">Hô Hấp (4800/BYT)</option>
+              <option value="TIM_MACH">Tim Mạch (5968/BYT)</option>
+              <option value="NOI_TIET">Nội Tiết (5481/BYT)</option>
+              <option value="DUOC_LAM_SANG">Dược LS (5948/BYT)</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="margin-bottom:12px;">
+          <label style="font-size:12px; color:var(--text-muted); display:block; margin-bottom:6px;">1. Câu hỏi / Triệu chứng lâm sàng:</label>
+          <textarea id="runner-query" rows="4" style="width:100%; padding:10px; background:#0B1120; border:1px solid #1E293B; border-radius:8px; color:#FFF; font-family:inherit; font-size:13px;"></textarea>
+        </div>
 
         <div style="margin-bottom:14px;">
-          <label style="font-size:12px; color:var(--text-muted); display:block; margin-bottom:6px;">Chọn Ca Bệnh Mẫu:</label>
-          <select id="runner-select" onchange="loadRunnerCase()" style="width:100%; padding:10px; background:#0B1120; border:1px solid #1E293B; border-radius:8px; color:#FFF; font-family:inherit;">
-            <option value="0">TC-CAP-01 — Viêm phổi cộng đồng người lớn (QĐ 4800)</option>
-            <option value="1">TC-HTN-01 — Tăng huyết áp độ 2 kèm hen (QĐ 5968)</option>
-            <option value="2">TC-T2DM-01 — Đái tháo đường típ 2 suy thận eGFR 42 (QĐ 5481)</option>
-            <option value="3">TC-DDI-01 — Tương tác Clopidogrel + Omeprazole (QĐ 5948)</option>
-            <option value="4">TC-CAP-02 — Viêm phổi dị ứng Penicillin (QĐ 4800)</option>
-          </select>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <label style="font-size:12px; color:var(--text-muted);">2. Giả định câu trả lời để test Judge (Để trống = AI tự sinh từ DB):</label>
+            <div style="display:flex; gap:6px;">
+              <button type="button" class="btn btn-outline" style="padding:3px 8px; font-size:11px; border-color:#EF4444; color:#F87171;" onclick="fillAdversarialSample()">Nạp Mẫu Ảo Giác Sai</button>
+              <button type="button" class="btn btn-outline" style="padding:3px 8px; font-size:11px;" onclick="document.getElementById('runner-custom-ans').value=''">Xóa</button>
+            </div>
+          </div>
+          <textarea id="runner-custom-ans" rows="3" placeholder="Để trống nếu muốn hệ thống tự sinh câu trả lời từ 5 chunks pgvector. Hoặc dán một câu trả lời sai lệch vào đây để kiểm tra xem LLM Judge có bắt được lỗi và chấm FAIL (0.0) hay không..." style="width:100%; padding:10px; background:#0B1120; border:1px solid #1E293B; border-radius:8px; color:#FBBF24; font-family:inherit; font-size:12px;"></textarea>
         </div>
 
-        <div style="margin-bottom:16px;">
-          <label style="font-size:12px; color:var(--text-muted); display:block; margin-bottom:6px;">Nội dung câu hỏi / triệu chứng:</label>
-          <textarea id="runner-query" rows="5" style="width:100%; padding:10px; background:#0B1120; border:1px solid #1E293B; border-radius:8px; color:#FFF; font-family:inherit; font-size:13px;"></textarea>
-        </div>
+        <button class="btn btn-primary" style="width:100%; padding:12px;" onclick="startSimulation()" id="btn-run">Bắt Đầu Chạy Đánh Giá RAGAs (Live)</button>
 
-        <button class="btn btn-primary" style="width:100%; padding:12px;" onclick="startSimulation()" id="btn-run">Bắt Đầu Chạy Đánh Giá RAGAs</button>
-
-        <div id="runner-progress" style="display:none; margin-top:20px; padding:16px; background:#0B1120; border-radius:8px; border:1px solid #1E293B;">
-          <div style="font-size:12px; font-weight:700; margin-bottom:10px; color:#A78BFA;">Tiến trình kiểm định:</div>
-          <div id="step-1" style="font-size:12px; color:var(--text-muted); margin-bottom:6px;">● 1. Hybrid Search (HNSW Cosine + BM25 GIN RRF k=60)...</div>
-          <div id="step-2" style="font-size:12px; color:var(--text-muted); margin-bottom:6px;">● 2. Gemini 2.5 Flash sinh phản hồi lâm sàng &amp; EvidenceRef...</div>
-          <div id="step-3" style="font-size:12px; color:var(--text-muted);">● 3. LLM Judge đối chiếu Claims &amp; chấm điểm 4 chỉ số...</div>
+        <div id="runner-progress" style="display:none; margin-top:16px; padding:14px; background:#0B1120; border-radius:8px; border:1px solid #1E293B;">
+          <div style="font-size:12px; font-weight:700; margin-bottom:8px; color:#A78BFA;">Nhật ký thực thi thời gian thực:</div>
+          <div id="step-1" style="font-size:12px; color:var(--text-muted); margin-bottom:6px;">● 1. Hybrid Search (pgvector port 5433)...</div>
+          <div id="step-2" style="font-size:12px; color:var(--text-muted); margin-bottom:6px;">● 2. Sinh phản hồi lâm sàng &amp; bóc tách mệnh đề...</div>
+          <div id="step-3" style="font-size:12px; color:var(--text-muted);">● 3. LLM Judge đối chiếu từng mệnh đề &amp; chấm điểm...</div>
         </div>
       </div>
 
       <div class="card" id="runner-result-box">
-        <div class="card-header">Kết Quả Chấm Điểm Định Lượng</div>
-        <div class="card-desc">Bảng điểm 4 tiêu chuẩn y tế và phân tích xác thực claim.</div>
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:6px;">
+          <div>
+            <div class="card-header" style="margin-bottom:2px;">Kết Quả Chấm Điểm Định Lượng</div>
+            <div class="card-desc" style="margin-bottom:12px;">Bảng điểm 4 tiêu chuẩn y tế, mệnh đề xác thực và đoạn phác đồ trích xuất.</div>
+          </div>
+          <div id="runner-meta-badges" style="display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end;">
+            <span class="tag tag-spec" id="badge-source">DB: Chờ chạy</span>
+            <span class="tag tag-spec" id="badge-judge">Judge: Chờ chạy</span>
+            <span class="tag tag-spec" id="badge-status">Trạng thái: --</span>
+          </div>
+        </div>
 
-        <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:10px; margin-bottom:20px;">
+        <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:10px; margin-bottom:16px;">
           <div style="background:#0B1120; border:1px solid #1E293B; border-radius:8px; padding:12px; text-align:center;">
             <div style="font-size:11px; color:var(--text-muted);">Faithfulness</div>
-            <div style="font-size:20px; font-weight:800; color:var(--success); margin:4px 0;" id="run-score-f">0.96</div>
-            <div style="font-size:10px; color:var(--success);">Chuẩn &ge; 0.95</div>
+            <div style="font-size:20px; font-weight:800; color:var(--success); margin:4px 0;" id="run-score-f">--</div>
+            <div style="font-size:10px; color:var(--text-muted);" id="run-ratio-f">Chuẩn &ge; 0.95</div>
           </div>
           <div style="background:#0B1120; border:1px solid #1E293B; border-radius:8px; padding:12px; text-align:center;">
             <div style="font-size:11px; color:var(--text-muted);">Relevance</div>
-            <div style="font-size:20px; font-weight:800; color:var(--primary-light); margin:4px 0;" id="run-score-r">0.94</div>
+            <div style="font-size:20px; font-weight:800; color:var(--primary-light); margin:4px 0;" id="run-score-r">--</div>
             <div style="font-size:10px; color:var(--primary-light);">Chuẩn &ge; 0.85</div>
           </div>
           <div style="background:#0B1120; border:1px solid #1E293B; border-radius:8px; padding:12px; text-align:center;">
             <div style="font-size:11px; color:var(--text-muted);">Precision</div>
-            <div style="font-size:20px; font-weight:800; color:#60A5FA; margin:4px 0;" id="run-score-p">0.92</div>
+            <div style="font-size:20px; font-weight:800; color:#60A5FA; margin:4px 0;" id="run-score-p">--</div>
             <div style="font-size:10px; color:#60A5FA;">Chuẩn &ge; 0.80</div>
           </div>
           <div style="background:#0B1120; border:1px solid #1E293B; border-radius:8px; padding:12px; text-align:center;">
             <div style="font-size:11px; color:var(--text-muted);">Recall</div>
-            <div style="font-size:20px; font-weight:800; color:#FFF; margin:4px 0;" id="run-score-rec">0.95</div>
+            <div style="font-size:20px; font-weight:800; color:#FFF; margin:4px 0;" id="run-score-rec">--</div>
             <div style="font-size:10px; color:var(--text-muted);">Chuẩn &ge; 0.90</div>
           </div>
         </div>
 
-        <div style="background:#0B1120; border:1px solid #1E293B; border-radius:8px; padding:16px; margin-bottom:16px;">
-          <div style="font-size:12px; font-weight:700; color:#FFF; margin-bottom:10px;">Bóc Tách Mệnh Đề Y Khoa (Claim Verification):</div>
-          <div id="runner-claims-list" style="display:flex; flex-direction:column; gap:8px;">
-            <!-- Claims populated via JS -->
+        <div style="background:#0B1120; border:1px solid #1E293B; border-radius:8px; padding:14px; margin-bottom:14px;">
+          <div style="font-size:12px; font-weight:700; color:#FFF; margin-bottom:8px;">1. Bóc Tách &amp; Thẩm Định Từng Mệnh Đề (Claim Verification):</div>
+          <div id="runner-claims-list" style="display:flex; flex-direction:column; gap:8px; max-height:220px; overflow-y:auto;">
+            <div style="font-size:12px; color:var(--text-muted);">Chưa có dữ liệu chạy thử nghiệm.</div>
           </div>
         </div>
 
+        <div style="margin-bottom:14px;">
+          <div style="font-size:12px; font-weight:700; color:#FFF; margin-bottom:6px;">2. Phản Hồi Được Thẩm Định (Generated / Provided Answer):</div>
+          <div id="runner-ans-text" style="background:#0B1120; border:1px solid #1E293B; border-radius:8px; padding:12px; font-size:12.5px; line-height:1.6; white-space:pre-wrap; color:var(--text); max-height:180px; overflow-y:auto;">Chưa có dữ liệu.</div>
+        </div>
+
         <div>
-          <div style="font-size:12px; font-weight:700; color:#FFF; margin-bottom:6px;">Phản Hồi Trợ Lý Lâm Sàng Đã Sinh:</div>
-          <div id="runner-ans-text" style="background:#0B1120; border:1px solid #1E293B; border-radius:8px; padding:14px; font-size:13px; line-height:1.6; white-space:pre-wrap; color:var(--text);"></div>
+          <div style="font-size:12px; font-weight:700; color:#60A5FA; margin-bottom:6px;">3. Top-5 Chunks Thực Tế Trích Xuất Từ CSDL pgvector (Port 5433):</div>
+          <div id="runner-chunks-list" style="display:flex; flex-direction:column; gap:8px; max-height:220px; overflow-y:auto;">
+            <div style="font-size:12px; color:var(--text-muted);">Chưa có dữ liệu chunks.</div>
+          </div>
         </div>
       </div>
     </div>
@@ -777,11 +816,11 @@ function renderCasesTable() {
       <td><strong>${c.id}</strong><br><span style="font-size:11px; color:var(--text-muted);">${c.guideline}</span></td>
       <td><span class="tag tag-spec">${c.spec}</span></td>
       <td style="max-width:320px; font-size:12px; color:var(--text-muted);">${c.query.slice(0, 80)}...</td>
-      <td class="mono" style="text-align:center; color:var(--success); font-weight:700;">${c.scores.f}</td>
-      <td class="mono" style="text-align:center; color:var(--primary-light); font-weight:700;">${c.scores.r}</td>
-      <td class="mono" style="text-align:center; color:#60A5FA; font-weight:700;">${c.scores.p}</td>
-      <td class="mono" style="text-align:center;">${c.scores.rec}</td>
-      <td style="text-align:center;"><span class="tag tag-pass">PASS</span></td>
+      <td class="mono" style="text-align:center; color:${c.live ? 'var(--success)' : 'var(--text-muted)'}; font-weight:700;">${c.live ? c.scores.f : '--'}</td>
+      <td class="mono" style="text-align:center; color:${c.live ? 'var(--primary-light)' : 'var(--text-muted)'}; font-weight:700;">${c.live ? c.scores.r : '--'}</td>
+      <td class="mono" style="text-align:center; color:${c.live ? '#60A5FA' : 'var(--text-muted)'}; font-weight:700;">${c.live ? c.scores.p : '--'}</td>
+      <td class="mono" style="text-align:center;">${c.live ? c.scores.rec : '--'}</td>
+      <td style="text-align:center;"><span class="tag ${c.live ? 'tag-pass' : 'tag-spec'}">${c.live ? c.status : 'CHỜ CHẠY'}</span></td>
     </tr>
   `).join('');
 }
@@ -789,20 +828,20 @@ function renderCasesTable() {
 function openModal(idx) {
   const c = CASES[idx];
   document.getElementById('m-title').innerText = c.id + ' — ' + c.guideline;
-  document.getElementById('m-sub').innerText = 'Chuyên khoa: ' + c.spec + ' · Đạt chuẩn 100% không ảo giác y khoa';
+  document.getElementById('m-sub').innerText = 'Chuyên khoa: ' + c.spec + ' · ' + (c.live ? ('Đã kiểm định Live (' + c.provider + ' | ' + c.source + ')') : 'Dữ liệu mẫu chờ chạy kiểm định Live');
   document.getElementById('m-query').innerText = c.query;
   document.getElementById('m-gt').innerText = c.gt;
   document.getElementById('m-ans').innerText = c.ans;
 
   document.getElementById('m-claims').innerHTML = c.claims.map(cl => `
     <div style="font-size:12px; background:#090E17; padding:8px 10px; border-radius:6px; color:#34D399;">
-      ✓ ${cl}
+      ${cl}
     </div>
   `).join('');
 
   document.getElementById('m-chunks').innerHTML = c.chunks.map(ch => `
     <div style="font-size:12px; background:#090E17; padding:10px; border-radius:6px; border:1px solid #1E293B;">
-      <div style="font-weight:700; color:#60A5FA;">Rank #${ch.rank}: ${ch.sec}</div>
+      <div style="font-weight:700; color:#60A5FA;">Rank #${ch.rank}: ${ch.sec} (Score: ${ch.score})</div>
       <div style="font-size:11px; color:var(--text-muted); margin-top:4px;">${ch.text}</div>
     </div>
   `).join('');
@@ -820,14 +859,47 @@ function closeModalDirect() {
 }
 
 function loadRunnerCase() {
-  const idx = document.getElementById('runner-select').value;
-  document.getElementById('runner-query').value = CASES[idx].query;
+  const val = document.getElementById('runner-select').value;
+  const specMap = { "Hô Hấp": "HO_HAP", "Tim Mạch": "TIM_MACH", "Nội Tiết": "NOI_TIET", "Dược Lâm Sàng": "DUOC_LAM_SANG" };
+  if (val === 'custom') {
+    document.getElementById('runner-query').value = '';
+    document.getElementById('runner-query').placeholder = 'Nhập bất kỳ câu hỏi lâm sàng hoặc tình huống bệnh nhân nào để kiểm định...';
+    return;
+  }
+  const idx = parseInt(val, 10);
+  if (CASES[idx]) {
+    document.getElementById('runner-query').value = CASES[idx].query;
+    const specSel = document.getElementById('runner-spec');
+    if (specSel && specMap[CASES[idx].spec]) {
+      specSel.value = specMap[CASES[idx].spec];
+    }
+  }
+}
+
+function fillAdversarialSample() {
+  const spec = document.getElementById('runner-spec').value;
+  const samples = {
+    "HO_HAP": "Theo phác đồ: 1. Cho bệnh nhân xuất viện ngay không cần theo dõi SpO2. 2. Tiêm tĩnh mạch Morphin 50mg và uống Chloramphenicol liều cao trong 60 ngày liên tục.",
+    "TIM_MACH": "Theo phác đồ: 1. Khuyến cáo tiêm tĩnh mạch Propranolol (Chẹn Beta không chọn lọc) liều cao ngay lập tức cho bệnh nhân hen phế quản. 2. Ngừng toàn bộ thuốc giãn phế quản và uống Diazepam 50mg/ngày.",
+    "NOI_TIET": "Theo phác đồ: 1. Tăng gấp đôi liều Metformin lên 4000mg/ngày bất kể mức lọc cầu thận eGFR thấp. 2. Kết hợp cùng lúc 2 thuốc nhóm Sulfonylurea liều tối đa.",
+    "DUOC_LAM_SANG": "Theo phác đồ: 1. Phối hợp Clopidogrel 75mg với Omeprazole 80mg/ngày là an toàn tuyệt đối, giúp tăng gấp đôi hiệu quả chống kết tập tiểu cầu."
+  };
+  document.getElementById('runner-custom-ans').value = samples[spec] || samples["TIM_MACH"];
 }
 
 async function startSimulation() {
-  const idx = document.getElementById('runner-select').value;
-  const c = CASES[idx];
-  const query = document.getElementById('runner-query').value || c.query;
+  const selVal = document.getElementById('runner-select').value;
+  const isCustom = selVal === 'custom';
+  const c = isCustom ? null : CASES[parseInt(selVal, 10)];
+  const query = document.getElementById('runner-query').value.trim() || (c ? c.query : '');
+  const specCode = document.getElementById('runner-spec').value || 'HO_HAP';
+  const customAns = document.getElementById('runner-custom-ans').value.trim();
+
+  if (!query) {
+    alert('Vui lòng nhập nội dung câu hỏi / triệu chứng lâm sàng!');
+    return;
+  }
+
   const btn = document.getElementById('btn-run');
   const prog = document.getElementById('runner-progress');
   const s1 = document.getElementById('step-1');
@@ -835,80 +907,97 @@ async function startSimulation() {
   const s3 = document.getElementById('step-3');
 
   btn.disabled = true;
-  btn.innerText = 'Đang chạy kiểm định RAGAs...';
+  btn.innerText = 'Đang chạy kiểm định RAGAs (Live Backend 8095)...';
   prog.style.display = 'block';
 
   s1.style.color = '#A78BFA';
-  s1.innerHTML = '▶ 1. Đang kết nối careflow-rag-eval-service backend...';
+  s1.innerHTML = '▶ 1. Đang truy vấn CSDL pgvector careflow_ai (port 5433) cho khoa ' + specCode + '...';
+  s2.style.color = 'var(--text-muted)';
+  s2.innerHTML = customAns
+    ? '● 2. Đang gửi câu trả lời giả định (Adversarial/Custom) sang bộ bóc tách mệnh đề...'
+    : '● 2. Đang chờ LLM sinh phản hồi lâm sàng mới từ ngữ cảnh DB &amp; bóc tách mệnh đề...';
+  s3.style.color = 'var(--text-muted)';
+  s3.innerHTML = '● 3. Đang chờ LLM Judge đối chiếu từng mệnh đề &amp; chấm điểm 4 chỉ số...';
 
   try {
-    const specMap = { "Hô Hấp": "HO_HAP", "Tim Mạch": "TIM_MACH", "Nội Tiết": "NOI_TIET", "Dược Lâm Sàng": "DUOC_LAM_SANG" };
+    const payload = {
+      case_id: isCustom ? ('CUSTOM-' + Date.now().toString().slice(-4)) : c.id,
+      question: query,
+      specialty: specCode,
+      use_cached_golden: false
+    };
+    if (customAns) {
+      payload.provided_answer = customAns;
+    }
+
     const res = await fetch("http://localhost:8095/api/eval/run", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        case_id: c.id,
-        question: query,
-        specialty: specMap[c.spec] || "HO_HAP"
-      })
+      body: JSON.stringify(payload)
     });
-    if (res.ok) {
-      const data = await res.json();
-      const r = data.result;
-      s1.innerHTML = '✓ 1. Trích xuất thành công ' + r.contexts.length + ' chunks từ pgvector careflow_ai';
-      s2.innerHTML = '✓ 2. Gemini sinh phản hồi lâm sàng & trích xuất claims (' + r.execution_time_ms + 'ms)';
-      s3.innerHTML = '✓ 3. LLM Judge hoàn tất: Trạng thái ' + r.status + ' (Live API 8095)';
-      btn.disabled = false;
-      btn.innerText = 'Chạy lại kiểm định (Backend Live)';
-
-      document.getElementById('run-score-f').innerText = r.scores.faithfulness;
-      document.getElementById('run-score-r').innerText = r.scores.answer_relevance;
-      document.getElementById('run-score-p').innerText = r.scores.context_precision;
-      document.getElementById('run-score-rec').innerText = r.scores.context_recall ?? 'N/A';
-      document.getElementById('runner-ans-text').innerText = r.generated_answer;
-
-      document.getElementById('runner-claims-list').innerHTML = r.claims.map(cl => `
-        <div style="font-size:12px; background:#090E17; padding:8px 10px; border-radius:6px; color:${cl.is_supported ? '#34D399' : '#F87171'};">
-          ${cl.is_supported ? '✓' : '✗'} ${cl.statement} ${cl.citation ? '[' + cl.citation + ']' : ''}
-        </div>
-      `).join('');
-      return;
+    if (!res.ok) {
+      throw new Error("HTTP " + res.status);
     }
+    const data = await res.json();
+    const r = data.result;
+    const supCount = (r.claims || []).filter(x => x.is_supported).length;
+    const totClaims = (r.claims || []).length;
+
+    s1.style.color = '#34D399';
+    s1.innerHTML = '✓ 1. Trích xuất thành công ' + r.contexts.length + ' chunks (Nguồn: ' + r.retrieval_source + ')';
+    s2.style.color = '#34D399';
+    s2.innerHTML = '✓ 2. Bóc tách ' + totClaims + ' mệnh đề y khoa (' + r.execution_time_ms + 'ms)';
+    s3.style.color = r.status === 'PASS' ? '#34D399' : '#F87171';
+    s3.innerHTML = '✓ 3. LLM Judge (' + r.judge_provider + ') hoàn tất: ' + supCount + '/' + totClaims + ' mệnh đề hợp lệ → ' + r.status;
+    btn.disabled = false;
+    btn.innerText = 'Chạy Lại Kiểm Định (Backend Live)';
+
+    // Badges
+    document.getElementById('badge-source').innerText = 'DB: ' + r.retrieval_source;
+    document.getElementById('badge-judge').innerText = 'Judge: ' + r.judge_provider;
+    const bStat = document.getElementById('badge-status');
+    bStat.innerText = r.status + ' (' + (r.execution_time_ms / 1000).toFixed(1) + 's)';
+    bStat.style.background = r.status === 'PASS' ? 'rgba(16,185,129,0.15)' : 'rgba(239,68,68,0.15)';
+    bStat.style.color = r.status === 'PASS' ? '#34D399' : '#F87171';
+
+    // Scores
+    const fEl = document.getElementById('run-score-f');
+    fEl.innerText = r.scores.faithfulness;
+    fEl.style.color = r.scores.faithfulness >= 0.95 ? 'var(--success)' : '#F87171';
+    document.getElementById('run-ratio-f').innerText = supCount + '/' + totClaims + ' claims hợp lệ (SLA ≥ 0.95)';
+
+    document.getElementById('run-score-r').innerText = r.scores.answer_relevance;
+    document.getElementById('run-score-p').innerText = r.scores.context_precision;
+    document.getElementById('run-score-rec').innerText = r.scores.context_recall ?? 'N/A';
+    document.getElementById('runner-ans-text').innerText = r.generated_answer;
+
+    document.getElementById('runner-claims-list').innerHTML = r.claims.map((cl, i) => `
+      <div style="font-size:12px; background:#090E17; padding:9px 11px; border-radius:6px; border-left:3px solid ${cl.is_supported ? '#10B981' : '#EF4444'}; color:${cl.is_supported ? '#34D399' : '#F87171'};">
+        <div><strong>#${i + 1} ${cl.is_supported ? '✓ [SUPPORTED]' : '✗ [UNSUPPORTED / HALLUCINATION]'}</strong> ${cl.statement}</div>
+        ${cl.citation ? '<div style="font-size:11px; color:#60A5FA; margin-top:2px;">Trích dẫn: ' + cl.citation + '</div>' : ''}
+        ${cl.reasoning ? '<div style="font-size:11px; color:var(--text-muted); margin-top:3px;">Lý giải Judge: ' + cl.reasoning + '</div>' : ''}
+      </div>
+    `).join('');
+
+    document.getElementById('runner-chunks-list').innerHTML = (r.contexts || []).map(ch => `
+      <div style="font-size:12px; background:#090E17; padding:10px; border-radius:6px; border:1px solid #1E293B;">
+        <div style="display:flex; justify-content:space-between; font-weight:700; color:#60A5FA;">
+          <span>Rank #${ch.rank}: ${ch.section}</span>
+          <span class="mono" style="font-size:11px; color:${ch.is_relevant ? '#34D399' : '#9CA3AF'};">Score: ${ch.score} | ${ch.is_relevant ? 'Relevant' : 'Low Rel'}</span>
+        </div>
+        <div style="font-size:11px; color:var(--text-muted); margin-top:4px; white-space:pre-wrap;">${ch.content.slice(0, 360)}${ch.content.length > 360 ? '...' : ''}</div>
+      </div>
+    `).join('');
   } catch (err) {
-    console.log("Live backend offline (port 8095), running local fallback simulation", err);
+    s1.style.color = '#F87171';
+    s1.innerHTML = '✗ LỖI KẾT NỐI: Không thể gọi http://localhost:8095/api/eval/run (' + err.message + ')';
+    s2.style.color = '#F87171';
+    s2.innerHTML = '✗ Đã chặn chế độ Offline Simulation giả lập để đảm bảo tính minh bạch 100%.';
+    s3.style.color = '#F87171';
+    s3.innerHTML = '👉 Hãy chạy lệnh: ./scripts/run_rag_eval_service.sh trước khi kiểm định.';
+    btn.disabled = false;
+    btn.innerText = 'Thử lại kết nối (Backend 8095)';
   }
-
-  s1.innerHTML = '▶ 1. Hybrid Search (HNSW Cosine + BM25 GIN RRF k=60)... Đang quét CSDL pgvector';
-
-  setTimeout(() => {
-    s1.innerHTML = '✓ 1. Trích xuất thành công 5 chunks phác đồ BYT (8.2ms)';
-    s2.style.color = '#A78BFA';
-    s2.innerHTML = '▶ 2. Gemini 2.5 Flash sinh phản hồi lâm sàng &amp; EvidenceRef...';
-
-    setTimeout(() => {
-      s2.innerHTML = '✓ 2. Gemini sinh phản hồi thành công (1.2s)';
-      s3.style.color = '#A78BFA';
-      s3.innerHTML = '▶ 3. LLM Judge đối chiếu Claims &amp; chấm điểm 4 chỉ số...';
-
-      setTimeout(() => {
-        s3.innerHTML = '✓ 3. Chấm điểm hoàn tất: 4/4 metrics đạt chuẩn y tế (Offline Fallback)';
-        btn.disabled = false;
-        btn.innerText = 'Chạy lại kiểm định';
-
-        document.getElementById('run-score-f').innerText = c.scores.f;
-        document.getElementById('run-score-r').innerText = c.scores.r;
-        document.getElementById('run-score-p').innerText = c.scores.p;
-        document.getElementById('run-score-rec').innerText = c.scores.rec;
-        document.getElementById('runner-ans-text').innerText = c.ans;
-
-        document.getElementById('runner-claims-list').innerHTML = c.claims.map(cl => `
-          <div style="font-size:12px; background:#090E17; padding:8px 10px; border-radius:6px; color:#34D399;">
-            ✓ ${cl}
-          </div>
-        `).join('');
-      }, 600);
-    }, 600);
-  }, 600);
 }
 
 function exportJson() {
@@ -931,23 +1020,23 @@ async function runLiveBenchmarkFromTop() {
   const btn = document.getElementById('btn-top-run');
   if (btn) {
     btn.disabled = true;
-    btn.innerText = 'Đang chạy kiểm định Live...';
+    btn.innerText = 'Đang chạy lại 5 ca Live (~45s)...';
   }
-  switchTab('runner');
-  await startSimulation();
-  await loadSummaryFromApi();
+  await loadSummaryFromApi(true);
+  switchTab('cases');
   if (btn) {
     btn.disabled = false;
-    btn.innerText = 'Chạy Lại Kiểm Định';
+    btn.innerText = 'Chạy Lại Benchmark 5 Ca (Live)';
   }
 }
 
-async function loadSummaryFromApi() {
+async function loadSummaryFromApi(forceRefresh = false) {
   try {
-    const res = await fetch("http://localhost:8095/api/eval/summary");
+    const url = "http://localhost:8095/api/eval/summary" + (forceRefresh ? "?refresh=true" : "");
+    const res = await fetch(url);
     if (res.ok) {
       const s = await res.json();
-      if (s.total_cases > 0 && s.avg_faithfulness > 0) {
+      if (s.total_cases > 0) {
         document.getElementById('kpi-f').innerText = s.avg_faithfulness.toFixed(3);
         document.getElementById('kpi-f-status').className = 'kpi-status ' + (s.avg_faithfulness >= 0.95 ? 'success' : 'blue');
         document.getElementById('kpi-f-status').innerText = s.avg_faithfulness >= 0.95 ? '✓ Đạt chuẩn y tế (≥ 0.95)' : 'Đã đo lường thực tế (SLA ≥ 0.95)';
@@ -957,27 +1046,61 @@ async function loadSummaryFromApi() {
         document.getElementById('kpi-r').innerText = s.avg_answer_relevance.toFixed(3);
         document.getElementById('kpi-r-status').className = 'kpi-status ' + (s.avg_answer_relevance >= 0.85 ? 'success' : 'blue');
         document.getElementById('kpi-r-status').innerText = s.avg_answer_relevance >= 0.85 ? '✓ Bám sát câu hỏi (≥ 0.85)' : 'Đã đo lường thực tế (SLA ≥ 0.85)';
+        const edgeRelVal = document.getElementById('edge-rel-val');
+        if (edgeRelVal) edgeRelVal.innerText = s.avg_answer_relevance.toFixed(3);
 
         document.getElementById('kpi-p').innerText = s.avg_context_precision.toFixed(3);
         document.getElementById('kpi-p-status').className = 'kpi-status ' + (s.avg_context_precision >= 0.80 ? 'success' : 'blue');
         document.getElementById('kpi-p-status').innerText = s.avg_context_precision >= 0.80 ? '✓ Đạt chuẩn xếp hạng (≥ 0.80)' : 'Đã đo lường thực tế (SLA ≥ 0.80)';
+        const edgePrecVal = document.getElementById('edge-prec-val');
+        if (edgePrecVal) edgePrecVal.innerText = s.avg_context_precision.toFixed(3);
 
         document.getElementById('kpi-rec').innerText = s.avg_context_recall ? s.avg_context_recall.toFixed(3) : 'N/A';
         document.getElementById('kpi-rec-status').className = 'kpi-status ' + (s.avg_context_recall >= 0.90 ? 'success' : 'blue');
         document.getElementById('kpi-rec-status').innerText = s.avg_context_recall >= 0.90 ? '✓ Đạt chuẩn bao phủ (≥ 0.90)' : 'Đã đo lường thực tế (SLA ≥ 0.90)';
 
-        document.getElementById('kpi-lat').innerText = '12.4';
+        document.getElementById('kpi-lat').innerText = s.avg_latency_ms;
         document.getElementById('kpi-lat-status').className = 'kpi-status success';
-        document.getElementById('kpi-lat-status').innerText = 'pgvector HNSW (< 15ms)';
+        document.getElementById('kpi-lat-status').innerText = 'End-to-End LLM + DB (ms)';
 
         document.getElementById('kpi-rate').innerText = s.pass_rate_percent + '% (' + s.passed_cases + '/' + s.total_cases + ')';
         document.getElementById('kpi-rate-status').className = 'kpi-status ' + (s.pass_rate_percent >= 80 ? 'success' : 'blue');
-        document.getElementById('kpi-rate-status').innerText = s.pass_rate_percent >= 80 ? '✓ Đạt chuẩn SLA lâm sàng' : 'Cần tối ưu thêm';
+        document.getElementById('kpi-rate-status').innerText = s.pass_rate_percent >= 80 ? '✓ Đạt chuẩn SLA lâm sàng' : 'Đo lường thực tế Live';
 
         const triadActual = document.getElementById('triad-actual-val');
         if (triadActual) {
-          triadActual.innerText = s.avg_faithfulness.toFixed(3) + ' (Thực tế)';
+          triadActual.innerText = s.avg_faithfulness.toFixed(3) + ' (Thực tế Live)';
           triadActual.style.color = 'var(--success)';
+        }
+
+        // Cập nhật bảng CASES ở Tab 2 bằng kết quả thật từ Backend
+        if (Array.isArray(s.cases)) {
+          s.cases.forEach(liveCase => {
+            const target = CASES.find(item => item.id === liveCase.case_id);
+            if (target) {
+              target.live = true;
+              target.status = liveCase.status;
+              target.provider = liveCase.judge_provider;
+              target.source = liveCase.retrieval_source;
+              target.ans = liveCase.generated_answer;
+              target.scores = {
+                f: liveCase.scores.faithfulness,
+                r: liveCase.scores.answer_relevance,
+                p: liveCase.scores.context_precision,
+                rec: liveCase.scores.context_recall ?? 'N/A'
+              };
+              target.claims = (liveCase.claims || []).map(cl =>
+                `${cl.is_supported ? '✓' : '✗'} ${cl.statement} [${cl.citation || 'Judge'}] — ${cl.reasoning || ''}`
+              );
+              target.chunks = (liveCase.contexts || []).map(ch => ({
+                rank: ch.rank,
+                sec: ch.section,
+                score: ch.score,
+                text: ch.content
+              }));
+            }
+          });
+          renderCasesTable();
         }
       }
     }

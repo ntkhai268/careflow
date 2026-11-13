@@ -32,6 +32,7 @@ class JudgeLLMService:
         self.openai_chat_url = "https://api.openai.com/v1/chat/completions"
         self.openai_embedding_url = "https://api.openai.com/v1/embeddings"
         self.deepseek_chat_url = "https://api.deepseek.com/chat/completions"
+        self.last_used_provider: str = "NONE"
 
     def _call_deepseek(self, prompt: str, temperature: float = 0.0) -> Optional[str]:
         if not self.deepseek_api_key:
@@ -52,6 +53,7 @@ class JudgeLLMService:
                 data = resp.json()
                 choices = data.get("choices", [])
                 if choices:
+                    self.last_used_provider = f"DEEPSEEK ({self.deepseek_model})"
                     return choices[0].get("message", {}).get("content", "")
         except Exception:
             pass
@@ -76,6 +78,7 @@ class JudgeLLMService:
                 data = resp.json()
                 choices = data.get("choices", [])
                 if choices:
+                    self.last_used_provider = f"OPENAI ({self.openai_model})"
                     return choices[0].get("message", {}).get("content", "")
         except Exception:
             pass
@@ -101,6 +104,7 @@ class JudgeLLMService:
                 if candidates:
                     parts = candidates[0].get("content", {}).get("parts", [])
                     if parts:
+                        self.last_used_provider = "GEMINI (gemini-2.5-flash)"
                         return parts[0].get("text", "")
         except Exception:
             pass

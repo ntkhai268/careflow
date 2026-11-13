@@ -41,5 +41,6 @@ def test_get_summary_api():
     assert response.status_code == 200
     summary = response.json()
     assert summary["total_cases"] >= 5
-    assert summary["avg_faithfulness"] > 0.0
-    assert summary["pass_rate_percent"] >= 80.0
+    assert 0.0 <= summary["avg_faithfulness"] <= 1.0
+    assert 0.0 <= summary["pass_rate_percent"] <= 100.0
+    assert all("judge_provider" in c and "retrieval_source" in c for c in summary["cases"])

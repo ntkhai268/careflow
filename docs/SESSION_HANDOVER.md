@@ -3,7 +3,7 @@
 > **Tài liệu bàn giao ngữ cảnh liên phiên (Cross-Session Handover & Memory Context)**  
 > **Dự án**: CareFlow — Phân hệ AI Lâm Sàng & Clinical RAG  
 > **Nhánh Git hiện tại**: `feature/vi/ai-service` (Tuyệt đối không push trực tiếp lên `main`)  
-> **Cập nhật lần cuối**: 13/11/2026 (00:15)  
+> **Cập nhật lần cuối**: 13/11/2026 (17:00)  
 > **Mục đích**: Lưu giữ 100% bối cảnh công việc, các quyết định kiến trúc, kinh nghiệm xử lý lỗi và nhiệm vụ tiếp theo để bất kỳ phiên làm việc AI mới nào cũng có thể tiếp tục ngay lập tức mà không bị mất dấu.
 
 ---
@@ -117,6 +117,19 @@
 ---
 
 ## 2. Nhật Ký Các Phiên Gần Nhất (Recent Sessions Log)
+
+### A.0. Phiên 13/11/2026 (Phiên chiều — Kiểm Toán Độ Tin Cậy RAGAs, Xóa Bỏ Fallback Giả Lập & Xuất Báo Cáo PDF):
+1. **Phát Hiện & Khắc Phục 5 Điểm Gây Sai Lệch Số Liệu Trong `careflow-rag-eval-service`**:
+   - **Sửa lỗi truy vấn DB `pgvector` trong `hybrid_retriever.py`**: Cấu hình đúng user `careflow:careflow` trong `config.py`, bổ sung `JOIN clinical_guideline_documents` để lọc theo `d.specialty` và chuyển `plainto_tsquery` sang `to_tsquery` (OR các từ khóa y khoa). Xác nhận truy xuất trực tiếp 100% từ bảng `clinical_guideline_chunks` (`PGVECTOR_DB_5433`, 1.095 bản ghi).
+   - **Ngừng dùng sẵn `initial_answer` và `contexts` mẫu**: Thêm cờ `use_cached_golden: bool = False` (mặc định `False`) trong `eval_routes.py` để ép hệ thống phải truy xuất DB thật và gọi LLM sinh câu trả lời mới trong mỗi lần chạy.
+   - **Loại bỏ điểm `answer_relevance = 0.92` gán cứng**: Thay thế bằng hàm `_compute_lexical_relevance` tính TF Cosine Similarity thực tế giữa câu hỏi gốc và câu hỏi sinh ngược khi provider không có API Embedding.
+   - **Bổ sung metadata minh bạch nguồn chấm**: Trả thêm trường `judge_provider` (`DEEPSEEK (deepseek-chat)`) và `retrieval_source` (`PGVECTOR_DB_5433`) trong `EvaluationResult`.
+   - **Xóa bỏ Offline Fallback giả lập trong `docs/html/11-rag-evaluation-dashboard.html`**: Gỡ bỏ khối `setTimeout` tự điền số mẫu khi tắt backend 8095; đồng bộ bảng 5 ca bệnh ở Tab 2 với dữ liệu thật trả về từ `/api/eval/summary`.
+2. **Kết Quả Kiểm Thử Đối Kháng (Adversarial Hallucination Test) & Live Benchmark**:
+   - **Adversarial Test (`ADVERSARIAL-HALLUCINATION-01`)**: Truyền phác đồ cố tình sai (tiêm Propranolol liều cao cho bệnh nhân hen phế quản + uống Diazepam 50mg) $\rightarrow$ `DEEPSEEK` bác bỏ 3/3 mệnh đề, chấm `faithfulness = 0.0`, trạng thái `FAIL`.
+   - **Live Benchmark 5 ca (`use_cached_golden=False`)**: Faithfulness TB = `0.853`, Answer Relevance TB = `0.437`, Context Precision TB = `1.000`, Context Recall TB = `0.900`, Pass Rate = `60.0% (3/5)`.
+   - **Pytest**: `18/18 passed` (100%).
+   - **Xuất báo cáo PDF**: [`docs/ai-service/ragas-evaluation-verification-report.pdf`](./ai-service/ragas-evaluation-verification-report.pdf).
 
 ### A. Phiên 13/11/2026 (Phiên đêm — Tích Hợp Đa Provider LLM, Chuẩn Hóa DeepSeek, Khử Bỏ Số Liệu Ảo & Tối Ưu Môi Trường Khởi Chạy):
 1. **Tích Hợp Đa Nhà Cung Cấp LLM (OpenAI + DeepSeek + Gemini) & Cơ Chế Cascade Fallback**:

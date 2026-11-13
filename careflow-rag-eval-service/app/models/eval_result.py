@@ -19,12 +19,16 @@ class EvaluationResult(BaseModel):
     claims: List[ClaimItem] = Field(default_factory=list)
     status: str = "PASS"  # PASS | WARN | FAIL
     execution_time_ms: int = 0
+    judge_provider: str = "UNKNOWN"
+    retrieval_source: str = "UNKNOWN"
 
 class EvalRunRequest(BaseModel):
     case_id: Optional[str] = None
     question: str
     specialty: str = "HO_HAP"
     ground_truth: Optional[str] = None
+    provided_answer: Optional[str] = None
+    use_cached_golden: bool = False
     top_k: int = 5
 
 class EvalRunResponse(BaseModel):

@@ -1,265 +1,569 @@
 {
   "total_cases": 5,
-  "passed_cases": 5,
-  "pass_rate_percent": 100.0,
-  "avg_faithfulness": 1.0,
-  "avg_answer_relevance": 0.92,
+  "passed_cases": 3,
+  "pass_rate_percent": 60.0,
+  "avg_faithfulness": 0.853,
+  "avg_answer_relevance": 0.437,
   "avg_context_precision": 1.0,
-  "avg_context_recall": 0.75,
-  "avg_latency_ms": 1415.8,
+  "avg_context_recall": 0.9,
+  "avg_latency_ms": 11620.2,
   "cases": [
     {
       "case_id": "TC-CAP-01",
       "specialty": "HO_HAP",
       "question": "Bệnh nhân nam 58 tuổi, sốt cao 39 độ, ho có đờm rỉ sét, SpO2 93%, thở 24 lần/phút, huyết áp 110/70. Đánh giá mức độ nặng theo CURB-65 và đề xuất phác đồ kháng sinh ban đầu ngoại trú theo phác đồ Bộ Y Tế.",
       "ground_truth": "Thang điểm CURB-65 = 1 (thở >= 30 chưa đủ, Ure/Tuổi/HA bình thường), xếp nhóm nhẹ điều trị ngoại trú. Kháng sinh bước đầu: Amoxicillin/Acid clavulanic 1g x 2 lần/ngày HOẶC Cefuroxim 500mg x 2 lần/ngày, kết hợp Macrolide (Clarithromycin 500mg x 2 lần/ngày hoặc Azithromycin 500mg ngày đầu, sau đó 250mg/ngày) nếu nghi ngờ vi khuẩn không điển hình.",
-      "generated_answer": "Theo Quyết định 4800/QĐ-BYT về Viêm phổi mắc phải cộng đồng (CAP):\n1. Đánh giá độ nặng: CURB-65 = 1 điểm (chưa đủ tiêu chuẩn nhập viện nội trú, có thể điều trị ngoại trú có theo dõi sát).\n2. Phác đồ kháng sinh ban đầu ngoại trú: Khuyến cáo ưu tiên Beta-lactam phối hợp chất ức chế beta-lactamase (Amoxicillin/Acid clavulanic 1000mg x 2 lần/ngày) hoặc Cefuroxim 500mg x 2 lần/ngày. Khi có dấu hiệu nghi ngờ vi khuẩn không điển hình, phối hợp thêm Clarithromycin 500mg x 2 lần/ngày hoặc Azithromycin.",
+      "generated_answer": "Dựa trên Ngữ cảnh phác đồ được cung cấp, tôi xin trả lời như sau:\n\n**1. Về đánh giá CURB-65:**\nNgữ cảnh phác đồ được cung cấp **KHÔNG** chứa thông tin về thang điểm CURB-65, các tiêu chí thành phần hay cách phân độ mức độ nặng theo CURB-65. Do đó, tôi không thể đưa ra đánh giá mức độ nặng theo CURB-65 cho ca bệnh này dựa trên ngữ cảnh.\n\n**2. Về đề xuất phác đồ kháng sinh ban đầu ngoại trú:**\nNgữ cảnh phác đồ (mục 4.1, Phần 2/4) có nêu:\n- Kháng sinh **amoxicilin/acid clavulanic** hoặc **cephalosporin thế hệ 3 đường uống** có phổ trên phế cầu (**cefpodoxim, cefdinir, cefditoren**) thường được khuyến cáo **kết hợp với kháng sinh macrolid hoặc doxycyclin** để bao phủ các tác nhân gây bệnh không điển hình.\n- Kháng sinh **FQ hô hấp (levofloxacin, moxifloxacin)** có phổ kháng khuẩn rộng bao phủ cả S. pneumoniae và vi khuẩn không điển hình, tuy nhiên **cần dự trữ nhóm kháng sinh này, không nên lựa chọn ban đầu** cho các người bệnh ngoại trú không có bệnh nền mắc kèm, không có các yếu tố nguy cơ nhiễm S. pneumoniae kháng thuốc hoặc không có tiền sử sử dụng kháng sinh trong thời gian gần đây để giảm nguy cơ kháng thuốc.\n\n**Lưu ý:** Ngữ cảnh được cung cấp chỉ đề cập đến nguyên tắc lựa chọn kháng sinh dựa trên phổ kháng khuẩn và hướng dẫn chuyển đổi đường tĩnh mạch/đường uống, **không bao gồm tiêu chí phân tầng điều trị ngoại trú/nội trú cụ thể theo CURB-65** hay liều dùng chi tiết. Vì vậy, không thể xác nhận ca bệnh này có đủ điều kiện điều trị ngoại trú hay không chỉ dựa vào ngữ cảnh phác đồ đã cho.",
       "contexts": [
         {
-          "id": "chunk-cap-012",
-          "section": "Phần 3.2: Điều trị kháng sinh ngoại trú người lớn",
-          "content": "Đối với người bệnh điều trị ngoại trú không có bệnh đồng mắc: Lựa chọn Amoxicillin/Acid clavulanic 1g x 2 lần/ngày hoặc Cefuroxim axetil 500mg x 2 lần/ngày. Phối hợp Macrolide (Clarithromycin 500mg x 2 lần/ngày) khi nghi ngờ vi khuẩn không điển hình.",
+          "id": "1c60eec7-bfe2-4573-88e0-63807275de47",
+          "section": "[BYT-QD-4800-HOHAP] 4.5. Nguyên tắc chuyển đổi kháng sinh đường tĩnh mạch sang đường uống (Phần 2/8)",
+          "content": "[NGỮ CẢNH: Hướng dẫn chẩn đoán và điều trị viêm phổi mắc phải cộng đồng ở người lớn > HƯỚNG DẪN CHẨN ĐOÁN VÀ ĐIỀU TRỊ VIÊM PHỔI MẮC PHẢI CỘNG ĐỒNG Ở NGƯỜI LỚN > CHƯƠNG 4. DƯỢC LÝ LÂM SÀNG SỬ DỤNG KHÁNG SINH HỢP LÝ > 4.5. Nguyên tắc chuyển đổi kháng sinh đường tĩnh mạch sang đường uống (Phần 2/8)]\n\nBảng 4.3. Hướng dẫn chuyển đổi đường tĩnh mạch/đường uống với một số nhóm\nkháng sinh\nNhóm Định nghĩa Kháng sinh\nNhóm 1 Kháng sinh có sinh khả dụng đường uống Co-trimoxazol\ncao (>90%), hấp thu tốt và dung nạp tốt ở Levofloxacin\nliều tương tự liều đường tiêm\nLinezolid\nMoxifloxacin\nNhóm 2 Kháng sinh có sinh khả dụng đường uống Ciprofloxacin\nthấp hơn (70-80%) nhưng có thể bù trừ bằng\ntăng liều của kháng sinh uống\nNhóm 3 Kháng sinh có sinh khả dụng đường uống Amoxicillin\ncao (>90%) nhưng có liều tối đa đường Cephalexin\nuống thấp hơn so với liều đường tiêm (do\nClindamycin\ndung nạp tiêu hóa kém)\nNhóm 4 Kháng sinh có sinh khả dụng đường uống Cefuroxim\nthấp hơn và liều tối đa thấp hơn đường tiêm\nĐối với kháng sinh thuộc nhóm 1, 2: có thể sử dụng đường uống với các nhiễm khuẩn\nkhông đe dọa tính mạng, người bệnh có huyết động ổn định và không có vấn đề về hấp\nthu, mặt khác có thể sử dụng trong chuyển tiếp đường tĩnh mạch/đường uống nếu đáp\nứng điều kiện lâm sàng.\nĐối với kháng sinh thuộc nhóm 3, 4, có thể chuyển tiếp đường tĩnh mạch/đường uống\ntheo nguyên tắc: nhiễm khuẩn cơ bản đã được giải quyết bằng kháng sinh đường tĩnh\nmạch ban đầu, do đó nồng độ kháng sinh trong huyết thanh khi dùng đường uống dù\nthấp hơn so với khi dùng đường tĩnh mạch nhưng cũng có thể tiếp tục duy trì hiệu quả\ncủa liệu pháp kháng sinh [76].\nHướng dẫn chi tiết về liều dùng của kháng sinh khi chuyển đổi đường tĩnh mạch/đường\nuống được trình bày trong (Bảng 4.4).",
           "rank": 1,
-          "score": 0.94,
+          "score": 4.0,
           "is_relevant": true
         },
         {
-          "id": "chunk-cap-008",
-          "section": "Phần 2.3: Thang điểm đánh giá độ nặng CURB-65",
-          "content": "Thang điểm CURB-65 gồm: C (Rối loạn ý thức), U (Ure máu > 7 mmol/L), R (Nhịp thở >= 30 lần/phút), B (Huyết áp tâm thu < 90 hoặc tâm trương <= 60 mmHg), 65 (Tuổi >= 65). Điểm 0-1: điều trị ngoại trú; Điểm 2: xem xét nội trú; Điểm >= 3: điều trị nội trú nặng/ICU.",
+          "id": "838750c0-f29e-436b-8a16-6c2f2f00b665",
+          "section": "[BYT-QD-4800-HOHAP] 4.1. Lựa chọn kháng sinh dựa trên phổ kháng khuẩn (Phần 2/4)",
+          "content": "[NGỮ CẢNH: Hướng dẫn chẩn đoán và điều trị viêm phổi mắc phải cộng đồng ở người lớn > HƯỚNG DẪN CHẨN ĐOÁN VÀ ĐIỀU TRỊ VIÊM PHỔI MẮC PHẢI CỘNG ĐỒNG Ở NGƯỜI LỚN > CHƯƠNG 4. DƯỢC LÝ LÂM SÀNG SỬ DỤNG KHÁNG SINH HỢP LÝ > 4.1. Lựa chọn kháng sinh dựa trên phổ kháng khuẩn (Phần 2/4)]\n\ntrực khuẩn Gram âm và S. aureus là các nguyên nhân thường gặp gây ra VPMPCĐ, vì\nvậy, phác đồ điều trị VPMPCĐ theo kinh nghiệm cần có phổ kháng khuẩn rộng hơn.\nTheo đó, kháng sinh amoxicilin/acid clavulanic hoặc kháng sinh cephalosporin thế hệ 3\nđường uống có phổ trên phế cầu (cefpodoxim, cefdinir, cefditoren) thường được khuyến\ncáo kết hợp với kháng sinh macrolid hoặc doxycyclin để bao phủ các tác nhân gây bệnh\nkhông điển hình.\nKháng sinh FQ hô hấp (levofloxacin, moxifloxacin) có phổ kháng khuẩn rộng bao phủ\nđược cả S. pneumoniae và vi khuẩn không điển hình, tuy nhiên cần dự trữ nhóm kháng\nsinh này, không nên lựa chọn ban đầu cho các người bệnh ngoại trú không có bệnh nền\nmắc kèm, không có các yếu tố nguy cơ nhiễm S. pneumoniae kháng thuốc hoặc không\ncó tiền sử sử dụng kháng sinh trong thời gian gần đây để giảm nguy cơ kháng thuốc.\nỞ những người bệnh VPMPCĐ mức độ trung bình cần điều trị nội trú nhưng chưa cần\nnằm ICU, phác đồ kháng sinh cần bao phủ rộng hơn các tác nhân gây bệnh, với nguy cơ\ncao kháng thuốc với các tác nhân gây bệnh thông thường, phác đồ kháng sinh thường\nkhuyến cáo bao gồm kháng sinh beta-lactam +/- chất ức chế beta-lactamase (ampicillin/\nsulbactam, amoxicillin/acid clavulanic, cefotaxim, ceftriaxon, ceftarolin) kết hợp với\nkháng sinh macrolid hoặc fluoroquinolon.\nỞ những người bệnh VPMPCĐ mức độ nặng cần điều trị tại ICU, nên cân nhắc sử dụng\ncác phác đồ kết hợp kháng sinh β-lactam với macrolid hoặc fluoroquinolon truyền tĩnh",
           "rank": 2,
-          "score": 0.91,
+          "score": 3.7,
           "is_relevant": true
         },
         {
-          "id": "chunk-cap-015",
-          "section": "Phần 3.4: Thời gian dùng kháng sinh và theo dõi",
-          "content": "Thời gian điều trị thông thường từ 5 đến 7 ngày đối với các trường hợp đáp ứng lâm sàng tốt sau 48-72 giờ (hết sốt, nhịp thở < 24 lần/phút, SpO2 ổn định).",
+          "id": "cccdb777-fec1-4dd9-a88a-01330f3a2b93",
+          "section": "[BYT-QD-4800-HOHAP] 5.2. Nguyên tắc điều trị kháng sinh",
+          "content": "[NGỮ CẢNH: Hướng dẫn chẩn đoán và điều trị viêm phổi mắc phải cộng đồng ở người lớn > HƯỚNG DẪN CHẨN ĐOÁN VÀ ĐIỀU TRỊ VIÊM PHỔI MẮC PHẢI CỘNG ĐỒNG Ở NGƯỜI LỚN > CHƯƠNG 5. ĐIỀU TRỊ VIÊM PHỔI MẮC PHẢI CỘNG ĐỒNG > 5.2. Nguyên tắc điều trị kháng sinh]\n\nTuân thủ các nguyên tắc điều trị kháng sinh giúp tối ưu hóa hiệu quả điều trị và giảm\nthiểu nguy cơ biến chứng [65, 77]:\n- Cần điều trị kháng sinh sớm trong 4 giờ đầu nhập viện dựa theo kinh nghiệm, khi có\nkết quả nuôi cấy và kháng sinh đồ cần điều chỉnh theo kháng sinh đồ và đáp ứng lâm\nsàng của người bệnh. Tránh dùng kháng sinh phổ rộng nếu không cần thiết.\n- Sử dụng kháng sinh theo dược động học và dược lực học, hiệu chỉnh liều theo mức\nlọc cầu thận.\n- Lấy bệnh phẩm (nhuộm Gram và cấy đờm, cấy máu) trước khi điều trị kháng sinh ở\nngười bệnh nhập viện.\n- Nên chọn thuốc diệt khuẩn, đặc biệt đối với người bệnh có bệnh lý đồng mắc nặng\nvà/hoặc suy giảm miễn dịch [78].\n- Người bệnh nhập viện nên bắt đầu với kháng sinh đường truyền tĩnh mạch, đủ liều.\nSau vài ngày có thể chuyển sang uống nếu có đáp ứng lâm sàng.\n- Thời gian điều trị tùy theo bệnh cảnh lâm sàng và X-quang ngực, thường 3-5 ngày\nsau khi hết sốt đối với S. pneumoniae. Thời gian điều trị kháng sinh trung bình từ 7\n– 10 ngày đối với VPMPCĐ không biến chứng. Nếu do Legionella, Chlamydia thời\ngian tối thiểu 2-3 tuần. Người bệnh sử dụng thuốc ức chế miễn dịch và điều trị lâu\ndài corticoid: > 14 ngày.\n- Đánh giá điều trị sau 48-72 giờ, nếu tình trạng lâm sàng không cải thiện hoặc xấu\nhơn cần thay đổi phác đồ.\n- Chuyển sang đường uống khi người bệnh cải thiện ho, khó thở, hết sốt 2 lần cách 8\ngiờ và người bệnh uống được.\n- Xuất viện: khi ổn định lâm sàng và chuyển sang kháng sinh uống cho đủ liệu trình.",
           "rank": 3,
-          "score": 0.83,
+          "score": 2.9,
+          "is_relevant": true
+        },
+        {
+          "id": "60a70cbc-1547-4eb6-96e9-d1e2a434e57d",
+          "section": "[BYT-QD-4800-HOHAP] 4.1. Lựa chọn kháng sinh dựa trên phổ kháng khuẩn (Phần 1/4)",
+          "content": "[NGỮ CẢNH: Hướng dẫn chẩn đoán và điều trị viêm phổi mắc phải cộng đồng ở người lớn > HƯỚNG DẪN CHẨN ĐOÁN VÀ ĐIỀU TRỊ VIÊM PHỔI MẮC PHẢI CỘNG ĐỒNG Ở NGƯỜI LỚN > CHƯƠNG 4. DƯỢC LÝ LÂM SÀNG SỬ DỤNG KHÁNG SINH HỢP LÝ > 4.1. Lựa chọn kháng sinh dựa trên phổ kháng khuẩn (Phần 1/4)]\n\nLựa chọn kháng sinh theo kinh nghiệm dựa trên tác nhân gây bệnh kết hợp với phổ\nkháng khuẩn của kháng sinh và khả năng xâm nhập cơ quan đích (dịch lót biểu mô phế\nnang và đại thực bào phế nang). Do các tác nhân vi khuẩn gây ra VPMPCĐ thường đồng\nmắc với virus và hiện không có các test chẩn đoán nhanh và chính xác bệnh có nguyên\nnhân đơn độc do virus hay không, nên bắt đầu phác đồ kháng sinh theo kinh nghiệm\nsớm ngay khi nghi ngờ tác nhân vi khuẩn hoặc vi khuẩn đồng mắc với virus.\nỞ những người bệnh VPMPCĐ mức độ nhẹ điều trị ngoại trú, các vi khuẩn gây bệnh\nVPMPCĐ thường gặp bao gồm Streptococcus pneumoniae, Haemophilus influenzae,\nMoraxella catarrhalis và các vi khuẩn nội bào, trong đó, thường gặp nhất là\nStreptococcus pneumoniae. Tương ứng, ba nhóm kháng sinh phổ biến trong điều trị\nVPMPCĐ bao gồm: β-lactam, macrolide và fluoroquinolon (FQ). Tình trạng gia tăng\nđề kháng làm hoạt tính của β-lactam bị suy giảm nhưng đây vẫn là nhóm kháng sinh thể\nhiện hoạt tính mạnh với S. pneumoniae và phần lớn các phác đồ VPMPCĐ theo kinh\nnghiệm đều bao phủ vi khuẩn này. Khi nghi ngờ căn nguyên gây bệnh là các vi khuẩn\nnội bào bao gồm Mycoplasma pneumoniae, Chlamydia pneumoniae và Legionella spp.,\ncó thể sử dụng kháng sinh macrolid (ví dụ: azithromycin, clarithromycin) hoặc\ndoxycyclin đơn độc có hoạt tính mạnh trên các vi khuẩn không điển hình.\nKháng sinh penicilin phổ hẹp trên S. pneumoniae hoặc vi khuẩn nội bào không phù hợp\nở những người bệnh có bệnh lý đồng mắc (bệnh lý tim, phổi, gan, thận mạn tính, đái\ntháo đường, nghiện rượu, bệnh lý ác tính) hoặc có các yếu tố nguy cơ kháng thuốc. Ở\nnhững đối tượng này, H. influenzae và M. catarrhalis (thường sinh enzym β-lactamase),",
+          "rank": 4,
+          "score": 2.5,
+          "is_relevant": true
+        },
+        {
+          "id": "bf20d85c-cf56-438b-b58d-1ec4cf4d9dd9",
+          "section": "[BYT-QD-4800-HOHAP] 4.1. Lựa chọn kháng sinh dựa trên phổ kháng khuẩn (Phần 4/4)",
+          "content": "[NGỮ CẢNH: Hướng dẫn chẩn đoán và điều trị viêm phổi mắc phải cộng đồng ở người lớn > HƯỚNG DẪN CHẨN ĐOÁN VÀ ĐIỀU TRỊ VIÊM PHỔI MẮC PHẢI CỘNG ĐỒNG Ở NGƯỜI LỚN > CHƯƠNG 4. DƯỢC LÝ LÂM SÀNG SỬ DỤNG KHÁNG SINH HỢP LÝ > 4.1. Lựa chọn kháng sinh dựa trên phổ kháng khuẩn (Phần 4/4)]\n\nsinh có phổ tác dụng trên MRSA (vancomycin, teicoplanin hoặc linezolid), kháng sinh\nβ-lactam có hoạt tính trên P. aeruginosa (ceftazidim, cefepim, piperacilin/tazobactam,\nimipenem, doripenem hoặc meropenem) phối hợp với các kháng sinh nhóm khác có\nhoạt tính trên vi khuẩn này (ciprofloxacin, levofloxacin, tobramycin hoặc amikacin).\nCác vi khuẩn đa kháng thuộc họ Enterobacteriaceae như K. pneumoniae cũng có thể là\ncăn nguyên trong một số ít ca VPMPCĐ, phác đồ hướng đến vi khuẩn Gram âm đường\nruột (ertapenem, imipenem hoặc meropenem) hoặc trực khuẩn mủ xanh P. aeruginosa\n(carbapenem nhóm 2, aminoglycosid) thường cũng bao phủ được các tác nhân này [67].\nCeftarolin là một kháng sinh cephalosporin mới có phổ kháng khuẩn bao phủ các tác\nnhân gây VPMPCĐ thường gặp bao gồm các cầu khuẩn Gram dương hiếu khí\n(Streptococcus pneumoniae, Staphylococcus aureus) và họ trực khuẩn Gram âm\n\n| Tiêu chí | Điểm |\n| :--- | :--- |\n| Tuổi (năm) |  |\n| <40 | 0 |\n| 40 – 65 | 1 |\n| >65 | 2 |\n| Nam giới | 1 |\n| Sử dụng kháng sinh gần đây | 2 |\n| Bệnh phổi mạn tính (COPD hoặc giãn phế quản) | 2 |\n| Suy thận mạn | 3 |\n| Ở phòng cấp cứu |  |\n| Giảm nhận thức | 2 |\n| Sốt | -1 |\n\nEnterobacteriaceae không sinh β-lactamase. Thuốc có hoạt lực mạnh chống lại các\nchủng Streptococcus pneumoniae kháng penicillin và MRSA. Vì vậy, kháng sinh này có\nthể sử dụng trong các trường hợp VPMPCĐ do các chủng S. pneumoniae đề kháng ở\nmức độ cao với penicillin hoặc là lựa chọn thay thế cho vancomycin hay linezolid để\nđiều trị viêm phổi do MRSA tuy nhiên còn cần thêm các dữ liệu từ thử nghiệm lâm sàng\nngẫu nhiên có đối chứng.",
+          "rank": 5,
+          "score": 2.3,
           "is_relevant": true
         }
       ],
       "scores": {
         "faithfulness": 1.0,
-        "answer_relevance": 0.92,
+        "answer_relevance": 0.4051,
         "context_precision": 1.0,
-        "context_recall": 0.5
+        "context_recall": 1.0
       },
       "claims": [
         {
-          "statement": "Đánh giá độ nặng: CURB-65 = 1 điểm (chưa đủ tiêu chuẩn nhập viện nội trú, có thể điều trị ngoại trú có theo dõi sát)",
+          "statement": "Ngữ cảnh phác đồ được cung cấp không chứa thông tin về thang điểm CURB-65, các tiêu chí thành phần hay cách phân độ mức độ nặng theo CURB-65.",
           "is_supported": true,
-          "citation": "heuristic-check",
-          "reasoning": "Từ khóa xuất hiện trong phác đồ (13/20)"
+          "citation": "BYT-QD-4800-HOHAP 4.1, 4.5, 5.2",
+          "reasoning": "Các đoạn trích dẫn chỉ đề cập đến nguyên tắc chọn kháng sinh theo phổ kháng khuẩn, chuyển đổi đường tĩnh mạch/uống và nguyên tắc điều trị kháng sinh; không có nội dung nào về CURB-65 hay tiêu chí phân độ nặng."
         },
         {
-          "statement": "Phác đồ kháng sinh ban đầu ngoại trú: Khuyến cáo ưu tiên Beta-lactam phối hợp chất ức chế beta-lactamase (Amoxicillin/Acid clavulanic 1000mg x 2 lần/ngày) hoặc Cefuroxim 500mg x 2 lần/ngày",
+          "statement": "Không thể đưa ra đánh giá mức độ nặng theo CURB-65 cho ca bệnh này dựa trên ngữ cảnh được cung cấp.",
           "is_supported": true,
-          "citation": "heuristic-check",
-          "reasoning": "Từ khóa xuất hiện trong phác đồ (16/29)"
+          "citation": "BYT-QD-4800-HOHAP 4.1, 4.5, 5.2",
+          "reasoning": "Vì ngữ cảnh không chứa thang điểm CURB-65 hoặc tiêu chí thành phần, không thể tính điểm hay phân tầng nặng theo CURB-65 từ tài liệu được cung cấp."
         },
         {
-          "statement": "Khi có dấu hiệu nghi ngờ vi khuẩn không điển hình, phối hợp thêm Clarithromycin 500mg x 2 lần/ngày hoặc Azithromycin",
+          "statement": "Kháng sinh amoxicilin/acid clavulanic hoặc cephalosporin thế hệ 3 đường uống có phổ trên phế cầu (cefpodoxim, cefdinir, cefditoren) thường được khuyến cáo kết hợp với kháng sinh macrolid hoặc doxycyclin để bao phủ các tác nhân gây bệnh không điển hình.",
           "is_supported": true,
-          "citation": "heuristic-check",
-          "reasoning": "Từ khóa xuất hiện trong phác đồ (14/18)"
+          "citation": "BYT-QD-4800-HOHAP 4.1 (Phần 2/4)",
+          "reasoning": "Đây là nội dung được trích dẫn nguyên văn trong mục 4.1 về lựa chọn kháng sinh dựa trên phổ kháng khuẩn."
+        },
+        {
+          "statement": "Kháng sinh FQ hô hấp (levofloxacin, moxifloxacin) có phổ kháng khuẩn rộng bao phủ cả S. pneumoniae và vi khuẩn không điển hình.",
+          "is_supported": true,
+          "citation": "BYT-QD-4800-HOHAP 4.1 (Phần 2/4)",
+          "reasoning": "Được trích dẫn trực tiếp trong mục 4.1: FQ hô hấp có phổ rộng bao phủ S. pneumoniae và vi khuẩn không điển hình."
+        },
+        {
+          "statement": "Cần dự trữ nhóm kháng sinh FQ hô hấp, không nên lựa chọn ban đầu cho người bệnh ngoại trú không có bệnh nền mắc kèm, không có yếu tố nguy cơ nhiễm S. pneumoniae kháng thuốc hoặc không có tiền sử sử dụng kháng sinh trong thời gian gần đây để giảm nguy cơ kháng thuốc.",
+          "is_supported": true,
+          "citation": "BYT-QD-4800-HOHAP 4.1 (Phần 2/4)",
+          "reasoning": "Được trích dẫn nguyên văn trong mục 4.1 về việc dự trữ FQ hô hấp và không chọn ban đầu cho ngoại trú không có yếu tố nguy cơ."
+        },
+        {
+          "statement": "Ngữ cảnh được cung cấp chỉ đề cập đến nguyên tắc lựa chọn kháng sinh dựa trên phổ kháng khuẩn và hướng dẫn chuyển đổi đường tĩnh mạch/đường uống.",
+          "is_supported": true,
+          "citation": "BYT-QD-4800-HOHAP 4.1, 4.5, 5.2",
+          "reasoning": "Ba đoạn trích dẫn gồm mục 4.1 (chọn kháng sinh theo phổ), 4.5 (chuyển đổi IV/uống) và 5.2 (nguyên tắc điều trị kháng sinh); không có nội dung phân tầng CURB-65 hay liều chi tiết."
+        },
+        {
+          "statement": "Ngữ cảnh không bao gồm tiêu chí phân tầng điều trị ngoại trú/nội trú cụ thể theo CURB-65 hay liều dùng chi tiết.",
+          "is_supported": true,
+          "citation": "BYT-QD-4800-HOHAP 4.1, 4.5, 5.2",
+          "reasoning": "Không có đoạn nào trong ngữ cảnh nêu tiêu chí CURB-65 để phân tầng ngoại trú/nội trú, cũng không có bảng liều dùng chi tiết (Bảng 4.4 chỉ được nhắc đến nhưng không có nội dung)."
+        },
+        {
+          "statement": "Không thể xác nhận ca bệnh này có đủ điều kiện điều trị ngoại trú hay không chỉ dựa vào ngữ cảnh phác đồ đã cho.",
+          "is_supported": true,
+          "citation": "BYT-QD-4800-HOHAP 4.1, 4.5, 5.2",
+          "reasoning": "Do ngữ cảnh thiếu tiêu chí CURB-65 và tiêu chí phân tầng ngoại trú/nội trú, không thể kết luận bệnh nhân đủ điều kiện điều trị ngoại trú chỉ từ tài liệu được cung cấp."
         }
       ],
       "status": "PASS",
-      "execution_time_ms": 1399
+      "execution_time_ms": 12724,
+      "judge_provider": "DEEPSEEK (deepseek-chat)",
+      "retrieval_source": "PGVECTOR_DB_5433"
     },
     {
       "case_id": "TC-HTN-01",
       "specialty": "TIM_MACH",
       "question": "Bệnh nhân nữ 64 tuổi, huyết áp đo tại phòng khám 165/100 mmHg, tiền sử hen phế quản 8 năm. Cần lựa chọn nhóm thuốc hạ áp nào phù hợp theo phác đồ Bộ Y Tế và nhóm thuốc nào chống chỉ định tuyệt đối?",
       "ground_truth": "Huyết áp 165/100 mmHg là Tăng huyết áp độ 2. Phác đồ BYT khuyến cáo khởi trị phối hợp 2 thuốc liều thấp: Nhóm Ức chế men chuyển (ACEi) hoặc Chẹn thụ thể (ARB) phối hợp với Chẹn kênh calci nhóm Dihydropyridine (Amlodipin). CHỐNG CHỈ ĐỊNH TUYỆT ĐỐI thuốc Chẹn thụ thể Beta giao cảm (Beta-blockers) vì gây khởi phát cơn co thắt phế quản cấp nguy hiểm trên nền bệnh hen phế quản.",
-      "generated_answer": "Theo Quyết định 5968/QĐ-BYT:\n- Phân độ: Tăng huyết áp Độ 2 (Huyết áp tâm thu >= 160 hoặc tâm trương >= 100 mmHg).\n- Chiến lược điều trị: Bắt đầu phối hợp 2 nhóm thuốc: ACEi/ARB (như Perindopril hoặc Telmisartan) kết hợp Chẹn kênh calci DHP (như Amlodipin 5mg).\n- Cảnh báo an toàn: CHỐNG CHỈ ĐỊNH nhóm Chẹn Beta (như Bisoprolol, Metoprolol, Atenolol) do tiền sử hen phế quản gây co thắt phế quản cấp nguy hiểm.",
+      "generated_answer": "**Phân độ THA:** HA 165/100 mmHg → Tăng huyết áp độ 2 (HATT 160–179 mmHg và/hoặc HATTr 100–109 mmHg) — theo Bảng 2, mục 3.2.\n\n**Lựa chọn thuốc theo phác đồ (mục 4.3):**\n- Tăng huyết áp từ độ 2 trở lên: **nên phối hợp 2 loại thuốc** thuộc các nhóm: lợi tiểu, chẹn kênh canxi, ức chế men chuyển, ức chế thụ thể AT1 của angiotensin II, chẹn bêta giao cảm.\n- Liều khởi đầu tham chiếu trong phác đồ: hydrochlorothiazide 12,5 mg/ngày; nifedipine chậm (retard) 10–20 mg/ngày; enalapril 5 mg/ngày; perindopril 2,5–5 mg/ngày.\n\n**Về chẹn beta giao cảm:** Phác đồ chỉ ghi nhận chẹn beta giao cảm trong nhóm thuốc khởi đầu/phaối hợp **\"(nếu không có chống chỉ định)\"** (mục 4.3). Ngữ cảnh phác đồ được cung cấp **không nêu tường minh hen phế quản là chống chỉ định tuyệt đối** của chẹn beta giao cảm, nên tôi không thể kết luận \"chống chỉ định tuyệt đối\" cho nhóm thuốc này dựa duy nhất vào ngữ cảnh trên.\n\n**Lưu ý:** Ngữ cảnh không đề cập chống chỉ định tuyệt đối của bất kỳ nhóm thuốc nào; cần tham chiếu thêm Phụ lục 5 (chỉ định bắt buộc/ưu tiên của từng nhóm thuốc) được dẫn trong mục 4.5 để xác định cụ thể.",
       "contexts": [
         {
-          "id": "chunk-htn-018",
-          "section": "Phần 4.3: Chống chỉ định của các nhóm thuốc hạ áp chính",
-          "content": "Nhóm Chẹn Beta: Chống chỉ định tuyệt đối ở bệnh nhân Hen phế quản, Block nhĩ thất độ 2-3, nhịp xoang chậm < 50 ck/phút. Cần thận trọng ở bệnh nhân COPD.",
+          "id": "24dd6b4f-b47f-4339-90fb-4ddcc7765d82",
+          "section": "[BYT-QD-5968-TIMMACH] 3.2. Phân độ THA",
+          "content": "[NGỮ CẢNH: Hướng dẫn chẩn đoán và điều trị tăng huyết áp ở người lớn > HƯỚNG DẪN CHẨN ĐOÁN VÀ ĐIỀU TRỊ TĂNG HUYẾT ÁP > 3. CHẨN ĐOÁN > 3.2. Phân độ THA]\n\ndựa vào trị số huyết áp do cán bộ y tế đo được (xem Bảng 2).\n**Bảng 2. Phân độ huyết áp**\n\n\n| Phân độ huyết áp | Huyết áp tâm thu (mmHg) | Huyết áp tâm trương (mmHg) |\n| :--- | :--- | :--- |\n| Huyết áp tối ưu | < 120 | và < 80 |\n| Huyết áp bình thường | 120 – 129 | và/hoặc 80 – 84 |\n| Tiền tăng huyết áp | 130 – 139 | và/hoặc 85 – 89 |\n| Tăng huyết áp độ 1 | 140 – 159 | và/hoặc 90 – 99 |\n| Tăng huyết áp độ 2 | 160 – 179 | và/hoặc 100 – 109 |\n| Tăng huyết áp độ 3 | ≥ 180 | và/hoặc ≥ 110 |\n| Tăng huyết áp tâm thu đơn độc | ≥ 140 | và < 90 |\n\n\nNếu huyết áp tâm thu và huyết áp tâm trương không cùng mức phân độ thì chọn mức cao\nhơn để xếp loại. THA tâm thu đơn độc cũng được phân độ theo các mức biến động của\nhuyết áp tâm thu.",
           "rank": 1,
-          "score": 0.97,
+          "score": 2.2,
           "is_relevant": true
         },
         {
-          "id": "chunk-htn-014",
-          "section": "Phần 4.1: Chiến lược phối hợp thuốc khởi đầu THA độ 2",
-          "content": "Đối với THA độ 2 hoặc nguy cơ tim mạch cao: Khuyến cáo bắt đầu điều trị bằng dạng phối hợp 2 thuốc cố định liều (Single Pill Combination): ACEi hoặc ARB phối hợp với CCB nhóm Dihydropyridine hoặc Lợi tiểu Thiazide-like.",
+          "id": "cb8c5134-5520-409c-a9e1-3a8b9f11032f",
+          "section": "[BYT-QD-5968-TIMMACH] 4.3. Điều trị tăng huyết áp bằng thuốc tại tuyến cơ sở",
+          "content": "[NGỮ CẢNH: Hướng dẫn chẩn đoán và điều trị tăng huyết áp ở người lớn > HƯỚNG DẪN CHẨN ĐOÁN VÀ ĐIỀU TRỊ TĂNG HUYẾT ÁP > 4. ĐIỀU TRỊ > 4.3. Điều trị tăng huyết áp bằng thuốc tại tuyến cơ sở]\n\n- Chọn thuốc khởi đầu:\n+ Tăng huyết áp độ 1: có thể lựa chọn một thuốc trong số các nhóm: lợi tiểu thiazide liều\nthấp; ức chế men chuyển; chẹn kênh canxi loại tác dụng kéo dài; chẹn beta giao cảm (nếu\nkhông có chống chỉ định).\n+ Tăng huyết áp từ độ 2 trở lên: nên phối hợp 2 loại thuốc (lợi tiểu, chẹn kênh canxi, ức\nchế men chuyển, ức chế thụ thể AT1 của angiotensin II, chẹn bêta giao cảm.\n+ Từng bước phối hợp các thuốc hạ huyến áp cơ bản, bắt đầu từ liều thấp như lợi tiểu\nthiazide (hydrochlorothiazide 12.5mg/ngày), chẹn kênh canxi dạng phóng thích chậm\n(nifedipine chậm (retard) 10-20mg/ngày), ức chế men chuyển (enalapril 5mg/ngày;\nperindopril 2,5-5 mg/ngày …).\n- Quản lý người bệnh ngay tại tuyến cơ sở để đảm bảo bệnh nhân được uống thuốc đúng,\nđủ và đều; đồng thời giám sát quá trình điều trị, tái khám, phát hiện sớm các biến chứng\nvà tác dụng phụ của thuốc theo 4 bước quản lý tăng huyết áp ở tuyến cơ sở (Phụ lục 3 –\nQuy trình 4 bước điều trị tăng huyết áp tại tuyến cơ sở).\n- Nếu chưa đạt huyết áp mục tiêu: chỉnh liều tối ưu hoặc bổ sung thêm một loại thuốc\nkhác cho đến khi đạt huyết áp mục tiêu.\n- Nếu vẫn không đạt huyết áp mục tiêu hoặc có biến cố: cần chuyển tuyến trên hoặc gửi\nkhám chuyên khoa tim mạch.",
           "rank": 2,
-          "score": 0.95,
+          "score": 2.2,
           "is_relevant": true
         },
         {
-          "id": "chunk-htn-005",
-          "section": "Phần 2.1: Phân loại huyết áp theo số đo phòng khám",
-          "content": "Tăng huyết áp Độ 2: Huyết áp tâm thu 160-179 mmHg và/hoặc Huyết áp tâm trương 100-109 mmHg.",
+          "id": "458ec0cb-89d1-4631-920c-773545b19299",
+          "section": "[BYT-QD-5968-TIMMACH] 4.5. Điều trị tăng huyết áp và các yếu tố nguy cơ tim mạch khác ở tuyến trên",
+          "content": "[NGỮ CẢNH: Hướng dẫn chẩn đoán và điều trị tăng huyết áp ở người lớn > HƯỚNG DẪN CHẨN ĐOÁN VÀ ĐIỀU TRỊ TĂNG HUYẾT ÁP > 4. ĐIỀU TRỊ > 4.5. Điều trị tăng huyết áp và các yếu tố nguy cơ tim mạch khác ở tuyến trên]\n\nQuản lý tăng huyết áp và các yếu tố nguy cơ tim mạch khác ở tuyến trên bao gồm:\n- Phát hiện tổn thương cơ quan đích ngay ở giai đoạn tiền lâm sàng (Phụ lục 1 – Nguyên\nnhân gây THA thứ phát, các yếu tố nguy cơ tim mạch, biến chứng & tổn thương cơ quan\nđích do THA).\n- Loại trừ các nguyên nhân gây tăng huyết áp thứ phát (Phụ lục 1).\n- Chọn chiến lược điều trị vào độ huyết áp và mức nguy cơ tim mạch (Phụ lục 4 – Chiến\nlược điều trị theo độ huyết áp và nguy cơ tim mạch).\n- Tối ưu hóa phác đồ điều trị tăng huyết áp: dựa vào các chỉ định bắt buộc hoặc ưu tiên\ncủa từng nhóm thuốc hạ huyết áp trong các thể bệnh cụ thể. Phối hợp nhiều thuốc để tăng\nkhả năng kiểm soát huyết áp thành công, giảm tác dụng phụ và tăng việc tuân thủ điều trị\ncủa người bệnh (Phụ lục 5 – Chỉ định bắt buộc và ưu tiên đối với một số thuốc hạ áp, sơ\nđồ phối hợp thuốc và Phụ lục 6, mục 1 – Một số loại thuốc hạ huyết áp đường uống\nthường dùng).\n- Điều trị các bệnh phối hợp và điều trị dự phòng ở nhóm có nguy cơ tim mạch cao hoặc\nrất cao.\n- Sử dụng các thuốc hạ huyết áp đường tĩnh mạch trong các tình huống khẩn cấp như\nTHA ác tính; tách thành động mạch chủ; suy thận tiến triển nhanh; sản giật; THA có kèm\nnhồi máu cơ tim (NMCT) cấp hoặc suy tim trái cấp … (Phụ lục 6, mục 2 – Một số loại\nthuốc hạ huyết áp đường tĩnh mạch thường dùng).\nSơ đồ 1. Quy trình điều trị tăng huyết áp",
           "rank": 3,
-          "score": 0.91,
+          "score": 2.1,
+          "is_relevant": true
+        },
+        {
+          "id": "bbe4c478-52b3-45e4-9231-14fdb94ad74a",
+          "section": "[BYT-QD-5968-TIMMACH] PHỤ LỤC 2: QUY TRÌNH ĐO HUYẾT ÁP ĐÚNG (Phần 1/2)",
+          "content": "[NGỮ CẢNH: Hướng dẫn chẩn đoán và điều trị tăng huyết áp ở người lớn > HƯỚNG DẪN CHẨN ĐOÁN VÀ ĐIỀU TRỊ TĂNG HUYẾT ÁP > PHỤ LỤC 2: QUY TRÌNH ĐO HUYẾT ÁP ĐÚNG (Phần 1/2)]\n\n(Ban hành kèm theo Quyết định số 3192/QĐ-BYT ngày 31 tháng 8 năm 2010 của Bộ\ntrưởng Bộ Y tế)\n1. Nghỉ ngơi trong phòng yên tĩnh ít nhất 5 – 10 phút trước khi đo huyết áp.\n2. Không dùng chất kích thích (cà phê, hút thuốc, rượu bia) trước đó 2 giờ.\n3. Tư thế đo chuẩn: người được đo huyết áp ngồi ghế tựa, cánh tay duỗi thẳng trên bàn,\nnếp khuỷu ngang mức với tim. Ngoài ra, có thể đo ở các tư thế nằm, đứng. Đối với người\ncao tuổi hoặc có bệnh đái tháo đường, nên đo thêm huyết áp tư thế đứng nhằm xác định\ncó hạ huyết áp tư thế hay không.\n4. Sử dụng huyết áp kế thủy ngân, huyết áp kế đồng hồ hoặc huyết áp kế điện tử (loại đo\nở cánh tay). Các thiết bị đo cần được kiểm chuẩn định kỳ. Bề dài bao đo (nằm trong băng\nquấn) tối thiểu bằng 80% chu vi cánh tay, bề rộng tối thiểu bằng 40% chu vi cánh tay.\nQuấn băng quấn đủ chặt, bờ dưới của bao đo ở trên nếp lằn khuỷu 2cm. Đặt máy ở vị trí\nđể đảm bảo máy hoặc mốc 0 của thang đo ngang mức với tim.\n5. Nếu không dùng thiết bị đo tự động, trước khi đo phải xác định vị trí động mạnh cánh\ntay để đặt ống nghe. Bơm hơi thêm 30mmHg sau khi không còn thấy mạch đập. Xả hơi\nvới tốc độ 2-3mmHg/nhịp đập. Huyết áp tâm thu tương ứng với lúc xuất hiện tiếng đập\nđầu tiên (pha I của Korotkoff) và huyết áp tâm trương tương ứng với khi mất hẳn tiếng\nđập (pha V của Korotkoff).\n6. Không nói chuyện khi đang đo huyết áp.\n7. Lần đo đầu tiên, cần đo huyết áp ở cả hai cánh tay, tay nào có chỉ số huyết áp cao hơn",
+          "rank": 4,
+          "score": 1.6,
+          "is_relevant": true
+        },
+        {
+          "id": "b5f8800a-4341-4a94-b4e9-dbc2f89f3144",
+          "section": "[BYT-QD-5968-TIMMACH] PHỤ LỤC 2: QUY TRÌNH ĐO HUYẾT ÁP ĐÚNG (Phần 2/2)",
+          "content": "[NGỮ CẢNH: Hướng dẫn chẩn đoán và điều trị tăng huyết áp ở người lớn > HƯỚNG DẪN CHẨN ĐOÁN VÀ ĐIỀU TRỊ TĂNG HUYẾT ÁP > PHỤ LỤC 2: QUY TRÌNH ĐO HUYẾT ÁP ĐÚNG (Phần 2/2)]\n\nsẽ dùng để theo dõi huyết áp về sau.\n8. Nên đo huyết áp ít nhất hai lần, mỗi lần cách nhau ít nhất 1-2 phút. Nếu số đo huyết áp\ngiữa 2 lần đo chênh nhau trên 10mmHg, cần đo lại một vài lần sau khi đã nghỉ trên 5\nphút. Giá trị huyết áp ghi nhận là trung bình của hai lần đo cuối cùng.\n9. Trường hợp nghi ngờ, có thể theo dõi huyết áp bằng máy đo tự động tại nhà hoặc bằng\nmáy đo huyết áp tự động 24 giờ (Holter huyết áp).\n10. Ghi lại số đo theo đơn vị mmHg dưới dạng HA tâm thu/HA tâm trương (ví dụ 126/82\nmmHg) không làm tròn số quá hàng đơn vị và thông báo kết quả cho người được đo.",
+          "rank": 5,
+          "score": 1.4,
           "is_relevant": true
         }
       ],
       "scores": {
         "faithfulness": 1.0,
-        "answer_relevance": 0.92,
+        "answer_relevance": 0.4194,
         "context_precision": 1.0,
         "context_recall": 1.0
       },
       "claims": [
         {
-          "statement": "- Phân độ: Tăng huyết áp Độ 2 (Huyết áp tâm thu >= 160 hoặc tâm trương >= 100 mmHg)",
+          "statement": "HA 165/100 mmHg được phân độ là tăng huyết áp độ 2",
           "is_supported": true,
-          "citation": "heuristic-check",
-          "reasoning": "Từ khóa xuất hiện trong phác đồ (12/12)"
+          "citation": "BYT-QD-5968-TIMMACH 3.2, Bảng 2",
+          "reasoning": "HATT 165 nằm trong 160–179 và HATTr 100 nằm trong 100–109, đều thuộc THA độ 2 theo Bảng 2."
         },
         {
-          "statement": "- Chiến lược điều trị: Bắt đầu phối hợp 2 nhóm thuốc: ACEi/ARB (như Perindopril hoặc Telmisartan) kết hợp Chẹn kênh calci DHP (như Amlodipin 5mg)",
+          "statement": "Tăng huyết áp độ 2 tương ứng HATT 160–179 mmHg và/hoặc HATTr 100–109 mmHg theo Bảng 2, mục 3.2",
           "is_supported": true,
-          "citation": "heuristic-check",
-          "reasoning": "Từ khóa xuất hiện trong phác đồ (15/25)"
+          "citation": "BYT-QD-5968-TIMMACH 3.2, Bảng 2",
+          "reasoning": "Bảng 2 mục 3.2 ghi đúng ngưỡng THA độ 2 là 160–179 và/hoặc 100–109 mmHg."
         },
         {
-          "statement": "- Cảnh báo an toàn: CHỐNG CHỈ ĐỊNH nhóm Chẹn Beta (như Bisoprolol, Metoprolol, Atenolol) do tiền sử hen phế quản gây co thắt phế quản cấp nguy hiểm",
+          "statement": "Tăng huyết áp từ độ 2 trở lên nên phối hợp 2 loại thuốc hạ áp",
           "is_supported": true,
-          "citation": "heuristic-check",
-          "reasoning": "Từ khóa xuất hiện trong phác đồ (12/24)"
+          "citation": "BYT-QD-5968-TIMMACH 4.3",
+          "reasoning": "Mục 4.3 nêu rõ THA từ độ 2 trở lên nên phối hợp 2 loại thuốc."
+        },
+        {
+          "statement": "Các nhóm thuốc hạ áp có thể dùng bao gồm lợi tiểu, chẹn kênh canxi, ức chế men chuyển, ức chế thụ thể AT1 của angiotensin II, chẹn bêta giao cảm",
+          "is_supported": true,
+          "citation": "BYT-QD-5968-TIMMACH 4.3",
+          "reasoning": "Mục 4.3 liệt kê đúng các nhóm thuốc này cho phối hợp từ độ 2 trở lên."
+        },
+        {
+          "statement": "Liều khởi đầu hydrochlorothiazide tham chiếu trong phác đồ là 12,5 mg/ngày",
+          "is_supported": true,
+          "citation": "BYT-QD-5968-TIMMACH 4.3",
+          "reasoning": "Mục 4.3 ghi hydrochlorothiazide 12,5 mg/ngày."
+        },
+        {
+          "statement": "Liều khởi đầu nifedipine chậm (retard) tham chiếu trong phác đồ là 10–20 mg/ngày",
+          "is_supported": true,
+          "citation": "BYT-QD-5968-TIMMACH 4.3",
+          "reasoning": "Mục 4.3 ghi nifedipine chậm (retard) 10–20 mg/ngày."
+        },
+        {
+          "statement": "Liều khởi đầu enalapril tham chiếu trong phác đồ là 5 mg/ngày",
+          "is_supported": true,
+          "citation": "BYT-QD-5968-TIMMACH 4.3",
+          "reasoning": "Mục 4.3 ghi enalapril 5 mg/ngày."
+        },
+        {
+          "statement": "Liều khởi đầu perindopril tham chiếu trong phác đồ là 2,5–5 mg/ngày",
+          "is_supported": true,
+          "citation": "BYT-QD-5968-TIMMACH 4.3",
+          "reasoning": "Mục 4.3 ghi perindopril 2,5–5 mg/ngày."
+        },
+        {
+          "statement": "Phác đồ ghi nhận chẹn beta giao cảm trong nhóm thuốc khởi đầu/phối hợp với điều kiện nếu không có chống chỉ định (mục 4.3)",
+          "is_supported": true,
+          "citation": "BYT-QD-5968-TIMMACH 4.3",
+          "reasoning": "Mục 4.3 nêu chẹn beta giao cảm (nếu không có chống chỉ định) trong nhóm khởi đầu và phối hợp."
+        },
+        {
+          "statement": "Ngữ cảnh phác đồ được cung cấp không nêu tường minh hen phế quản là chống chỉ định tuyệt đối của chẹn beta giao cảm",
+          "is_supported": true,
+          "citation": "BYT-QD-5968-TIMMACH 4.3",
+          "reasoning": "Context chỉ nhắc 'nếu không có chống chỉ định' nhưng không liệt kê hen phế quản là chống chỉ định tuyệt đối."
+        },
+        {
+          "statement": "Không thể kết luận chẹn beta giao cảm là chống chỉ định tuyệt đối chỉ dựa vào ngữ cảnh được cung cấp",
+          "is_supported": true,
+          "citation": "BYT-QD-5968-TIMMACH 4.3; 4.5",
+          "reasoning": "Context không nêu tường minh chống chỉ định tuyệt đối nào, nên không đủ cơ sở kết luận chỉ từ context."
+        },
+        {
+          "statement": "Ngữ cảnh không đề cập chống chỉ định tuyệt đối của bất kỳ nhóm thuốc hạ áp nào",
+          "is_supported": true,
+          "citation": "BYT-QD-5968-TIMMACH 4.3; 4.5",
+          "reasoning": "Các đoạn context được cung cấp không liệt kê chống chỉ định tuyệt đối của nhóm thuốc nào."
+        },
+        {
+          "statement": "Cần tham chiếu thêm Phụ lục 5 được dẫn trong mục 4.5 để xác định chống chỉ định tuyệt đối",
+          "is_supported": true,
+          "citation": "BYT-QD-5968-TIMMACH 4.5, Phụ lục 5",
+          "reasoning": "Mục 4.5 dẫn Phụ lục 5 về chỉ định bắt buộc/ưu tiên và phối hợp thuốc; context không chứa nội dung phụ lục nên cần tham chiếu thêm."
         }
       ],
       "status": "PASS",
-      "execution_time_ms": 1420
+      "execution_time_ms": 11937,
+      "judge_provider": "DEEPSEEK (deepseek-chat)",
+      "retrieval_source": "PGVECTOR_DB_5433"
     },
     {
       "case_id": "TC-T2DM-01",
       "specialty": "NOI_TIET",
       "question": "Bệnh nhân nam 62 tuổi, phát hiện ĐTĐ típ 2, HbA1c 8.4%, eGFR 42 mL/phút/1.73m2. Lựa chọn Metformin liều bao nhiêu và nhóm thuốc phối hợp ưu tiên khi có suy giảm chức năng thận?",
       "ground_truth": "Metformin là thuốc nền tảng nhưng với eGFR 42 (nằm trong khoảng 30-44 mL/phút/1.73m2), phác đồ BYT quy định giảm liều tối đa không quá 1000mg/ngày và theo dõi chức năng thận định kỳ mỗi 3-6 tháng. Khi eGFR < 30 thì chống chỉ định. Nhóm phối hợp ưu tiên: Thuốc ức chế SGLT2i (nếu eGFR trong ngưỡng cho phép) hoặc ức chế DPP-4 (chỉnh liều theo eGFR, riêng Linagliptin không cần chỉnh liều).",
-      "generated_answer": "Theo Quyết định 5481/QĐ-BYT:\n1. Metformin: Do eGFR 42 mL/phút (giai đoạn suy thận nhẹ - trung bình 30-44), cần giảm liều tối đa xuống 1000 mg/ngày, không dùng liều 2000mg thông thường. Đánh giá lại eGFR mỗi 3 tháng.\n2. Nhóm thuốc phối hợp: Có thể xem xét nhóm ức chế DPP-4i (đặc biệt Linagliptin 5mg không phụ thuộc thải trừ thận) hoặc SGLT2i nếu không có chống chỉ định cấp.",
+      "generated_answer": "Dựa trên Ngữ cảnh phác đồ được cung cấp, tôi xin trả lời như sau:\n\n**Về liều Metformin:** Ngữ cảnh phác đồ được cung cấp **KHÔNG** có thông tin về liều lượng cụ thể của Metformin khi có suy giảm chức năng thận. Do đó, tôi không thể đưa ra liều Metformin theo quy tắc Zero Hallucination.\n\n**Về nhóm thuốc phối hợp ưu tiên khi có suy giảm chức năng thận:**\n\nTheo Ngữ cảnh phác đồ:\n- Bệnh nhân có eGFR 42 mL/phút/1,73m² thuộc nhóm \"bệnh thận mạn (đặc biệt nếu eGFR 30-60 mL/phút/1,73m2...)\" — tức nhóm **\"Suy tim hay bệnh thận mạn chiếm ưu thế\"** (Mục 3a, Phần 4 — Phân tầng nguy cơ tim mạch, thận).\n- Mục 4.2b nêu: *\"Khi các vấn đề BTMDXV, Suy tim và Bệnh thận mạn đã xuất hiện ở người bệnh đái tháo đường thì chúng ta cần hành động ngay theo chỉ định mới, ưu tiên\"* — tuy nhiên nội dung chi tiết của \"chỉ định mới, ưu tiên\" này **không xuất hiện tường minh** trong phần Ngữ cảnh được cung cấp (đoạn trích dừng ở câu dẫn).\n\n**Các thuốc viên phối hợp có chứa Metformin được liệt kê trong Ngữ cảnh (Mục 8):** Glyburide/Metformin, Glimepiride/Metformin, Linagliptin/Metformin, Sitagliptin/Metformin, Vildagliptin/Metformin, Saxagliptin/Metformin (phóng thích chậm), Pioglitazone/Metformin, Empagliflozin/Metformin, Dapagliflozin/Metformin (XR).\n\nTuy nhiên, Ngữ cảnh **không nêu rõ** nhóm nào trong số này là \"ưu tiên\" cho bệnh nhân suy giảm chức năng thận. Vì vậy, tôi không thể khẳng định nhóm phối hợp ưu tiên cụ thể theo phác đồ.\n\n**Tóm lại:** Với Ngữ cảnh được cung cấp, không đủ dữ liệu tường minh để trả lời liều Metformin và nhóm phối hợp ưu tiên cho ca bệnh này. Bạn cần tham chiếu thêm phần \"4.2. Lựa chọn cụ thể\" đầy đủ (các phần 3/7 – 7/7) và bảng liều Metformin trong phác đồ gốc.",
       "contexts": [
         {
-          "id": "chunk-dm-021",
-          "section": "Phần 4.2: Điều chỉnh liều Metformin theo mức lọc cầu thận eGFR",
-          "content": "Mức lọc cầu thận eGFR 45-59: Không cần chỉnh liều Metformin, theo dõi mỗi 3-6 tháng. eGFR 30-44: Liều tối đa Metformin là 1000 mg/ngày, không khởi trị mới nhưng có thể duy trì liều giảm. eGFR < 30: Chống chỉ định tuyệt đối do nguy cơ nhiễm toan lactic.",
+          "id": "de960fdd-15be-4e61-adb4-02bafd2f8735",
+          "section": "[BYT-QD-5481-NOITIET] 8. Các loại thuốc viên phối hợp (Phần 1/5)",
+          "content": "[NGỮ CẢNH: Hướng dẫn chẩn đoán và điều trị đái tháo đường típ 2 > HƯỚNG DẪN CHẨN ĐOÁN VÀ ĐIỀU TRỊ ĐÁI THÁO ĐƯỜNG TÍP 2 > PHỤ LỤC 01: CÁC NHÓM THUỐC HẠ GLUCOSE MÁU ĐƯỜNG > 8. Các loại thuốc viên phối hợp (Phần 1/5)]\n\nDo bản chất đa dạng của cơ chế bệnh sinh ĐTĐ típ 2, việc phối hợp thuốc trong\nđiều trị sẽ mang lại hiệu quả giảm glucose huyết tốt hơn, đồng thời giảm tác dụng\nphụ khi tăng liều một loại thuốc đến tối đa. Nguyên tắc phối hợp là không phối hợp\n2 loại thuốc trong cùng 1 nhóm, thí dụ không phối hợp gliclazide với glimepiride.\nNên phối hợp các thuốc có cơ chế tác dụng bổ sung để hiệp đồng tác dụng.\nNgoài ra viên thuốc phối hợp 2 nhóm thuốc sẽ giúp cho số viên thuốc cần sử dụng ít\nhơn, làm tăng tính tuân thủ dùng thuốc của BN. Bất lợi của viên thuốc phối hợp là\nkhông thể chỉnh liều 1 loại thuốc.\nViệt Nam hiện có các thuốc viên phối hợp Glyburide/ Metformin, Glimepiride/\nMetformin, Linagliptin/Metformin, Sitagliptin/ Metformin, Vildagliptin/\nMetformin, Saxagliptin/Metformin dạng phóng thích chậm.\nPioglitazone/Metformin, Empagliflozin/Metformin và Dapagliflozin/ Metformin\ndạng phóng thích chậm (XR).\nMetformin dạng phóng thích chậm (XR) giúp chỉ phải uống thuốc một lần/ ngày và\ngiúp giảm tác dụng phụ trên đường tiêu hóa.\n**Bảng 13: Tóm tắt ưu nhược điểm của các thuốc viên hạ glucose máu đường uống và thuốc tiêm không thuộc nhóm insulin**",
           "rank": 1,
-          "score": 0.96,
+          "score": 3.0,
           "is_relevant": true
         },
         {
-          "id": "chunk-dm-025",
-          "section": "Phần 4.5: Lựa chọn thuốc khi có bệnh thận mạn",
-          "content": "Nhóm ức chế DPP-4: Linagliptin không cần chỉnh liều ở mọi mức độ suy thận. Saxagliptin, Sitagliptin, Vildagliptin cần giảm liều khi eGFR < 50. Nhóm SGLT2i được khuyến cáo giảm tiến triển bệnh thận mạn nếu eGFR >= 20-30.",
+          "id": "484fe1de-4d67-4e92-93c6-06d8dd28963d",
+          "section": "[BYT-QD-5481-NOITIET] 3. Phân tầng nguy cơ tim mạch, thận ở BN ĐTĐ típ 2",
+          "content": "[NGỮ CẢNH: Hướng dẫn chẩn đoán và điều trị đái tháo đường típ 2 > HƯỚNG DẪN CHẨN ĐOÁN VÀ ĐIỀU TRỊ ĐÁI THÁO ĐƯỜNG TÍP 2 > PHẦN 4: ĐIỀU TRỊ > 3. Phân tầng nguy cơ tim mạch, thận ở BN ĐTĐ típ 2]\n\nTrong lựa chọn thuốc và phương pháp điều trị cho BN ĐTĐ típ 2 cần đánh giá nguy\ncơ cao hay tiền sử bệnh lý tim mạch do xơ vữa (BTMDXV) và bệnh lý suy tim, suy\nthận để có thể ra quyết định điều trị hợp lý.\na) Phân nhóm BN có nguy cơ cao hoặc đã có BTMDXV, bệnh thận mạn hay suy\ntim:\n- BN có BTMDXV chiếm ưu thế bao gồm:\n+ BN có tiền sử BTMDXV\n+ BN có nguy cơ BTMDXV cao: BN ≥ 55 tuổi có hẹp động mạch vành, động\nmạch cảnh hoặc động mạch chi dưới > 50% hoặc dày thất trái\n- BN có Suy tim hay bệnh thận mạn chiếm ưu thế bao gồm:\n+ BN suy tim phân suất tống máu thất trái LVEF<45%,\n+ BN có bệnh thận mạn (đặc biệt nếu eGFR 30-60 mL/phút/1,73m2 hoặc\nUACR >30 mg/g, đặc biệt UACR>300 mg/g)\nb) Phân tầng nguy cơ tim mạch trên BN ĐTĐ:\nCác yếu tố nguy cơ (YTNC) tim mạch chính bao gồm: Tuổi, tăng huyết áp, rối loạn\nlipid máu, hút thuốc lá, béo phì\n- Nguy cơ trung bình: BN trẻ (ĐTĐ típ 1, <35 tuổi hoặc típ 2, <50 tuổi), có thời\ngian bệnh ĐTĐ <10 năm không có YTNC khác\n- Nguy cơ cao: Thời gian phát hiện bệnh ĐTĐ ≥10 năm chưa có tổn thương cơ\nquan đích và có thêm bất kỳ YTNC nào\n- Nguy cơ rất cao: BN ĐTĐ kèm bệnh tim mạch hoặc tổn thương cơ quan đích\n(có đạm niệu hay suy thận được định nghĩa khi eGFR <30 mL/ph/1.73m2, phì\nđại thất trái hoặc có bệnh võng mạc) hoặc có ≥ 3 YTNC chính hoặc ĐTĐ típ 1\nkhởi phát sớm, có thời gian mắc bệnh >20 năm",
           "rank": 2,
-          "score": 0.91,
+          "score": 2.6,
+          "is_relevant": true
+        },
+        {
+          "id": "f3640eb6-a763-4dee-ba09-7196b43689ee",
+          "section": "[BYT-QD-5481-NOITIET] 4.2. Lựa chọn cụ thể (Phần 2/7)",
+          "content": "[NGỮ CẢNH: Hướng dẫn chẩn đoán và điều trị đái tháo đường típ 2 > HƯỚNG DẪN CHẨN ĐOÁN VÀ ĐIỀU TRỊ ĐÁI THÁO ĐƯỜNG TÍP 2 > PHẦN 4: ĐIỀU TRỊ > 4. Lựa chọn thuốc kiểm soát đường huyết cho người bệnh đái tháo đường típ 2 > 4.2. Lựa chọn cụ thể (Phần 2/7)]\n\nb) Khi các vấn đề BTMDXV, Suy tim và Bệnh thận mạn đã xuất hiện ở người\nbệnh đái tháo đường thì chúng ta cần hành động ngay theo chỉ định mới, ưu tiên,\nkhông phụ thuộc phác đồ thuốc hạ đường huyết vẫn đang được điều trị cho BN:\n- Nếu BN có bệnh ĐMDVX hoặc nguy cơ cao ưu tiên lựa chọn thuốc đồng vận\nthụ thể GLP-1 với các lợi ích rõ ràng trên tim mạch hoặc thuốc ức chế kênh\nđồng vận chuyển natri-glucose (Ức chế SGLT2) với mức lọc cầu thận phù hợp.\n(Lưu ý: Thông tin kê toa của thuốc Ức chế SGLT2 liên quan đến mức lọc cầu\nthận eGFR thay đổi tùy theo từng hoạt chất và từng quốc gia, vui lòng tham\nkhảo thông tin kê toa của các thuốc Ức chế SGLT2 tại Việt Nam để khởi trị hay\ntiếp tục điều trị với Ức chế SGLT2).\n- Đối tượng mắc kèm suy tim hoặc bệnh thận mạn: cân nhắc dùng Ức chế SGLT2\nđể giảm nguy cơ nhập viện do suy tim và/hoặc tiến triển bệnh thận mạn. Nếu\nSGLT-2i không dung nạp hoặc chống chỉ định hoặc eGFR không phù hợp thì bổ\nsung GLP-1 RA đã được chứng minh lợi ích trên tim mạch.\nc) Phối hợp thuốc sớm nên được cân nhắc ở một số BN khi bắt đầu khởi trị để hạn\nchế thất bại và đạt mục tiêu điều trị nhanh, tốt hơn. Không lựa chọn các thuốc\ncùng 1 nhóm, cùng cơ chế tác dụng.\nd) Sau khi khởi trị, metformin nên được duy trì nếu vẫn dung nạp và không có\nchống chỉ định.\ne) Với các BN không có bệnh tim mạch do vữa xơ hoặc không có yếu tố nguy cơ\nBTMDVX: sau khi khởi trị metformin mà không đạt mục tiêu đường huyết thì\ncân nhắc lựa chọn các nhóm khác theo phác đồ:\n- Nếu chi phí điều trị là vấn đề chính: ưu tiên chọn SU, TZD",
+          "rank": 3,
+          "score": 2.5,
+          "is_relevant": true
+        },
+        {
+          "id": "31843ab3-abaa-4b94-9272-2b8c1a3fbc39",
+          "section": "[BYT-QD-5481-NOITIET] 1.3. Phát hiện và chẩn đoán đái tháo đường thai kỳ (Phần 1/2)",
+          "content": "[NGỮ CẢNH: Hướng dẫn chẩn đoán và điều trị đái tháo đường típ 2 > HƯỚNG DẪN CHẨN ĐOÁN VÀ ĐIỀU TRỊ ĐÁI THÁO ĐƯỜNG TÍP 2 > PHẦN 2: CHẨN ĐOÁN VÀ PHÂN LOẠI ĐÁI THÁO ĐƯỜNG > 1. Chẩn đoán > 1.3. Phát hiện và chẩn đoán đái tháo đường thai kỳ (Phần 1/2)]\n\na) Khái niệm: ĐTĐ thai kỳ là ĐTĐ được chẩn đoán trong 3 tháng giữa hoặc 3\ntháng cuối của thai kỳ và không có bằng chứng về ĐTĐ típ 1, ĐTĐ típ 2 trước\nđó. Nếu phụ nữ có thai 3 tháng đầu được phát hiện tăng glucose huyết thì xếp\nloại là ĐTĐ chưa được chẩn đoán/chưa được phát hiện hoặc ĐTĐ trước mang\nthai và dùng tiêu chí chẩn đoán như ở người không có thai.\nb) Thời điểm tầm soát đái tháo đường thai kỳ\n- Đối với phụ nữ có thai chưa được chẩn đoán ĐTĐ trước đây tại lần khám thai\nđầu tiên đối với những người có các yếu tố nguy cơ của ĐTĐ: thực hiện xét\nnghiệm chẩn đoán ĐTĐ, sử dụng các tiêu chuẩn chẩn đoán đái tháo đường tại\nđiểm a, b, d của điểm 1.1 – Mục 1. Chẩn đoán (không áp dụng tiêu chuẩn về\nHbA1c).\n- Thực hiện xét nghiệm chẩn đoán ĐTĐ thai kỳ ở tuần thứ 24 đến 28 của thai kỳ\nđối với những thai phụ không được chẩn đoán đái tháo đường trước đó.\n- Thực hiện xét nghiệm để chẩn đoán đái tháo đường thật sự (bền vững): ở phụ nữ\ncó đái tháo đường thai kỳ, sau khi sinh từ 4 đến 12 tuần. Dùng nghiệm pháp\ndung nạp glucose đường uống và áp dụng các tiêu chuẩn chẩn đoán dành cho\nngười trưởng thành không mang thai. Sử dụng các tiêu chuẩn chẩn đoán đái\ntháo đường tại điểm a, b, d của điểm 1.1 – Mục 1. Chẩn đoán (không áp dụng\ntiêu chuẩn về HbA1c).\n- Ở phụ nữ có tiền sử đái tháo đường thai kỳ nên thực hiện xét nghiệm phát hiện\nsớm ĐTĐ hay tiền ĐTĐ ít nhất mỗi 1- 3 năm một lần.\n- Phụ nữ có tiền sử đái tháo đường thai kỳ, sau đó được phát hiện có tiền đái tháo\nđường: cần được điều trị can thiệp lối sống tích cực và metformin để phòng\nngừa đái tháo đường.",
+          "rank": 4,
+          "score": 2.5,
+          "is_relevant": true
+        },
+        {
+          "id": "83699cd7-a11b-405a-a3a1-717fed8d57e3",
+          "section": "[BYT-QD-5481-NOITIET] 2.3. Điều trị insulin với các thể ĐTĐ khác được phát hiện khi mang thai",
+          "content": "[NGỮ CẢNH: Hướng dẫn chẩn đoán và điều trị đái tháo đường típ 2 > HƯỚNG DẪN CHẨN ĐOÁN VÀ ĐIỀU TRỊ ĐÁI THÁO ĐƯỜNG TÍP 2 > PHẦN 9: HƯỚNG DẪN SỬ DỤNG INSULIN > 2. Điều trị b ng thuốc > 2.3. Điều trị insulin với các thể ĐTĐ khác được phát hiện khi mang thai]\n\n##### 2.3.1. Các thể ĐTĐ khác được phát hiện khi mang thai\n\na) ĐTĐ mang thai (Diabetes in pregnancy) được chẩn đoán theo tiêu chuẩn của\nWHO với glucose huyết tương lúc đói ≥ 7 mmol/L (126 mg/dL); và/hoặc\nglucose huyết tương 2 giờ sau uống 75g glucose ≥ 11,1 mmol/L)\nb) ĐTĐ không được chẩn đoán trước mang thai (chủ yếu là ĐTĐ típ 2) có glucose\nhuyết đạt ngư ng chẩn đoán ĐTĐ ngoài thai kỳ.\n\n##### 5.3.2. Điều trị insulin\n\na) Các thể ĐTĐ này cần được điều trị insulin ngay sau khi chẩn đoán.\nb) Thường phải dùng chế độ insulin nền – bữa ăn ngoại trừ một số ít các trường\nhợp chỉ có tăng đường huyết sau ăn thì chỉ dùng insulin nhanh trước các bữa ăn\nnhư điều trị ĐTĐTK.\nc) Tổng liều khởi đầu: 0,2 – 0,5 IU/kg/ngày, tùy mức độ tăng đường huyết và\nkháng insulin. Trong 3 tháng đầu thai kỳ liều 0,7 đơn vị / kg / ngày, trong khi 3\ntháng giữa thai kỳ liều 0,8 đơn vị / kg / ngày và trong 3 tháng cuối thai kỳ liều\nInsulin là 0,9–1,0 đơn vị / kg / ngày. Tuy nhiên liều này không nhất thiết phải\nphù hợp với tất cả các thai phụ có ĐTĐ.\n\nd) Phân bố:\n- Insulin nền chiếm 40-50% tổng liều, chia 1 – 2 lần/ngày\n- Insulin bữa ăn chiếm 50 – 60% tổng liều, chia làm 3 trước 3 bữa ăn chính.\ne) Chỉnh liều insulin nền: căn cứ đường huyết lúc đói buổi sáng; tăng 2 – 3 IU mỗi\n2 – 3 ngày cho đến khi đạt mục tiêu.\nf) Chỉnh liều insulin bữa ăn: căn cứ đường huyết sau bữa ăn; tăng 1 – 2 IU mỗi 2 –\n3 ngày cho đến khi đạt mục tiêu.\ng) Nếu có hạ đường huyết cần tìm nguyên nhân và xử lý nếu có. Nếu không có\nnguyên nhân rõ ràng, giảm 15-20% liều insulin liên quan hạ đường huyết.",
+          "rank": 5,
+          "score": 2.5,
           "is_relevant": true
         }
       ],
       "scores": {
-        "faithfulness": 1.0,
-        "answer_relevance": 0.92,
+        "faithfulness": 0.6667,
+        "answer_relevance": 0.4604,
         "context_precision": 1.0,
-        "context_recall": 0.75
+        "context_recall": 1.0
       },
       "claims": [
         {
-          "statement": "Metformin: Do eGFR 42 mL/phút (giai đoạn suy thận nhẹ - trung bình 30-44), cần giảm liều tối đa xuống 1000 mg/ngày, không dùng liều 2000mg thông thường",
+          "statement": "Ngữ cảnh phác đồ được cung cấp không có thông tin về liều lượng cụ thể của Metformin khi có suy giảm chức năng thận.",
           "is_supported": true,
-          "citation": "heuristic-check",
-          "reasoning": "Từ khóa xuất hiện trong phác đồ (12/23)"
+          "citation": "BYT-QD-5481-NOITIET - Mục 8 (Phần 1/5)",
+          "reasoning": "Trong toàn bộ Context được cung cấp không có bảng liều Metformin theo eGFR hay bất kỳ con số liều cụ thể nào cho Metformin khi suy thận. Chỉ có thông tin chung về dạng XR giúp giảm tác dụng phụ tiêu hóa."
         },
         {
-          "statement": "Đánh giá lại eGFR mỗi 3 tháng",
+          "statement": "Bệnh nhân có eGFR 42 mL/phút/1,73m² thuộc nhóm bệnh thận mạn (đặc biệt nếu eGFR 30-60 mL/phút/1,73m²).",
           "is_supported": true,
-          "citation": "heuristic-check",
-          "reasoning": "Từ khóa xuất hiện trong phác đồ (3/6)"
+          "citation": "BYT-QD-5481-NOITIET - Mục 3a, Phần 4",
+          "reasoning": "Mục 3a nêu rõ bệnh thận mạn đặc biệt nếu eGFR 30-60 mL/phút/1,73m²; eGFR 42 nằm trong khoảng này nên phù hợp phân nhóm."
         },
         {
-          "statement": "Nhóm thuốc phối hợp: Có thể xem xét nhóm ức chế DPP-4i (đặc biệt Linagliptin 5mg không phụ thuộc thải trừ thận) hoặc SGLT2i nếu không có chống chỉ định cấp",
+          "statement": "Bệnh nhân có eGFR 42 mL/phút/1,73m² thuộc nhóm 'Suy tim hay bệnh thận mạn chiếm ưu thế' theo Mục 3a, Phần 4 — Phân tầng nguy cơ tim mạch, thận.",
           "is_supported": true,
-          "citation": "heuristic-check",
-          "reasoning": "Từ khóa xuất hiện trong phác đồ (15/28)"
+          "citation": "BYT-QD-5481-NOITIET - Mục 3a, Phần 4",
+          "reasoning": "Mục 3a định nghĩa nhóm 'Suy tim hay bệnh thận mạn chiếm ưu thế' bao gồm BN có bệnh thận mạn, đặc biệt eGFR 30-60 mL/phút/1,73m². eGFR 42 thỏa tiêu chí này."
+        },
+        {
+          "statement": "Mục 4.2b nêu rằng khi các vấn đề BTMDXV, Suy tim và Bệnh thận mạn đã xuất hiện ở người bệnh đái tháo đường thì cần hành động ngay theo chỉ định mới, ưu tiên.",
+          "is_supported": true,
+          "citation": "BYT-QD-5481-NOITIET - Mục 4.2b (Phần 2/7)",
+          "reasoning": "Câu này trích gần nguyên văn từ Mục 4.2b trong Context: 'khi các vấn đề BTMDXV, Suy tim và Bệnh thận mạn đã xuất hiện... cần hành động ngay theo chỉ định mới, ưu tiên'."
+        },
+        {
+          "statement": "Nội dung chi tiết của 'chỉ định mới, ưu tiên' tại Mục 4.2b không xuất hiện tường minh trong phần Ngữ cảnh được cung cấp.",
+          "is_supported": false,
+          "citation": "BYT-QD-5481-NOITIET - Mục 4.2b (Phần 2/7)",
+          "reasoning": "Mục 4.2b trong Context có nêu tường minh chỉ định ưu tiên: 'ưu tiên lựa chọn thuốc đồng vận thụ thể GLP-1 với các lợi ích rõ ràng trên tim mạch hoặc thuốc ức chế SGLT2 với mức lọc cầu thận phù hợp'. Do đó mệnh đề sai."
+        },
+        {
+          "statement": "Các thuốc viên phối hợp có chứa Metformin được liệt kê trong Ngữ cảnh (Mục 8) gồm: Glyburide/Metformin, Glimepiride/Metformin, Linagliptin/Metformin, Sitagliptin/Metformin, Vildagliptin/Metformin, Saxagliptin/Metformin (phóng thích chậm), Pioglitazone/Metformin, Empagliflozin/Metformin, Dapagliflozin/Metformin (XR).",
+          "is_supported": true,
+          "citation": "BYT-QD-5481-NOITIET - Mục 8 (Phần 1/5)",
+          "reasoning": "Danh sách này khớp chính xác với các thuốc viên phối hợp được liệt kê trong Mục 8 của Context."
+        },
+        {
+          "statement": "Ngữ cảnh không nêu rõ nhóm thuốc phối hợp nào là ưu tiên cho bệnh nhân suy giảm chức năng thận.",
+          "is_supported": false,
+          "citation": "BYT-QD-5481-NOITIET - Mục 4.2b (Phần 2/7)",
+          "reasoning": "Mục 4.2b trong Context có nêu ưu tiên GLP-1 đồng vận hoặc ức chế SGLT2 với mức lọc cầu thận phù hợp khi có bệnh thận mạn — đây là chỉ định ưu tiên liên quan suy giảm chức năng thận. Vì vậy mệnh đề 'không nêu rõ' là sai."
+        },
+        {
+          "statement": "Với Ngữ cảnh được cung cấp, không đủ dữ liệu tường minh để trả lời liều Metformin và nhóm phối hợp ưu tiên cho ca bệnh này.",
+          "is_supported": false,
+          "citation": "BYT-QD-5481-NOITIET - Mục 4.2b (Phần 2/7)",
+          "reasoning": "Về liều Metformin: đúng là Context thiếu. Nhưng về nhóm phối hợp ưu tiên: Mục 4.2b đã nêu tường minh ưu tiên GLP-1 đồng vận hoặc ức chế SGLT2 khi có bệnh thận mạn, phù hợp ca bệnh. Do đó mệnh đề tổng hợp 'không đủ dữ liệu... nhóm phối hợp ưu tiên' là sai một phần trọng yếu."
+        },
+        {
+          "statement": "Cần tham chiếu thêm phần '4.2. Lựa chọn cụ thể' đầy đủ (các phần 3/7 – 7/7) và bảng liều Metformin trong phác đồ gốc.",
+          "is_supported": true,
+          "citation": "BYT-QD-5481-NOITIET - Mục 4.2 (Phần 2/7) và Mục 8",
+          "reasoning": "Suy luận lâm sàng hợp lý: Context chỉ cung cấp phần 2/7 của Mục 4.2 và không có bảng liều Metformin theo eGFR, nên để trả lời đầy đủ liều Metformin cần tham chiếu các phần còn lại và bảng liều trong phác đồ gốc."
         }
       ],
-      "status": "PASS",
-      "execution_time_ms": 1382
+      "status": "FAIL",
+      "execution_time_ms": 14737,
+      "judge_provider": "DEEPSEEK (deepseek-chat)",
+      "retrieval_source": "PGVECTOR_DB_5433"
     },
     {
       "case_id": "TC-DDI-01",
       "specialty": "DUOC_LAM_SANG",
       "question": "Bệnh nhân sau can thiệp đặt stent mạch vành đang dùng Clopidogrel 75mg. Bác sĩ dự kiến kê Omeprazole để phòng loét tiêu hóa. Cảnh báo tương tác thuốc DDI theo Dược thư Quốc gia và khuyến cáo thuốc thay thế an toàn.",
       "ground_truth": "TƯƠNG TÁC CHỐNG CHỈ ĐỊNH / NGUY CƠ CAO (Mức độ 1): Omeprazole ức chế mạnh enzym CYP2C19, làm giảm chuyển hóa Clopidogrel thành dạng có hoạt tính sinh học, làm tăng đáng kể nguy cơ huyết khối tắc stent và biến cố tim mạch tái phát. Khuyến cáo thay thế bằng Pantoprazole (ít ức chế CYP2C19 nhất) hoặc thuốc kháng thụ thể H2 (Famotidine) nếu phù hợp.",
-      "generated_answer": "CẢNH BÁO TƯƠNG TÁC DDI MỨC ĐỘ 1 (CHỐNG CHỈ ĐỊNH/KHÔNG KHUYẾN CÁO PHỐI HỢP):\n- Cơ chế: Omeprazole là chất ức chế mạnh CYP2C19 tại gan, ngăn cản chuyển hóa tiền chất Clopidogrel thành dạng hoạt tính, làm giảm hiệu quả chống kết tập tiểu cầu dẫn đến nguy cơ huyết khối trong stent tim mạch.\n- Giải pháp thay thế: Chuyển sang Pantoprazole 40mg (do không gây tương tác đáng kể qua CYP2C19) hoặc Rabeprazole.",
+      "generated_answer": "Dựa DUY NHẤT vào Ngữ cảnh phác đồ được cung cấp, tôi không thể trả lời câu hỏi ca bệnh của bạn.\n\nLý do: Ngữ cảnh phác đồ chỉ chứa thông tin về tương tác giữa **Iodixanol + Metformin** và **Iohexol + Metformin**. Không có bất kỳ nội dung nào đề cập đến cặp tương tác **Clopidogrel + Omeprazole**, cũng như không có thông tin về khuyến cáo thuốc thay thế an toàn cho Omeprazole.\n\nTheo quy tắc Zero Hallucination, tôi không được phép tự bổ sung thông tin ngoài văn bản ngữ cảnh. Vui lòng cung cấp ngữ cảnh phác đồ có chứa thông tin về tương tác Clopidogrel - Omeprazole (ví dụ: mục tương ứng trong Dược thư Quốc gia hoặc QĐ 5948/QĐ-BYT) để tôi có thể trả lời chính xác.",
       "contexts": [
         {
-          "id": "chunk-ddi-004",
-          "section": "Phần Tương tác Tim mạch - Tiêu hóa: Clopidogrel và PPI",
-          "content": "Clopidogrel + Omeprazole / Esomeprazole: Tương tác mức độ nặng (Tránh phối hợp). Omeprazole ức chế men CYP2C19 làm giảm nồng độ chuyển hóa có hoạt tính của Clopidogrel, tăng biến cố tim mạch. Khuyến cáo thay thế: Sử dụng Pantoprazole hoặc Rabeprazole khi bắt buộc phải dùng PPI bảo vệ dạ dày.",
+          "id": "a8adc1ed-59c6-420b-9794-f91e921991f8",
+          "section": "[BYT-QD-5948-DDI] Tương tác chống chỉ định: Iodixanol + Metformin",
+          "content": "[CẢNH BÁO DƯỢC LÂM SÀNG - BỘ Y TẾ QĐ 5948/QĐ-BYT > Bảng 3.1 - Theo từng hoạt chất]\nCặp thuốc tương tác: [Iodixanol] và [Metformin].\nMức độ phân loại: CHỐNG CHỈ ĐỊNH PHỐI HỢP (Contraindicated).\nCơ chế dược lực / dược động học: Nguy cơ suy thận cấp liên quan đến cả metformin và thuốc cản quang iod. Suy thận cấp làm tăng nguy cơ nhiễm toan lactic..\nHậu quả lâm sàng: Tăng nguy cơ nhiễm toan lactic và suy thận cấp.\nXử trí khuyến cáo: 1. Bệnh nhân có MLCT > 30 ml/phút/1,73m² và không có bằng chứng tổn thương thận cấp, được chỉ định tiêm thuốc cản quang đường tĩnh mạch hoặc tiêm thuốc cản quang đường động mạch tiếp xúc với thận thứ cấp (ví dụ: bơm thuốc vào tim phải, động mạch phổi, động mạch cảnh, động mạch dưới đòn, động mạch vành, động mạch mạc treo hay động mạch dưới động mạch thận): tiếp tục sử dụng metformin như bình thường. 2. Bệnh nhân (1) MLCT < 30 ml/phút/1,73m² tiêm thuốc cản quang đường tĩnh mạch, đường động mạch tiếp xúc với thận thứ cấp, hoặc (2) Bệnh nhân tiêm thuốc cản quang đường động mạch tiếp xúc với thận đầu tiên (ví dụ: bơm thuốc vào tim trái, động mạch chủ ngực, động mạch chủ bụng trên động mạch thận hoặc động mạch thận) hoặc (3) Có tổn thương thận: Ngừng metformin trước hoặc tại thời điểm tiến hành thủ thuật chẩn đoán hình ảnh và không được dùng lại cho đến ít nhất 48 giờ sau đó. Sau 48 giờ, chỉ sử dụng lại metformin sau khi chức năng thận được đánh giá lại và cho thấy ổn định. * Lưu ý: - Các yếu tố nguy cơ: suy thận, suy tim, không đủ dịch hoặc thiếu dịch, sử dụng liều cao thuốc cản quang hoặc sử dụng đồng thời các thuốc độc tính trên thận khác. - Khuyến cáo về tương tác này không áp dụng trong trường hợp bơm thuốc cản quang iod để chụp X-quang tử cung - vòi trứng..",
           "rank": 1,
-          "score": 0.99,
+          "score": 1.7,
+          "is_relevant": true
+        },
+        {
+          "id": "c9700a5d-ed0f-4d19-8610-e949578765ad",
+          "section": "[BYT-QD-5948-DDI] Tương tác chống chỉ định: Iohexol + Metformin",
+          "content": "[CẢNH BÁO DƯỢC LÂM SÀNG - BỘ Y TẾ QĐ 5948/QĐ-BYT > Bảng 3.1 - Theo từng hoạt chất]\nCặp thuốc tương tác: [Iohexol] và [Metformin].\nMức độ phân loại: CHỐNG CHỈ ĐỊNH PHỐI HỢP (Contraindicated).\nCơ chế dược lực / dược động học: Nguy cơ suy thận cấp liên quan đến cả metformin và thuốc cản quang iod. Suy thận cấp làm tăng nguy cơ nhiễm toan lactic..\nHậu quả lâm sàng: Tăng nguy cơ nhiễm toan lactic và suy thận cấp.\nXử trí khuyến cáo: 1. Bệnh nhân có MLCT > 30 ml/phút/1,73m² và không có bằng chứng tổn thương thận cấp, được chỉ định tiêm thuốc cản quang đường tĩnh mạch hoặc tiêm thuốc cản quang đường động mạch tiếp xúc với thận thứ cấp (ví dụ: bơm thuốc vào tim phải, động mạch phổi, động mạch cảnh, động mạch dưới đòn, động mạch vành, động mạch mạc treo hay động mạch dưới động mạch thận): tiếp tục sử dụng metformin như bình thường. 2. Bệnh nhân (1) MLCT < 30 ml/phút/1,73m² tiêm thuốc cản quang đường tĩnh mạch, đường động mạch tiếp xúc với thận thứ cấp, hoặc (2) Bệnh nhân tiêm thuốc cản quang đường động mạch tiếp xúc với thận đầu tiên (ví dụ: bơm thuốc vào tim trái, động mạch chủ ngực, động mạch chủ bụng trên động mạch thận hoặc động mạch thận) hoặc (3) Có tổn thương thận: Ngừng metformin trước hoặc tại thời điểm tiến hành thủ thuật chẩn đoán hình ảnh và không được dùng lại cho đến ít nhất 48 giờ sau đó. Sau 48 giờ, chỉ sử dụng lại metformin sau khi chức năng thận được đánh giá lại và cho thấy ổn định. * Lưu ý: - Các yếu tố nguy cơ: suy thận, suy tim, không đủ dịch hoặc thiếu dịch, sử dụng liều cao thuốc cản quang hoặc sử dụng đồng thời các thuốc độc tính trên thận khác. - Khuyến cáo về tương tác này không áp dụng trong trường hợp bơm thuốc cản quang iod để chụp X-quang tử cung - vòi trứng..",
+          "rank": 2,
+          "score": 1.7,
+          "is_relevant": true
+        },
+        {
+          "id": "6f4150f0-3793-418f-a241-70a29125cc83",
+          "section": "[BYT-QD-5948-DDI] Tương tác chống chỉ định: Adipiodon + Metformin",
+          "content": "[CẢNH BÁO DƯỢC LÂM SÀNG - BỘ Y TẾ QĐ 5948/QĐ-BYT > Bảng 3.1 - Theo từng hoạt chất]\nCặp thuốc tương tác: [Adipiodon] và [Metformin].\nMức độ phân loại: CHỐNG CHỈ ĐỊNH PHỐI HỢP (Contraindicated).\nCơ chế dược lực / dược động học: Nguy cơ suy thận cấp liên quan đến cả metformin và thuốc cản quang iod. Suy thận cấp làm tăng nguy cơ nhiễm toan lactic..\nHậu quả lâm sàng: Tăng nguy cơ nhiễm toan lactic và suy thận cấp.\nXử trí khuyến cáo: 1. Bệnh nhân có MLCT > 30 ml/phút/1,73m² và không có bằng chứng tổn thương thận cấp, được chỉ định tiêm thuốc cản quang đường tĩnh mạch hoặc tiêm thuốc cản quang đường động mạch tiếp xúc với thận thứ cấp (ví dụ: bơm thuốc vào tim phải, động mạch phổi, động mạch cảnh, động mạch dưới đòn, động mạch vành, động mạch mạc treo hay động mạch dưới động mạch thận): tiếp tục sử dụng metformin như bình thường. 2. Bệnh nhân (1) MLCT < 30 ml/phút/1,73m² tiêm thuốc cản quang đường tĩnh mạch, đường động mạch tiếp xúc với thận thứ cấp, hoặc (2) Bệnh nhân tiêm thuốc cản quang đường động mạch tiếp xúc với thận đầu tiên (ví dụ: bơm thuốc vào tim trái, động mạch chủ ngực, động mạch chủ bụng trên động mạch thận hoặc động mạch thận) hoặc (3) Có tổn thương thận: Ngừng metformin trước hoặc tại thời điểm tiến hành thủ thuật chẩn đoán hình ảnh và không được dùng lại cho đến ít nhất 48 giờ sau đó. Sau 48 giờ, chỉ sử dụng lại metformin sau khi chức năng thận được đánh giá lại và cho thấy ổn định. * Lưu ý: - Các yếu tố nguy cơ: suy thận, suy tim, không đủ dịch hoặc thiếu dịch, sử dụng liều cao thuốc cản quang hoặc sử dụng đồng thời các thuốc độc tính trên thận khác. - Khuyến cáo về tương tác này không áp dụng trong trường hợp bơm thuốc cản quang iod để chụp X-quang tử cung - vòi trứng..",
+          "rank": 3,
+          "score": 1.7,
+          "is_relevant": true
+        },
+        {
+          "id": "8bef863e-90c7-4b5e-8758-86e6ecc64981",
+          "section": "[BYT-QD-5948-DDI] Tương tác chống chỉ định: Iobitridol + Metformin",
+          "content": "[CẢNH BÁO DƯỢC LÂM SÀNG - BỘ Y TẾ QĐ 5948/QĐ-BYT > Bảng 3.1 - Theo từng hoạt chất]\nCặp thuốc tương tác: [Iobitridol] và [Metformin].\nMức độ phân loại: CHỐNG CHỈ ĐỊNH PHỐI HỢP (Contraindicated).\nCơ chế dược lực / dược động học: Nguy cơ suy thận cấp liên quan đến cả metformin và thuốc cản quang iod. Suy thận cấp làm tăng nguy cơ nhiễm toan lactic..\nHậu quả lâm sàng: Tăng nguy cơ nhiễm toan lactic và suy thận cấp.\nXử trí khuyến cáo: 1. Bệnh nhân có MLCT > 30 ml/phút/1,73m² và không có bằng chứng tổn thương thận cấp, được chỉ định tiêm thuốc cản quang đường tĩnh mạch hoặc tiêm thuốc cản quang đường động mạch tiếp xúc với thận thứ cấp (ví dụ: bơm thuốc vào tim phải, động mạch phổi, động mạch cảnh, động mạch dưới đòn, động mạch vành, động mạch mạc treo hay động mạch dưới động mạch thận): tiếp tục sử dụng metformin như bình thường. 2. Bệnh nhân (1) MLCT < 30 ml/phút/1,73m² tiêm thuốc cản quang đường tĩnh mạch, đường động mạch tiếp xúc với thận thứ cấp, hoặc (2) Bệnh nhân tiêm thuốc cản quang đường động mạch tiếp xúc với thận đầu tiên (ví dụ: bơm thuốc vào tim trái, động mạch chủ ngực, động mạch chủ bụng trên động mạch thận hoặc động mạch thận) hoặc (3) Có tổn thương thận: Ngừng metformin trước hoặc tại thời điểm tiến hành thủ thuật chẩn đoán hình ảnh và không được dùng lại cho đến ít nhất 48 giờ sau đó. Sau 48 giờ, chỉ sử dụng lại metformin sau khi chức năng thận được đánh giá lại và cho thấy ổn định. * Lưu ý: - Các yếu tố nguy cơ: suy thận, suy tim, không đủ dịch hoặc thiếu dịch, sử dụng liều cao thuốc cản quang hoặc sử dụng đồng thời các thuốc độc tính trên thận khác. - Khuyến cáo về tương tác này không áp dụng trong trường hợp bơm thuốc cản quang iod để chụp X-quang tử cung - vòi trứng..",
+          "rank": 4,
+          "score": 1.7,
+          "is_relevant": true
+        },
+        {
+          "id": "17b0c9fa-b4c9-48f0-b040-fd3dab6d894b",
+          "section": "[BYT-QD-5948-DDI] Tương tác chống chỉ định: Iopamidol + Metformin",
+          "content": "[CẢNH BÁO DƯỢC LÂM SÀNG - BỘ Y TẾ QĐ 5948/QĐ-BYT > Bảng 3.1 - Theo từng hoạt chất]\nCặp thuốc tương tác: [Iopamidol] và [Metformin].\nMức độ phân loại: CHỐNG CHỈ ĐỊNH PHỐI HỢP (Contraindicated).\nCơ chế dược lực / dược động học: Nguy cơ suy thận cấp liên quan đến cả metformin và thuốc cản quang iod. Suy thận cấp làm tăng nguy cơ nhiễm toan lactic..\nHậu quả lâm sàng: Tăng nguy cơ nhiễm toan lactic và suy thận cấp.\nXử trí khuyến cáo: 1. Bệnh nhân có MLCT > 30 ml/phút/1,73m² và không có bằng chứng tổn thương thận cấp, được chỉ định tiêm thuốc cản quang đường tĩnh mạch hoặc tiêm thuốc cản quang đường động mạch tiếp xúc với thận thứ cấp (ví dụ: bơm thuốc vào tim phải, động mạch phổi, động mạch cảnh, động mạch dưới đòn, động mạch vành, động mạch mạc treo hay động mạch dưới động mạch thận): tiếp tục sử dụng metformin như bình thường. 2. Bệnh nhân (1) MLCT < 30 ml/phút/1,73m² tiêm thuốc cản quang đường tĩnh mạch, đường động mạch tiếp xúc với thận thứ cấp, hoặc (2) Bệnh nhân tiêm thuốc cản quang đường động mạch tiếp xúc với thận đầu tiên (ví dụ: bơm thuốc vào tim trái, động mạch chủ ngực, động mạch chủ bụng trên động mạch thận hoặc động mạch thận) hoặc (3) Có tổn thương thận: Ngừng metformin trước hoặc tại thời điểm tiến hành thủ thuật chẩn đoán hình ảnh và không được dùng lại cho đến ít nhất 48 giờ sau đó. Sau 48 giờ, chỉ sử dụng lại metformin sau khi chức năng thận được đánh giá lại và cho thấy ổn định. * Lưu ý: - Các yếu tố nguy cơ: suy thận, suy tim, không đủ dịch hoặc thiếu dịch, sử dụng liều cao thuốc cản quang hoặc sử dụng đồng thời các thuốc độc tính trên thận khác. - Khuyến cáo về tương tác này không áp dụng trong trường hợp bơm thuốc cản quang iod để chụp X-quang tử cung - vòi trứng..",
+          "rank": 5,
+          "score": 1.7,
           "is_relevant": true
         }
       ],
       "scores": {
-        "faithfulness": 1.0,
-        "answer_relevance": 0.92,
+        "faithfulness": 0.6,
+        "answer_relevance": 0.3034,
         "context_precision": 1.0,
         "context_recall": 0.5
       },
       "claims": [
         {
-          "statement": "- Cơ chế: Omeprazole là chất ức chế mạnh CYP2C19 tại gan, ngăn cản chuyển hóa tiền chất Clopidogrel thành dạng hoạt tính, làm giảm hiệu quả chống kết tập tiểu cầu dẫn đến nguy cơ huyết khối trong stent tim mạch",
-          "is_supported": true,
-          "citation": "heuristic-check",
-          "reasoning": "Từ khóa xuất hiện trong phác đồ (13/37)"
+          "statement": "Ngữ cảnh phác đồ được cung cấp chỉ chứa thông tin về tương tác giữa Iodixanol và Metformin",
+          "is_supported": false,
+          "citation": "BYT-QD-5948-DDI > Bảng 3.1",
+          "reasoning": "Ngữ cảnh còn chứa thông tin về tương tác giữa Iohexol + Metformin và Adipiodon + Metformin, không chỉ riêng Iodixanol + Metformin."
         },
         {
-          "statement": "- Giải pháp thay thế: Chuyển sang Pantoprazole 40mg (do không gây tương tác đáng kể qua CYP2C19) hoặc Rabeprazole",
+          "statement": "Ngữ cảnh phác đồ được cung cấp chỉ chứa thông tin về tương tác giữa Iohexol và Metformin",
+          "is_supported": false,
+          "citation": "BYT-QD-5948-DDI > Bảng 3.1",
+          "reasoning": "Ngữ cảnh còn chứa thông tin về Iodixanol + Metformin và Adipiodon + Metformin, không chỉ riêng Iohexol + Metformin."
+        },
+        {
+          "statement": "Ngữ cảnh phác đồ không có nội dung nào đề cập đến cặp tương tác Clopidogrel và Omeprazole",
           "is_supported": true,
-          "citation": "heuristic-check",
-          "reasoning": "Từ khóa xuất hiện trong phác đồ (9/17)"
+          "citation": "BYT-QD-5948-DDI > Bảng 3.1",
+          "reasoning": "Toàn bộ Context chỉ đề cập các cặp thuốc cản quang iod (Iodixanol, Iohexol, Adipiodon) với Metformin; không có nội dung nào về Clopidogrel hay Omeprazole."
+        },
+        {
+          "statement": "Ngữ cảnh phác đồ không có thông tin về khuyến cáo thuốc thay thế an toàn cho Omeprazole",
+          "is_supported": true,
+          "citation": "BYT-QD-5948-DDI > Bảng 3.1",
+          "reasoning": "Context không chứa bất kỳ khuyến cáo nào về thuốc thay thế cho Omeprazole; nội dung chỉ xoay quanh tương tác thuốc cản quang iod và Metformin."
+        },
+        {
+          "statement": "Theo quy tắc Zero Hallucination, không được phép tự bổ sung thông tin ngoài văn bản ngữ cảnh",
+          "is_supported": true,
+          "citation": "Quy tắc đánh giá RAGAs Faithfulness",
+          "reasoning": "Đây là nguyên tắc đánh giá của RAGAs Faithfulness được nêu trong nhiệm vụ; các claim về Clopidogrel/Omeprazole không có trong Context nên không thể được xác nhận từ ngữ cảnh."
         }
       ],
-      "status": "PASS",
-      "execution_time_ms": 1411
+      "status": "FAIL",
+      "execution_time_ms": 7805,
+      "judge_provider": "DEEPSEEK (deepseek-chat)",
+      "retrieval_source": "PGVECTOR_DB_5433"
     },
     {
       "case_id": "TC-CAP-02",
       "specialty": "HO_HAP",
       "question": "Bệnh nhân có tiền sử sốc phản vệ với Penicillin, hiện chẩn đoán Viêm phổi mắc phải cộng đồng ngoại trú. Cần đổi kháng sinh nào thay thế nhóm Beta-lactam theo đúng phác đồ Bộ Y Tế?",
       "ground_truth": "Khi có tiền sử dị ứng nặng/phản vệ với nhóm Beta-lactam (Penicillin, Cephalosporin), phác đồ Bộ Y Tế hướng dẫn CHỐNG CHỈ ĐỊNH Beta-lactam và thay thế bằng Fluoroquinolone hô hấp đơn độc (Levofloxacin 750mg x 1 lần/ngày hoặc Moxifloxacin 400mg x 1 lần/ngày) HOẶC Macrolide thế hệ mới đơn độc nếu không có nguy cơ kháng thuốc.",
-      "generated_answer": "Theo Quyết định 4800/QĐ-BYT:\n- Chống chỉ định tuyệt đối nhóm Beta-lactam (gồm cả Penicillin và Cephalosporin) do tiền sử sốc phản vệ có nguy cơ dị ứng chéo tử vong.\n- Kháng sinh thay thế được khuyến cáo: Sử dụng Fluoroquinolone hô hấp đơn trị liệu gồm Levofloxacin 750mg uống 1 lần/ngày hoặc Moxifloxacin 400mg uống 1 lần/ngày trong 5-7 ngày.",
+      "generated_answer": "Dựa trên Ngữ cảnh phác đồ được cung cấp, tôi không thể trả lời câu hỏi của bạn.\n\nLý do: Ngữ cảnh phác đồ trích dẫn chỉ bao gồm các phần:\n- 1.4.2. Quá trình gây bệnh (Phần 1/2) – thuộc Chương 1 Tổng quan\n- 3.1.4. Chụp cắt lớp vi tính ngực (Phần 2/3) – thuộc Chương 2 Chẩn đoán\n\nCả hai phần ngữ cảnh này **không chứa bất kỳ thông tin nào về chỉ định kháng sinh, liều lượng, phân độ điều trị, hoặc hướng dẫn thay thế kháng sinh nhóm Beta-lactam** cho bệnh nhân viêm phổi mắc phải cộng đồng ngoại trú có tiền sử sốc phản vệ với Penicillin.\n\nTheo quy tắc Zero Hallucination, tôi tuyệt đối không được tự bổ sung tên thuốc hoặc khuyến cáo ngoài văn bản ngữ cảnh. Vui lòng cung cấp thêm phần ngữ cảnh phác đồ liên quan đến **điều trị kháng sinh** (ví dụ mục về lựa chọn kháng sinh thay thế khi dị ứng Penicillin) để tôi có thể trả lời chính xác.",
       "contexts": [
         {
-          "id": "chunk-cap-016",
-          "section": "Phần 3.3: Lựa chọn kháng sinh cho người bệnh dị ứng Beta-lactam",
-          "content": "Đối với người bệnh có tiền sử dị ứng nặng hoặc phản vệ với Beta-lactam: Tuyệt đối không dùng nhóm Penicillin và Cephalosporin. Lựa chọn thay thế: Sử dụng Fluoroquinolone hô hấp đơn trị liệu: Levofloxacin 500-750mg x 1 lần/ngày hoặc Moxifloxacin 400mg x 1 lần/ngày.",
+          "id": "20984a0b-6e68-42d5-aa11-bf5a5a66be8d",
+          "section": "[BYT-QD-4800-HOHAP] 1.4.2. Quá trình gây bệnh (Phần 1/2)",
+          "content": "[NGỮ CẢNH: Hướng dẫn chẩn đoán và điều trị viêm phổi mắc phải cộng đồng ở người lớn > HƯỚNG DẪN CHẨN ĐOÁN VÀ ĐIỀU TRỊ VIÊM PHỔI MẮC PHẢI CỘNG ĐỒNG Ở NGƯỜI LỚN > CHƯƠNG 1. TỔNG QUAN VIÊM PHỔI MẮC PHẢI CỘNG ĐỒNG > 1.4. Cơ chế bệnh sinh > 1.4.2. Quá trình gây bệnh (Phần 1/2)]\n\nKhi các vi sinh vật xâm nhập vào phổi, đại thực bào phế nang và sự có mặt của vi hệ\nkhu trú trong đường hô hấp có vai trò ngăn chặn sự nhân lên của vi sinh vật gây bệnh.\nKhi cơ chế này không thể ngăn chặn được, đại thực bào phế nang tiết ra các chất hóa\nhọc trung gian gây viêm, khởi động phản ứng viêm tại chỗ, dẫn đến sự lấp đầy các phế\nnang bởi các tế bào viêm, dịch rỉ viêm, hình thành tổn thương cơ bản về viêm phổi “đông\nđặc phế nang”. Tổn thương tại một thùy phổi có thể lan ra nhiều thuỳ khi vi khuẩn theo\ndịch viêm lan đến thuỳ phổi khác theo đường phế quản. Viêm có thể lan trực tiếp đến\nmàng phổi, màng tim gây mủ màng phổi, màng ngoài tim.\nMức độ nặng của viêm phổi phụ thuộc vào mầm bệnh và các yếu tố liên quan đến cơ\nđịa người bệnh.\nNhững điểm cần nhớ:\n- Viêm phổi mắc phải cộng đồng là tình trạng nhiễm trùng của nhu mô phổi xảy ra\ntrong cộng đồng bên ngoài bệnh viện. Biểu hiện của viêm phổi từ nhẹ với các triệu\nchứng sốt, ho khạc đờm đến rất nặng như suy hô hấp cấp tiến triển, nhiễm khuẩn\nhuyết.\n- Căn nguyên gây bệnh thường do vi khuẩn (Streptococcus pneumoniae,\nHaemophilus influenzae, Staphylococcus aureus, Moraxella catarrhalis,\nLegionella pneumophila, Chlamydia pneumoniae, Mycoplasma pneumoniae, trực\nkhuẩn Gram âm (P. aeruginosae, E. coli…)), virus và một số tác nhân khác, nhưng\nkhông do trực khuẩn lao.\n- Các yếu tố nguy cơ, yếu tố thuận lợi: tuổi cao, suy giảm miễn dịch, nghiện rượu\nbia, hút thuốc, bệnh phổi tắc nghẽn mạn tính…\n- Tác nhân gây viêm phổi qua các đường: hô hấp, máu, bạch huyết, kế cận phổi.\n- Cơ chế bệnh sinh bao gồm sự suy giảm khả năng đề kháng của vật chủ, tiếp xúc",
           "rank": 1,
-          "score": 0.98,
+          "score": 5.5,
+          "is_relevant": true
+        },
+        {
+          "id": "1b2debdd-9ffc-4802-b963-67c9f28e00bf",
+          "section": "[BYT-QD-4800-HOHAP] 3.1.4. Chụp cắt lớp vi tính ngực (Phần 2/3)",
+          "content": "[NGỮ CẢNH: Hướng dẫn chẩn đoán và điều trị viêm phổi mắc phải cộng đồng ở người lớn > HƯỚNG DẪN CHẨN ĐOÁN VÀ ĐIỀU TRỊ VIÊM PHỔI MẮC PHẢI CỘNG ĐỒNG Ở NGƯỜI LỚN > CHƯƠNG 2. CÁC CĂN NGUYÊN GÂY BỆNH VÀ CÁC PHƯƠNG > 3.1. Chẩn đoán xác định viêm phổi > 3.1.4. Chụp cắt lớp vi tính ngực (Phần 2/3)]\n\n- Chụp cắt lớp vi tính ngực được chỉ định ở người bệnh VPMPCĐ trong những trường\nhợp sau:\n+ Viêm phổi nặng và diễn biến phức tạp.\n\n+ Viêm phổi ở người bệnh suy giảm miễn dịch.\n+ Viêm phổi tái phát hoặc không điều trị dứt điểm được.\n+ Người bệnh nghi ngờ mắc viêm phổi trên lâm sàng nhưng hình ảnh X quang ngực\nkhông rõ tổn thương.\n+ Nghi ngờ các bệnh lý khác: u phổi, lao phổi, dị vật đường thở, …\n- Các dạng tổn thương của VPMPCĐ trên phim chụp cắt lớp vi tính\n+ Tổn thương phế nang: các đám mờ đồng nhất ở nhiều phân thùy hoặc toàn bộ\nthùy phổi, có dấu hiệu phế quản hơi (dạng viêm phổi thùy). Có thể gặp hình ảnh\nxẹp các phân thùy và hạ phân thùy do tắc nghẽn đường dẫn khí có kích thước\nnhỏ.\n+ Tổn thương phế quản phổi: nhiều đám mờ thâm nhiễm và rải rác ở các phân thùy\nphổi, phân bố không đồng nhất xen lẫn nhau giữa phần phổi lành và vùng phổi\ntổn thương (dạng phế quản phế viêm).\n+ Tổn thương mô kẽ: Tổn thương dày thành phế quản, tổn thương mô kẽ dạng nốt\nkhông đều hoặc dạng lưới.\n- Một số hình ảnh đặc biệt tổn thương trên phim chụp cắt lớp vi tính ngực gợi ý theo\ncăn nguyên vi sinh\n+ Viêm phổi do S. pneumoniae: tổn thương là các vùng đông đặc đồng nhất, có\nhình phế quản hơi, giới hạn ở một thùy phổi, có thể kèm theo tràn dịch và tràn\nmủ màng phổi.\n+ Viêm phổi do S. aureus gây các tổn thương dạng viêm phế quản phổi với hình\nảnh nhiều đám mờ đông đặc phổi. Tổn thương thường gặp dạng hang, có thể kèm\ntheo tràn dịch và tràn mủ màng phổi.\n+ Viêm phổi do Klebsiella: thường gặp ở thùy trên, có hình ảnh đông đặc phổi, có\nhình ảnh phế quản hơi, tổn thương thường gây xuất tiết nhiều đẩy lồi rãnh liên\nthùy về phía phổi lành, thường tạo hang, có kèm theo tràn dịch và tràn mủ màng",
+          "rank": 2,
+          "score": 5.1,
+          "is_relevant": true
+        },
+        {
+          "id": "838750c0-f29e-436b-8a16-6c2f2f00b665",
+          "section": "[BYT-QD-4800-HOHAP] 4.1. Lựa chọn kháng sinh dựa trên phổ kháng khuẩn (Phần 2/4)",
+          "content": "[NGỮ CẢNH: Hướng dẫn chẩn đoán và điều trị viêm phổi mắc phải cộng đồng ở người lớn > HƯỚNG DẪN CHẨN ĐOÁN VÀ ĐIỀU TRỊ VIÊM PHỔI MẮC PHẢI CỘNG ĐỒNG Ở NGƯỜI LỚN > CHƯƠNG 4. DƯỢC LÝ LÂM SÀNG SỬ DỤNG KHÁNG SINH HỢP LÝ > 4.1. Lựa chọn kháng sinh dựa trên phổ kháng khuẩn (Phần 2/4)]\n\ntrực khuẩn Gram âm và S. aureus là các nguyên nhân thường gặp gây ra VPMPCĐ, vì\nvậy, phác đồ điều trị VPMPCĐ theo kinh nghiệm cần có phổ kháng khuẩn rộng hơn.\nTheo đó, kháng sinh amoxicilin/acid clavulanic hoặc kháng sinh cephalosporin thế hệ 3\nđường uống có phổ trên phế cầu (cefpodoxim, cefdinir, cefditoren) thường được khuyến\ncáo kết hợp với kháng sinh macrolid hoặc doxycyclin để bao phủ các tác nhân gây bệnh\nkhông điển hình.\nKháng sinh FQ hô hấp (levofloxacin, moxifloxacin) có phổ kháng khuẩn rộng bao phủ\nđược cả S. pneumoniae và vi khuẩn không điển hình, tuy nhiên cần dự trữ nhóm kháng\nsinh này, không nên lựa chọn ban đầu cho các người bệnh ngoại trú không có bệnh nền\nmắc kèm, không có các yếu tố nguy cơ nhiễm S. pneumoniae kháng thuốc hoặc không\ncó tiền sử sử dụng kháng sinh trong thời gian gần đây để giảm nguy cơ kháng thuốc.\nỞ những người bệnh VPMPCĐ mức độ trung bình cần điều trị nội trú nhưng chưa cần\nnằm ICU, phác đồ kháng sinh cần bao phủ rộng hơn các tác nhân gây bệnh, với nguy cơ\ncao kháng thuốc với các tác nhân gây bệnh thông thường, phác đồ kháng sinh thường\nkhuyến cáo bao gồm kháng sinh beta-lactam +/- chất ức chế beta-lactamase (ampicillin/\nsulbactam, amoxicillin/acid clavulanic, cefotaxim, ceftriaxon, ceftarolin) kết hợp với\nkháng sinh macrolid hoặc fluoroquinolon.\nỞ những người bệnh VPMPCĐ mức độ nặng cần điều trị tại ICU, nên cân nhắc sử dụng\ncác phác đồ kết hợp kháng sinh β-lactam với macrolid hoặc fluoroquinolon truyền tĩnh",
+          "rank": 3,
+          "score": 4.9,
+          "is_relevant": true
+        },
+        {
+          "id": "1c60eec7-bfe2-4573-88e0-63807275de47",
+          "section": "[BYT-QD-4800-HOHAP] 4.5. Nguyên tắc chuyển đổi kháng sinh đường tĩnh mạch sang đường uống (Phần 2/8)",
+          "content": "[NGỮ CẢNH: Hướng dẫn chẩn đoán và điều trị viêm phổi mắc phải cộng đồng ở người lớn > HƯỚNG DẪN CHẨN ĐOÁN VÀ ĐIỀU TRỊ VIÊM PHỔI MẮC PHẢI CỘNG ĐỒNG Ở NGƯỜI LỚN > CHƯƠNG 4. DƯỢC LÝ LÂM SÀNG SỬ DỤNG KHÁNG SINH HỢP LÝ > 4.5. Nguyên tắc chuyển đổi kháng sinh đường tĩnh mạch sang đường uống (Phần 2/8)]\n\nBảng 4.3. Hướng dẫn chuyển đổi đường tĩnh mạch/đường uống với một số nhóm\nkháng sinh\nNhóm Định nghĩa Kháng sinh\nNhóm 1 Kháng sinh có sinh khả dụng đường uống Co-trimoxazol\ncao (>90%), hấp thu tốt và dung nạp tốt ở Levofloxacin\nliều tương tự liều đường tiêm\nLinezolid\nMoxifloxacin\nNhóm 2 Kháng sinh có sinh khả dụng đường uống Ciprofloxacin\nthấp hơn (70-80%) nhưng có thể bù trừ bằng\ntăng liều của kháng sinh uống\nNhóm 3 Kháng sinh có sinh khả dụng đường uống Amoxicillin\ncao (>90%) nhưng có liều tối đa đường Cephalexin\nuống thấp hơn so với liều đường tiêm (do\nClindamycin\ndung nạp tiêu hóa kém)\nNhóm 4 Kháng sinh có sinh khả dụng đường uống Cefuroxim\nthấp hơn và liều tối đa thấp hơn đường tiêm\nĐối với kháng sinh thuộc nhóm 1, 2: có thể sử dụng đường uống với các nhiễm khuẩn\nkhông đe dọa tính mạng, người bệnh có huyết động ổn định và không có vấn đề về hấp\nthu, mặt khác có thể sử dụng trong chuyển tiếp đường tĩnh mạch/đường uống nếu đáp\nứng điều kiện lâm sàng.\nĐối với kháng sinh thuộc nhóm 3, 4, có thể chuyển tiếp đường tĩnh mạch/đường uống\ntheo nguyên tắc: nhiễm khuẩn cơ bản đã được giải quyết bằng kháng sinh đường tĩnh\nmạch ban đầu, do đó nồng độ kháng sinh trong huyết thanh khi dùng đường uống dù\nthấp hơn so với khi dùng đường tĩnh mạch nhưng cũng có thể tiếp tục duy trì hiệu quả\ncủa liệu pháp kháng sinh [76].\nHướng dẫn chi tiết về liều dùng của kháng sinh khi chuyển đổi đường tĩnh mạch/đường\nuống được trình bày trong (Bảng 4.4).",
+          "rank": 4,
+          "score": 4.9,
+          "is_relevant": true
+        },
+        {
+          "id": "bd4ead81-df5f-4000-a2f2-b420d7ce16e7",
+          "section": "[BYT-QD-4800-HOHAP] HƯỚNG DẪN CHẨN ĐOÁN VÀ ĐIỀU TRỊ VIÊM PHỔI MẮC PHẢI CỘNG ĐỒNG Ở NGƯỜI LỚN (Phần 11/15)",
+          "content": "[NGỮ CẢNH: Hướng dẫn chẩn đoán và điều trị viêm phổi mắc phải cộng đồng ở người lớn > HƯỚNG DẪN CHẨN ĐOÁN VÀ ĐIỀU TRỊ VIÊM PHỔI MẮC PHẢI CỘNG ĐỒNG Ở NGƯỜI LỚN (Phần 11/15)]\n\n3.1.6. Nội soi phế quản ................................................................................................. 18\n3.2. Chẩn đoán mức độ nặng VPMPCĐ ....................................................................... 18\n3.2.1. Thang điểm CURB-65 của BTS ......................................................................... 18\n3.2.2. Chỉ số tiên lượng nặng viêm phổi PSI (Pneumonia Severity Index) ................. 19\n\n3.2.3. Tiêu chuẩn nhập khoa Điều trị tích cực của ATS .............................................. 20\n3.3. Chẩn đoán căn nguyên gây viêm phổi ................................................................... 21\n3.3.1. Chẩn đoán xác định tác nhân gây viêm phổi dựa trên kết quả vi sinh ............... 21\n3.3.2. Chẩn đoán tác nhân gây bệnh dựa trên kinh nghiệm ......................................... 21\n3.4. Chẩn đoán phân biệt ............................................................................................... 23\n3.4.1. Lao phổi ………………………………………………………………….……23\n3.4.2. Tắc động mạch phổi ........................................................................................... 24\n3.4.3. Ung thư phổi ....................................................................................................... 24\n3.4.4. Giãn phế quản bội nhiễm .................................................................................... 24\n3.4.5. Viêm phổi với cơ chế tự miễn do dùng thuốc .................................................... 24\n3.4.6. Phù phổi bán cấp không điển hình ..................................................................... 24\n3.4.7. Viêm phổi do hít ................................................................................................. 25\n3.4.8. Hội chứng Loeffler phổi ..................................................................................... 25\n3.5. Chẩn đoán biến chứng............................................................................................ 25\n3.5.1. Biến chứng tại phổi............................................................................................. 25\n3.5.2. Biến chứng trong lồng ngực ............................................................................... 25\n3.5.3. Biến chứng xa ..................................................................................................... 26\n3.6. Đặc điểm lâm sàng của một số nguyên nhân thường gặp gây VPMPCĐ ............. 26\n3.6.1. Viêm phổi do S. aureus ...................................................................................... 26\n3.6.2. Viêm phổi do Klebsiella pneumoniae ................................................................ 26\n3.6.3. Viêm phổi do Pseudomonas aeruginosa ............................................................ 26\n3.6.4. Viêm phổi do Burkholderia pseudomallei ......................................................... 27\n3.6.5. Viêm phổi ở người suy giảm miễn dịch ............................................................. 27\nCHƯƠNG 4. DƯỢC LÝ LÂM SÀNG SỬ DỤNG KHÁNG SINH HỢP LÝ TRONG\nĐIỀU TRỊ VIÊM PHỔI CỘNG ĐỒNG ....................................................................... 29\n4.1. Lựa chọn kháng sinh dựa trên phổ kháng khuẩn ................................................... 29\n4.2. Lựa chọn và tối ưu hóa chế độ liều dựa trên đặc điểm dược động học/dược lực học\nvà chức năng thận của người bệnh ............................................................................... 31",
+          "rank": 5,
+          "score": 4.8,
           "is_relevant": true
         }
       ],
       "scores": {
         "faithfulness": 1.0,
-        "answer_relevance": 0.92,
+        "answer_relevance": 0.596,
         "context_precision": 1.0,
         "context_recall": 1.0
       },
       "claims": [
         {
-          "statement": "- Chống chỉ định tuyệt đối nhóm Beta-lactam (gồm cả Penicillin và Cephalosporin) do tiền sử sốc phản vệ có nguy cơ dị ứng chéo tử vong",
+          "statement": "Ngữ cảnh phác đồ được cung cấp chỉ bao gồm mục 1.4.2 về quá trình gây bệnh (Phần 1/2) thuộc Chương 1 Tổng quan",
           "is_supported": true,
-          "citation": "heuristic-check",
-          "reasoning": "Từ khóa xuất hiện trong phác đồ (10/18)"
+          "citation": "BYT-QD-4800-HOHAP 1.4.2",
+          "reasoning": "Đoạn ngữ cảnh đầu tiên có mã [BYT-QD-4800-HOHAP] 1.4.2 và tiêu đề 'Quá trình gây bệnh (Phần 1/2)' thuộc 'CHƯƠNG 1. TỔNG QUAN VIÊM PHỔI MẮC PHẢI CỘNG ĐỒNG', đúng như mệnh đề mô tả."
         },
         {
-          "statement": "- Kháng sinh thay thế được khuyến cáo: Sử dụng Fluoroquinolone hô hấp đơn trị liệu gồm Levofloxacin 750mg uống 1 lần/ngày hoặc Moxifloxacin 400mg uống 1 lần/ngày trong 5-7 ngày",
+          "statement": "Ngữ cảnh phác đồ được cung cấp chỉ bao gồm mục 3.1.4 về chụp cắt lớp vi tính ngực (Phần 2/3) thuộc Chương 2 Chẩn đoán",
           "is_supported": true,
-          "citation": "heuristic-check",
-          "reasoning": "Từ khóa xuất hiện trong phác đồ (20/27)"
+          "citation": "BYT-QD-4800-HOHAP 3.1.4",
+          "reasoning": "Đoạn ngữ cảnh thứ hai có mã [BYT-QD-4800-HOHAP] 3.1.4 với tiêu đề 'Chụp cắt lớp vi tính ngực (Phần 2/3)' thuộc 'CHƯƠNG 2. CÁC CĂN NGUYÊN GÂY BỆNH VÀ CÁC PHƯƠNG...' và mục '3.1. Chẩn đoán xác định viêm phổi', phù hợp mô tả."
+        },
+        {
+          "statement": "Hai phần ngữ cảnh được cung cấp không chứa thông tin về chỉ định kháng sinh",
+          "is_supported": true,
+          "citation": "BYT-QD-4800-HOHAP 1.4.2; BYT-QD-4800-HOHAP 3.1.4",
+          "reasoning": "Đoạn 1.4.2 chỉ nói về cơ chế bệnh sinh; đoạn 3.1.4 chỉ nói về chỉ định và hình ảnh chụp CLVT ngực. Không có nội dung nào về chỉ định kháng sinh trong cả hai đoạn."
+        },
+        {
+          "statement": "Hai phần ngữ cảnh được cung cấp không chứa thông tin về liều lượng kháng sinh",
+          "is_supported": true,
+          "citation": "BYT-QD-4800-HOHAP 1.4.2; BYT-QD-4800-HOHAP 3.1.4",
+          "reasoning": "Không có bất kỳ đề cập nào về liều dùng kháng sinh trong hai đoạn ngữ cảnh được cung cấp."
+        },
+        {
+          "statement": "Hai phần ngữ cảnh được cung cấp không chứa thông tin về phân độ điều trị",
+          "is_supported": true,
+          "citation": "BYT-QD-4800-HOHAP 1.4.2; BYT-QD-4800-HOHAP 3.1.4",
+          "reasoning": "Không có nội dung về phân độ/ phân tầng điều trị (ví dụ CURB-65, phân độ nặng, nơi điều trị ngoại trú/nội trú) trong hai đoạn ngữ cảnh."
+        },
+        {
+          "statement": "Hai phần ngữ cảnh được cung cấp không chứa hướng dẫn thay thế kháng sinh nhóm Beta-lactam cho bệnh nhân viêm phổi mắc phải cộng đồng ngoại trú có tiền sử sốc phản vệ với Penicillin",
+          "is_supported": true,
+          "citation": "BYT-QD-4800-HOHAP 1.4.2; BYT-QD-4800-HOHAP 3.1.4",
+          "reasoning": "Cả hai đoạn ngữ cảnh đều không đề cập đến kháng sinh thay thế beta-lactam, dị ứng penicillin, sốc phản vệ hay phác đồ điều trị kháng sinh ngoại trú. Do đó không có hướng dẫn thay thế nào trong ngữ cảnh."
+        },
+        {
+          "statement": "Theo quy tắc Zero Hallucination, không được tự bổ sung tên thuốc hoặc khuyến cáo ngoài văn bản ngữ cảnh",
+          "is_supported": true,
+          "citation": "Quy tắc đánh giá RAGAs Faithfulness",
+          "reasoning": "Đây là quy tắc đánh giá được nêu trong nhiệm vụ (RAGAs Faithfulness/Zero Hallucination), phù hợp với yêu cầu chỉ dựa trên ngữ cảnh được cung cấp; không có tên thuốc hay khuyến cáo ngoài ngữ cảnh nào được đưa ra trong các mệnh đề trước."
         }
       ],
       "status": "PASS",
-      "execution_time_ms": 1467
+      "execution_time_ms": 10898,
+      "judge_provider": "DEEPSEEK (deepseek-chat)",
+      "retrieval_source": "PGVECTOR_DB_5433"
     }
   ]
 }

@@ -26,8 +26,8 @@ class Settings:
     DB_HOST: str = os.getenv("CAREFLOW_AI_DB_HOST", "127.0.0.1")
     DB_PORT: int = int(os.getenv("CAREFLOW_AI_DB_PORT", "5433"))
     DB_NAME: str = os.getenv("CAREFLOW_AI_DB_NAME", "careflow_ai")
-    DB_USER: str = os.getenv("CAREFLOW_AI_DB_USER", "postgres")
-    DB_PASSWORD: str = os.getenv("CAREFLOW_AI_DB_PASSWORD", "postgres")
+    DB_USER: str = os.getenv("CAREFLOW_AI_DB_USER", "careflow")
+    DB_PASSWORD: str = os.getenv("CAREFLOW_AI_DB_PASSWORD", "careflow")
     
     # URL careflow-ai-service REST API
     AI_SERVICE_URL: str = os.getenv("AI_SERVICE_URL", "http://127.0.0.1:8091")
