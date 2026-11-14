@@ -9,7 +9,10 @@ STOPWORDS_VI = {
     "bệnh", "nhân", "nam", "nữ", "tuổi", "theo", "phác", "đồ", "bộ", "tế", "byt",
     "cần", "nào", "và", "có", "với", "cho", "khi", "để", "hoặc", "các", "nhóm",
     "thuốc", "điều", "trị", "chẩn", "đoán", "đánh", "giá", "đề", "xuất", "hướng", "dẫn",
-    "mức", "độ", "lần", "ngày", "phút", "năm", "sau", "hiện", "đang", "dùng", "kê"
+    "mức", "độ", "lần", "ngày", "phút", "năm", "sau", "hiện", "đang", "dùng", "kê",
+    "viêm", "phổi", "mắc", "phải", "cộng", "đồng", "người", "lớn", "đái", "tháo", "đường",
+    "típ", "tăng", "huyết", "tương", "tác", "chống", "chỉ", "định", "phối", "hợp", "đầu", "tay",
+    "kháng", "sinh", "phân", "tích", "chế", "kiến", "thời", "bác", "xử", "trí", "quyết", "bảng", "mục"
 }
 
 class ClinicalRetriever:
@@ -56,7 +59,14 @@ class ClinicalRetriever:
                                c.section_title AS section,
                                c.content,
                                d.code AS doc_code,
-                               ts_rank_cd(c.tsv_content, to_tsquery('simple', %s)) AS rank_score
+                               ((ts_rank_cd(c.tsv_content, to_tsquery('simple', %s)) +
+                                 ts_rank_cd(to_tsvector('simple', coalesce(c.section_title, '')), to_tsquery('simple', %s)) * 10.0) *
+                                CASE
+                                  WHEN c.section_title ILIKE 'HƯỚNG DẪN CHẨN ĐOÁN%%'
+                                    OR c.content ILIKE '%%DANH MỤC TỪ VIẾT TẮT%%'
+                                    OR c.content ILIKE '%%BẢNG CHỮ VIẾT TẮT%%' THEN 0.05
+                                  ELSE 1.0
+                                END) AS rank_score
                         FROM clinical_guideline_chunks c
                         JOIN clinical_guideline_documents d ON d.id = c.document_id
                         WHERE (%s = '' OR d.specialty = %s)
@@ -64,7 +74,7 @@ class ClinicalRetriever:
                         ORDER BY rank_score DESC
                         LIMIT %s;
                     """
-                    cur.execute(sql, (ts_expr, specialty, specialty, ts_expr, k))
+                    cur.execute(sql, (ts_expr, ts_expr, specialty, specialty, ts_expr, k))
                     rows = cur.fetchall()
                     if rows:
                         self.last_retrieval_source = "PGVECTOR_DB_5433"

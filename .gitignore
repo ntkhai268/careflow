@@ -79,3 +79,6 @@ scripts/rag_embeddings_cache*.json
 .cache-backup-gradle/
 .tmp-e2e/
 .opencv-runtime/
+
+# External reference repos
+ARES/

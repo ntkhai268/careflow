@@ -6,7 +6,7 @@ from typing import List, Optional
 from fastapi import APIRouter, HTTPException
 from app.models.dataset import EvaluationCase, load_golden_dataset, RetrievedChunk
 
-LAST_BENCHMARK_PATH = Path(__file__).resolve().parent.parent.parent.parent / "docs" / "ai-service" / "clinical_rag_benchmark_results.json"
+LAST_BENCHMARK_PATH = Path(__file__).resolve().parent.parent.parent.parent / "docs" / "ai-service" / "03-benchmarks-and-data" / "clinical_rag_benchmark_results.json"
 from app.models.eval_result import (
     EvaluationResult,
     MetricScores,

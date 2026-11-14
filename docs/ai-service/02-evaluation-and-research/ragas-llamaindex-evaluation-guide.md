@@ -1,8 +1,8 @@
 # [LLM] Sử Dụng RAGAs và LlamaIndex Để Đánh Giá Chất Lượng RAG
 
-> **Tài liệu tham khảo chuyên sâu về khung đánh giá RAG (Evaluation Benchmark & Metrics)**  
-> **Nguồn gốc**: [Viblo.asia - Tác giả AI Team](https://viblo.asia/p/llm-su-dung-ragas-va-llamaindex-de-danh-gia-chat-luong-rag-5OXLAv8YVGr)  
-> **Áp dụng cho dự án CareFlow**: Nghiên cứu bộ thang đo chuẩn và thiết kế giao diện trực quan hóa (Visualization Dashboard Page) đánh giá hiệu năng truy xuất lâm sàng (Retrieval) và chất lượng sinh khuyến nghị (Generation).  
+> **Tài liệu tham khảo chuyên sâu về khung đánh giá RAG (Evaluation Benchmark & Metrics)**
+> **Nguồn gốc**: [Viblo.asia - Tác giả AI Team](https://viblo.asia/p/llm-su-dung-ragas-va-llamaindex-de-danh-gia-chat-luong-rag-5OXLAv8YVGr)
+> **Áp dụng cho dự án CareFlow**: Nghiên cứu bộ thang đo chuẩn và thiết kế giao diện trực quan hóa (Visualization Dashboard Page) đánh giá hiệu năng truy xuất lâm sàng (Retrieval) và chất lượng sinh khuyến nghị (Generation).
 > **Tài nguyên ảnh**: Đã tải và lưu trữ nội bộ 100% tại thư mục .
 
 ---
@@ -19,9 +19,9 @@ Trong bài viết này, chúng ta đầu tiên sẽ tìm hiểu các tiêu chí 
 
 Trong quá trình triển khai Retrieval Augmented Generation (RAG), có ba thành phần chính: truy vấn đầu vào, ngữ cảnh được truy xuất và phản hồi do LLM (Large Language Model) tạo ra. Ba yếu tố này tạo thành bộ ba quan trọng nhất trong quá trình RAG và có sự phụ thuộc lẫn nhau.
 
-Do đó, hiệu quả của RAG có thể được đánh giá bằng cách đo lường độ liên quan giữa ba yếu tố này, như được minh họa trong hình dưới đây. 
+Do đó, hiệu quả của RAG có thể được đánh giá bằng cách đo lường độ liên quan giữa ba yếu tố này, như được minh họa trong hình dưới đây.
 
-![image.png](images/ragas-evaluation-triad.png)
+![image.png](../images/ragas-evaluation-triad.png)
 
 Bài viết đề cập đến ba tiêu chí đánh giá: Faithfulness (Độ trung thực), Answer Relevance (Độ phù hợp của câu trả lời) và Context Relevance (Độ liên quan của ngữ cảnh). Các tiêu chí này không yêu cầu truy cập vào dữ liệu được gán nhãn bởi con người hoặc các câu trả lời tham chiếu.
 
@@ -29,24 +29,28 @@ Ngoài ra, trang web RAGAs cung cấp thêm hai tiêu chí: Context Precision (�
 
 ## Faithfulness/Groundedness (Độ trung thực)
 
-Faithfulness đề cập đến việc đảm bảo rằng câu trả lời phải *dựa trên ngữ cảnh đã được truy xuất*. Điều này là quan trọng để tránh những vấn đề về hallucination và đảm bảo rằng ngữ cảnh truy xuất được sử dụng làm căn cứ để tạo câu trả lời. Nếu điểm số này thấp, điều đó cho thấy phản hồi của LLM không tuân theo kiến thức đã truy xuất, và khả năng cung cấp các câu trả lời ảo giác tăng lên :D 
+Faithfulness đề cập đến việc đảm bảo rằng câu trả lời phải _dựa trên ngữ cảnh đã được truy xuất_. Điều này là quan trọng để tránh những vấn đề về hallucination và đảm bảo rằng ngữ cảnh truy xuất được sử dụng làm căn cứ để tạo câu trả lời. Nếu điểm số này thấp, điều đó cho thấy phản hồi của LLM không tuân theo kiến thức đã truy xuất, và khả năng cung cấp các câu trả lời ảo giác tăng lên :D
 
 Ví dụ:
 
-**Câu hỏi:** Where and when was Einstein born?\
-**Ngữ cảnh:** Albert Einstein (born 14 March 1879) was a German-born theoretical physicist, widely held to be one of the greatest and most influential scientists of all time.\
-**Câu trả lời độ trung thực cao:** Einstein was born in Germany on 14th March 1879.\
-*vs*\
+**Câu hỏi:** Where and when was Einstein born?
+**Ngữ cảnh:** Albert Einstein (born 14 March 1879) was a German-born theoretical physicist, widely held to be one of the greatest and most influential scientists of all time.
+**Câu trả lời độ trung thực cao:** Einstein was born in Germany on 14th March 1879.
+_vs_
 **Câu trả lời độ trung thực thấp:** Einstein was born in Germany on 20th March 1879.
 
 Để tính toán độ trung thực, trước tiên chúng ta sử dụng LLM để trích xuất một tập hợp các câu phát biểu (statements) $S(a(q))$ từ câu trả lời. Phương pháp này sử dụng prompt sau:
+
 ```
 Given a question and answer, create one or more statements from each sentence in the given answer. question: [question] answer: [answer]
 ```
+
 Sau khi tạo ra $S(a(q))$, LLM sẽ xác định xem mỗi câu phát biểu $s_i$ có thể được suy ra từ $c(q)$ hay không. Bước xác minh này được thực hiện bằng cách sử dụng prompt sau:
+
 ```
 Consider the given context and following statements, then determine whether they are supported by the information present in the context. Provide a brief explanation for each statement before arriving at the verdict (Yes/No). Provide a final verdict for each statement in order at the end in the given format. Do not deviate from the specified format. statement: [statement 1] ... statement: [statement n]
 ```
+
 Điểm số cuối cùng của độ trung thực $F$, được tính bằng công thức $F = \frac{|V|}{|S|}$, trong đó $|V|$ đại diện cho số câu phát biểu được tạo ra theo LLM, và $|S|$ đại diện cho tổng số câu phát biểu.
 
 ## Answer Relevance
@@ -55,19 +59,25 @@ Tiêu chí này đo lường mức độ liên quan hay phù hợp giữa câu t
 
 Ví dụ:
 
-**Câu hỏi:** Where is France and what is its capital?\
-**Câu trả lời độ phù hợp thấp:** France is in western Europe.\
+**Câu hỏi:** Where is France and what is its capital?
+**Câu trả lời độ phù hợp thấp:** France is in western Europe.
 **Câu trả lời độ phù hợp cao:** France is in western Europe and Paris is its capital.
 
 Để ước tính độ phù hợp của câu trả lời, chúng ta prompt LLM tạo ra $n$ câu hỏi tiềm năng $q_i$ dựa trên câu trả lời đã cho $a(q)$, với prompt sau:
+
 ```
 Generate a question for the given answer. answer: [answer]
 ```
+
 Sau đó, chúng ta sử dụng mô hình embedding văn bản để lấy các embeddings cho tất cả các câu hỏi.
 
 Đối với mỗi $q_i$, chúng ta tính toán độ tương đồng $sim(q, q_i)$ so với câu hỏi gốc $q$. Điều này tương ứng với độ tương đồng cosine giữa các nhúng. Điểm số độ phù hợp câu trả lời $AR$ cho câu hỏi $q$ được tính bằng công thức sau:
 
-$$AR = \frac{1}{n} \sum_{i=1}^{n} sim(q, q_i)$$
+$$
+AR = \frac{1}{n} \sum_{i=1}^{n} sim(q, q_i)
+
+
+$$
 
 Qua các tiêu chí này, chúng ta có thể đánh giá hiệu quả của hệ thống RAG một cách chi tiết và có căn cứ hơn.
 
@@ -78,23 +88,25 @@ Qua các tiêu chí này, chúng ta có thể đánh giá hiệu quả của h�
 **Câu hỏi:** Thủ đô của Pháp là gì?
 
 **Độ liên quan bối cảnh cao:**
-France, in Western Europe, encompasses medieval cities, alpine villages and Mediterranean beaches. Paris, its capital, is famed for its fashion houses, classical art museums including the Louvre and monuments like the Eiffel Tower._
+France, in Western Europe, encompasses medieval cities, alpine villages and Mediterranean beaches. Paris, its capital, is famed for its fashion houses, classical art museums including the Louvre and monuments like the Eiffel Tower.\_
 
 **Độ liên quan bối cảnh thấp:**
-France, in Western Europe, encompasses medieval cities, alpine villages and Mediterranean beaches. Paris, its capital, is famed for its fashion houses, classical art museums including the Louvre and monuments like the Eiffel Tower. The country is also renowned for its wines and sophisticated cuisine. Lascaux’s ancient cave drawings, Lyon’s Roman theater and the vast Palace of Versailles attest to its rich history._
+France, in Western Europe, encompasses medieval cities, alpine villages and Mediterranean beaches. Paris, its capital, is famed for its fashion houses, classical art museums including the Louvre and monuments like the Eiffel Tower. The country is also renowned for its wines and sophisticated cuisine. Lascaux’s ancient cave drawings, Lyon’s Roman theater and the vast Palace of Versailles attest to its rich history.\_
 
 Để ước tính độ liên quan của bối cảnh, một tập hợp các câu chính $S_{ext}$ được trích xuất từ bối cảnh $(c(q))$ bằng cách sử dụng mô hình ngôn ngữ lớn (LLM). Đây là những câu này rất quan trọng dùng để trả lời câu hỏi. Prompt như sau:
 
-`Please extract relevant sentences from the provided context that can potentially help answer the following question. 
-If no relevant sentences are found, or if you believe the question cannot be answered from the given context, 
-return the phrase "Insufficient Information". 
-While extracting candidate sentences you're not allowed to make any changes to sentences from given context.`
+`Please extract relevant sentences from the provided context that can potentially help answer the following question.  If no relevant sentences are found, or if you believe the question cannot be answered from the given context,  return the phrase "Insufficient Information".  While extracting candidate sentences you're not allowed to make any changes to sentences from given context.`
 
 Trong hệ thống RAGAs, độ liên quan được tính ở mức câu bằng công thức sau:
 
-$$CR = \frac{\text{number of extracted sentences}}{\text{total number of sentences in}\, c(q)}$$
+$$
+CR = \frac{\text{number of extracted sentences}}{\text{total number of sentences in}\, c(q)}
+
+
+$$
 
 Trong đó:
+
 - CR là chỉ số độ liên quan (Context Relevance)
 - Số lượng câu được trích xuất là các câu trong $S_{ext}$
 - Tổng số câu trong bối cảnh $c(q)$ là tất cả các câu trong đoạn văn cung cấp.
@@ -120,22 +132,33 @@ Phương pháp đánh giá Context Recall
 
 Khi triển khai, cần cung cấp dữ liệu thực tế. Công thức tính chỉ số Context Recall như sau:
 
-$$\text{context recall} = \frac{|\text{Ground truth sentences that can be attributed to context}|}{|\text{Number of sentences in Ground truth sentences}|}$$
+$$
+\text{context recall} = \frac{|\text{Ground truth sentences that can be attributed to context}|}{|\text{Number of sentences in Ground truth sentences}|}
+
+
+$$
 
 ## Context Precision
 
 Context Precision là một chỉ số có khá phức tạp, dùng để đo lường xem tất cả các bối cảnh liên quan chứa dữ liệu đúng có được xếp hạng trên đầu hay không. Điểm số cao hơn chỉ ra độ chính xác cao hơn. Công thức tính chỉ số này như sau:
 
-$$\text{Context Precision@k} = \frac{\sum \text{precision@k}}{\text{total number of relevant items in the top K results}}$$
+$$
+\text{Context Precision@k} = \frac{\sum \text{precision@k}}{\text{total number of relevant items in the top K results}}
 
-$$\text{Precision@k} = \frac{\text{true positives@k}}{\text{true positives@k} + \text{false positives@k}}$$
+
+$$
+
+$$
+\text{Precision@k} = \frac{\text{true positives@k}}{\text{true positives@k} + \text{false positives@k}}
+
+
+$$
 
 Ưu điểm của Context Precision là khả năng nhận biết xếp hạng của các context được truy xuất. Tuy nhiên, nhược điểm của nó là nếu có rất ít context chính xác được gọi, nhưng xếp hạng cao, thì điểm số cũng sẽ cao. Do đó, cần cân nhắc tổng thể bằng cách kết hợp thêm các chỉ số khác.
 
-
 # Sử dụng RAGAs + LlamaIndex để đánh giá RAG
 
-![image.png](images/ragas-llamaindex-workflow.png)
+![image.png](../images/ragas-llamaindex-workflow.png)
 
 Đầu tiên, ta cần cài đặt `ragas` bằng câu lệnh `pip install ragas`
 
@@ -226,19 +249,19 @@ Chúng ta lựa chọn các metrics như faithfulness, answer relevancy, context
 
 ```python
 from ragas.metrics import (
-    faithfulness, 
-    answer_relevancy, 
-    context_relevancy, 
-    context_recall, 
+    faithfulness,
+    answer_relevancy,
+    context_relevancy,
+    context_recall,
     context_precision
 )
 from ragas.llama_index import evaluate
 
 metrics = [
-    faithfulness, 
-    answer_relevancy, 
-    context_relevancy, 
-    context_recall, 
+    faithfulness,
+    answer_relevancy,
+    context_relevancy,
+    context_recall,
     context_precision,
 ]
 
@@ -251,7 +274,7 @@ result.to_pandas().to_csv('YOUR_CSV_PATH', sep=',')
 
 **Kết quả đánh giá**
 
-![image.png](images/ragas-evaluation-metrics-table.png)
+![image.png](../images/ragas-evaluation-metrics-table.png)
 
 Từ bảng kết quả hiển thị trong ảnh trên, một số kết luận có thể được rút ra:
 
@@ -259,6 +282,6 @@ Từ bảng kết quả hiển thị trong ảnh trên, một số kết luận 
 - Câu hỏi thứ 2 và thứ 3 có độ chính xác ngữ cảnh là 0, cho thấy các ngữ cảnh liên quan không được xếp hạng cao.
 - Context recall cho câu hỏi thứ hai là 0, cho thấy các context recall không trùng khớp với câu trả lời đã được gán nhãn.
 - Các câu hỏi từ 0 đến 3 có điểm số liên quan đến câu trả lời cao, cho thấy sự tương quan mạnh mẽ giữa các câu trả lời và câu hỏi.
-- Faithfulness không thấp, cho thấy các câu trả lời được rút ra hoặc tóm tắt từ ngữ cảnh, ít có khả năng  mô hình LLM bị hallucination.
+- Faithfulness không thấp, cho thấy các câu trả lời được rút ra hoặc tóm tắt từ ngữ cảnh, ít có khả năng mô hình LLM bị hallucination.
 
 Hệ thống RAG cơ bản này còn nhiều điều kiện cải thiện để đạt kết quả tốt hơn. Tuy nhiên, từ các kết quả đã có, chúng ta có thể thấy rằng mô hình gpt-3.5-turbo-16k (mô hình mặc định của RAGAs) vẫn có khả năng suy luận câu trả lời từ ngữ cảnh mặc dù điểm số tương thích ngữ cảnh thấp.

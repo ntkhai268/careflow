@@ -3,7 +3,7 @@
 > **Tài liệu bàn giao ngữ cảnh liên phiên (Cross-Session Handover & Memory Context)**  
 > **Dự án**: CareFlow — Phân hệ AI Lâm Sàng & Clinical RAG  
 > **Nhánh Git hiện tại**: `feature/vi/ai-service` (Tuyệt đối không push trực tiếp lên `main`)  
-> **Cập nhật lần cuối**: 13/11/2026 (17:00)  
+> **Cập nhật lần cuối**: 14/11/2026 (14:15)  
 > **Mục đích**: Lưu giữ 100% bối cảnh công việc, các quyết định kiến trúc, kinh nghiệm xử lý lỗi và nhiệm vụ tiếp theo để bất kỳ phiên làm việc AI mới nào cũng có thể tiếp tục ngay lập tức mà không bị mất dấu.
 
 ---
@@ -117,6 +117,31 @@
 ---
 
 ## 2. Nhật Ký Các Phiên Gần Nhất (Recent Sessions Log)
+
+### A.-1. Phiên 14/11/2026 (Phiên rạng sáng — Bổ Sung Toàn Diện Cơ Chế Chấm Điểm, Vòng Đời Cú Click & Đối Chiếu Viblo Vào Dashboard HTML):
+1. **Giải Đáp Thắc Mắc & Xác Thực Bộ Chấm RAGAs**:
+   - **Thắc mắc của người dùng**: Tại sao thẻ KPI `Relevance` chỉ đạt `0.6565` trong khi Top 5 chunks trích xuất đều hiển thị nhãn xanh `Relevant`?
+   - **Bản chất khoa học**:
+     - `Chunk Relevance` (gắn liền với `Context Precision`): Đo mối liên hệ giữa **Câu hỏi (Query)** và **5 Chunks trích xuất từ CSDL**. Vì cả 5 chunks đều bàn về Viêm phổi mắc phải cộng đồng (CAP) nên đều đạt điều kiện liên quan (`is_rel = 1`) $\rightarrow$ Phản ánh qua **Context Precision = 1.0 (100%)**.
+     - `Answer Relevance`: Đo mối liên hệ giữa **Câu hỏi (Query)** và **Câu trả lời (Answer)** bằng cách cho Judge sinh ngược các câu hỏi phụ $q_i$ rồi đo Cosine Similarity với câu hỏi gốc $q$.
+     - Do LLM đưa ra câu trả lời quá chi tiết, giải thích thêm cơ chế CURB-65, thời gian hạ sốt sau 72h, tiêu chuẩn chuyển viện ICU... khiến Judge sinh ngược các câu hỏi phụ về chuyển viện và ICU. Khi so khớp vector với câu hỏi gốc chỉ hỏi về liều dùng kháng sinh ngoại trú, điểm bị kéo tụt xuống `0.6565` (Hiện tượng *"Verbose Answer Penalty"* - Phạt câu trả lời lan man).
+     - **Kết luận**: Bộ chấm hoạt động hoàn toàn chính xác theo nguyên lý toán học RAGAs, không có lỗi.
+2. **Nâng Cấp Dashboard HTML ([`docs/html/11-rag-evaluation-dashboard.html`](./html/11-rag-evaluation-dashboard.html))**:
+   - Đổi tên Tab 4 thành: **"Giải Thích Cơ Chế & Đối Chiếu Viblo"**.
+   - Bổ sung đầy đủ 7 chuyên đề chuyên sâu:
+     1. **Cơ Sở Dữ Liệu Thực Tế**: Khẳng định CSDL dùng là PostgreSQL 16 + pgvector v0.8.7 chạy trên container Docker `careflow-ai-postgres` (port `5433`, DB `careflow_ai`, bảng `clinical_guideline_documents` 4 phác đồ và `clinical_guideline_chunks` 1.095 bản ghi vector 768 chiều HNSW + GIN tsvector).
+     2. **Vòng Đời Sau 1 Cú Click Vào Nút "Kiểm Định"**: Mô tả tuần tự 7 bước kỹ thuật từ Browser REST API payload $\rightarrow$ Hybrid Search pgvector 5433 $\rightarrow$ LLM generation/Adversarial injection $\rightarrow$ Claims extraction $\rightarrow$ Claims verification & Numpy math metrics $\rightarrow$ SLA matching $\rightarrow$ Dashboard UI rendering.
+     3. **Bảng Đối Chiếu Cú Click Sang Các Bước Viblo**: Ánh xạ 7 bước kỹ thuật sang các mục lý thuyết của bài viết Viblo (Retrieval $\rightarrow$ Generation $\rightarrow$ Statement extraction $\rightarrow$ Verification $\rightarrow$ Metric calculation $\rightarrow$ UI visual).
+     4. **Phân Biệt Lâm Sàng**: Giải thích trực quan sự khác biệt giữa `Answer Relevance` (0.6565) và `Chunk Relevance` (Top 5 xanh), kèm lý giải cơ chế phạt trả lời dài dòng.
+     5. **Bảng Đối Chiếu 1-Kèm-1 Hướng Dẫn Viblo vs. CareFlow Production**: So sánh chi tiết theo 8 trục thành phần.
+     6. **Cách Thức Tính Toán Toàn Diện Từng Chỉ Số**: Công thức KaTeX chuẩn + quy trình 3 bước cho Faithfulness, Answer Relevance, Context Precision@k, Context Recall.
+     7. **Nguyên Tắc Kiểm Định Bất Di Bất Dịch**: Minh bạch 100%, cấm mock/fallback giả, bắt buộc live retrieval.
+     8. **Phản Biện Khoa Học Về RAGAs (2024–2025) & Lộ Trình Tích Hợp ARES (Stanford NAACL 2024)**: Cam kết giữ RAGAs làm Baseline Engine, phân tích 4 nhược điểm cố hữu (Judge Biases, Hard Negative blind spots, Uncalibrated confidence, Component Conflation) và giới thiệu nguyên lý Prediction-Powered Inference (PPI) của ARES làm định hướng code nâng cấp tiếp theo.
+3. **Bổ Sung Tính Năng Chuyển Đổi Giao Diện Sáng / Tối (Light/Dark Mode Toggle)**:
+   - **Nút bấm chuyển đổi Bento**: Đặt tinh gọn tại header cạnh nút "Xuất Báo Cáo JSON", có icon SVG mặt trời (☀️)/mặt trăng (🌙) kèm text trạng thái dứt khoát.
+   - **Hệ thống Design Token 2 lớp**: Thiết lập `--bg`, `--panel`, `--panel-border`, `--subpanel`, `--text`, `--text-title`, `--text-muted`, `--card-shadow`... tuân thủ nghiêm ngặt phong cách Soft Bento Minimalism.
+   - **Chống chớp sáng/tối (Zero-FOUC)**: Script inline trong `<head>` đọc ngay từ `localStorage` hoặc `prefers-color-scheme` trước khi DOM dựng; hỗ trợ thêm query param `?theme=light` / `?theme=dark`.
+   - **Hiệu ứng chuyển đổi mượt mà**: Toàn bộ thành phần có CSS transition `0.2s ease`. Đã kiểm định screenshot Chrome headless ở cả 2 chế độ Sáng và Tối.
 
 ### A.0. Phiên 13/11/2026 (Phiên chiều — Kiểm Toán Độ Tin Cậy RAGAs, Xóa Bỏ Fallback Giả Lập & Xuất Báo Cáo PDF):
 1. **Phát Hiện & Khắc Phục 5 Điểm Gây Sai Lệch Số Liệu Trong `careflow-rag-eval-service`**:
@@ -498,6 +523,49 @@
      - Luồng 2: Bác sĩ tra cứu Phác đồ Bộ Y Tế $\rightarrow$ Hệ thống truy xuất Hybrid RAG (HNSW Cosine + GIN BM25) $\rightarrow$ Bác sĩ nhấn "+ Áp dụng" phác đồ vào đơn thuốc.
      - Luồng 3: Bác sĩ chọn thuốc tương tác chống chỉ định (ví dụ Clopidogrel + Omeprazole) $\rightarrow$ Cảnh báo DDI thời gian thực hiển thị rõ ràng.
   3. **Phát triển Phân hệ Tiếp theo**: Chuyển sang thực hiện các tính năng trên nhánh dịch vụ chuyên trách (ví dụ `feature/vi/prescription-service` hoặc `feature/vi/consultation-service`) theo đúng `AGENTS.md`.
+
+---
+
+## 9. Tái Cấu Trúc `docs/ai-service/` & Triển Khai Hệ Thống Kiểm Định Thống Kê Stanford ARES (14/11/2026)
+
+1. **Tái cấu trúc thư mục `docs/ai-service/`**:
+   - Đã phân loại 17 tài liệu rời rạc vào 5 thư mục chuyên đề có thứ tự:
+     - `docs/ai-service/01-architecture-and-plans/`
+     - `docs/ai-service/02-evaluation-and-research/`
+     - `docs/ai-service/03-benchmarks-and-data/`
+     - `docs/ai-service/04-reports-and-pdfs/`
+     - `docs/ai-service/images/`
+   - Tạo mục lục trung tâm tại [`docs/ai-service/README.md`](./ai-service/README.md) và kế hoạch kiến trúc ARES tại [`docs/ai-service/01-architecture-and-plans/ares-stanford-evaluation-implementation-plan.md`](./ai-service/01-architecture-and-plans/ares-stanford-evaluation-implementation-plan.md).
+
+2. **Tích hợp Kho Mã Nguồn Chính Thức `stanford-futuredata/ARES` (NAACL 2024)**:
+   - Đã clone repo gốc vào `/projects/careflow/ARES` (đã thêm vào `.gitignore`).
+   - Xây dựng trọn bộ Backend ARES trong `careflow-rag-eval-service` (cổng `8095`):
+     - `app/core/ares_ppi.py`: Cài đặt nguyên bản toán học **Prediction-Powered Inference (PPI)** từ `ARES/ares/RAG_Automatic_Evaluation/ppi.py` (`pp_mean_iid_asymptotic`, `binomial_iid`, `clt_iid`, `compute_ares_metric_statistical_bounds`).
+     - `app/core/ares_judge.py`: Cài đặt **In-Domain Prompt (IDP) Few-Shot Judge** từ `ARES/ares/prompts.py` và `Evaluation_Functions.py`, chấm điểm nhị phân `[[Yes]]` / `[[No]]` kèm xác suất tự tin $P(\text{Yes})$ và lý giải lâm sàng tiếng Việt.
+     - `app/data/ares_clinical_dataset.json`: Gồm 3 mẫu Few-Shot IDP và 8 ca kiểm định (5 ca chuẩn phác đồ Bộ Y Tế + 3 ca bẫy đối kháng **Hard Negative** `ARES-HN-RENAL-01`, `ARES-HN-DDI-02`, `ARES-HN-ASTHMA-03`).
+     - `app/api/ares_routes.py`: Cung cấp REST API `/api/ares/cases`, `/api/ares/evaluate`, `/api/ares/benchmark`, `/api/ares/summary`. Toàn bộ 23/23 unit & integration tests trong `careflow-rag-eval-service/tests/` đạt **100% PASS**.
+
+3. **Phát hiện & Khắc phục Điểm Mù Truy Xuất Thực Tế Nhờ Stanford ARES**:
+   - Ở lần chạy đầu tiên trên `PGVECTOR_DB_5433`, ARES phát hiện `ClinicalRetriever` trả về chunk *Phần 7/13 (Mục lục)* cho ca Đái tháo đường (do lặp từ khóa tên bệnh trong mục lục) — lỗi mà RAGAs trước đó chấm nhầm là `Context Precision = 1.000`.
+   - Đã nâng cấp `app/core/hybrid_retriever.py` bổ sung phạt trang mục lục (`0.05x`) và tăng trọng số khớp tiêu đề mục `section_title` (`10.0x`), đưa kết quả kiểm định thực tế đạt **Pass Rate 100.0% (8/8)** và **Hard Negative Catch Rate 100.0% (3/3)**:
+     - **Context Relevance PPI**: `0.9968` (`95% CI: [0.9812, 1.0000]`, $\hat{\Delta} = -0.0188$)
+     - **Answer Faithfulness PPI**: `0.9880` (`95% CI: [0.9748, 1.0000]`, $\hat{\Delta} = -0.0100$)
+     - **Answer Relevance PPI**: `0.9790` (`95% CI: [0.9445, 1.0000]`, $\hat{\Delta} = -0.0250$) — giải quyết triệt để hiện tượng phạt độ dài văn bản (`0.6565`) của RAGAs.
+
+4. **Tạo Dashboard Web App Mới `#12` (`docs/html/12-ares-evaluation-dashboard.html`)**:
+   - Giao diện chuẩn Soft Bento Minimalism có nút chuyển đổi **Light / Dark Mode**, biểu đồ Forest Plot 95% CI, ma trận ca bệnh có Modal chi tiết, Sandbox gọi API trực tiếp tới cổng `8095` và giải thích toán học KaTeX đối chiếu 1-kèm-1 với repo `ARES/`.
+
+5. **Mở Rộng Tập Kiểm Định Lên 60 Ca Lâm Sàng & Đạt Độ Tin Cậy Thống Kê Chuẩn (14/11/2026 - 14:50)**:
+   - Viết script tự động sinh tập dữ liệu lâm sàng trong miền `generate_scaled_ares_dataset.py` trích xuất từ 60 chunks CSDL `careflow_ai` (Port 5433) gồm **45 ca chuẩn phác đồ** và **15 ca bẫy Hard Negative** (đảo ngược chống chỉ định, tăng liều độc tính).
+   - Chạy toàn bộ Benchmark trên 60 ca thật với CSDL pgvector và DeepSeek (thời gian: 292.9 giây, ~4.8s/ca).
+   - **Kết quả kiểm định thực tế 60 ca**:
+     - **Pass Rate thực tế**: `76.7%` (phản ánh trung thực các ca bệnh lâm sàng phức tạp).
+     - **Hard Negative Catch Rate**: **`100.0% (15/15 ca bẫy bị chặn đứng)`**.
+     - **Answer Faithfulness PPI**: `0.9877` với **Khoảng tin cậy 95% CI thực tế thu hẹp còn `[0.9364, 1.0000]` ($\pm 0.0513$)**, tỷ lệ khớp Bác sĩ $98.33\%$.
+     - **Context Relevance PPI**: `1.0000` (`95% CI: [0.8420, 1.0000]`, $\pm 0.168$).
+     - **Answer Relevance PPI**: `0.9250` (`95% CI: [0.7717, 1.0000]`, $\pm 0.153$).
+   - Đã nhúng toàn bộ 859KB dữ liệu 60 ca vào `docs/html/12-ares-evaluation-dashboard.html`, bổ sung Banner lưu ý khoa học về cỡ mẫu và hiển thị song song cả **Clopper-Pearson Exact Binomial CI** lẫn **ARES PPI Asymptotic CI**.
+
 
 
 
