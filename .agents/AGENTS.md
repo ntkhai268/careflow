@@ -3,6 +3,11 @@
 ## Language & Communication Rule
 - **Always Answer in Vietnamese**: **LUÔN LUÔN trả lời người dùng bằng TIẾNG VIỆT** trong mọi phản hồi, giải thích và trao đổi (trừ commit message bằng tiếng Anh).
 
+## Tone of Voice & Technical Communication Rule
+- **No AI Voice / No Meta-Text**: Tuyệt đối không dùng văn phong AI mang tính thuyết giáo, cảm thán, giải thích thừa thãi hoặc phóng đại (tránh: "rất tuyệt vời", "bằng chứng thép", "tâm phục khẩu phục", "bấm vào nút này để..."). Để cấu trúc thiết kế, giao diện và dữ liệu tự nói lên bản chất.
+- **Strict Neutrality & Academic Tone**: Luôn giữ giọng điệu trung lập, khách quan, gãy gọn và chuẩn mực kỹ thuật/học thuật. Đi thẳng vào số liệu thực nghiệm, nguyên nhân gốc rễ và giải pháp can thiệp.
+- **Concise Headings & Buttons**: Tên đề mục, thẻ tab và nút bấm phải ngắn gọn, súc tích (1-4 từ), phản ánh đúng chức năng, không nhồi nhét câu văn diễn giải vào nhãn nút hay tiêu đề.
+
 ## Session Handover & Memory Continuity Rule
 - **BẮT BUỘC ĐỌC ĐẦU MỖI PHIÊN (Mandatory First Read)**: Ở đầu mỗi phiên chat mới hoặc khi bắt đầu tiếp tục công việc, agent BẮT BUỘC phải đọc tệp `docs/SESSION_HANDOVER.md` trước tiên để nắm toàn bộ tiến độ, các quyết định kiến trúc, kinh nghiệm xử lý lỗi và danh sách nhiệm vụ tiếp theo.
 - **CẬP NHẬT TRƯỚC KHI KẾT THÚC (Session End Update)**: Trước khi kết thúc phiên hoặc khi hoàn thành một milestone lớn, agent BẮT BUỘC phải tóm tắt và cập nhật trạng thái mới nhất vào `docs/SESSION_HANDOVER.md`.

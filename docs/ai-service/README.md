@@ -22,7 +22,16 @@ docs/ai-service/
 │   ├── clinical_rag_benchmark_results.json                   # Kết quả Live Benchmark RAGAs
 │   └── clinical_ares_benchmark_results.json                  # Kết quả Live Benchmark Stanford ARES (PPI 95% CI)
 ├── 04-reports-and-pdfs/                                      # Các bản xuất PDF & HTML báo cáo nghiệm thu
-│   ├── ragas-evaluation-verification-report.pdf
+│   ├── bao-cao-tien-do-danh-gia-ragas-va-ares.docx           # Báo cáo tiến độ tuần gửi Thầy (Chuẩn Word 2 trang A4)
+│   ├── bao-cao-tien-do-danh-gia-ragas-va-ares.pdf            # Bản xuất PDF in ấn 2 trang A4 chuẩn đóng gáy
+│   ├── bao-cao-tien-do-danh-gia-ragas-va-ares.html           # Bản Web xem trước A4 tích hợp nút In PDF & Tải Word
+│   ├── bao-cao-tien-do-danh-gia-ragas-va-ares.md             # Bản Markdown đầy đủ công thức & bảng biểu
+│   └── ragas-evaluation-verification-report.pdf
+├── videos/                                                   # Video Demo kiểm định hệ thống
+│   ├── careflow-ragas-evaluation-demo.mp4                    # Video demo Full HD 1080p quy trình kiểm định RAGAs (44.6s)
+│   ├── careflow-ragas-evaluation-thumbnail.png               # Ảnh thumbnail cover
+│   └── README.md                                             # Thuyết minh chi tiết kịch bản 5 bước
+└── images/                                                   # Tài nguyên hình ảnh sơ đồ kiến trúc
 │   ├── careflow-clinical-rag-evaluation-manual.pdf
 │   ├── careflow-clinical-rag-evaluation-manual.html
 │   ├── hnsw-parameter-tuning-research.html
@@ -55,3 +64,12 @@ docs/ai-service/
 ### 3. Giao Diện Live Dashboards (`docs/html/`)
 * **[Dashboard #11 — Đánh Giá RAG Lâm Sàng (RAGAs & LlamaIndex)](../html/11-rag-evaluation-dashboard.html)**: Trực quan hóa tam giác RAG Triad, bóc tách từng mệnh đề (Claim-level verification) và đối chiếu Viblo.
 * **[Dashboard #12 — Kiểm Định Thống Kê Stanford ARES (IDP & PPI 95% CI)](../html/12-ares-evaluation-dashboard.html)**: Trực quan hóa khoảng tin cậy thống kê $95\%$ CI (PPI vs. Classical vs. Imputed), hệ số hiệu chỉnh sai số $\hat{\Delta}$, và kiểm thử bẫy *Hard Negative* y khoa.
+
+---
+
+## 7. Báo Cáo Đo Lường Chunking & Video Trình Diễn (Video Reports)
+
+* **[Báo Cáo Kiểm Định Chunking & Lộ Trình Tối Ưu Hóa (Markdown)](./04-reports-and-pdfs/chunking-evaluation-and-remediation-report.md)**: Phân tích nguyên nhân hụt `Context Recall = 0.700` tại ca dị ứng Penicillin (`TC-CAP-05`), giải pháp tăng metrics lên $\ge 0.95$ và kịch bản 4 bước Redo Chunking.
+* **[Giao Diện Báo Cáo Tương Tác (HTML Slide)](./04-reports-and-pdfs/chunking-evaluation-and-remediation-report.html)**: Trang web báo cáo định dạng Bento Minimalist có đầy đủ các thẻ KPI và biểu đồ ca bệnh.
+* **[Video Báo Cáo Kiểm Định Chunking (MP4 / MP5)](./videos/careflow-chunking-evaluation-and-remediation.mp4)**: Video Full HD 1080p (37.6s, 3.4 MB) thuyết minh từng cảnh kèm phụ đề và con trỏ chuột ảo. Hỗ trợ cả 2 định dạng file [`.mp4`](./videos/careflow-chunking-evaluation-and-remediation.mp4) và [`.mp5`](./videos/careflow-chunking-evaluation-and-remediation.mp5).
+

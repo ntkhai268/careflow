@@ -566,6 +566,19 @@
      - **Answer Relevance PPI**: `0.9250` (`95% CI: [0.7717, 1.0000]`, $\pm 0.153$).
    - Đã nhúng toàn bộ 859KB dữ liệu 60 ca vào `docs/html/12-ares-evaluation-dashboard.html`, bổ sung Banner lưu ý khoa học về cỡ mẫu và hiển thị song song cả **Clopper-Pearson Exact Binomial CI** lẫn **ARES PPI Asymptotic CI**.
 
+6. **Chuẩn Hóa Giao Diện Dashboard Stanford ARES Theo Saigon Digital (SJD) System Design (19/11/2026)**:
+   - **Bảng màu SJD Purple Theme**: Chuyển đổi toàn bộ biến màu từ tím neon sang hệ màu tím thương hiệu SJD (`#6E2582` chủ đạo, hover `#7B4B94`, nền tím đậm `#2B1D30` và `#1E1322`, nền phụ `#F3E8F5`, nền tối `#120A16`, nền sáng `#F8FAFC`).
+   - **Nền lưới trang trí (Decorative Grid Background 24px x 24px)**: Bổ sung lớp phủ lưới vector mảnh `background-size: 24px 24px` trên toàn bộ thân trang ở cả Light mode và Dark mode.
+   - **Quy tắc Bo góc Nhẹ (Subtle Rounding Rule)**: Chuẩn hóa bo góc theo tài liệu [`docs/design.md`](./design.md) (Card/Panel: `8px`, Button/Input: `6px`, Badge/Pill: `4px`, Modal: `12px`).
+   - **Thang kích thước chữ tối giản (-30% Type Scale)**: H1 `20px`, H2/Panel title `14px - 15px`, Body/Table cell `11px - 12px`, Small `10px`, Caption `9px`. Số liệu hiển thị bằng font `JetBrains Mono` / `Roboto Mono`.
+   - **Quy tắc Văn phong & Không AI Voice (Tone of Voice Rule)**: Rút gọn triệt để nhãn nút bấm (1-4 từ: "Chạy lại", "Kiểm thử", "Đóng", "Thử lại"), loại bỏ toàn bộ biểu tượng cảm xúc và văn phong giải thích thừa thãi.
+   - **Kiểm thử tự động Playwright**: Xác nhận trang tải dữ liệu trực tiếp từ `careflow-rag-eval-service` (cổng 8095), render đầy đủ 60 ca bệnh lâm sàng, 0 console errors ở cả Dark Theme và Light Theme.
+   - **Loại bỏ hiển thị điểm giả định & Bổ sung Mục Cơ Chế Chấm Điểm Vào Tab Phương Pháp Luận**:
+     - Loại bỏ toàn bộ các số tĩnh hardcoded trong HTML; mặc định khi tải trang hiển thị trạng thái rỗng `--` và badge `Chưa kiểm định`. Chỉ khi người dùng bấm `Xem dữ liệu đã lưu` hoặc `Chạy kiểm định mới` thì số liệu mới hiển thị.
+   - **Tích Hợp Bảng Điểm Riêng Cho Ca Thử Nghiệm Sandbox (Single-Case Scorecard)**:
+     - Bổ sung khối bảng điểm 3 cột trực quan (`Context Rel`, `Faithfulness`, `Answer Rel`) và nhãn kết luận tổng thể (`ĐẠT (PASS 3/3)` hoặc `TRƯỢT (FAIL x/3)`) ngay tại khung kết quả Sandbox.
+     - Phân định rõ ràng bằng nhãn phụ: `Điểm riêng ca này • Không gộp vào bảng 60 ca cũ`, giải quyết dứt điểm sự hiểu nhầm giữa điểm ca đơn lẻ và điểm trung bình benchmark của tập dữ liệu.
+
 
 
 
