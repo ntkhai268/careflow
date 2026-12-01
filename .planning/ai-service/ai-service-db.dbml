@@ -1,84 +1,168 @@
 /**
- * CareFlow - AI Service Database Design (DBML)
+ * CareFlow - AI Service Database Design (DBML) — Clinical RAG v2
  * Service: careflow-ai-service
- * Database Engine: PostgreSQL 16 + pgvector Extension
+ * Database Engine: PostgreSQL 16 + pgvector 0.8.7 + unaccent + pg_trgm
+ * Local Vector Host: localhost:5433 (careflow_ai)
  * Remote Host: 100.116.233.60:5432
- * Database Name: careflow_ai
- * Reference: docs/service-contracts/12-ai-clinical-assistant.md (CF-SVC-12)
- * Architecture Plan: docs/ai-service/clinical-ai-architecture-and-rag-implementation-plan.md
+ * Reference: .planning/ai-service/careflow-rag-v2-execution-plan.md
  */
 
 Project CareFlow_AI_Service {
-  database_type: 'PostgreSQL 16 + pgvector'
+  database_type: 'PostgreSQL 16 + pgvector 0.8.7'
   note: '''
-    # CareFlow Clinical AI Assistant & Clinical RAG Knowledge Base
+    # CareFlow Clinical AI Assistant & 3-Layer Clinical RAG v2 Knowledge Base
     CSDL chuyên dụng cho AI Service, bao gồm:
-    1. Kho văn bản phác đồ Bộ Y Tế & Dược thư Quốc gia
-    2. Các phân đoạn tri thức (chunks) kèm Vector Embeddings (pgvector) cho Hybrid Search
+    1. Lớp 1 (Unstructured RAG): 12 phác đồ chuẩn Bộ Y Tế / VNAGE + Parent-Child Chunks + Vector 1024d (BAAI/bge-m3)
+    2. Lớp 2 (Deterministic SQL): 701 cặp DDI chống chỉ định (5948/QĐ-BYT), 6 họ Dị ứng chéo, 15.844 mã ICD-10
     3. Nhật ký tương tác & giám sát y tế (Clinical Audit Trail & Interaction Log)
   '''
 }
 
 // -------------------------------------------------------------
-// 1. TÀI LIỆU NGUỒN PHÁC ĐỒ BỘ Y TẾ (CLINICAL GUIDELINE DOCUMENTS)
+// 1. LỚP 1A: TÀI LIỆU NGUỒN PHÁC ĐỒ (CLINICAL GUIDELINE DOCUMENTS)
 // -------------------------------------------------------------
 Table clinical_guideline_documents {
   id uuid [pk, default: `gen_random_uuid()`, note: 'Khóa chính UUID tài liệu phác đồ']
-  code varchar(100) [unique, not null, note: 'Mã phác đồ/Quyết định BYT, vd: BYT-QD-4800-HOHAP, BYT-QD-5948-DDI']
-  title varchar(500) [not null, note: 'Tên hướng dẫn/phác đồ chẩn đoán điều trị hoặc Dược thư']
-  issuer varchar(255) [not null, default: 'Bộ Y Tế Việt Nam', note: 'Cơ quan ban hành']
+  code varchar(100) [unique, not null, note: 'Số hiệu chuẩn, vd: 4815/QĐ-BYT, 3192/QĐ-BYT, 51/2017/TT-BYT']
+  title varchar(500) [not null, note: 'Tên hướng dẫn chẩn đoán và điều trị']
+  issuer varchar(255) [not null, default: 'Bộ Y Tế Việt Nam', note: 'Cơ quan ban hành (Bộ Y Tế Việt Nam / VNAGE)']
   published_year int [not null, note: 'Năm ban hành']
-  specialty varchar(100) [not null, note: 'Chuyên khoa, vd: HO_HAP, TIM_MACH, NOI_TIET, DUOC_LAM_SANG']
-  source_url varchar(1000) [null, note: 'Đường dẫn văn bản gốc trên kcb.vn']
-  is_active boolean [not null, default: true, note: 'Trạng thái hiệu lực (hỗ trợ bãi bỏ khi có QĐ mới)']
+  specialty varchar(100) [not null, note: 'Chuyên khoa CareFlow: HO_HAP, TIM_MACH, NOI_TIET, NOI_TONG_QUAT, CO_XUONG_KHOP, TAI_MUI_HONG, CAP_CUU']
+  source_url varchar(1000) [null, note: 'Đường dẫn văn bản gốc hoặc tệp markdown_v2']
+  is_active boolean [not null, default: true, note: 'Trạng thái hiệu lực']
   created_at timestamp [default: `now()`, note: 'Thời điểm nạp vào hệ thống']
 
   indexes {
     code [unique]
-    specialty
-    is_active
+    specialty [name: 'idx_clinical_docs_specialty']
+    is_active [name: 'idx_clinical_docs_active']
   }
 }
 
 // -------------------------------------------------------------
-// 2. PHÂN ĐOẠN TRI THỨC & CHỈ MỤC VECTOR (CLINICAL GUIDELINE CHUNKS)
+// 2. LỚP 1B: PHÂN ĐOẠN PARENT-CHILD & CHỈ MỤC VECTOR 1024D
 // -------------------------------------------------------------
 Table clinical_guideline_chunks {
-  id uuid [pk, default: `gen_random_uuid()`, note: 'Khóa chính UUID của đoạn trích']
-  document_id uuid [not null, ref: > clinical_guideline_documents.id, note: 'Khóa ngoại trỏ đến tài liệu cha']
-  section_title varchar(300) [null, note: 'Breadcrumb tiêu đề phân cấp, vd: [QĐ 4800 > Viêm phổi > Kháng sinh ban đầu]']
-  content text [not null, note: 'Nội dung chi tiết của đoạn phác đồ']
-  metadata jsonb [not null, default: `'{}'`, note: 'Metadata phân loại: mã icd10, hoạt chất thuốc, phân độ nặng, ngưỡng sinh hiệu']
-  embedding vector(768) [not null, note: 'Dense Vector Embedding (768 chiều cho Google text-embedding-004 hoặc 1024 cho BGE-M3)']
-  tsv_content tsvector [null, note: 'Sparse Full-Text Token Vector tự động sinh phục vụ BM25 Full-Text Search']
+  id uuid [pk, default: `gen_random_uuid()`, note: 'UUIDv5 xác định của Child chunk (~220-350 tokens)']
+  document_id uuid [not null, ref: > clinical_guideline_documents.id, note: 'Khóa ngoại trỏ đến tài liệu phác đồ']
+  parent_chunk_id uuid [not null, note: 'UUIDv5 định danh đoạn Parent (~650-900 tokens) để gộp ngữ cảnh']
+  section_title varchar(500) [null, note: 'Breadcrumb phân cấp ngữ nghĩa đầy đủ của mục phác đồ']
+  content text [not null, note: 'Nội dung Markdown gốc của Child chunk (giữ nguyên bảng 2D đẹp để hiển thị)']
+  parent_content text [not null, note: 'Nội dung Markdown đầy đủ của Parent chunk trả cho LLM đọc hiểu']
+  embedding_content text [not null, note: 'Contextual Prefix + Row-wise Key-Value Serialization dùng để nhúng vector']
+  content_unaccent text [not null, note: 'Bản chữ thường không dấu của embedding_content phục vụ unaccent & pg_trgm']
+  metadata jsonb [not null, default: `'{}'`, note: 'Metadata: chunk_index, parent_index, token_count, has_table, has_flowchart, prefix_mode, icd10_codes']
+  embedding vector(1024) [not null, note: 'Dense Vector 1024 chiều từ BAAI/bge-m3']
+  tsv_content tsvector [null, note: 'Generated weighted tsvector (A: section_title, B: embedding_content, C: content_unaccent)']
   created_at timestamp [default: `now()`, note: 'Thời điểm tạo chunk']
 
   indexes {
     document_id [name: 'idx_clinical_chunks_doc']
-    embedding [name: 'idx_clinical_chunks_hnsw', note: 'Chỉ mục HNSW (vector_cosine_ops, m=16, ef_construction=64) cho ANN Cosine Search < 15ms']
-    tsv_content [name: 'idx_clinical_chunks_tsv', note: 'Chỉ mục GIN cho BM25 Full-Text Search bắt chính xác tên thuốc/ICD-10']
-    metadata [name: 'idx_clinical_chunks_meta', note: 'Chỉ mục GIN cho JSONB metadata filtering']
+    parent_chunk_id [name: 'idx_clinical_chunks_parent']
+    embedding [name: 'idx_clinical_chunks_hnsw', note: 'HNSW (vector_cosine_ops, m=16, ef_construction=128)']
+    tsv_content [name: 'idx_clinical_chunks_tsv', note: 'GIN cho Weighted Sparse BM25 Search']
+    content_unaccent [name: 'idx_clinical_chunks_trgm', note: 'GIN (gin_trgm_ops) cho fuzzy drug/term matching']
+    metadata [name: 'idx_clinical_chunks_meta', note: 'GIN cho JSONB metadata filtering']
   }
 }
 
 // -------------------------------------------------------------
-// 3. NHẬT KÝ TƯƠNG TÁC & AUDIT LÂM SÀNG (AI CLINICAL INTERACTIONS)
+// 3. LỚP 2A: TƯƠNG TÁC THUỐC CHỐNG CHỈ ĐỊNH (CLINICAL DDI RULES)
+// -------------------------------------------------------------
+Table clinical_ddi_rules {
+  id uuid [pk, default: `gen_random_uuid()`]
+  stt int [not null, note: 'Số thứ tự theo Quyết định 5948/QĐ-BYT']
+  table_type text [not null, note: 'Loại bảng trong QĐ 5948 (vd: Bảng 3.1 / Bảng 3.2)']
+  drug_1_raw text [not null, note: 'Tên hoạt chất / nhóm thuốc 1 nguyên bản']
+  drug_2_raw text [not null, note: 'Tên hoạt chất / nhóm thuốc 2 nguyên bản']
+  drug_1_norm text [not null, note: 'Tên hoạt chất / nhóm thuốc 1 chuẩn hóa (lowercase, unaccent, canonical EN/VN)']
+  drug_2_norm text [not null, note: 'Tên hoạt chất / nhóm thuốc 2 chuẩn hóa (lowercase, unaccent, canonical EN/VN)']
+  drug_1_aliases jsonb [not null, default: `'[]'`, note: 'Danh sách alias VN/EN của hoạt chất 1']
+  drug_2_aliases jsonb [not null, default: `'[]'`, note: 'Danh sách alias VN/EN của hoạt chất 2']
+  severity varchar(50) [not null, default: 'CONTRAINDICATED']
+  mechanism text [null, note: 'Cơ chế dược động học / dược lực học']
+  consequence text [not null, note: 'Hậu quả lâm sàng khi phối hợp']
+  management text [not null, note: 'Hướng xử trí bắt buộc']
+  source_code varchar(80) [not null, default: '5948/QĐ-BYT']
+  created_at timestamp [default: `now()`]
+
+  indexes {
+    (stt, drug_1_norm, drug_2_norm) [unique, name: 'uq_clinical_ddi_stt_pair']
+    (drug_1_norm, drug_2_norm) [name: 'idx_clinical_ddi_pair_fwd']
+    (drug_2_norm, drug_1_norm) [name: 'idx_clinical_ddi_pair_rev']
+    drug_1_norm [name: 'idx_clinical_ddi_drug1_trgm', note: 'GIN gin_trgm_ops']
+    drug_2_norm [name: 'idx_clinical_ddi_drug2_trgm', note: 'GIN gin_trgm_ops']
+    drug_1_aliases [name: 'idx_clinical_ddi_aliases1_gin', note: 'GIN JSONB']
+    drug_2_aliases [name: 'idx_clinical_ddi_aliases2_gin', note: 'GIN JSONB']
+  }
+}
+
+// -------------------------------------------------------------
+// 4. LỚP 2B: NHÓM DỊ ỨNG CHÉO (CLINICAL ALLERGY GROUPS)
+// -------------------------------------------------------------
+Table clinical_allergy_groups {
+  id uuid [pk, default: `gen_random_uuid()`]
+  group_code varchar(80) [unique, not null, note: 'BETA_LACTAM_PENICILLIN, BETA_LACTAM_CEPHALOSPORIN, NSAID, MACROLIDE, FLUOROQUINOLONE, SULFONAMIDE']
+  group_name varchar(255) [not null]
+  source_reference varchar(500) [not null]
+  cross_reactivity_severity varchar(80) [not null]
+  allergy_triggers jsonb [not null, default: `'[]'`, note: 'Từ khóa tiền sử dị ứng kích hoạt cảnh báo']
+  direct_contraindicated_drugs jsonb [not null, default: `'[]'`, note: 'Hoạt chất chống chỉ định trực tiếp']
+  cross_reactive_drugs jsonb [not null, default: `'[]'`, note: 'Hoạt chất có nguy cơ dị ứng chéo']
+  safe_alternatives jsonb [not null, default: `'[]'`, note: 'Hoạt chất thay thế an toàn gợi ý']
+  vn_en_aliases jsonb [not null, default: `'{}'`, note: 'Bảng ánh xạ tên hoạt chất VN <-> EN']
+  clinical_guidance text [not null, note: 'Hướng dẫn xử trí lâm sàng theo Bộ Y Tế']
+  triggers_search_text text [not null, note: 'Chuỗi không dấu phục vụ tìm mờ pg_trgm']
+  created_at timestamp [default: `now()`]
+
+  indexes {
+    group_code [unique]
+    allergy_triggers [name: 'idx_clinical_allergy_triggers_gin', note: 'GIN JSONB']
+    direct_contraindicated_drugs [name: 'idx_clinical_allergy_direct_gin', note: 'GIN JSONB']
+    cross_reactive_drugs [name: 'idx_clinical_allergy_cross_gin', note: 'GIN JSONB']
+    triggers_search_text [name: 'idx_clinical_allergy_search_trgm', note: 'GIN gin_trgm_ops']
+  }
+}
+
+// -------------------------------------------------------------
+// 5. LỚP 2C: TỪ ĐIỂN MÃ BỆNH ICD-10 (CLINICAL ICD10 DICTIONARY)
+// -------------------------------------------------------------
+Table clinical_icd10_dictionary {
+  icd10_code varchar(20) [pk, note: 'Mã bệnh ICD-10 chuẩn Bộ Y Tế (15.844 mã)']
+  disease_name_vi text [not null, note: 'Tên bệnh tiếng Việt có dấu']
+  disease_name_vi_unaccent text [not null, note: 'Tên bệnh tiếng Việt không dấu']
+  disease_name_en text [null, note: 'Tên bệnh tiếng Anh']
+  chapter varchar(300) [null, note: 'Chương bệnh ICD-10']
+  block varchar(300) [null, note: 'Nhóm bệnh ICD-10']
+  search_text text [not null, note: 'Chuỗi tổng hợp mã + tên VI + không dấu + tên EN']
+  created_at timestamp [default: `now()`]
+
+  indexes {
+    icd10_code [name: 'idx_clinical_icd10_code_lower']
+    disease_name_vi_unaccent [name: 'idx_clinical_icd10_vi_trgm', note: 'GIN gin_trgm_ops']
+    search_text [name: 'idx_clinical_icd10_search_trgm', note: 'GIN gin_trgm_ops']
+  }
+}
+
+// -------------------------------------------------------------
+// 6. NHẬT KÝ TƯƠNG TÁC & AUDIT LÂM SÀNG (AI CLINICAL INTERACTIONS)
 // -------------------------------------------------------------
 Table ai_clinical_interactions {
   id uuid [pk, default: `gen_random_uuid()`, note: 'Khóa chính UUID (interactionId phục vụ CF-SVC-12)']
-  consultation_id uuid [not null, note: 'Mã ca khám bệnh liên kết (từ careflow-consultation-service)']
-  doctor_id uuid [not null, note: 'ID bác sĩ thực hiện yêu cầu']
-  parent_interaction_id uuid [null, note: 'ID tương tác cha nếu là lượt hỏi đáp chat nối tiếp']
-  mode varchar(50) [not null, default: 'LLM_PROVIDER', note: 'Chế độ hoạt động: LLM_PROVIDER hoặc MOCK_RULE_BASED']
-  question text [null, note: 'Nội dung câu hỏi lâm sàng của bác sĩ']
-  summary text [null, note: 'Tóm tắt lâm sàng do AI tạo từ ngữ cảnh bệnh nhân']
-  suggestions jsonb [not null, default: `'[]'`, note: 'Danh sách gợi ý chẩn đoán phân biệt & bằng chứng trích dẫn evidenceRefs']
-  warnings jsonb [not null, default: `'[]'`, note: 'Cảnh báo tương tác thuốc DDI và chống chỉ định']
-  missing_info jsonb [not null, default: `'[]'`, note: 'Thông tin lâm sàng/cận lâm sàng còn thiếu']
-  disclaimer text [not null, note: 'Tuyên bố miễn trừ trách nhiệm: Bác sĩ chịu trách nhiệm lâm sàng cuối cùng']
-  model_name varchar(100) [not null, note: 'Tên và phiên bản mô hình AI (vd: gemini-2.5-flash)']
-  latency_ms int [null, note: 'Thời gian AI phản hồi (miliseconds)']
-  created_at timestamp [default: `now()`, note: 'Thời điểm sinh kết quả gợi ý']
+  consultation_id uuid [not null, note: 'Mã ca khám bệnh liên kết']
+  doctor_id uuid [null, note: 'ID bác sĩ thực hiện yêu cầu']
+  actor_id uuid [not null, note: 'Verified Identity user']
+  parent_interaction_id uuid [null, note: 'ID tương tác cha nếu là lượt hỏi đáp nối tiếp']
+  mode varchar(50) [not null, default: 'LLM_PROVIDER']
+  question text [null]
+  summary text [null]
+  suggestions jsonb [not null, default: `'[]'`]
+  warnings jsonb [not null, default: `'[]'`]
+  missing_info jsonb [not null, default: `'[]'`]
+  disclaimer text [null]
+  model_name varchar(100) [null]
+  latency_ms int [null]
+  created_at timestamp [default: `now()`]
 
   indexes {
     consultation_id
@@ -87,9 +171,15 @@ Table ai_clinical_interactions {
   }
 }
 
-TableGroup Clinical_Knowledge_Base {
+TableGroup Layer1_Unstructured_RAG {
   clinical_guideline_documents
   clinical_guideline_chunks
+}
+
+TableGroup Layer2_Deterministic_Safety {
+  clinical_ddi_rules
+  clinical_allergy_groups
+  clinical_icd10_dictionary
 }
 
 TableGroup Clinical_Audit_Trail {

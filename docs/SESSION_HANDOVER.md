@@ -2,8 +2,8 @@
 
 > **Tài liệu bàn giao ngữ cảnh liên phiên (Cross-Session Handover & Memory Context)**  
 > **Dự án**: CareFlow — Phân hệ AI Lâm Sàng & Clinical RAG  
-> **Nhánh Git hiện tại**: `feature/vi/ai-service` (Tuyệt đối không push trực tiếp lên `main`)  
-> **Cập nhật lần cuối**: 14/11/2026 (14:15)  
+> **Nhánh Git hiện tại**: `feature/khai/enhance-rag` (tách từ `feature/vi/ai-service` `5488b29`, tuyệt đối không push trực tiếp lên `main`)  
+> **Cập nhật lần cuối**: 01/12/2026 (21:52)  
 > **Mục đích**: Lưu giữ 100% bối cảnh công việc, các quyết định kiến trúc, kinh nghiệm xử lý lỗi và nhiệm vụ tiếp theo để bất kỳ phiên làm việc AI mới nào cũng có thể tiếp tục ngay lập tức mà không bị mất dấu.
 
 ---
@@ -23,6 +23,20 @@
   - ✅ **Phase 4: Frontend Integration & Clinical Evidence UI**: **ĐÃ HOÀN TẤT 100%**.
   - ✅ **Phase 5: User Feedback Refinement, Zustand Global Store & Medicine Catalog**: **ĐÃ HOÀN TẤT 100%**.
   - ✅ **Phase 6: E2E Local Orchestration, Bug Fixes & Full Verification**: **ĐÃ HOÀN TẤT 100%**:
+  - ✅ **Phase 7: CareFlow Clinical RAG v2 — Ngày 1–3 (Hạ tầng, Nền tảng Dữ liệu 3 Lớp & Sơ đồ Kiến trúc)**: **ĐÃ HOÀN TẤT 100%** trên nhánh `feature/khai/enhance-rag`:
+    - **Kế hoạch thực thi**: [`.planning/ai-service/careflow-rag-v2-execution-plan.md`](../.planning/ai-service/careflow-rag-v2-execution-plan.md).
+    - **Ngày 1**: Khởi chạy `careflow-ai-postgres` (port `5433`, `pgvector 0.8.7` + `unaccent 1.1` + `pg_trgm 1.6`); dựng `careflow-rag-inference/` (`BAAI/bge-m3` + `BAAI/bge-reranker-v2-m3`, GPU RTX 4050 `torch 2.6.0+cu124` trong `.venv`); khóa mốc Baseline V0 tại `docs/ai-service/03-benchmarks-and-data/baseline_v0_snapshot.json` (`scripts/snapshot_baseline_v0.py`).
+    - **Ngày 2–3**: Gom đủ **12/12 file PDF chữ** (phủ 5 cụm chuyên khoa Ngoại trú Nội tổng quát + Phản vệ `51/2017`), parse bằng Docling GPU (`scripts/prepare_protocol_markdown.py`) ra `docs/rag-docs/treatment-protocol/markdown_v2/` (`24.866` dòng sạch, `0` mục lục/chữ ký số/tài liệu tham khảo), trích xuất & kiểm tra chéo **48 sơ đồ quyết định** vào Markdown; làm sạch **701 cặp DDI** trong `docs/rag-docs/ddi/ddi_contraindicated.csv` (`191` dòng sửa lỗi tách chữ) và tạo `docs/rag-docs/drug-formulary/allergy_cross_reactivity.json` (`6` họ dị ứng chéo + `47` alias VN/EN).
+    - **Sơ đồ Excalidraw V0 vs V2**: `docs/ai-service/careflow-rag-v0-vs-v2.excalidraw` + PNG `docs/ai-service/images/careflow-rag-v0-excalidraw.png` & `careflow-rag-v2-excalidraw.png`.
+  - ✅ **Phase 8: CareFlow Clinical RAG v2 — Ngày 4–5 (Schema V2, Modular Indexing CLI `careflow-rag-indexing` & Post-Ingest Audit)**: **ĐÃ HOÀN TẤT 100%** trên nhánh `feature/khai/enhance-rag`:
+    - **Nâng cấp Schema DB `careflow_ai` & DBML**: Tạo [`careflow-ai-service/src/main/resources/db/rag-migration/V1__clinical_rag_v2_schema.sql`](../careflow-ai-service/src/main/resources/db/rag-migration/V1__clinical_rag_v2_schema.sql) và đồng bộ [`.planning/ai-service/ai-service-db.dbml`](../.planning/ai-service/ai-service-db.dbml):
+      - Bảng Lớp 1 `clinical_guideline_chunks` reset sạch dữ liệu V0, dùng duy nhất 1 cột `embedding vector(1024)` + HNSW (`m=16, ef_construction=128`), bổ sung `parent_chunk_id`, `parent_content`, `embedding_content`, `content_unaccent` (`gin_trgm_ops`) và `tsv_content` trọng số `A/B/C` kèm `immutable_unaccent`.
+      - Tạo mới 3 bảng Lớp 2: `clinical_ddi_rules` (701 cặp DDI + alias hoạt chất VN/EN), `clinical_allergy_groups` (6 họ dị ứng chéo + 47 alias), `clinical_icd10_dictionary` (15.844 mã ICD-10 + GIN `pg_trgm` không dấu).
+    - **Phân hệ CLI phẳng [`careflow-rag-indexing/`](../careflow-rag-indexing/README.md)** (`5/5` unit tests PASS; wrapper mỏng [`scripts/ingest_clinical_rag_v2.py`](../scripts/ingest_clinical_rag_v2.py)):
+      - Phục hồi cây Heading 6 tầng ngữ nghĩa, lọc điều khoản hành chính, cắt bảng dài lặp header, chuyển bảng 2D sang Row-wise Key-Value cho `embedding_content`, cắt Parent–Child (`712` Parents TB `611–854` tokens $\rightarrow$ `1.882` Children TB `252–303` tokens đo bằng tokenizer gốc `BAAI/bge-m3`), sinh `UUIDv5` cố định và hỗ trợ `--prefix-mode rule | ai` (ghi chú thực nghiệm tại [`docs/ai-service/rag-v2-ablation-notes.md`](./ai-service/rag-v2-ablation-notes.md)).
+      - Nhúng 100% `1.882` vectors `1024d` trên GPU RTX 4050 local (cache nén tại `careflow-rag-indexing/.cache/bge_m3_embeddings.npz`) và nạp vào `careflow_ai` port `5433`.
+    - **Kiểm toán tự động 12/12 PASS**: Xuất báo cáo tại [`docs/ai-service/03-benchmarks-and-data/rag_v2_ingest_audit_report.json`](./ai-service/03-benchmarks-and-data/rag_v2_ingest_audit_report.json) (`0` rác hành chính, `0` mất heading, `0` bảng cụt header, pass cả 4 smoke tests HNSW `iterative_scan`, BM25 `unaccent`, SQL DDI, `pg_trgm` ICD-10).
+    - **Nhiệm vụ tiếp theo (Ngày 6–7)**: Nâng cấp Core RAG Engine trong `careflow-ai-service` (Spring Boot): Structured Context Decomposer + VN Clinical Abbreviation Expander, Parallel Dual-Track Router (SQL Safety DDI/Allergy/ICD-10 || Hybrid Search `1024d` + `hnsw.iterative_scan`), tích hợp Stage-2 Reranker (`bge-reranker-v2-m3`), Abstention Gate, Inline Citation Verification và endpoint `/api/ai/internal/rag-debug`.
     - **Sửa lỗi HTTP 500 trên `GET /api/appointments/clinical-context/me`**:
       - Nguyên nhân: `ServiceTransportIdentity` kiểm tra địa chỉ gọi nội bộ Feign chỉ cho phép loopback (`127.0.0.1`), trong khi Eureka đăng ký IP mạng nội bộ máy phát triển (`192.168.1.62`), dẫn đến từ chối 401 `Caller service cần chứng chỉ mTLS đúng danh tính` và bung lỗi 500.
       - Khắc phục: Cho phép thêm `addr.isSiteLocalAddress()` trong `ServiceTransportIdentity.java` khi bật cấu hình `allowLoopbackHttp: true`. Recompile và install `careflow-common`. Đã xác thực trả về HTTP 200 kèm context Bác sĩ (`BS. CKI Nguyễn Văn An`) và Phòng khám (`ROOM-01`).
@@ -268,11 +282,11 @@
 
 ## 3. Trạng Thái CSDL & Hạ Tầng (Infrastructure & DB State)
 
-- **Vector Database**:
+- **Vector & Structured Safety Database (RAG v2)**:
   - Host: `localhost` | Port: `5433` | Database: `careflow_ai` | User: `careflow` | Password: `careflow`
-  - Container Docker: `careflow-ai-postgres`
-  - Bảng `clinical_guideline_documents`: **4** tài liệu cha.
-  - Bảng `clinical_guideline_chunks`: **1.095** chunks (100% có vector 768 chiều).
+  - Container Docker: `careflow-ai-postgres` (PostgreSQL 16 + `pgvector 0.8.7` + `unaccent` + `pg_trgm`)
+  - Lớp 1 (`clinical_guideline_documents` & `clinical_guideline_chunks`): **12** phác đồ chuẩn $\rightarrow$ **712** Parent chunks $\rightarrow$ **1.882** Child chunks (**100%** vector `1024` chiều `BAAI/bge-m3`, `310` chunks chứa bảng 2D Key-Value).
+  - Lớp 2: `clinical_ddi_rules` (**701** cặp chống chỉ định QĐ 5948), `clinical_allergy_groups` (**6** họ dị ứng chéo + 47 alias VN/EN), `clinical_icd10_dictionary` (**15.844** mã bệnh Bộ Y Tế).
 - **Core Database**:
   - Host: `localhost` | Port: `5432` | User: `careflow` | Password: `careflow`
   - CSDL `careflow_prescription`: Đã có bảng `drugs_dictionary` và 25 thuốc chuẩn phác đồ BYT.

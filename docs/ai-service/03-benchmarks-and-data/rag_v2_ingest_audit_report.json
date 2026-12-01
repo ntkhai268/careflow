@@ -1,0 +1,195 @@
+{
+  "timestamp_utc": "2026-12-01T14:50:37.171463+00:00",
+  "prefix_mode": "rule",
+  "embed_model": "BAAI/bge-m3",
+  "vector_dimension": 1024,
+  "all_checks_passed": true,
+  "checks": {
+    "layer1_documents_eq_12": true,
+    "zero_admin_noise_chunks": true,
+    "zero_missing_headings": true,
+    "zero_headerless_tables": true,
+    "vector_dimension_eq_1024": true,
+    "layer2_ddi_eq_701": true,
+    "layer2_allergy_groups_eq_6": true,
+    "layer2_icd10_eq_15844": true,
+    "hnsw_filtered_query_ok": true,
+    "unaccent_bm25_query_ok": true,
+    "ddi_exact_lookup_ok": true,
+    "icd10_trgm_lookup_ok": true
+  },
+  "counts": {
+    "clinical_guideline_documents": 12,
+    "clinical_guideline_chunks_child": 1882,
+    "unique_parent_chunks": 712,
+    "table_chunks": 310,
+    "clinical_ddi_rules": 701,
+    "clinical_allergy_groups": 6,
+    "clinical_icd10_dictionary": 15844
+  },
+  "per_document_summary": [
+    {
+      "code": "1851/QĐ-BYT",
+      "specialty": "HO_HAP",
+      "child_chunks": 87,
+      "parent_chunks": 35,
+      "avg_child_tokens": 288.2,
+      "avg_parent_tokens": 798.8
+    },
+    {
+      "code": "2248/QĐ-BYT",
+      "specialty": "TIM_MACH",
+      "child_chunks": 54,
+      "parent_chunks": 18,
+      "avg_child_tokens": 280.3,
+      "avg_parent_tokens": 853.7
+    },
+    {
+      "code": "2388/QĐ-BYT",
+      "specialty": "NOI_TONG_QUAT",
+      "child_chunks": 356,
+      "parent_chunks": 126,
+      "avg_child_tokens": 285.3,
+      "avg_parent_tokens": 825.4
+    },
+    {
+      "code": "2767/QĐ-BYT",
+      "specialty": "HO_HAP",
+      "child_chunks": 141,
+      "parent_chunks": 53,
+      "avg_child_tokens": 276.4,
+      "avg_parent_tokens": 796.4
+    },
+    {
+      "code": "3192/QĐ-BYT",
+      "specialty": "TIM_MACH",
+      "child_chunks": 32,
+      "parent_chunks": 13,
+      "avg_child_tokens": 286.0,
+      "avg_parent_tokens": 757.0
+    },
+    {
+      "code": "361/QĐ-BYT",
+      "specialty": "CO_XUONG_KHOP",
+      "child_chunks": 362,
+      "parent_chunks": 133,
+      "avg_child_tokens": 286.7,
+      "avg_parent_tokens": 835.0
+    },
+    {
+      "code": "4815/QĐ-BYT",
+      "specialty": "HO_HAP",
+      "child_chunks": 125,
+      "parent_chunks": 45,
+      "avg_child_tokens": 280.1,
+      "avg_parent_tokens": 810.0
+    },
+    {
+      "code": "51/2017/TT-BYT",
+      "specialty": "CAP_CUU",
+      "child_chunks": 34,
+      "parent_chunks": 19,
+      "avg_child_tokens": 252.0,
+      "avg_parent_tokens": 611.1
+    },
+    {
+      "code": "5481/QĐ-BYT",
+      "specialty": "NOI_TIET",
+      "child_chunks": 149,
+      "parent_chunks": 58,
+      "avg_child_tokens": 285.9,
+      "avg_parent_tokens": 784.4
+    },
+    {
+      "code": "5643/QĐ-BYT",
+      "specialty": "TAI_MUI_HONG",
+      "child_chunks": 418,
+      "parent_chunks": 168,
+      "avg_child_tokens": 302.8,
+      "avg_parent_tokens": 829.3
+    },
+    {
+      "code": "VNAGE-2025-GERD",
+      "specialty": "NOI_TONG_QUAT",
+      "child_chunks": 93,
+      "parent_chunks": 33,
+      "avg_child_tokens": 274.6,
+      "avg_parent_tokens": 793.2
+    },
+    {
+      "code": "VNAGE-2025-HP",
+      "specialty": "NOI_TONG_QUAT",
+      "child_chunks": 31,
+      "parent_chunks": 11,
+      "avg_child_tokens": 277.9,
+      "avg_parent_tokens": 805.0
+    }
+  ],
+  "smoke_tests": {
+    "hnsw_1024d_iterative_scan": [
+      {
+        "code": "4815/QĐ-BYT",
+        "section": "CHƯƠNG 1 TỔNG QUAN VIÊM PHỔI MẮC PHẢI CỘNG ĐỒNG",
+        "similarity": 1.0
+      },
+      {
+        "code": "4815/QĐ-BYT",
+        "section": "CHƯƠNG 1 TỔNG QUAN VIÊM PHỔI MẮC PHẢI CỘNG ĐỒNG > Những điểm cần nhớ:",
+        "similarity": 0.8756
+      },
+      {
+        "code": "4815/QĐ-BYT",
+        "section": "CHƯƠNG 2 > CĂN NGUYÊN GÂY BỆNH VÀ CÁC PHƯƠNG PHÁP VI SINH CHẨN ĐOÁN > 2.1. Tổng quan về căn nguyên gây viêm phổi mắc phải cộng đồng",
+        "similarity": 0.8114
+      }
+    ],
+    "weighted_unaccent_bm25": [
+      {
+        "code": "4815/QĐ-BYT",
+        "section": "CHƯƠNG 5 > g) Burkholderia pseudomallei",
+        "rank": 0.0194
+      },
+      {
+        "code": "4815/QĐ-BYT",
+        "section": "CHƯƠNG 4 > DƯỢC LÝ LÂM SÀNG SỬ DỤNG KHÁNG SINH HỢP LÝ TRONG ĐIỀU TRỊ VIÊM PHỔI CỘNG ĐỒNG > 4.2. Lựa chọn và tối ưu hóa chế độ liều dựa trên đặc điểm dược động học/dược lực học và chức năng thận của bệnh nhân",
+        "rank": 0.0148
+      },
+      {
+        "code": "4815/QĐ-BYT",
+        "section": "CHƯƠNG 5 > ĐIỀU TRỊ VIÊM PHỔI MẮC PHẢI CỘNG ĐỒNG > 5.2. Nguyên tắc điều trị kháng sinh",
+        "rank": 0.0139
+      }
+    ],
+    "deterministic_ddi_sql": [
+      {
+        "drug_1": "Acitretin",
+        "drug_2": "Doxycyclin",
+        "severity": "CONTRAINDICATED",
+        "consequence": "Tăng nguy cơ tăng áp nội sọ lành tính (phù gai thị, đau đầu, buồn nôn và nôn, và rối loạn thị giác)"
+      },
+      {
+        "drug_1": "Clarithromycin",
+        "drug_2": "Simvastatin",
+        "severity": "CONTRAINDICATED",
+        "consequence": "Tăng nồng độ của simvastatin trong huyết thanh, tăng nguy cơ bệnh cơ hoặc tiêu cơ vân cấp"
+      }
+    ],
+    "icd10_pg_trgm_unaccent": [
+      {
+        "code": "K21",
+        "name_vi": "Bệnh trào ngược dạ dày - thực quản",
+        "trgm_sim": 0.8333
+      },
+      {
+        "code": "K21.0",
+        "name_vi": "Bệnh trào ngược dạ dày - thực quản kèm viêm thực quản",
+        "trgm_sim": 0.6579
+      },
+      {
+        "code": "K21.9",
+        "name_vi": "Bệnh trào ngược dạ dày - thực quản không kèm viêm thực quản",
+        "trgm_sim": 0.5814
+      }
+    ]
+  }
+}
