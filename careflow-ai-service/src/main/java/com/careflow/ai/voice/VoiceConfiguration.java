@@ -43,7 +43,9 @@ public class VoiceConfiguration {
             HikariConfig config=new HikariConfig();config.setJdbcUrl(p.getJdbcUrl());config.setUsername(p.getDbUser());config.setPassword(p.getDbPassword());
             config.setMaximumPoolSize(4);config.setConnectionTimeout(5000);config.setPoolName("voice-jobs");
             HikariDataSource source=new HikariDataSource(config);
-            try{Flyway.configure().dataSource(source).locations("classpath:db/voice-migration").baselineOnMigrate(true).load().migrate();}
+            var flyway=Flyway.configure().dataSource(source).locations("classpath:db/voice-migration").baselineOnMigrate(true);
+            if(p.getJdbcUrl()!=null&&p.getJdbcUrl().startsWith("jdbc:h2:"))flyway.target("2");
+            try{flyway.load().migrate();}
             catch(RuntimeException e){source.close();throw e;}
             return source;
         }

@@ -1,0 +1,45 @@
+package com.careflow.ai.rag;
+
+import com.zaxxer.hikari.HikariConfig;
+import com.zaxxer.hikari.HikariDataSource;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.jdbc.core.JdbcTemplate;
+
+import javax.sql.DataSource;
+
+/**
+ * Conditional DataSource and JdbcTemplate configuration for Clinical RAG v2.
+ * Leaves DataSource disabled when careflow.rag.enabled=false (preserving secure profile invariants).
+ */
+@Configuration
+@EnableConfigurationProperties(RagProperties.class)
+public class ClinicalRagConfiguration {
+
+    @Bean(destroyMethod = "close")
+    @ConditionalOnProperty(name = "careflow.rag.enabled", havingValue = "true")
+    @ConditionalOnMissingBean(DataSource.class)
+    public HikariDataSource ragDataSource(RagProperties props) {
+        RagProperties.Datasource ds = props.getDatasource();
+        HikariConfig config = new HikariConfig();
+        config.setJdbcUrl(ds.getUrl());
+        config.setUsername(ds.getUsername());
+        config.setPassword(ds.getPassword());
+        config.setDriverClassName("org.postgresql.Driver");
+        config.setMaximumPoolSize(Math.max(1, ds.getMaxPoolSize()));
+        config.setConnectionTimeout(5000);
+        config.setPoolName("clinical-rag");
+        return new HikariDataSource(config);
+    }
+
+    @Bean
+    @ConditionalOnBean(DataSource.class)
+    @ConditionalOnMissingBean(JdbcTemplate.class)
+    public JdbcTemplate ragJdbcTemplate(DataSource dataSource) {
+        return new JdbcTemplate(dataSource);
+    }
+}

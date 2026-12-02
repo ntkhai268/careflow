@@ -12,4 +12,16 @@ public interface ChunkSearchResultProjection {
     String getContent();
     String getMetadata();
     Double getSimilarityScore();
+
+    default UUID getParentChunkId() {
+        return getId();
+    }
+
+    default String getParentContent() {
+        return getContent();
+    }
+
+    default String getEmbeddingContent() {
+        return getContent();
+    }
 }

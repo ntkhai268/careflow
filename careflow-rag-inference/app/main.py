@@ -4,6 +4,7 @@ from contextlib import asynccontextmanager
 from typing import Any, Dict, List, Optional
 
 import torch
+import torch.nn.functional as F
 from fastapi import Depends, FastAPI, Header, HTTPException, status
 from pydantic import BaseModel, Field
 
@@ -15,8 +16,80 @@ LAZY_LOAD = os.getenv("RAG_LAZY_LOAD", "false").lower() == "true"
 _state: Dict[str, Any] = {
     "embedder": None,
     "reranker": None,
+    "embed_backend": None,
+    "rerank_backend": None,
     "device": "cuda" if torch.cuda.is_available() else "cpu",
 }
+
+
+class _TransformersEmbedder:
+    def __init__(self, model_name: str, device: str, use_fp16: bool):
+        from transformers import AutoModel, AutoTokenizer
+
+        self.device = device
+        self.tokenizer = AutoTokenizer.from_pretrained(model_name)
+        dtype = torch.float16 if use_fp16 and device == "cuda" else torch.float32
+        self.model = AutoModel.from_pretrained(model_name, dtype=dtype).to(device)
+        self.model.eval()
+
+    def encode(
+        self,
+        texts: List[str],
+        batch_size: int = 32,
+        max_length: int = 1024,
+        return_dense: bool = True,
+        return_sparse: bool = False,
+        return_colbert_vecs: bool = False,
+    ) -> Dict[str, Any]:
+        import numpy as np
+
+        batches: List[np.ndarray] = []
+        for start in range(0, len(texts), batch_size):
+            sub_texts = texts[start : start + batch_size]
+            encoded = self.tokenizer(
+                sub_texts,
+                padding=True,
+                truncation=True,
+                max_length=max_length,
+                return_tensors="pt",
+            ).to(self.device)
+            with torch.inference_mode():
+                cls_emb = self.model(**encoded).last_hidden_state[:, 0]
+                dense = F.normalize(cls_emb, p=2, dim=-1).cpu().to(torch.float32).numpy()
+            batches.append(dense)
+
+        all_vecs = np.concatenate(batches, axis=0) if batches else np.zeros((0, 1024), dtype=np.float32)
+        return {"dense_vecs": all_vecs}
+
+
+class _TransformersReranker:
+    def __init__(self, model_name: str, device: str, use_fp16: bool):
+        from transformers import AutoModelForSequenceClassification, AutoTokenizer
+
+        self.device = device
+        self.tokenizer = AutoTokenizer.from_pretrained(model_name)
+        dtype = torch.float16 if use_fp16 and device == "cuda" else torch.float32
+        self.model = AutoModelForSequenceClassification.from_pretrained(model_name, dtype=dtype).to(device)
+        self.model.eval()
+
+    def compute_score(self, pairs: List[List[str]], normalize: bool = True) -> List[float]:
+        scores: List[float] = []
+        batch_size = 16
+        for start in range(0, len(pairs), batch_size):
+            sub_pairs = pairs[start : start + batch_size]
+            encoded = self.tokenizer(
+                sub_pairs,
+                padding=True,
+                truncation=True,
+                max_length=1024,
+                return_tensors="pt",
+            ).to(self.device)
+            with torch.inference_mode():
+                logits = self.model(**encoded, return_dict=True).logits.view(-1).float()
+                if normalize:
+                    logits = torch.sigmoid(logits)
+                scores.extend(logits.cpu().tolist())
+        return scores
 
 
 def verify_api_key(
@@ -37,27 +110,45 @@ def verify_api_key(
 
 def _load_embedder():
     if _state["embedder"] is None:
-        from FlagEmbedding import BGEM3FlagModel
-
         use_fp16 = _state["device"] == "cuda"
-        _state["embedder"] = BGEM3FlagModel(
-            EMBED_MODEL_NAME,
-            use_fp16=use_fp16,
-            device=_state["device"],
-        )
+        try:
+            from FlagEmbedding import BGEM3FlagModel
+
+            _state["embedder"] = BGEM3FlagModel(
+                EMBED_MODEL_NAME,
+                use_fp16=use_fp16,
+                device=_state["device"],
+            )
+            _state["embed_backend"] = "FlagEmbedding"
+        except ImportError:
+            _state["embedder"] = _TransformersEmbedder(
+                EMBED_MODEL_NAME,
+                device=_state["device"],
+                use_fp16=use_fp16,
+            )
+            _state["embed_backend"] = "transformers"
     return _state["embedder"]
 
 
 def _load_reranker():
     if _state["reranker"] is None:
-        from FlagEmbedding import FlagReranker
-
         use_fp16 = _state["device"] == "cuda"
-        _state["reranker"] = FlagReranker(
-            RERANK_MODEL_NAME,
-            use_fp16=use_fp16,
-            device=_state["device"],
-        )
+        try:
+            from FlagEmbedding import FlagReranker
+
+            _state["reranker"] = FlagReranker(
+                RERANK_MODEL_NAME,
+                use_fp16=use_fp16,
+                device=_state["device"],
+            )
+            _state["rerank_backend"] = "FlagEmbedding"
+        except ImportError:
+            _state["reranker"] = _TransformersReranker(
+                RERANK_MODEL_NAME,
+                device=_state["device"],
+                use_fp16=use_fp16,
+            )
+            _state["rerank_backend"] = "transformers"
     return _state["reranker"]
 
 
@@ -69,6 +160,8 @@ async def lifespan(_app: FastAPI):
     yield
     _state["embedder"] = None
     _state["reranker"] = None
+    _state["embed_backend"] = None
+    _state["rerank_backend"] = None
 
 
 app = FastAPI(
@@ -126,6 +219,8 @@ def health() -> Dict[str, Any]:
         "rerank_model": RERANK_MODEL_NAME,
         "embedder_loaded": _state["embedder"] is not None,
         "reranker_loaded": _state["reranker"] is not None,
+        "embed_backend": _state["embed_backend"],
+        "rerank_backend": _state["rerank_backend"],
     }
 
 

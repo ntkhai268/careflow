@@ -29,11 +29,23 @@ public class ClinicalGuidelineChunk {
     @Column(name = "document_id", nullable = false, columnDefinition = "uuid")
     private UUID documentId;
 
-    @Column(name = "section_title", length = 300)
+    @Column(name = "parent_chunk_id", columnDefinition = "uuid")
+    private UUID parentChunkId;
+
+    @Column(name = "section_title", length = 500)
     private String sectionTitle;
 
     @Column(name = "content", nullable = false, columnDefinition = "text")
     private String content;
+
+    @Column(name = "parent_content", columnDefinition = "text")
+    private String parentContent;
+
+    @Column(name = "embedding_content", columnDefinition = "text")
+    private String embeddingContent;
+
+    @Column(name = "content_unaccent", columnDefinition = "text")
+    private String contentUnaccent;
 
     @Column(name = "metadata", columnDefinition = "jsonb")
     private String metadata;

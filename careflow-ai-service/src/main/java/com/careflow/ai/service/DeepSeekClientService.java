@@ -24,6 +24,9 @@ public class DeepSeekClientService {
     @Value("${deepseek.model:deepseek-chat}")
     private String model;
 
+    @Value("${deepseek.timeout-seconds:30}")
+    private long timeoutSeconds = 30;
+
     private final WebClient webClient;
     private final ObjectMapper objectMapper;
 
@@ -59,7 +62,7 @@ public class DeepSeekClientService {
                     .bodyValue(requestPayload)
                     .retrieve()
                     .bodyToMono(String.class)
-                    .timeout(Duration.ofSeconds(10))
+                    .timeout(Duration.ofSeconds(Math.max(5, timeoutSeconds)))
                     .block();
 
             if (responseBody != null) {
