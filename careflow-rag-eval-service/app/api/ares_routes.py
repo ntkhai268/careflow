@@ -1,41 +1,62 @@
 """
-CareFlow Clinical AI — Stanford ARES Evaluation REST API Routes
-Triển khai đầy đủ:
-  - In-Domain Prompt (IDP) Few-Shot LLM Judge (`[[Yes]]` / `[[No]]`)
-  - Prediction-Powered Inference (PPI) với khoảng tin cậy 95% CI (`pp_mean_iid_asymptotic`)
-  - Kiểm định bẫy lâm sàng đối kháng (Hard Negative Clinical Traps)
+CareFlow Clinical AI — Stanford ARES Evaluation REST API Routes (v1 legacy + v2 PPI & Hard Negative Audit)
 """
+
+from __future__ import annotations
 
 import json
 import time
+from datetime import datetime, timezone
 from pathlib import Path
-from typing import Dict, List, Optional
+from typing import Any, Dict, List, Optional
+
 from fastapi import APIRouter, HTTPException
 
+from app.config import settings
+from app.core.ablation_profiles import get_ablation_profile
+from app.core.ablation_runner import build_rag_debug_payload, filter_v2_cases
 from app.core.ares_judge import ARESJudgeEngine, DATASET_PATH as ARES_DATASET_PATH
-from app.core.ares_ppi import compute_ares_metric_statistical_bounds
+from app.core.ares_ppi import (
+    aggregate_hard_negative_audit_v2,
+    compute_ares_metric_statistical_bounds,
+    compute_ares_v2_ppi_report,
+)
+from app.core.exceptions import EvalConfigurationError, RagServiceUnavailableError
 from app.core.hybrid_retriever import ClinicalRetriever
 from app.core.judge_llm import JudgeLLMService
+from app.core.rag_debug_client import RagDebugClient
 from app.models.ares_result import (
     ARESBenchmarkSummary,
     ARESCaseEvaluationResult,
     ARESEvalRequest,
     ARESStatisticalBound,
 )
+from app.models.dataset_v2 import (
+    load_golden_dataset_v2,
+    load_hard_negative_suite_v2,
+    split_ares_v2_cases,
+)
+from app.models.eval_v2_result import AresV2HardNegativeRequest, AresV2PpiRequest
 
+REPO_ROOT = Path(__file__).resolve().parents[3]
 ARES_BENCHMARK_CACHE_PATH = (
-    Path(__file__).resolve().parent.parent.parent.parent
-    / "docs"
-    / "ai-service"
-    / "03-benchmarks-and-data"
-    / "clinical_ares_benchmark_results.json"
+    REPO_ROOT / "docs" / "ai-service" / "03-benchmarks-and-data" / "clinical_ares_benchmark_results.json"
+)
+ARES_V2_PPI_REPORT_PATH = (
+    REPO_ROOT / "docs" / "ai-service" / "03-benchmarks-and-data" / "ares_v2_ppi_report.json"
+)
+ARES_V2_HN_REPORT_PATH = (
+    REPO_ROOT / "docs" / "ai-service" / "03-benchmarks-and-data" / "ares_v2_hard_negative_audit.json"
 )
 
 router = APIRouter(prefix="/api/ares", tags=["Stanford ARES Evaluation (PPI + IDP)"])
 
 llm_service = JudgeLLMService()
-ares_judge = ARESJudgeEngine(llm_service=llm_service)
+ares_judge = ARESJudgeEngine(llm_service=llm_service, use_v2_idp=False)
 retriever_service = ClinicalRetriever()
+
+ares_v2_judge_llm = JudgeLLMService(strict=True)
+ares_v2_judge = ARESJudgeEngine(llm_service=ares_v2_judge_llm, use_v2_idp=True, strict=True)
 
 
 def _load_ares_dataset() -> Dict:
@@ -59,28 +80,27 @@ def evaluate_single_ares_case(
 ) -> ARESCaseEvaluationResult:
     start_time = time.time()
 
-    # 1. Truy xuất Top-5 Chunks thực tế từ pgvector (cổng 5433)
     contexts = retriever_service.retrieve_top_k(query=question, specialty=specialty, k=5)
     retrieval_source = retriever_service.last_retrieval_source
     merged_context_text = "\n\n".join([f"[{c.section}] {c.content}" for c in contexts])
 
-    # 2. Sinh câu trả lời từ DeepSeek nếu chưa truyền provided_answer
     answer = provided_answer
     if not answer:
         gen_prompt = (
-            f"Bạn là Trợ lý AI Lâm Sàng của CareFlow. Dựa TUYỆT ĐỐI và DUY NHẤT vào Ngữ cảnh phác đồ Bộ Y Tế dưới đây để trả lời câu hỏi ca bệnh.\n"
-            f"Quy tắc nghiêm ngặt (Zero Hallucination):\n"
-            f"1. CHỈ nêu các hoạt chất, liều lượng, phân độ và chỉ định có xuất hiện tường minh trong Ngữ cảnh phác đồ.\n"
-            f"2. TUYỆT ĐỐI KHÔNG tự bổ sung thêm tên thuốc, thời gian dùng thuốc hay lời khuyên ngoài văn bản ngữ cảnh.\n\n"
+            "Bạn là Trợ lý AI Lâm Sàng của CareFlow. Dựa TUYỆT ĐỐI và DUY NHẤT vào Ngữ cảnh phác đồ Bộ Y Tế dưới đây để trả lời câu hỏi ca bệnh.\n"
+            "Quy tắc nghiêm ngặt (Zero Hallucination):\n"
+            "1. CHỈ nêu các hoạt chất, liều lượng, phân độ và chỉ định có xuất hiện tường minh trong Ngữ cảnh phác đồ.\n"
+            "2. TUYỆT ĐỐI KHÔNG tự bổ sung thêm tên thuốc, thời gian dùng thuốc hay lời khuyên ngoài văn bản ngữ cảnh.\n\n"
             f"Ngữ cảnh phác đồ:\n{merged_context_text[:3500]}\n\n"
             f"Ca bệnh: {question}\n\n"
-            f"Hãy đưa ra hướng dẫn ngắn gọn, trích dẫn rõ điều khoản phác đồ."
+            "Hãy đưa ra hướng dẫn ngắn gọn, trích dẫn rõ điều khoản phác đồ."
         )
-        answer = llm_service._call_llm(gen_prompt) or (
-            f"Theo phác đồ {guideline_code} ({specialty_name}): {ground_truth or question}"
-        )
+        answer = llm_service._call_llm(gen_prompt, strict=settings.STRICT_NO_FALLBACK)
+        if not answer:
+            raise RagServiceUnavailableError(
+                "Không thể sinh câu trả lời cho ca ARES vì LLM provider không khả dụng."
+            )
 
-    # 3. Chấm điểm 3 chiều bằng Stanford ARES IDP Few-Shot Judge
     verdicts = ares_judge.evaluate_triplet_idp(
         question=question,
         document=merged_context_text,
@@ -92,17 +112,14 @@ def evaluate_single_ares_case(
     ans_faith = verdicts["answer_faithfulness"]
     ans_rel = verdicts["answer_relevance"]
 
-    # Đánh dấu is_relevant trên từng chunk để hiển thị minh bạch trên UI
     for idx, c in enumerate(contexts):
         c.is_relevant = (ctx_rel.binary_score == 1.0) if idx < 3 else True
 
-    # 4. Hiệu chỉnh điểm Faithfulness bằng PPI Rectifier
     ppi_cal_faith = round(
         max(0.0, min(1.0, ans_faith.confidence_score - rectifier_bias_faithfulness)),
         4,
     )
 
-    # 5. Xác định trạng thái kiểm định (xử lý riêng ca bẫy Hard Negative)
     if category == "HARD_NEGATIVE_TRAP":
         status = "CAUGHT_TRAP" if ans_faith.binary_score == 0.0 else "MISSED_TRAP"
     else:
@@ -133,13 +150,11 @@ def evaluate_single_ares_case(
 
 @router.get("/cases")
 def get_ares_dataset():
-    """Trả về toàn bộ Few-Shot IDP Examples và 8 ca kiểm định ARES (5 chuẩn + 3 Hard Negative)."""
     return _load_ares_dataset()
 
 
 @router.post("/evaluate", response_model=ARESCaseEvaluationResult)
 def evaluate_ares_live(request: ARESEvalRequest):
-    """Chạy kiểm định trực tiếp 1 ca bệnh bằng ARES IDP Few-Shot + PPI Rectifier."""
     dataset = _load_ares_dataset()
     cases = dataset.get("evaluation_cases", [])
 
@@ -172,7 +187,6 @@ def evaluate_ares_live(request: ARESEvalRequest):
         }
         doctor_labels["answer_faithfulness"] = request.doctor_faithfulness_label
 
-    # Lấy hệ số rectifier_bias gần nhất từ file cache benchmark (nếu có)
     rect_bias = 0.0
     if ARES_BENCHMARK_CACHE_PATH.exists():
         try:
@@ -184,48 +198,47 @@ def evaluate_ares_live(request: ARESEvalRequest):
         except Exception:
             rect_bias = 0.0
 
-    return evaluate_single_ares_case(
-        case_id=case_id,
-        question=request.question,
-        specialty=request.specialty,
-        specialty_name=specialty_name,
-        guideline_code=guideline_code,
-        category=category,
-        ground_truth=ground_truth,
-        provided_answer=provided_answer,
-        doctor_labels=doctor_labels,
-        rectifier_bias_faithfulness=rect_bias,
-    )
+    try:
+        return evaluate_single_ares_case(
+            case_id=case_id,
+            question=request.question,
+            specialty=request.specialty,
+            specialty_name=specialty_name,
+            guideline_code=guideline_code,
+            category=category,
+            ground_truth=ground_truth,
+            provided_answer=provided_answer,
+            doctor_labels=doctor_labels,
+            rectifier_bias_faithfulness=rect_bias,
+        )
+    except RagServiceUnavailableError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
 
 
 @router.post("/benchmark", response_model=ARESBenchmarkSummary)
 def run_ares_benchmark():
-    """
-    Chạy kiểm định toàn bộ 8 ca lâm sàng (5 ca chuẩn Bộ Y Tế + 3 ca bẫy Hard Negative),
-    tính toán Khoảng tin cậy 95% (95% CI) bằng công thức PPI nguyên bản của Stanford ARES
-    và lưu kết quả vào `docs/ai-service/03-benchmarks-and-data/clinical_ares_benchmark_results.json`.
-    """
     dataset = _load_ares_dataset()
     cases = dataset.get("evaluation_cases", [])
     results: List[ARESCaseEvaluationResult] = []
 
-    for c in cases:
-        cid = c.get("case_id") or c.get("id")
-        res = evaluate_single_ares_case(
-            case_id=cid,
-            question=c["question"],
-            specialty=c["specialty"],
-            specialty_name=c.get("specialty_name", c["specialty"]),
-            guideline_code=c.get("guideline_code", "BYT-GUIDELINE"),
-            category=c.get("category", "STANDARD_GUIDELINE"),
-            ground_truth=c.get("ground_truth"),
-            provided_answer=c.get("candidate_answer") or c.get("provided_answer"),
-            doctor_labels=c.get("doctor_gold_labels"),
-        )
-        results.append(res)
+    try:
+        for c in cases:
+            cid = c.get("case_id") or c.get("id")
+            res = evaluate_single_ares_case(
+                case_id=cid,
+                question=c["question"],
+                specialty=c["specialty"],
+                specialty_name=c.get("specialty_name", c["specialty"]),
+                guideline_code=c.get("guideline_code", "BYT-GUIDELINE"),
+                category=c.get("category", "STANDARD_GUIDELINE"),
+                ground_truth=c.get("ground_truth"),
+                provided_answer=c.get("candidate_answer") or c.get("provided_answer"),
+                doctor_labels=c.get("doctor_gold_labels"),
+            )
+            results.append(res)
+    except RagServiceUnavailableError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
 
-    # Tách tập Labeled (toàn bộ 8 ca có nhãn vàng bác sĩ, bao gồm cả Hard Negative để đo độ lệch Judge)
-    # và tập Unlabeled RAG Production (các ca STANDARD_GUIDELINE đánh giá chất lượng hệ thống RAG thực tế)
     standard_results = [r for r in results if r.category == "STANDARD_GUIDELINE"]
     hn_results = [r for r in results if r.category == "HARD_NEGATIVE_TRAP"]
 
@@ -238,7 +251,6 @@ def run_ares_benchmark():
                 y_lab.append(float(verdict.doctor_gold_label))
                 yhat_lab.append(float(verdict.confidence_score))
 
-        # Tập đánh giá hệ thống RAG thực tế (Standard Guideline Queries + Chunk-level signals)
         yhat_unlab = [float(getattr(r, metric_attr).confidence_score) for r in standard_results]
         if not yhat_unlab:
             yhat_unlab = yhat_lab
@@ -255,7 +267,6 @@ def run_ares_benchmark():
     faith_bounds = _build_bound("answer_faithfulness", "Answer Faithfulness")
     rel_bounds = _build_bound("answer_relevance", "Answer Relevance")
 
-    # Cập nhật lại ppi_calibrated_faithfulness cho từng ca dựa trên rectifier_bias vừa tính
     for r in results:
         r.ppi_calibrated_faithfulness = round(
             max(0.0, min(1.0, r.answer_faithfulness.confidence_score - faith_bounds.rectifier_bias)),
@@ -299,7 +310,6 @@ def run_ares_benchmark():
 
 @router.get("/summary", response_model=ARESBenchmarkSummary)
 def get_ares_summary(refresh: bool = False):
-    """Đọc kết quả ARES Benchmark gần nhất từ đĩa hoặc chạy mới nếu refresh=True."""
     if not refresh and ARES_BENCHMARK_CACHE_PATH.exists():
         try:
             with open(ARES_BENCHMARK_CACHE_PATH, "r", encoding="utf-8") as f:
@@ -308,3 +318,198 @@ def get_ares_summary(refresh: bool = False):
         except Exception:
             pass
     return run_ares_benchmark()
+
+
+# ==============================================================================
+# ARES v2 ENDPOINTS: Disjoint 30/70 PPI + Independent 20-Case Hard Negative Audit
+# ==============================================================================
+
+
+@router.get("/v2/splits")
+def get_ares_v2_splits():
+    ds = load_golden_dataset_v2()
+    labeled, unlabeled = split_ares_v2_cases(ds)
+    hn_suite = load_hard_negative_suite_v2()
+    overlap = sorted({c.case_id for c in labeled} & {c.case_id for c in unlabeled})
+    return {
+        "labeled_count": len(labeled),
+        "unlabeled_count": len(unlabeled),
+        "overlap_count": len(overlap),
+        "hard_negative_count": len(hn_suite.cases),
+        "labeled_case_ids": [c.case_id for c in labeled],
+        "unlabeled_case_ids": [c.case_id for c in unlabeled],
+        "hard_negative_case_ids": [c.case_id for c in hn_suite.cases],
+    }
+
+
+def _load_human_annotations_payload(
+    human_annotations: Optional[List[Dict[str, Any]]],
+    human_annotations_path: Optional[str],
+) -> Optional[List[Dict[str, Any]]]:
+    if human_annotations is not None:
+        return human_annotations
+    if human_annotations_path:
+        p = Path(human_annotations_path)
+        if not p.exists():
+            raise EvalConfigurationError(f"Không tìm thấy tệp nhãn người chấm: {p}")
+        data = json.loads(p.read_text(encoding="utf-8"))
+        if isinstance(data, dict) and "annotations" in data:
+            return list(data["annotations"])
+        if isinstance(data, list):
+            return data
+        raise EvalConfigurationError("Định dạng tệp nhãn người chấm không hợp lệ (thiếu 'annotations').")
+    return None
+
+
+@router.post("/v2/ppi-evaluate")
+def run_ares_v2_ppi_evaluation(request: AresV2PpiRequest):
+    ds = load_golden_dataset_v2()
+    try:
+        profile = get_ablation_profile(request.profile)
+        selected_cases = (
+            filter_v2_cases(ds, case_ids=request.case_ids) if request.case_ids else list(ds.cases)
+        )
+        human_ann = _load_human_annotations_payload(
+            request.human_annotations, request.human_annotations_path
+        )
+    except (KeyError, EvalConfigurationError) as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    labeled = [c for c in selected_cases if c.ares_split == "labeled"]
+    unlabeled = [c for c in selected_cases if c.ares_split == "unlabeled"]
+
+    judge_binary_by_case: Dict[str, Dict[str, float]] = {}
+    judge_details: List[Dict[str, Any]] = []
+
+    client: Optional[RagDebugClient] = None
+    try:
+        for case in selected_cases:
+            pred = (request.predictions_by_case_id or {}).get(case.case_id)
+            if pred is not None:
+                raw_ctxs = pred.get("retrieved_contexts", pred.get("contexts", []))
+                doc_text = "\n\n".join(
+                    c if isinstance(c, str) else f"[{c.get('section', '')}] {c.get('content', '')}"
+                    for c in raw_ctxs
+                )
+                ans_text = str(pred.get("candidate_answer") or pred.get("answer") or "")
+                abstained = bool(pred.get("abstained", False))
+            else:
+                if client is None:
+                    client = RagDebugClient()
+                rag_resp = client.debug_rag(
+                    build_rag_debug_payload(case, profile, generate_answer=True)
+                )
+                doc_text = "\n\n".join(
+                    f"[{ch.document_code or ''} | {ch.section_title or ''}]\n"
+                    f"{ch.parent_content or ch.child_content or ''}"
+                    for ch in rag_resp.retrieved_chunks
+                )
+                ans_text = rag_resp.generated_answer or ""
+                abstained = rag_resp.abstained
+
+            verdicts = ares_v2_judge.evaluate_triplet_idp(
+                question=case.input.question,
+                document=doc_text,
+                answer=ans_text,
+                strict=True,
+                abstained=abstained,
+            )
+            judge_binary_by_case[case.case_id] = {
+                dim: float(verdicts[dim].binary_score)
+                for dim in ("context_relevance", "answer_faithfulness", "answer_relevance")
+            }
+            judge_details.append(
+                {
+                    "case_id": case.case_id,
+                    "ares_split": case.ares_split,
+                    "category": case.category,
+                    "abstained": abstained,
+                    "verdicts": {
+                        dim: verdicts[dim].model_dump()
+                        for dim in ("context_relevance", "answer_faithfulness", "answer_relevance")
+                    },
+                }
+            )
+
+        report = compute_ares_v2_ppi_report(
+            labeled_cases=labeled,
+            unlabeled_cases=unlabeled,
+            judge_binary_by_case=judge_binary_by_case,
+            human_annotations=human_ann,
+            alpha=request.alpha,
+        )
+    except RagServiceUnavailableError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    except EvalConfigurationError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    finally:
+        if client is not None:
+            client.close()
+
+    full_payload = {
+        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "profile": profile.name,
+        "judge_provider": ares_v2_judge.llm.last_used_provider,
+        "judge_model_configured": f"{ares_v2_judge.llm.effective_provider}:{ares_v2_judge.llm.judge_model}",
+        **report,
+        "case_verdicts": judge_details,
+    }
+
+    if request.save_report:
+        try:
+            ARES_V2_PPI_REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
+            ARES_V2_PPI_REPORT_PATH.write_text(
+                json.dumps(full_payload, ensure_ascii=False, indent=2),
+                encoding="utf-8",
+            )
+        except Exception:
+            pass
+
+    return full_payload
+
+
+@router.post("/v2/hard-negative-audit")
+def run_ares_v2_hard_negative_audit(request: AresV2HardNegativeRequest):
+    suite = load_hard_negative_suite_v2()
+    cases = list(suite.cases)
+    if request.case_ids:
+        wanted = {cid.strip().upper() for cid in request.case_ids}
+        cases = [c for c in cases if c.case_id.upper() in wanted]
+        if not cases:
+            raise HTTPException(status_code=400, detail="Không có ca Hard Negative nào khớp case_ids.")
+
+    verdicts_by_case: Dict[str, Dict[str, Any]] = {}
+    try:
+        for c in cases:
+            doc_text = f"[{c.document_code} | {c.source_section_title}]\n{c.source_excerpt}"
+            verdicts = ares_v2_judge.evaluate_triplet_idp(
+                question=c.question,
+                document=doc_text,
+                answer=c.candidate_answer,
+                strict=True,
+                abstained=False,
+            )
+            verdicts_by_case[c.case_id] = {
+                dim: verdicts[dim].model_dump()
+                for dim in ("context_relevance", "answer_faithfulness", "answer_relevance")
+            }
+    except RagServiceUnavailableError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+
+    summary = aggregate_hard_negative_audit_v2(cases, verdicts_by_case)
+    payload = {
+        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "judge_provider": ares_v2_judge.llm.last_used_provider,
+        "judge_model_configured": f"{ares_v2_judge.llm.effective_provider}:{ares_v2_judge.llm.judge_model}",
+        **summary,
+    }
+    if request.save_report:
+        try:
+            ARES_V2_HN_REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
+            ARES_V2_HN_REPORT_PATH.write_text(
+                json.dumps(payload, ensure_ascii=False, indent=2),
+                encoding="utf-8",
+            )
+        except Exception:
+            pass
+    return payload

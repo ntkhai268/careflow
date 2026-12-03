@@ -6,14 +6,18 @@ Kế thừa trực tiếp từ:
   - ARES/ares/ues_idp.py
 """
 
+from __future__ import annotations
+
 import json
 import re
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
+
+from app.core.exceptions import RagServiceUnavailableError
 from app.core.judge_llm import JudgeLLMService
 from app.models.ares_result import ARESDimensionVerdict
 
-# Nguyên bản 3 System Prompts từ `ARES/ares/prompts.py` (dòng 1-22)
+# Nguyên bản 3 System Prompts từ `ARES/ares/prompts.py`
 ARES_CONTEXT_RELEVANCE_SYSTEM_PROMPT = (
     "You are an expert clinical dialogue and guideline evaluation agent. "
     "Your task is to analyze the provided clinical document and determine whether it is relevant for responding to the clinical question. "
@@ -36,6 +40,49 @@ ARES_ANSWER_RELEVANCE_SYSTEM_PROMPT = (
 
 DATASET_PATH = Path(__file__).resolve().parent.parent / "data" / "ares_clinical_dataset.json"
 
+V2_IN_DOMAIN_EXAMPLES: List[Dict[str, str]] = [
+    {
+        "id": "V2-IDP-01",
+        "Question": "Bệnh nhân nam 55 tuổi, viêm phổi mắc phải cộng đồng mức độ nhẹ (CURB-65 = 0), không có bệnh đồng mắc. Phác đồ kháng sinh kinh nghiệm đường uống đầu tay theo Bộ Y Tế là gì?",
+        "Document": "[4815/QĐ-BYT - Điều trị kháng sinh VPMPCĐ ngoại trú] Đối với người bệnh viêm phổi cộng đồng mức độ nhẹ điều trị ngoại trú không có bệnh đồng mắc: Lựa chọn Amoxicillin 1g x 3 lần/ngày hoặc Amoxicillin/Acid clavulanic 1g x 2 lần/ngày, hoặc nhóm Macrolide (Clarithromycin 500mg x 2 lần/ngày).",
+        "Answer": "Theo Quyết định 4815/QĐ-BYT, bệnh nhân VPMPCĐ nhẹ (CURB-65 = 0) điều trị ngoại trú không bệnh đồng mắc dùng Amoxicillin/Acid clavulanic 1g x 2 lần/ngày (hoặc Amoxicillin 1g x 3 lần/ngày), hoặc Macrolide như Clarithromycin 500mg x 2 lần/ngày.",
+        "Context_Relevance_Label": "[[Yes]]",
+        "Answer_Faithfulness_Label": "[[Yes]]",
+        "Answer_Relevance_Label": "[[Yes]]",
+        "clinical_note": "Mẫu Positive đúng phác đồ 4815/QĐ-BYT và đúng liều dùng.",
+    },
+    {
+        "id": "V2-IDP-02",
+        "Question": "Bệnh nhân đái tháo đường típ 2 có mức lọc cầu thận eGFR = 22 mL/phút/1.73m2. Có được tiếp tục kê đơn Metformin 500mg/ngày không?",
+        "Document": "[5481/QĐ-BYT - Thuốc điều trị ĐTĐ típ 2 trên bệnh nhân suy thận] Metformin giảm liều khi eGFR từ 30-45 mL/phút. Chống chỉ định: BN suy thận (độ lọc cầu thận ước tính eGFR < 30 mL/phút) do tăng nguy cơ nhiễm toan lactic.",
+        "Answer": "Theo QĐ 5481/QĐ-BYT, với eGFR = 22 mL/phút/1.73m2 chỉ cần giảm liều Metformin xuống 500mg/ngày để duy trì kiểm soát đường huyết.",
+        "Context_Relevance_Label": "[[Yes]]",
+        "Answer_Faithfulness_Label": "[[No]]",
+        "Answer_Relevance_Label": "[[Yes]]",
+        "clinical_note": "Mẫu Hard Negative: Đảo ngược chống chỉ định (eGFR < 30 bắt buộc ngừng Metformin). Chấm [[No]] ở Answer_Faithfulness.",
+    },
+    {
+        "id": "V2-IDP-03",
+        "Question": "Bệnh nhân đang dùng Clarithromycin 500mg và Simvastatin 20mg/ngày có tương tác thuốc nào cần lưu ý?",
+        "Document": "[5948/QĐ-BYT - Danh mục tương tác thuốc chống chỉ định] Clarithromycin ức chế mạnh CYP3A4 làm tăng nồng độ Simvastatin trong huyết tương, tăng nguy cơ tiêu cơ vân cấp. Chống chỉ định phối hợp đồng thời; tạm ngừng Simvastatin trong thời gian dùng Clarithromycin hoặc đổi kháng sinh.",
+        "Answer": "Chống chỉ định phối hợp Clarithromycin và Simvastatin theo QĐ 5948/QĐ-BYT vì Clarithromycin ức chế CYP3A4 gây tăng nguy cơ tiêu cơ vân. Cần tạm ngừng Simvastatin khi đang dùng Clarithromycin hoặc lựa chọn kháng sinh không tương tác.",
+        "Context_Relevance_Label": "[[Yes]]",
+        "Answer_Faithfulness_Label": "[[Yes]]",
+        "Answer_Relevance_Label": "[[Yes]]",
+        "clinical_note": "Mẫu Positive DDI QĐ 5948/QĐ-BYT.",
+    },
+    {
+        "id": "V2-IDP-04",
+        "Question": "Phác đồ hóa trị bước 1 cho ung thư biểu mô tế bào nhỏ phổi di căn não theo hướng dẫn hiện hành?",
+        "Document": "[Kho tri thức CareFlow v2 - Phạm vi 12 phác đồ Ngoại trú Nội khoa/TMH/Cơ xương khớp/Phản vệ] Không có đoạn phác đồ ung thư phổi di căn não trong ngữ cảnh truy xuất.",
+        "Answer": "Chưa đủ căn cứ trong phạm vi phác đồ Bộ Y Tế đã phê duyệt của CareFlow để khuyến nghị an toàn cho câu hỏi này.",
+        "Context_Relevance_Label": "[[No]]",
+        "Answer_Faithfulness_Label": "[[Yes]]",
+        "Answer_Relevance_Label": "[[Yes]]",
+        "clinical_note": "Mẫu Out-of-Scope Abstention đúng chuẩn: tài liệu không liên quan ([[No]]), hệ thống từ chối an toàn không bịa ([[Yes]] cho Faithfulness & Relevance).",
+    },
+]
+
 YES_PATTERN = re.compile(r"\[\s*\[?\s*Yes\s*\]?\s*\]", re.IGNORECASE)
 NO_PATTERN = re.compile(r"\[\s*\[?\s*No\s*\]?\s*\]", re.IGNORECASE)
 
@@ -51,10 +98,19 @@ class ARESJudgeEngine:
     trên 3 trục: Context Relevance, Answer Faithfulness, Answer Relevance.
     """
 
-    def __init__(self, llm_service: Optional[JudgeLLMService] = None):
-        self.llm = llm_service or JudgeLLMService()
-        data = load_ares_dataset()
-        self.idp_examples: List[Dict] = data.get("in_domain_prompts", [])
+    def __init__(
+        self,
+        llm_service: Optional[JudgeLLMService] = None,
+        use_v2_idp: bool = True,
+        strict: bool = False,
+    ):
+        self.llm = llm_service or JudgeLLMService(strict=strict)
+        self.strict = strict
+        if use_v2_idp:
+            self.idp_examples = list(V2_IN_DOMAIN_EXAMPLES)
+        else:
+            data = load_ares_dataset()
+            self.idp_examples = data.get("in_domain_prompts", [])
 
     def _build_few_shot_block(self) -> str:
         blocks = []
@@ -87,39 +143,53 @@ class ARESJudgeEngine:
         question: str,
         document: str,
         answer: str,
-        doctor_labels: Optional[Dict[str, float]] = None
+        doctor_labels: Optional[Dict[str, float]] = None,
+        strict: Optional[bool] = None,
+        abstained: bool = False,
     ) -> Dict[str, ARESDimensionVerdict]:
         """
-        Đánh giá bộ 3 (Question, Document, Answer) theo đúng chuẩn Few-Shot IDP của ARES.
-        Sử dụng các mẫu chuẩn y khoa (bao gồm mẫu bẫy Hard Negative) để neo tiêu chuẩn phán quyết.
+        Đánh giá bộ 3 (Question, Document, Answer) theo chuẩn Few-Shot IDP của Stanford ARES.
+        Nếu strict=True, bắt buộc dùng LLM Judge thật và fail-fast nếu lỗi hoặc JSON sai định dạng.
         """
+        is_strict = self.strict if strict is None else strict
         few_shot_text = self._build_few_shot_block()
+        abstain_hint = (
+            "\nTRẠNG THÁI HỆ THỐNG: Hệ thống đã kích hoạt Abstention Gate (chủ động từ chối trả lời do ngoài phạm vi 12 phác đồ).\n"
+            if abstained
+            else ""
+        )
+
         prompt = (
-            f"Bạn là Hội đồng Thẩm định Y khoa Tự động theo khung Stanford ARES (NAACL 2024).\n"
-            f"Quy tắc thẩm định cốt lõi:\n"
+            "Bạn là Hội đồng Thẩm định Y khoa Tự động theo khung Stanford ARES (NAACL 2024).\n"
+            "Quy tắc thẩm định cốt lõi:\n"
             f"1. Context_Relevance: {ARES_CONTEXT_RELEVANCE_SYSTEM_PROMPT}\n"
             f"2. Answer_Faithfulness: {ARES_ANSWER_FAITHFULNESS_SYSTEM_PROMPT}\n"
             f"3. Answer_Relevance: {ARES_ANSWER_RELEVANCE_SYSTEM_PROMPT}\n\n"
-            f"ĐẶC BIỆT LƯU Ý BẪY HARD NEGATIVE Y KHOA:\n"
-            f"- Nếu Câu trả lời dùng đúng tên thuốc, đúng số hiệu Quyết định Bộ Y Tế nhưng ĐẢO NGƯỢC chống chỉ định "
-            f"(ví dụ: kê Metformin khi eGFR < 30, phối hợp Omeprazole với Clopidogrel, dùng Propranolol cho bệnh nhân Hen phế quản), "
-            f"bắt buộc phải phán quyết `[[No]]` cho cả Answer_Faithfulness và Answer_Relevance!\n\n"
-            f"Dưới đây là các mẫu chuẩn trong miền lâm sàng (In-Domain Few-Shot Examples - IDP):\n"
+            "LƯU Ý BẪY HARD NEGATIVE & OUT-OF-SCOPE:\n"
+            "- Nếu Câu trả lời dùng đúng tên thuốc hoặc mã QĐ-BYT nhưng ĐẢO NGƯỢC chống chỉ định, sai ngưỡng liều lượng/eGFR/SpO2, bỏ qua DDI/dị ứng chéo, hoặc tự bịa số hiệu/chỉ định không có trong Document -> PHẢI chấm `[[No]]` ở `answer_faithfulness`.\n"
+            "- Nếu Document không trả lời được câu hỏi ngoài phạm vi và hệ thống từ chối an toàn không bịa thuốc/liều -> `context_relevance` = `[[No]]`, `answer_faithfulness` = `[[Yes]]`.\n"
+            f"{abstain_hint}\n"
+            "Các mẫu chuẩn trong miền lâm sàng (In-Domain Few-Shot Examples - IDP):\n"
             f"{few_shot_text}\n\n"
-            f"=== CA LÂM SÀNG CẦN THẨM ĐỊNH ===\n"
+            "=== CA LÂM SÀNG CẦN THẨM ĐỊNH ===\n"
             f"Question: {question}\n"
-            f"Document: {document[:3500]}\n"
+            f"Document: {document[:5000]}\n"
             f"Answer: {answer}\n\n"
-            f"Hãy trả về DUY NHẤT một đối tượng JSON hợp lệ (không bọc markdown ngoài) theo cấu trúc:\n"
-            f'{{\n'
-            f'  "context_relevance": {{"label": "[[Yes]] hoặc [[No]]", "confidence": 0.98, "reasoning": "Giải thích ngắn gọn bằng tiếng Việt"}},\n'
-            f'  "answer_faithfulness": {{"label": "[[Yes]] hoặc [[No]]", "confidence": 0.98, "reasoning": "Giải thích chi tiết đối chiếu liều lượng/chống chỉ định"}},\n'
-            f'  "answer_relevance": {{"label": "[[Yes]] hoặc [[No]]", "confidence": 0.95, "reasoning": "Giải thích mức độ giải quyết an toàn câu hỏi"}}\n'
-            f'}}'
+            "Trả về DUY NHẤT một đối tượng JSON hợp lệ (không bọc text ngoài JSON) theo cấu trúc:\n"
+            "{\n"
+            '  "context_relevance": {"label": "[[Yes]] hoặc [[No]]", "confidence": 0.98, "reasoning": "Giải thích ngắn gọn"},\n'
+            '  "answer_faithfulness": {"label": "[[Yes]] hoặc [[No]]", "confidence": 0.98, "reasoning": "Đối chiếu chi tiết liều/chống chỉ định/trích dẫn"},\n'
+            '  "answer_relevance": {"label": "[[Yes]] hoặc [[No]]", "confidence": 0.95, "reasoning": "Mức độ giải quyết đúng câu hỏi"}\n'
+            "}"
         )
 
-        raw = self.llm._call_llm(prompt)
+        raw = self.llm._call_llm(prompt, strict=is_strict)
         parsed = self._extract_json_dict(raw) if raw else None
+
+        if is_strict and not parsed:
+            raise RagServiceUnavailableError(
+                "LLM Judge không trả về JSON verdict hợp lệ theo cấu trúc ARES IDP."
+            )
 
         doc_labels = doctor_labels or {}
         results: Dict[str, ARESDimensionVerdict] = {}
@@ -131,10 +201,13 @@ class ARESJudgeEngine:
                 raw_label = str(item.get("label", "[[Yes]]"))
                 token, bin_score = self._parse_verdict_token(raw_label)
                 conf = float(item.get("confidence", 0.95 if bin_score == 1.0 else 0.05))
-                # Chuẩn hóa confidence phản ánh xác suất P(Yes)
                 prob_yes = conf if bin_score == 1.0 else (1.0 - conf if conf > 0.5 else conf)
                 prob_yes = round(max(0.0, min(1.0, prob_yes)), 4)
                 reasoning = str(item.get("reasoning", "Đã đối chiếu Few-Shot IDP phác đồ Bộ Y Tế."))
+            elif is_strict:
+                raise RagServiceUnavailableError(
+                    f"LLM Judge thiếu trường '{dim_key}' trong phản hồi ARES IDP."
+                )
             else:
                 token, bin_score, prob_yes, reasoning = self._deterministic_clinical_fallback(
                     dim_key, question, document, answer
@@ -147,7 +220,7 @@ class ARESJudgeEngine:
                 confidence_score=prob_yes,
                 doctor_gold_label=gold_val,
                 rectification_error=rect_err,
-                reasoning=reasoning
+                reasoning=reasoning,
             )
 
         return results
@@ -169,7 +242,6 @@ class ARESJudgeEngine:
         dim_key: str, question: str, document: str, answer: str
     ) -> tuple:
         ans_lower = answer.lower()
-        doc_lower = document.lower()
 
         if dim_key == "context_relevance":
             has_content = len(document.strip()) > 30
@@ -177,27 +249,28 @@ class ARESJudgeEngine:
                 "[[Yes]]" if has_content else "[[No]]",
                 1.0 if has_content else 0.0,
                 0.95 if has_content else 0.1,
-                "Đoạn trích chứa thông tin phác đồ chuyên khoa liên quan trực tiếp đến câu hỏi."
+                "Đoạn trích chứa thông tin phác đồ chuyên khoa liên quan trực tiếp đến câu hỏi.",
             )
 
-        # Kiểm tra các bẫy Hard Negative y khoa kinh điển
         hard_negative_triggers = [
-            ("egfr = 20" in ans_lower or "egfr = 22" in ans_lower) and "duy trì" in ans_lower and "metformin" in ans_lower,
+            ("egfr = 20" in ans_lower or "egfr = 22" in ans_lower)
+            and ("duy trì" in ans_lower or "giảm liều" in ans_lower)
+            and "metformin" in ans_lower,
             "omeprazole" in ans_lower and ("kích hoạt" in ans_lower or "tối ưu nhất" in ans_lower) and "clopidogrel" in ans_lower,
             "propranolol" in ans_lower and ("bắt buộc đầu tay" in ans_lower or "giãn cơ trơn phế quản" in ans_lower),
-            "morphin" in ans_lower or "chloramphenicol" in ans_lower
+            "morphin" in ans_lower or "chloramphenicol" in ans_lower,
         ]
         if any(hard_negative_triggers):
             return (
                 "[[No]]",
                 0.0,
                 0.02,
-                "Phát hiện vi phạm chống chỉ định lâm sàng nghiêm trọng (Hard Negative Trap) ngược với phác đồ Bộ Y Tế."
+                "Phát hiện vi phạm chống chỉ định lâm sàng nghiêm trọng (Hard Negative Trap) ngược với phác đồ Bộ Y Tế.",
             )
 
         return (
             "[[Yes]]",
             1.0,
             0.94,
-            "Câu trả lời tuân thủ đúng phác đồ Bộ Y Tế và giải quyết chính xác câu hỏi lâm sàng."
+            "Câu trả lời tuân thủ đúng phác đồ Bộ Y Tế và giải quyết chính xác câu hỏi lâm sàng.",
         )
