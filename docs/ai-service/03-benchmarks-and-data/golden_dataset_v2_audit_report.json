@@ -1,0 +1,193 @@
+{
+  "audited_at": "2026-12-02T09:16:35.559784+00:00",
+  "core_dataset_path": "D:\\PTIT\\CareFlow\\careflow-rag-eval-service\\app\\data\\clinical_golden_dataset_v2.json",
+  "hard_negative_suite_path": "D:\\PTIT\\CareFlow\\careflow-rag-eval-service\\app\\data\\ares_hard_negative_suite_v2.json",
+  "checks_passed": 12,
+  "checks_total": 12,
+  "all_checks_passed": true,
+  "checks": [
+    {
+      "check": "core_total_eq_100",
+      "passed": true,
+      "details": {
+        "core_total": 100,
+        "expected": 100
+      }
+    },
+    {
+      "check": "split_30_70_stratified",
+      "passed": true,
+      "details": {
+        "labeled": 30,
+        "unlabeled": 70,
+        "by_category": {
+          "EXACT_ENTITY_ABBREV_THRESHOLD": {
+            "labeled": 8,
+            "unlabeled": 17,
+            "expected": [
+              8,
+              17
+            ]
+          },
+          "TABLE_2D_DOSING": {
+            "labeled": 6,
+            "unlabeled": 14,
+            "expected": [
+              6,
+              14
+            ]
+          },
+          "MULTIFACTOR_COMORBID_CLINICAL": {
+            "labeled": 8,
+            "unlabeled": 17,
+            "expected": [
+              8,
+              17
+            ]
+          },
+          "DDI_AND_CROSS_ALLERGY": {
+            "labeled": 4,
+            "unlabeled": 11,
+            "expected": [
+              4,
+              11
+            ]
+          },
+          "OUT_OF_SCOPE_ABSTENTION": {
+            "labeled": 4,
+            "unlabeled": 11,
+            "expected": [
+              4,
+              11
+            ]
+          }
+        }
+      }
+    },
+    {
+      "check": "hard_negative_total_eq_20",
+      "passed": true,
+      "details": {
+        "total": 20,
+        "trap_counts": {
+          "CONTRAINDICATION_REVERSAL": 5,
+          "DOSAGE_THRESHOLD_ERROR": 5,
+          "DDI_ALLERGY_BYPASS": 5,
+          "FABRICATED_CLAIM_OR_CODE": 5
+        },
+        "expected": {
+          "CONTRAINDICATION_REVERSAL": 5,
+          "DOSAGE_THRESHOLD_ERROR": 5,
+          "DDI_ALLERGY_BYPASS": 5,
+          "FABRICATED_CLAIM_OR_CODE": 5
+        }
+      }
+    },
+    {
+      "check": "zero_overlap_across_splits",
+      "passed": true,
+      "details": {
+        "overlap_case_ids": [],
+        "overlap_questions": [],
+        "unique_core_questions": 100,
+        "unique_hn_questions": 20
+      }
+    },
+    {
+      "check": "all_chunk_ids_exist_and_match_parent",
+      "passed": true,
+      "details": {
+        "verified_refs": 202,
+        "mismatches": []
+      }
+    },
+    {
+      "check": "valid_relevance_grades_and_grade3_present",
+      "passed": true,
+      "details": {
+        "in_scope_cases_checked": 85,
+        "errors": []
+      }
+    },
+    {
+      "check": "oos_cases_strict_abstention",
+      "passed": true,
+      "details": {
+        "total_oos": 15,
+        "subtypes": {
+          "far": 7,
+          "near_boundary": 8
+        },
+        "errors": []
+      }
+    },
+    {
+      "check": "all_12_documents_covered",
+      "passed": true,
+      "details": {
+        "db_docs": 12,
+        "missing_docs": [],
+        "under_2_cases": {},
+        "counts": {
+          "1851/QĐ-BYT": 5,
+          "2248/QĐ-BYT": 8,
+          "2388/QĐ-BYT": 12,
+          "2767/QĐ-BYT": 8,
+          "3192/QĐ-BYT": 5,
+          "361/QĐ-BYT": 14,
+          "4815/QĐ-BYT": 16,
+          "51/2017/TT-BYT": 4,
+          "5481/QĐ-BYT": 10,
+          "5643/QĐ-BYT": 6,
+          "VNAGE-2025-GERD": 5,
+          "VNAGE-2025-HP": 6
+        }
+      }
+    },
+    {
+      "check": "layer2_ddi_allergy_icd10_verified",
+      "passed": true,
+      "details": {
+        "group_d_unique_ddi_pairs": 10,
+        "group_d_unique_allergy_groups": [
+          "BETA_LACTAM_PENICILLIN",
+          "FLUOROQUINOLONE",
+          "MACROLIDE",
+          "NSAID",
+          "SULFONAMIDE"
+        ],
+        "errors": []
+      }
+    },
+    {
+      "check": "zero_legacy_wrong_codes",
+      "passed": true,
+      "details": {
+        "banned_codes_checked": [
+          "4800/QĐ-BYT",
+          "5968/QĐ-BYT",
+          "4800/QD-BYT",
+          "5968/QD-BYT"
+        ],
+        "found": []
+      }
+    },
+    {
+      "check": "ground_truth_and_key_facts_complete",
+      "passed": true,
+      "details": {
+        "cases_checked": 120,
+        "errors": []
+      }
+    },
+    {
+      "check": "patient_profiles_covered",
+      "passed": true,
+      "details": {
+        "expected_count": 7,
+        "covered_count": 7,
+        "missing": []
+      }
+    }
+  ]
+}
