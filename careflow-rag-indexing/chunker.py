@@ -2,12 +2,15 @@
 
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor, as_completed
 import json
 import os
 import re
+import time
+import urllib.error
 import urllib.request
 import uuid
-from typing import Dict, List, Optional
+from typing import Dict, List, Optional, Tuple
 
 from parser import (
     TOKEN_COUNTER,
@@ -31,6 +34,100 @@ from registry import (
 )
 
 
+def _request_ai_prefix(
+    spec: ProtocolSpec,
+    section_title: str,
+    parent_content: str,
+    child_content: str,
+    api_key: str,
+    base_url: str,
+    model_name: str,
+) -> str:
+    prompt = (
+        f"Tài liệu: {spec.title} ({spec.code})\nMục: {section_title}\n\n"
+        f"<doan_cha>\n{parent_content[:3000]}\n</doan_cha>\n\n"
+        f"<doan_con>\n{child_content[:1200]}\n</doan_con>\n\n"
+        "Viết đúng 1-2 câu tiếng Việt thật ngắn gọn (tối đa 45 từ) nêu ngữ cảnh lâm sàng của <doan_con> "
+        "(bệnh gì, thuốc/hoạt chất nào, đối tượng nào trong <doan_cha>) để hỗ trợ tìm kiếm. "
+        "Chỉ trả về câu ngữ cảnh, không bịa thêm số liệu."
+    )
+    payload = json.dumps(
+        {
+            "model": model_name,
+            "messages": [{"role": "user", "content": prompt}],
+            "temperature": 0.0,
+            "max_tokens": 110,
+        }
+    ).encode("utf-8")
+
+    last_exc: Optional[Exception] = None
+    for attempt in range(3):
+        req = urllib.request.Request(
+            f"{base_url}/chat/completions",
+            data=payload,
+            headers={"Content-Type": "application/json", "Authorization": f"Bearer {api_key}"},
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=45) as resp:
+                body = json.loads(resp.read().decode("utf-8"))
+                return re.sub(r"\s+", " ", body["choices"][0]["message"]["content"].strip())
+        except urllib.error.HTTPError as exc:
+            last_exc = exc
+            if exc.code in (429, 500, 502, 503, 504) and attempt < 2:
+                time.sleep(1.5 * (2**attempt))
+                continue
+            raise
+        except Exception as exc:
+            last_exc = exc
+            if attempt < 2:
+                time.sleep(1.5 * (2**attempt))
+                continue
+            raise
+    raise RuntimeError(f"AI contextual prefix generation failed: {last_exc}")
+
+
+def _populate_ai_prefixes(
+    tasks: List[Tuple[str, ProtocolSpec, str, str, str]],
+    ai_cache: Dict[str, str],
+    max_workers: int = 8,
+) -> None:
+    pending = [t for t in tasks if t[0] not in ai_cache]
+    if not pending:
+        return
+
+    api_key = (
+        os.getenv("AI_PREFIX_API_KEY")
+        or os.getenv("DEEPSEEK_API_KEY")
+        or os.getenv("OPENAI_API_KEY")
+        or ""
+    ).strip()
+    if not api_key:
+        raise RuntimeError("Missing AI_PREFIX_API_KEY / DEEPSEEK_API_KEY / OPENAI_API_KEY for --prefix-mode ai.")
+
+    base_url = os.getenv("AI_PREFIX_BASE_URL", "https://api.deepseek.com/v1").rstrip("/")
+    model_name = os.getenv("AI_PREFIX_MODEL", "deepseek-chat")
+    workers = max(1, int(os.getenv("AI_PREFIX_MAX_WORKERS", str(max_workers))))
+
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        future_map = {
+            pool.submit(
+                _request_ai_prefix,
+                spec,
+                section_title,
+                parent_content,
+                child_content,
+                api_key,
+                base_url,
+                model_name,
+            ): cid
+            for cid, spec, section_title, parent_content, child_content in pending
+        }
+        for fut in as_completed(future_map):
+            cid = future_map[fut]
+            ai_cache[cid] = fut.result()
+
+
 def _build_contextual_prefix(
     spec: ProtocolSpec,
     section_title: str,
@@ -45,42 +142,7 @@ def _build_contextual_prefix(
         return rule_header
 
     if chunk_id_str not in ai_cache:
-        api_key = (
-            os.getenv("AI_PREFIX_API_KEY")
-            or os.getenv("DEEPSEEK_API_KEY")
-            or os.getenv("OPENAI_API_KEY")
-            or ""
-        ).strip()
-        if not api_key:
-            raise RuntimeError("Missing AI_PREFIX_API_KEY / DEEPSEEK_API_KEY / OPENAI_API_KEY for --prefix-mode ai.")
-
-        base_url = os.getenv("AI_PREFIX_BASE_URL", "https://api.deepseek.com/v1").rstrip("/")
-        model_name = os.getenv("AI_PREFIX_MODEL", "deepseek-chat")
-        prompt = (
-            f"Tài liệu: {spec.title} ({spec.code})\nMục: {section_title}\n\n"
-            f"<doan_cha>\n{parent_content[:3000]}\n</doan_cha>\n\n"
-            f"<doan_con>\n{child_content[:1200]}\n</doan_con>\n\n"
-            "Viết đúng 1-2 câu tiếng Việt thật ngắn gọn (tối đa 45 từ) nêu ngữ cảnh lâm sàng của <doan_con> "
-            "(bệnh gì, thuốc/hoạt chất nào, đối tượng nào trong <doan_cha>) để hỗ trợ tìm kiếm. "
-            "Chỉ trả về câu ngữ cảnh, không bịa thêm số liệu."
-        )
-        payload = json.dumps(
-            {
-                "model": model_name,
-                "messages": [{"role": "user", "content": prompt}],
-                "temperature": 0.0,
-                "max_tokens": 110,
-            }
-        ).encode("utf-8")
-        req = urllib.request.Request(
-            f"{base_url}/chat/completions",
-            data=payload,
-            headers={"Content-Type": "application/json", "Authorization": f"Bearer {api_key}"},
-            method="POST",
-        )
-        with urllib.request.urlopen(req, timeout=30) as resp:
-            body = json.loads(resp.read().decode("utf-8"))
-            ai_cache[chunk_id_str] = re.sub(r"\s+", " ", body["choices"][0]["message"]["content"].strip())
+        _populate_ai_prefixes([(chunk_id_str, spec, section_title, parent_content, child_content)], ai_cache, max_workers=1)
 
     return f"{rule_header}\nNgữ cảnh: {ai_cache[chunk_id_str]}"
 
@@ -192,6 +254,8 @@ def chunk_protocol_document(
 
     records: List[ChildChunkRecord] = []
     ai_cache = ai_cache if ai_cache is not None else {}
+    pending_ai_tasks: List[Tuple[str, ProtocolSpec, str, str, str]] = []
+    staged_items: List[Tuple[uuid.UUID, uuid.UUID, str, str, str, int, Optional[str], str, List[ContentBlock], int, int, int]] = []
 
     for p_idx, p_blocks in enumerate(merged_parents):
         parent_id = uuid.uuid5(CAREFLOW_NAMESPACE, f"parent:{spec.code}:{p_idx}")
@@ -238,39 +302,73 @@ def chunk_protocol_document(
 
             embed_src = f"{overlap_text}\n{display_content}".strip() if overlap_text else display_content
             embed_kv = convert_tables_in_text_to_kv(embed_src)
-            prefix = _build_contextual_prefix(
-                spec, primary_section, parent_content, display_content, str(chunk_id), prefix_mode, ai_cache
-            )
-            embedding_content = f"{prefix}\n{embed_kv}".strip()
+            if prefix_mode == "ai":
+                pending_ai_tasks.append((str(chunk_id), spec, primary_section, parent_content, display_content))
+            staged_items.append((
+                chunk_id,
+                parent_id,
+                primary_section,
+                display_content,
+                parent_content,
+                parent_tok,
+                overlap_text,
+                embed_kv,
+                c_blocks,
+                p_idx,
+                c_idx,
+                len(child_groups),
+            ))
 
-            meta = {
-                "source_file": spec.filename,
-                "guideline_code": spec.code,
-                "specialty": spec.specialty,
-                "parent_index": p_idx,
-                "child_index": c_idx,
-                "children_in_parent": len(child_groups),
-                "token_count": TOKEN_COUNTER.count(display_content),
-                "embedding_token_count": TOKEN_COUNTER.count(embedding_content),
-                "parent_token_count": parent_tok,
-                "has_table": any(x.kind == "table" for x in c_blocks),
-                "has_flowchart": any(x.has_flowchart for x in c_blocks),
-                "has_overlap": overlap_text is not None,
-                "prefix_mode": prefix_mode,
-                "icd10_codes": extract_icd10_codes(f"{primary_section}\n{display_content}", spec.default_icd10),
-            }
-            records.append(
-                ChildChunkRecord(
-                    chunk_id=chunk_id,
-                    document_id=doc_id,
-                    parent_chunk_id=parent_id,
-                    section_title=primary_section,
-                    content=display_content,
-                    parent_content=parent_content,
-                    embedding_content=embedding_content,
-                    content_unaccent=unaccent_lower(embedding_content),
-                    metadata=meta,
-                )
+    if prefix_mode == "ai" and pending_ai_tasks:
+        _populate_ai_prefixes(pending_ai_tasks, ai_cache, max_workers=8)
+
+    for (
+        chunk_id,
+        parent_id,
+        primary_section,
+        display_content,
+        parent_content,
+        parent_tok,
+        overlap_text,
+        embed_kv,
+        c_blocks,
+        p_idx,
+        c_idx,
+        children_in_parent,
+    ) in staged_items:
+        prefix = _build_contextual_prefix(
+            spec, primary_section, parent_content, display_content, str(chunk_id), prefix_mode, ai_cache
+        )
+        embedding_content = f"{prefix}\n{embed_kv}".strip()
+
+        meta = {
+            "source_file": spec.filename,
+            "guideline_code": spec.code,
+            "specialty": spec.specialty,
+            "parent_index": p_idx,
+            "child_index": c_idx,
+            "children_in_parent": children_in_parent,
+            "token_count": TOKEN_COUNTER.count(display_content),
+            "embedding_token_count": TOKEN_COUNTER.count(embedding_content),
+            "parent_token_count": parent_tok,
+            "has_table": any(x.kind == "table" for x in c_blocks),
+            "has_flowchart": any(x.has_flowchart for x in c_blocks),
+            "has_overlap": overlap_text is not None,
+            "prefix_mode": prefix_mode,
+            "icd10_codes": extract_icd10_codes(f"{primary_section}\n{display_content}", spec.default_icd10),
+        }
+        records.append(
+            ChildChunkRecord(
+                chunk_id=chunk_id,
+                document_id=doc_id,
+                parent_chunk_id=parent_id,
+                section_title=primary_section,
+                content=display_content,
+                parent_content=parent_content,
+                embedding_content=embedding_content,
+                content_unaccent=unaccent_lower(embedding_content),
+                metadata=meta,
             )
+        )
 
     return records

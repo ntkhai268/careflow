@@ -118,6 +118,7 @@ def run_ablation_matrix_endpoint(request: AblationRunRequest):
             limit=request.limit,
             save_report=request.save_report,
             export_labeled_predictions=request.export_labeled_predictions,
+            export_all_predictions=request.export_all_predictions,
             predictions_profile=request.predictions_profile,
         )
     except (KeyError, EvalConfigurationError) as exc:

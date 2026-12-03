@@ -136,7 +136,8 @@ public class DeterministicClinicalSafetyService {
         List<DdiAlert> ddiAlerts = queryDdiAlerts(drugsForDdi);
 
         List<String> allergiesToCheck = resolveAllergiesForChecking(ctx);
-        List<AllergyAlert> allergyAlerts = queryAllergyAlerts(allergiesToCheck, drugsForDdi);
+        List<String> drugsForAllergy = resolveDrugsForAllergyChecking(ctx, allergiesToCheck);
+        List<AllergyAlert> allergyAlerts = queryAllergyAlerts(allergiesToCheck, drugsForAllergy);
 
         List<Icd10Match> icd10Matches = queryIcd10Matches(ctx);
         long latencyMs = (System.nanoTime() - t0) / 1_000_000L;
@@ -173,6 +174,67 @@ public class DeterministicClinicalSafetyService {
                     resolved.add(canonicalizeDrug(token));
                 }
             }
+        }
+        return new ArrayList<>(resolved);
+    }
+
+    List<String> resolveDrugsForAllergyChecking(
+            ClinicalContextDecomposer.DecomposedClinicalContext ctx,
+            List<String> allergiesToCheck
+    ) {
+        if (ctx == null) {
+            return List.of();
+        }
+        LinkedHashSet<String> resolved = new LinkedHashSet<>();
+        if (ctx.prescribedDrugs() != null && !ctx.prescribedDrugs().isEmpty()) {
+            for (String drug : ctx.prescribedDrugs()) {
+                String canon = canonicalizeDrug(drug);
+                if (!canon.isBlank()) {
+                    resolved.add(canon);
+                }
+            }
+            return new ArrayList<>(resolved);
+        }
+
+        String rawQuestion = ctx.cleanQuestion() != null ? ctx.cleanQuestion() : "";
+        String withoutInlineAllergy = INLINE_ALLERGY_PATTERN.matcher(rawQuestion).replaceAll(" ");
+        String strippedNorm = VietnameseSparseQueryBuilder.unaccentLower(withoutInlineAllergy);
+        if (strippedNorm.isBlank()) {
+            return List.of();
+        }
+
+        Set<String> allergyTokens = new LinkedHashSet<>();
+        if (allergiesToCheck != null) {
+            for (String allergy : allergiesToCheck) {
+                String normAllergy = VietnameseSparseQueryBuilder.unaccentLower(allergy);
+                if (!normAllergy.isBlank()) {
+                    allergyTokens.add(normAllergy);
+                    String wholeCanon = canonicalizeDrug(normAllergy);
+                    if (!wholeCanon.isBlank()) {
+                        allergyTokens.add(wholeCanon);
+                    }
+                    for (String tok : normAllergy.split("[^a-z0-9\\-]+")) {
+                        if (!tok.isBlank()) {
+                            allergyTokens.add(tok);
+                            String tokCanon = canonicalizeDrug(tok);
+                            if (!tokCanon.isBlank()) {
+                                allergyTokens.add(tokCanon);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        for (String token : loadKnownDdiTokens()) {
+            if (token.length() < 4 || !containsWholeTerm(strippedNorm, token)) {
+                continue;
+            }
+            String canon = canonicalizeDrug(token);
+            if (allergyTokens.contains(token) || allergyTokens.contains(canon)) {
+                continue;
+            }
+            resolved.add(canon);
         }
         return new ArrayList<>(resolved);
     }
@@ -634,6 +696,8 @@ public class DeterministicClinicalSafetyService {
         map.put("glimepirid", "glimepiride");
         map.put("cotrimoxazol", "cotrimoxazole");
         map.put("sulfamethoxazol", "sulfamethoxazole");
+        map.put("sulfasalazin", "sulfasalazine");
+        map.put("sulfadiazin", "sulfadiazine");
         return Collections.unmodifiableMap(map);
     }
 }

@@ -30,6 +30,9 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument("--limit", type=int, default=None, help="Limit number of dataset cases")
     parser.add_argument("--output", type=Path, default=None, help="Output JSON report path")
     parser.add_argument("--predictions-out", type=Path, default=None, help="Output labeled-30 predictions JSON path")
+    parser.add_argument("--all-predictions-out", type=Path, default=None, help="Output all-100 predictions JSON path")
+    parser.add_argument("--checkpoint-dir", type=Path, default=None, help="Directory for per-profile checkpoint JSON files")
+    parser.add_argument("--concurrency", type=int, default=1, help="Concurrent HTTP workers per profile (default: 1)")
     args = parser.parse_args(argv)
 
     client = RagDebugClient()
@@ -43,6 +46,10 @@ def main(argv: Optional[List[str]] = None) -> int:
             report_path=args.output,
             export_labeled_predictions=not args.retrieval_only,
             predictions_path=args.predictions_out,
+            export_all_predictions=not args.retrieval_only,
+            all_predictions_path=args.all_predictions_out,
+            checkpoint_dir=args.checkpoint_dir,
+            concurrency=args.concurrency,
         )
     finally:
         client.close()
@@ -72,6 +79,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         print(f"\nReport saved: {report.report_path}")
     if report.labeled_predictions_path:
         print(f"Labeled-30 predictions saved: {report.labeled_predictions_path}")
+    if report.all_predictions_path:
+        print(f"All-100 predictions saved: {report.all_predictions_path}")
     return 0
 
 

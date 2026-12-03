@@ -27,7 +27,7 @@ def test_rag_debug_client_serializes_and_unwraps_api_response():
                     "mode": "LLM_PROVIDER",
                     "abstained": False,
                     "top1RerankScore": 0.91,
-                    "abstentionThreshold": 0.20,
+                    "abstentionThreshold": 0.35,
                     "cleanQuestion": "Điều trị VPCĐ",
                     "retrievedChunks": [
                         {
@@ -91,7 +91,46 @@ def test_rag_debug_client_fails_fast_on_auth_or_service_error(status_code):
         base_url="http://127.0.0.1:8092",
         bearer_token="test-token-32-chars-minimum-123456",
         http_client=httpx.Client(transport=transport),
+        retry_backoff_seconds=(0.0, 0.0),
     )
 
     with pytest.raises(RagServiceUnavailableError):
         client.debug_rag(RagDebugRequestPayload(question="test"))
+
+
+def test_rag_debug_client_retries_transient_503_and_recovers():
+    attempts = {"count": 0}
+
+    def _handler(_request: httpx.Request) -> httpx.Response:
+        attempts["count"] += 1
+        if attempts["count"] < 2:
+            return httpx.Response(503, text="temporary")
+        return httpx.Response(
+            200,
+            json={
+                "status": 200,
+                "message": "OK",
+                "data": {
+                    "interactionId": "int-retry",
+                    "mode": "RETRIEVAL_ONLY",
+                    "abstained": False,
+                    "top1RerankScore": 0.88,
+                    "abstentionThreshold": 0.35,
+                    "retrievedChunks": [],
+                    "citedIndices": [],
+                    "invalidCitationIndices": [],
+                    "warnings": [],
+                },
+            },
+        )
+
+    client = RagDebugClient(
+        base_url="http://127.0.0.1:8092",
+        bearer_token="test-token-32-chars-minimum-123456",
+        http_client=httpx.Client(transport=httpx.MockTransport(_handler)),
+        max_transient_retries=2,
+        retry_backoff_seconds=(0.0, 0.0),
+    )
+    resp = client.debug_rag(RagDebugRequestPayload(question="test"))
+    assert attempts["count"] == 2
+    assert resp.interaction_id == "int-retry"

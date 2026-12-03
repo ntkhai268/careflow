@@ -281,12 +281,16 @@ class RagDebugClient:
         identity_username: Optional[str] = None,
         identity_password: Optional[str] = None,
         http_client: Optional[httpx.Client] = None,
+        max_transient_retries: int = 2,
+        retry_backoff_seconds: tuple[float, ...] = (1.0, 3.0),
     ):
         self.base_url = (base_url or settings.AI_SERVICE_URL).rstrip("/")
         self.bearer_token = (
             bearer_token if bearer_token is not None else settings.AI_SERVICE_BEARER_TOKEN
         ).strip()
         self.timeout_seconds = timeout_seconds or settings.AI_SERVICE_TIMEOUT_SECONDS
+        self.max_transient_retries = max(0, int(max_transient_retries))
+        self.retry_backoff_seconds = tuple(retry_backoff_seconds)
         self._owns_client = http_client is None
         self._client = http_client or httpx.Client(timeout=float(self.timeout_seconds))
         self._dpop_manager: Optional[_DpopSessionManager] = None
@@ -330,12 +334,36 @@ class RagDebugClient:
         headers.update(self._auth_headers())
 
         body_dict = payload.model_dump(by_alias=True, exclude_none=True)
-        try:
-            resp = self._client.post(url, headers=headers, json=body_dict)
-        except Exception as exc:
+        resp: Optional[httpx.Response] = None
+        last_exc: Optional[Exception] = None
+        total_attempts = 1 + self.max_transient_retries
+        for attempt in range(total_attempts):
+            try:
+                resp = self._client.post(url, headers=headers, json=body_dict)
+                last_exc = None
+                if resp.status_code in (502, 503, 504) and attempt < self.max_transient_retries:
+                    delay = self.retry_backoff_seconds[min(attempt, len(self.retry_backoff_seconds) - 1)]
+                    time.sleep(delay)
+                    continue
+                break
+            except (httpx.TimeoutException, httpx.ConnectError, httpx.ReadError) as exc:
+                last_exc = exc
+                if attempt < self.max_transient_retries:
+                    delay = self.retry_backoff_seconds[min(attempt, len(self.retry_backoff_seconds) - 1)]
+                    time.sleep(delay)
+                    continue
+                raise RagServiceUnavailableError(
+                    f"Không thể kết nối careflow-ai-service tại {url}: {exc}"
+                ) from exc
+            except Exception as exc:
+                raise RagServiceUnavailableError(
+                    f"Không thể kết nối careflow-ai-service tại {url}: {exc}"
+                ) from exc
+
+        if resp is None:
             raise RagServiceUnavailableError(
-                f"Không thể kết nối careflow-ai-service tại {url}: {exc}"
-            ) from exc
+                f"Không thể kết nối careflow-ai-service tại {url}: {last_exc}"
+            )
 
         if resp.status_code == 503:
             raise RagServiceUnavailableError(

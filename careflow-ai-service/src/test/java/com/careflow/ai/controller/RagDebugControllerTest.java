@@ -73,7 +73,7 @@ class RagDebugControllerTest {
                 .mode("RETRIEVAL_ONLY")
                 .abstained(false)
                 .top1RerankScore(0.94)
-                .abstentionThreshold(0.20)
+                .abstentionThreshold(0.35)
                 .cleanQuestion("Điều trị VPCĐ ngoại trú")
                 .expandedQuery("Điều trị VPCĐ ngoại trú viêm phổi mắc phải cộng đồng")
                 .appliedAbbreviations(Map.of("VPCĐ", "viêm phổi mắc phải cộng đồng"))

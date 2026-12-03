@@ -57,10 +57,9 @@ def run_pipeline(argv: Optional[List[str]] = None) -> int:
             f"Tables: {tables_n:>3} | Avg Child Tok: {avg_tok:>5}"
         )
         all_chunks.extend(doc_chunks)
-
-    if args.prefix_mode == "ai" and ai_cache:
-        AI_PREFIX_CACHE_PATH.parent.mkdir(parents=True, exist_ok=True)
-        AI_PREFIX_CACHE_PATH.write_text(json.dumps(ai_cache, ensure_ascii=False, indent=2), encoding="utf-8")
+        if args.prefix_mode == "ai" and ai_cache:
+            AI_PREFIX_CACHE_PATH.parent.mkdir(parents=True, exist_ok=True)
+            AI_PREFIX_CACHE_PATH.write_text(json.dumps(ai_cache, ensure_ascii=False, indent=2), encoding="utf-8")
 
     ddi_rows, allergy_rows, icd10_rows = load_layer2_data()
     unique_parents = len({c.parent_chunk_id for c in all_chunks})

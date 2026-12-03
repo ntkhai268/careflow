@@ -4,6 +4,7 @@ CareFlow Clinical AI — Stanford ARES Evaluation REST API Routes (v1 legacy + v
 
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
 import json
 import time
 from datetime import datetime, timezone
@@ -383,8 +384,13 @@ def run_ares_v2_ppi_evaluation(request: AresV2PpiRequest):
 
     client: Optional[RagDebugClient] = None
     try:
-        for case in selected_cases:
-            pred = (request.predictions_by_case_id or {}).get(case.case_id)
+        preds_map = request.predictions_by_case_id or {}
+        all_preloaded = bool(selected_cases) and all(c.case_id in preds_map for c in selected_cases)
+        if not all_preloaded and selected_cases:
+            client = RagDebugClient()
+
+        def _evaluate_single_case(case):
+            pred = preds_map.get(case.case_id)
             if pred is not None:
                 raw_ctxs = pred.get("retrieved_contexts", pred.get("contexts", []))
                 doc_text = "\n\n".join(
@@ -394,8 +400,6 @@ def run_ares_v2_ppi_evaluation(request: AresV2PpiRequest):
                 ans_text = str(pred.get("candidate_answer") or pred.get("answer") or "")
                 abstained = bool(pred.get("abstained", False))
             else:
-                if client is None:
-                    client = RagDebugClient()
                 rag_resp = client.debug_rag(
                     build_rag_debug_payload(case, profile, generate_answer=True)
                 )
@@ -414,6 +418,15 @@ def run_ares_v2_ppi_evaluation(request: AresV2PpiRequest):
                 strict=True,
                 abstained=abstained,
             )
+            return verdicts, abstained
+
+        if all_preloaded and len(selected_cases) > 1:
+            with ThreadPoolExecutor(max_workers=min(6, len(selected_cases))) as pool:
+                evaluated = list(pool.map(_evaluate_single_case, selected_cases))
+        else:
+            evaluated = [_evaluate_single_case(case) for case in selected_cases]
+
+        for case, (verdicts, abstained) in zip(selected_cases, evaluated):
             judge_binary_by_case[case.case_id] = {
                 dim: float(verdicts[dim].binary_score)
                 for dim in ("context_relevance", "answer_faithfulness", "answer_relevance")

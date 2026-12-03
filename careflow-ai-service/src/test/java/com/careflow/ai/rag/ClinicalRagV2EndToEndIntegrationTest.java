@@ -78,7 +78,7 @@ class ClinicalRagV2EndToEndIntegrationTest {
         JsonNode data = resp.getBody().path("data");
         assertThat(data.path("mode").asText()).isEqualTo("RETRIEVAL_ONLY");
         assertThat(data.path("abstained").asBoolean()).isFalse();
-        assertThat(data.path("top1RerankScore").asDouble()).isGreaterThan(0.20);
+        assertThat(data.path("top1RerankScore").asDouble()).isGreaterThan(0.35);
         assertThat(data.path("appliedAbbreviations").has("VPCĐ")).isTrue();
         assertThat(data.path("appliedAbbreviations").has("THA")).isTrue();
         assertThat(data.path("deterministicSafety").path("ddiAlerts").size()).isGreaterThan(0);
@@ -114,6 +114,6 @@ class ClinicalRagV2EndToEndIntegrationTest {
         JsonNode data = resp.getBody().path("data");
         assertThat(data.path("abstained").asBoolean()).isTrue();
         assertThat(data.path("mode").asText()).isEqualTo("OUT_OF_SCOPE_ABSTENTION");
-        assertThat(data.path("top1RerankScore").asDouble()).isLessThan(0.20);
+        assertThat(data.path("top1RerankScore").asDouble()).isLessThan(0.35);
     }
 }

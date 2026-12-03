@@ -24,6 +24,7 @@ class AblationRunRequest(BaseModel):
     limit: Optional[int] = None
     save_report: bool = True
     export_labeled_predictions: bool = True
+    export_all_predictions: bool = True
     predictions_profile: str = "V6"
 
 
@@ -83,6 +84,7 @@ class AblationMatrixReport(BaseModel):
     wilcoxon_sequential: List[WilcoxonComparison] = Field(default_factory=list)
     wilcoxon_vs_v0: List[WilcoxonComparison] = Field(default_factory=list)
     labeled_predictions_path: Optional[str] = None
+    all_predictions_path: Optional[str] = None
     report_path: Optional[str] = None
 
 

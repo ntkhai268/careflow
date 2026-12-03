@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor, as_completed
 import json
 from datetime import datetime, timezone
 from pathlib import Path
@@ -26,6 +27,9 @@ DEFAULT_ABLATION_REPORT_PATH = (
 )
 DEFAULT_LABELED_PREDICTIONS_PATH = (
     REPO_ROOT / "docs" / "ai-service" / "03-benchmarks-and-data" / "predictions_v6_labeled_30.json"
+)
+DEFAULT_ALL_PREDICTIONS_PATH = (
+    REPO_ROOT / "docs" / "ai-service" / "03-benchmarks-and-data" / "predictions_v6_all_100.json"
 )
 
 
@@ -143,17 +147,14 @@ def _compare_steps_wilcoxon(
     return comparisons
 
 
-def build_blind_review_predictions(
+def _build_predictions_records(
     cases: Sequence[GoldenCaseV2],
     raw_responses: Dict[str, RagDebugResponsePayload],
+    split_filter: Optional[str] = None,
 ) -> List[Dict[str, Any]]:
-    """
-    Xuất output mô hình sạch cho 30 ca labeled để nạp vào `scripts/export_blind_review_sheet.py --predictions`.
-    Tuyệt đối không đính kèm trường chấm điểm của LLM Judge để bảo đảm chấm mù (blind review).
-    """
     records: List[Dict[str, Any]] = []
     for c in cases:
-        if c.ares_split != "labeled":
+        if split_filter is not None and c.ares_split != split_filter:
             continue
         resp = raw_responses.get(c.case_id)
         if resp is None:
@@ -172,6 +173,7 @@ def build_blind_review_predictions(
         records.append(
             {
                 "case_id": c.case_id,
+                "ares_split": c.ares_split,
                 "category": c.category,
                 "mode": resp.mode,
                 "abstained": resp.abstained,
@@ -182,6 +184,25 @@ def build_blind_review_predictions(
             }
         )
     return records
+
+
+def build_blind_review_predictions(
+    cases: Sequence[GoldenCaseV2],
+    raw_responses: Dict[str, RagDebugResponsePayload],
+) -> List[Dict[str, Any]]:
+    """
+    Xuất output mô hình sạch cho 30 ca labeled để nạp vào `scripts/export_blind_review_sheet.py --predictions`.
+    Tuyệt đối không đính kèm trường chấm điểm của LLM Judge để bảo đảm chấm mù (blind review).
+    """
+    return _build_predictions_records(cases, raw_responses, split_filter="labeled")
+
+
+def build_all_predictions(
+    cases: Sequence[GoldenCaseV2],
+    raw_responses: Dict[str, RagDebugResponsePayload],
+) -> List[Dict[str, Any]]:
+    """Xuất output mô hình sạch cho toàn bộ 100 ca (30 labeled + 70 unlabeled) để nạp vào ARES PPI v2."""
+    return _build_predictions_records(cases, raw_responses, split_filter=None)
 
 
 def run_ablation_matrix(
@@ -198,6 +219,10 @@ def run_ablation_matrix(
     export_labeled_predictions: bool = True,
     predictions_profile: str = "V6",
     predictions_path: Optional[Path] = None,
+    export_all_predictions: bool = False,
+    all_predictions_path: Optional[Path] = None,
+    checkpoint_dir: Optional[Path] = None,
+    concurrency: int = 1,
 ) -> AblationMatrixReport:
     ds = dataset or load_golden_dataset_v2()
     selected_cases = filter_v2_cases(
@@ -205,19 +230,71 @@ def run_ablation_matrix(
     )
     selected_profiles = list_ablation_profiles(list(profiles) if profiles else None)
 
+    if checkpoint_dir is not None:
+        checkpoint_dir.mkdir(parents=True, exist_ok=True)
+
     steps: List[AblationStepSummary] = []
     eval_maps_by_profile: Dict[str, Dict[str, Dict[str, Any]]] = {}
     raw_responses_by_profile: Dict[str, Dict[str, RagDebugResponsePayload]] = {}
 
     for profile in selected_profiles:
+        ckpt_file = checkpoint_dir / f"checkpoint_{profile.name}.json" if checkpoint_dir is not None else None
+        if ckpt_file is not None and ckpt_file.exists():
+            cached = json.loads(ckpt_file.read_text(encoding="utf-8"))
+            cached_step = AblationStepSummary.model_validate(cached["step"])
+            cached_eval_map = cached["eval_map"]
+            cached_raw_map = {
+                cid: RagDebugResponsePayload.model_validate(raw_obj)
+                for cid, raw_obj in (cached.get("raw_responses") or {}).items()
+            }
+            if len(cached_step.case_results) == len(selected_cases):
+                print(
+                    f"[{profile.name}] Loaded checkpoint ({len(cached_step.case_results)} cases)",
+                    flush=True,
+                )
+                steps.append(cached_step)
+                eval_maps_by_profile[profile.name] = cached_eval_map
+                raw_responses_by_profile[profile.name] = cached_raw_map
+                continue
+
         case_evals: List[Dict[str, Any]] = []
         case_results: List[CaseEvalV2Result] = []
         eval_map: Dict[str, Dict[str, Any]] = {}
         raw_map: Dict[str, RagDebugResponsePayload] = {}
+        total_cases = len(selected_cases)
+        workers = max(1, int(concurrency))
+        print(
+            f"[{profile.name}] Running {total_cases} cases (generate_answer={generate_answer}, concurrency={workers})...",
+            flush=True,
+        )
 
-        for case in selected_cases:
-            payload = build_rag_debug_payload(case, profile, generate_answer=generate_answer)
-            resp = client.debug_rag(payload)
+        ordered_responses: List[Optional[RagDebugResponsePayload]] = [None] * total_cases
+        if workers <= 1:
+            for i, case in enumerate(selected_cases):
+                payload = build_rag_debug_payload(case, profile, generate_answer=generate_answer)
+                ordered_responses[i] = client.debug_rag(payload)
+                done = i + 1
+                if done % 20 == 0 or done == total_cases:
+                    print(f"[{profile.name}] {done}/{total_cases}...", flush=True)
+        else:
+            def _run_one(case_item: GoldenCaseV2) -> RagDebugResponsePayload:
+                payload = build_rag_debug_payload(case_item, profile, generate_answer=generate_answer)
+                return client.debug_rag(payload)
+
+            with ThreadPoolExecutor(max_workers=workers) as pool:
+                future_to_idx = {
+                    pool.submit(_run_one, case): i for i, case in enumerate(selected_cases)
+                }
+                completed = 0
+                for fut in as_completed(future_to_idx):
+                    idx_pos = future_to_idx[fut]
+                    ordered_responses[idx_pos] = fut.result()
+                    completed += 1
+                    if completed % 20 == 0 or completed == total_cases:
+                        print(f"[{profile.name}] {completed}/{total_cases}...", flush=True)
+
+        for case, resp in zip(selected_cases, ordered_responses):
+            assert resp is not None
             ev = evaluate_case_v2(case, resp)
 
             raw_map[case.case_id] = resp
@@ -249,19 +326,29 @@ def run_ablation_matrix(
             )
 
         agg = aggregate_case_metrics_v2(case_evals)
-        steps.append(
-            AblationStepSummary(
-                profile=profile.name,
-                step_index=profile.step_index,
-                title=profile.title,
-                description=profile.description,
-                flags=profile.flags.model_dump(by_alias=False),
-                metrics=agg,
-                case_results=case_results,
-            )
+        step_summary = AblationStepSummary(
+            profile=profile.name,
+            step_index=profile.step_index,
+            title=profile.title,
+            description=profile.description,
+            flags=profile.flags.model_dump(by_alias=False),
+            metrics=agg,
+            case_results=case_results,
         )
+        steps.append(step_summary)
         eval_maps_by_profile[profile.name] = eval_map
         raw_responses_by_profile[profile.name] = raw_map
+
+        if ckpt_file is not None:
+            ckpt_payload = {
+                "step": step_summary.model_dump(),
+                "eval_map": eval_map,
+                "raw_responses": {
+                    cid: r.model_dump(by_alias=True) for cid, r in raw_map.items()
+                },
+            }
+            ckpt_file.write_text(json.dumps(ckpt_payload, ensure_ascii=False), encoding="utf-8")
+            print(f"[{profile.name}] Saved checkpoint -> {ckpt_file.name}", flush=True)
 
     wilcoxon_seq: List[WilcoxonComparison] = []
     for i in range(1, len(steps)):
@@ -294,6 +381,7 @@ def run_ablation_matrix(
             )
 
     saved_predictions_str: Optional[str] = None
+    saved_all_predictions_str: Optional[str] = None
     target_pred_profile = predictions_profile.strip().upper()
     if export_labeled_predictions and target_pred_profile in raw_responses_by_profile:
         pred_records = build_blind_review_predictions(
@@ -317,6 +405,28 @@ def run_ablation_matrix(
             )
             saved_predictions_str = str(out_pred)
 
+    if export_all_predictions and target_pred_profile in raw_responses_by_profile:
+        all_records = build_all_predictions(
+            selected_cases, raw_responses_by_profile[target_pred_profile]
+        )
+        if all_records:
+            out_all = all_predictions_path or DEFAULT_ALL_PREDICTIONS_PATH
+            out_all.parent.mkdir(parents=True, exist_ok=True)
+            out_all.write_text(
+                json.dumps(
+                    {
+                        "schema_version": "2.0.0",
+                        "profile": target_pred_profile,
+                        "generated_at": datetime.now(timezone.utc).isoformat(),
+                        "predictions": all_records,
+                    },
+                    ensure_ascii=False,
+                    indent=2,
+                ),
+                encoding="utf-8",
+            )
+            saved_all_predictions_str = str(out_all)
+
     saved_report_str: Optional[str] = None
     report = AblationMatrixReport(
         generated_at=datetime.now(timezone.utc).isoformat(),
@@ -327,6 +437,7 @@ def run_ablation_matrix(
         wilcoxon_sequential=wilcoxon_seq,
         wilcoxon_vs_v0=wilcoxon_vs_v0,
         labeled_predictions_path=saved_predictions_str,
+        all_predictions_path=saved_all_predictions_str,
         report_path=None,
     )
 

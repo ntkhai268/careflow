@@ -17,10 +17,21 @@ import java.util.regex.Pattern;
 public class VietnameseSparseQueryBuilder {
 
     private static final int MAX_TSQUERY_TOKENS = 24;
-    private static final int MAX_TRIGRAM_TERMS = 5;
+    private static final int MAX_TRIGRAM_TERMS = 2;
     private static final Pattern COMBINING_MARKS = Pattern.compile("\\p{InCombiningDiacriticalMarks}+");
     private static final Pattern TOKEN_SPLIT = Pattern.compile("[^\\p{L}\\p{N}]+");
-    private static final Pattern LATIN_ENTITY = Pattern.compile("^[a-z0-9][a-z0-9\\-]{2,}$");
+    private static final Pattern DRUG_LIKE_ENTITY = Pattern.compile("^[a-z][a-z\\-]{4,}$");
+
+    private static final Set<String> NON_DRUG_TRIGRAM_TOKENS = Set.of(
+            "mmol", "mmhg", "spo2", "curb", "hba1c", "egfr", "clcr", "bmi", "icd10",
+            "copd", "gerd", "nsaid", "nsaids", "ddi", "byt", "vnage", "mgdl", "mlphut",
+            "ast", "alt", "crp", "esr", "inr", "aptt", "nyha", "gold", "gina", "kdigo",
+            "score", "test", "type", "stage", "grade", "ngay", "tuan", "thang", "hba",
+            "ntprobnp", "ejection", "fraction", "hfref", "hfpef", "ascvd", "vasc",
+            "hasbled", "wells", "geneva", "sofa", "qsofa", "nihss", "das28", "eular",
+            "idsa", "nice", "mg", "mcg", "ml", "dl", "kg", "lan", "nam", "ldl", "hdl",
+            "tsh", "ft4", "bnp", "acr", "ada", "esc", "aha", "acc", "who", "acg", "aga", "ats"
+    );
 
     private static final Set<String> RAW_STOPWORDS = Set.of(
             "là", "của", "và", "các", "những", "một", "được", "cho", "với", "trong",
@@ -95,7 +106,9 @@ public class VietnameseSparseQueryBuilder {
         if (prescribedDrugs != null) {
             for (String drug : prescribedDrugs) {
                 String norm = unaccentLower(drug);
-                if (norm.length() >= 3 && !STOPWORDS_UNACCENTED.contains(norm)) {
+                if (norm.length() >= 3
+                        && !STOPWORDS_UNACCENTED.contains(norm)
+                        && !NON_DRUG_TRIGRAM_TOKENS.contains(norm)) {
                     terms.add(norm);
                 }
                 if (terms.size() >= MAX_TRIGRAM_TERMS) {
@@ -111,12 +124,14 @@ public class VietnameseSparseQueryBuilder {
                     continue;
                 }
                 String unacc = unaccentLower(raw);
-                if (unacc.length() < 4 || STOPWORDS_UNACCENTED.contains(unacc)) {
+                if (unacc.length() < 5
+                        || STOPWORDS_UNACCENTED.contains(unacc)
+                        || NON_DRUG_TRIGRAM_TOKENS.contains(unacc)) {
                     continue;
                 }
-                // Prioritize drug-like Latin/alphanumeric entities or specific medical words
+                // Prioritize drug-like pure alphabetic Latin entities
                 boolean hasNonAsciiInRaw = !raw.equalsIgnoreCase(unacc);
-                if (!hasNonAsciiInRaw && LATIN_ENTITY.matcher(unacc).matches()) {
+                if (!hasNonAsciiInRaw && DRUG_LIKE_ENTITY.matcher(unacc).matches()) {
                     terms.add(unacc);
                     if (terms.size() >= MAX_TRIGRAM_TERMS) {
                         break;

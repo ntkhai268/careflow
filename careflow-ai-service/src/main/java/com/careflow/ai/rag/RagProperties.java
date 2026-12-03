@@ -28,7 +28,7 @@ public class RagProperties {
     private boolean useTrigramSparse = true;
     private boolean useInlineCitationVerification = true;
     private boolean useAbstentionGate = true;
-    private double abstentionThreshold = 0.20;
+    private double abstentionThreshold = 0.35;
     private Datasource datasource = new Datasource();
 
     @Data

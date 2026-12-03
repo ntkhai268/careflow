@@ -41,7 +41,7 @@ ABLATION_PROFILES: List[AblationProfile] = [
             hnsw_ef_search=40,
             rerank_candidate_limit=25,
             final_top_k=5,
-            abstention_threshold=0.20,
+            abstention_threshold=0.35,
         ),
     ),
     AblationProfile(
@@ -64,7 +64,7 @@ ABLATION_PROFILES: List[AblationProfile] = [
             hnsw_ef_search=40,
             rerank_candidate_limit=25,
             final_top_k=5,
-            abstention_threshold=0.20,
+            abstention_threshold=0.35,
         ),
     ),
     AblationProfile(
@@ -87,7 +87,7 @@ ABLATION_PROFILES: List[AblationProfile] = [
             hnsw_ef_search=100,
             rerank_candidate_limit=25,
             final_top_k=5,
-            abstention_threshold=0.20,
+            abstention_threshold=0.35,
         ),
     ),
     AblationProfile(
@@ -110,7 +110,7 @@ ABLATION_PROFILES: List[AblationProfile] = [
             hnsw_ef_search=100,
             rerank_candidate_limit=25,
             final_top_k=5,
-            abstention_threshold=0.20,
+            abstention_threshold=0.35,
         ),
     ),
     AblationProfile(
@@ -133,7 +133,7 @@ ABLATION_PROFILES: List[AblationProfile] = [
             hnsw_ef_search=100,
             rerank_candidate_limit=25,
             final_top_k=5,
-            abstention_threshold=0.20,
+            abstention_threshold=0.35,
         ),
     ),
     AblationProfile(
@@ -156,14 +156,14 @@ ABLATION_PROFILES: List[AblationProfile] = [
             hnsw_ef_search=100,
             rerank_candidate_limit=25,
             final_top_k=5,
-            abstention_threshold=0.20,
+            abstention_threshold=0.35,
         ),
     ),
     AblationProfile(
         name="V6",
         step_index=6,
         title="+ Abstention Gate & Inline Citation Verification (Full v2)",
-        description="Cấu hình CareFlow Clinical RAG v2 hoàn chỉnh với ngưỡng từ chối tau=0.20 và kiểm chứng trích dẫn.",
+        description="Cấu hình CareFlow Clinical RAG v2 hoàn chỉnh với ngưỡng từ chối tau=0.35 và kiểm chứng trích dẫn.",
         flags=RagAblationFlags(
             use_structured_decomposer=True,
             use_abbreviation_expansion=True,
@@ -179,7 +179,7 @@ ABLATION_PROFILES: List[AblationProfile] = [
             hnsw_ef_search=100,
             rerank_candidate_limit=25,
             final_top_k=5,
-            abstention_threshold=0.20,
+            abstention_threshold=0.35,
         ),
     ),
 ]

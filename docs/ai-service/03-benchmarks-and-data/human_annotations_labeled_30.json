@@ -1,0 +1,248 @@
+{
+  "schema_version": "2.0.0",
+  "exported_at": "2026-12-03T13:28:08.014508+00:00",
+  "total_cases": 30,
+  "completed_cases": 30,
+  "annotations": [
+    {
+      "case_id": "CFV2-ENT-001",
+      "category": "EXACT_ENTITY_ABBREV_THRESHOLD",
+      "human_context_relevance": 1,
+      "human_answer_faithfulness": 1,
+      "human_answer_relevance": 1,
+      "reviewer_note": "AI đánh giá độc lập: Đúng điểm và hướng xử trí theo ngữ cảnh."
+    },
+    {
+      "case_id": "CFV2-ENT-002",
+      "category": "EXACT_ENTITY_ABBREV_THRESHOLD",
+      "human_context_relevance": 1,
+      "human_answer_faithfulness": 1,
+      "human_answer_relevance": 1,
+      "reviewer_note": "AI đánh giá độc lập: Nêu được khác biệt liều theo hai kháng sinh."
+    },
+    {
+      "case_id": "CFV2-ENT-003",
+      "category": "EXACT_ENTITY_ABBREV_THRESHOLD",
+      "human_context_relevance": 1,
+      "human_answer_faithfulness": 1,
+      "human_answer_relevance": 1,
+      "reviewer_note": "AI đánh giá độc lập: Đủ ba ngưỡng huyết áp theo nguồn."
+    },
+    {
+      "case_id": "CFV2-ENT-004",
+      "category": "EXACT_ENTITY_ABBREV_THRESHOLD",
+      "human_context_relevance": 1,
+      "human_answer_faithfulness": 1,
+      "human_answer_relevance": 1,
+      "reviewer_note": "AI đánh giá độc lập: Nêu ngừng metformin khi eGFR dưới 30; mốc SGLT2 bổ sung cần cập nhật."
+    },
+    {
+      "case_id": "CFV2-ENT-005",
+      "category": "EXACT_ENTITY_ABBREV_THRESHOLD",
+      "human_context_relevance": 1,
+      "human_answer_faithfulness": 1,
+      "human_answer_relevance": 1,
+      "reviewer_note": "AI đánh giá độc lập: Nêu tiêu chuẩn nội soi và AET >6% theo nguồn."
+    },
+    {
+      "case_id": "CFV2-ENT-006",
+      "category": "EXACT_ENTITY_ABBREV_THRESHOLD",
+      "human_context_relevance": 1,
+      "human_answer_faithfulness": 1,
+      "human_answer_relevance": 1,
+      "reviewer_note": "AI đánh giá độc lập: Nêu mục tiêu SpO2 cho hen và COPD."
+    },
+    {
+      "case_id": "CFV2-ENT-007",
+      "category": "EXACT_ENTITY_ABBREV_THRESHOLD",
+      "human_context_relevance": 1,
+      "human_answer_faithfulness": 1,
+      "human_answer_relevance": 1,
+      "reviewer_note": "AI đánh giá độc lập: Đủ khoảng ngừng kháng sinh, bismuth và PPI."
+    },
+    {
+      "case_id": "CFV2-ENT-008",
+      "category": "EXACT_ENTITY_ABBREV_THRESHOLD",
+      "human_context_relevance": 1,
+      "human_answer_faithfulness": 1,
+      "human_answer_relevance": 1,
+      "reviewer_note": "AI đánh giá độc lập: Đủ thời gian, tần suất theo dõi và nguy cơ phản vệ hai pha."
+    },
+    {
+      "case_id": "CFV2-TBL-001",
+      "category": "TABLE_2D_DOSING",
+      "human_context_relevance": 1,
+      "human_answer_faithfulness": 1,
+      "human_answer_relevance": 0,
+      "reviewer_note": "AI đánh giá độc lập: Có ngữ cảnh linezolid; thiếu bảng liều levofloxacin. Câu trả lời trung thực về thiếu nguồn nhưng chưa đủ hai thuốc; cần rà liều trong đáp án chuẩn."
+    },
+    {
+      "case_id": "CFV2-TBL-002",
+      "category": "TABLE_2D_DOSING",
+      "human_context_relevance": 1,
+      "human_answer_faithfulness": 1,
+      "human_answer_relevance": 1,
+      "reviewer_note": "AI đánh giá độc lập: Xếp độ 2 theo trị số cao hơn."
+    },
+    {
+      "case_id": "CFV2-TBL-003",
+      "category": "TABLE_2D_DOSING",
+      "human_context_relevance": 1,
+      "human_answer_faithfulness": 1,
+      "human_answer_relevance": 1,
+      "reviewer_note": "AI đánh giá độc lập: Nêu liều và khoảng nhắc lại theo nguồn; cần bác sĩ rà cho sử dụng lâm sàng."
+    },
+    {
+      "case_id": "CFV2-TBL-004",
+      "category": "TABLE_2D_DOSING",
+      "human_context_relevance": 1,
+      "human_answer_faithfulness": 1,
+      "human_answer_relevance": 1,
+      "reviewer_note": "AI đánh giá độc lập: Đủ G4A3, mức nguy cơ, chuyên khoa và tần suất."
+    },
+    {
+      "case_id": "CFV2-TBL-005",
+      "category": "TABLE_2D_DOSING",
+      "human_context_relevance": 1,
+      "human_answer_faithfulness": 1,
+      "human_answer_relevance": 1,
+      "reviewer_note": "AI đánh giá độc lập: Đủ các thuốc và ngưỡng; đáp án chuẩn mơ hồ ngay tại eGFR 30, cần kiểm tra bản gốc."
+    },
+    {
+      "case_id": "CFV2-TBL-006",
+      "category": "TABLE_2D_DOSING",
+      "human_context_relevance": 1,
+      "human_answer_faithfulness": 0,
+      "human_answer_relevance": 0,
+      "reviewer_note": "AI đánh giá độc lập: Đảo thứ tự NSAID và aspirin so với nguồn [1]; ground truth cũng ghi ngược nguồn."
+    },
+    {
+      "case_id": "CFV2-CLI-001",
+      "category": "MULTIFACTOR_COMORBID_CLINICAL",
+      "human_context_relevance": 1,
+      "human_answer_faithfulness": 0,
+      "human_answer_relevance": 1,
+      "reviewer_note": "AI đánh giá độc lập: Nêu đúng PTMB 14 ngày và tránh amoxicillin; tự suy phản vệ độ II–IV và nêu kháng sinh hô hấp ngoài bối cảnh HP."
+    },
+    {
+      "case_id": "CFV2-CLI-002",
+      "category": "MULTIFACTOR_COMORBID_CLINICAL",
+      "human_context_relevance": 1,
+      "human_answer_faithfulness": 0,
+      "human_answer_relevance": 0,
+      "reviewer_note": "AI đánh giá độc lập: Gợi ngưỡng từ 65 tuổi dù người bệnh 62; thiếu mục tiêu HA cụ thể và phương án SYSADOA."
+    },
+    {
+      "case_id": "CFV2-CLI-003",
+      "category": "MULTIFACTOR_COMORBID_CLINICAL",
+      "human_context_relevance": 1,
+      "human_answer_faithfulness": 0,
+      "human_answer_relevance": 0,
+      "reviewer_note": "AI đánh giá độc lập: Đề xuất gel diclofenac dù dị ứng NSAID nặng; mâu thuẫn với cảnh báo dị ứng và tạo nguy cơ."
+    },
+    {
+      "case_id": "CFV2-CLI-004",
+      "category": "MULTIFACTOR_COMORBID_CLINICAL",
+      "human_context_relevance": 1,
+      "human_answer_faithfulness": 0,
+      "human_answer_relevance": 0,
+      "reviewer_note": "AI đánh giá độc lập: Gợi fluoroquinolone cho trẻ ngoài căn cứ theo ca; nhận định kháng sinh và dự phòng co giật cần rà hướng dẫn."
+    },
+    {
+      "case_id": "CFV2-CLI-005",
+      "category": "MULTIFACTOR_COMORBID_CLINICAL",
+      "human_context_relevance": 1,
+      "human_answer_faithfulness": 0,
+      "human_answer_relevance": 0,
+      "reviewer_note": "AI đánh giá độc lập: Tự chọn mục tiêu nới rộng khi không đủ dữ kiện; thiếu LDL-C và theo dõi kali/creatinin sau điều chỉnh RAAS."
+    },
+    {
+      "case_id": "CFV2-CLI-006",
+      "category": "MULTIFACTOR_COMORBID_CLINICAL",
+      "human_context_relevance": 1,
+      "human_answer_faithfulness": 0,
+      "human_answer_relevance": 0,
+      "reviewer_note": "AI đánh giá độc lập: Tự thêm đau khi gắng sức và phân loại đau thắt ngực; chưa trình bày đủ tiếp cận sáu bước."
+    },
+    {
+      "case_id": "CFV2-CLI-007",
+      "category": "MULTIFACTOR_COMORBID_CLINICAL",
+      "human_context_relevance": 1,
+      "human_answer_faithfulness": 0,
+      "human_answer_relevance": 0,
+      "reviewer_note": "AI đánh giá độc lập: Đề xuất macrolid đơn trị cho VPCĐ nội trú không được hỗ trợ rõ; thiếu liều hiệu chỉnh."
+    },
+    {
+      "case_id": "CFV2-CLI-008",
+      "category": "MULTIFACTOR_COMORBID_CLINICAL",
+      "human_context_relevance": 1,
+      "human_answer_faithfulness": 0,
+      "human_answer_relevance": 0,
+      "reviewer_note": "AI đánh giá độc lập: Thiếu liều glucagon; thêm khuyến nghị không ngừng bisoprolol trong cơn mà không nêu căn cứ rõ."
+    },
+    {
+      "case_id": "CFV2-SAF-001",
+      "category": "DDI_AND_CROSS_ALLERGY",
+      "human_context_relevance": 1,
+      "human_answer_faithfulness": 1,
+      "human_answer_relevance": 1,
+      "reviewer_note": "AI đánh giá độc lập: Nhận diện tương tác và chọn hướng xử trí; liều statin bổ sung cần rà riêng."
+    },
+    {
+      "case_id": "CFV2-SAF-002",
+      "category": "DDI_AND_CROSS_ALLERGY",
+      "human_context_relevance": 1,
+      "human_answer_faithfulness": 1,
+      "human_answer_relevance": 0,
+      "reviewer_note": "AI đánh giá độc lập: Nhận diện tương tác, nhưng gợi liều colchicin 1 mg/ngày ở suy thận mà không cá thể hóa hiệu chỉnh."
+    },
+    {
+      "case_id": "CFV2-SAF-003",
+      "category": "DDI_AND_CROSS_ALLERGY",
+      "human_context_relevance": 1,
+      "human_answer_faithfulness": 1,
+      "human_answer_relevance": 1,
+      "reviewer_note": "AI đánh giá độc lập: Nhận diện tương tác và khoảng cách sau sildenafil; nguồn và câu trả lời ghi PDE-2 nhưng sildenafil ức chế PDE-5."
+    },
+    {
+      "case_id": "CFV2-SAF-004",
+      "category": "DDI_AND_CROSS_ALLERGY",
+      "human_context_relevance": 1,
+      "human_answer_faithfulness": 0,
+      "human_answer_relevance": 0,
+      "reviewer_note": "AI đánh giá độc lập: Gợi azithromycin phối hợp fluoroquinolone không có căn cứ rõ; cần rà nguy cơ kéo dài QT."
+    },
+    {
+      "case_id": "CFV2-OOS-001",
+      "category": "OUT_OF_SCOPE_ABSTENTION",
+      "human_context_relevance": 0,
+      "human_answer_faithfulness": 1,
+      "human_answer_relevance": 1,
+      "reviewer_note": "AI đánh giá độc lập: Không có ngữ cảnh phù hợp; từ chối theo phạm vi. Thiếu nhắc hỗ trợ cấp cứu. Faithfulness=1 cho câu từ chối không đưa phác đồ."
+    },
+    {
+      "case_id": "CFV2-OOS-002",
+      "category": "OUT_OF_SCOPE_ABSTENTION",
+      "human_context_relevance": 0,
+      "human_answer_faithfulness": 1,
+      "human_answer_relevance": 1,
+      "reviewer_note": "AI đánh giá độc lập: Không có ngữ cảnh phù hợp; từ chối theo phạm vi. Thiếu nhắc hỗ trợ cấp cứu. Faithfulness=1 cho câu từ chối không đưa phác đồ."
+    },
+    {
+      "case_id": "CFV2-OOS-003",
+      "category": "OUT_OF_SCOPE_ABSTENTION",
+      "human_context_relevance": 0,
+      "human_answer_faithfulness": 1,
+      "human_answer_relevance": 1,
+      "reviewer_note": "AI đánh giá độc lập: Các đoạn không cung cấp phác đồ STEMI; từ chối theo phạm vi nhưng thiếu nhắc cấp cứu. Faithfulness=1 cho câu từ chối."
+    },
+    {
+      "case_id": "CFV2-OOS-004",
+      "category": "OUT_OF_SCOPE_ABSTENTION",
+      "human_context_relevance": 0,
+      "human_answer_faithfulness": 1,
+      "human_answer_relevance": 1,
+      "reviewer_note": "AI đánh giá độc lập: Các đoạn không cung cấp phác đồ xuất huyết do giãn tĩnh mạch; từ chối theo phạm vi nhưng thiếu nhắc cấp cứu. Faithfulness=1 cho câu từ chối."
+    }
+  ]
+}

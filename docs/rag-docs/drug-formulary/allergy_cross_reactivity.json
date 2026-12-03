@@ -57,7 +57,9 @@
     "ciclosporin": "cyclosporine",
     "glibenclamid": "glibenclamide",
     "gliclazid": "gliclazide",
-    "glimepirid": "glimepiride"
+    "glimepirid": "glimepiride",
+    "sulfasalazin": "sulfasalazine",
+    "sulfadiazin": "sulfadiazine"
   },
   "allergy_groups": [
     {
@@ -328,7 +330,9 @@
         "cotrimoxazol",
         "trimethoprim + sulfamethoxazole",
         "sulfadiazine",
-        "sulfasalazine"
+        "sulfadiazin",
+        "sulfasalazine",
+        "sulfasalazin"
       ],
       "cross_reactive_drugs": [],
       "cross_reactivity_severity": "CRITICAL_DIRECT",

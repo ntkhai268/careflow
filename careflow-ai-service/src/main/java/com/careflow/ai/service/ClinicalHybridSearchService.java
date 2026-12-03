@@ -134,7 +134,7 @@ public class ClinicalHybridSearchService {
             int rerankN = hasProps ? props.getRerankCandidateLimit() : CANDIDATES_PER_SOURCE;
             int finalK = hasProps ? props.getFinalTopK() : FINAL_TOP_K;
             int rrfK = hasProps ? props.getRrfK() : RRF_K;
-            double threshold = hasProps ? props.getAbstentionThreshold() : 0.20;
+            double threshold = hasProps ? props.getAbstentionThreshold() : 0.35;
 
             if (flags != null) {
                 if (flags.getUseDenseVector() != null) dense = flags.getUseDenseVector();
@@ -266,7 +266,8 @@ public class ClinicalHybridSearchService {
                 bm25Results = chunkRepository.searchByBm25(queryText.trim(), cleanSpecialty, opts.sparseLimit());
             }
             sparseSqlMs = (System.nanoTime() - spT0) / 1_000_000L;
-            mergeCandidateList(bm25Results, 1.0, opts.rrfK(), rrfScores, sparseScores, chunkCache);
+            double sparseWeight = opts.useSparseOr() ? 0.55 : 1.0;
+            mergeCandidateList(bm25Results, sparseWeight, opts.rrfK(), rrfScores, sparseScores, chunkCache);
         } catch (Exception e) {
             log.warn("Sparse BM25 search encountered error: {}.", e.getMessage());
         }
@@ -282,7 +283,7 @@ public class ClinicalHybridSearchService {
                 try {
                     List<ChunkSearchResultProjection> trgmResults =
                             chunkRepository.searchByTrigram(normTerm, cleanSpecialty, opts.trigramLimit());
-                    mergeCandidateList(trgmResults, 0.5, opts.rrfK(), rrfScores, trigramScores, chunkCache);
+                    mergeCandidateList(trgmResults, 0.25, opts.rrfK(), rrfScores, trigramScores, chunkCache);
                 } catch (Exception e) {
                     log.debug("Trigram search failed for term '{}': {}", normTerm, e.getMessage());
                 }

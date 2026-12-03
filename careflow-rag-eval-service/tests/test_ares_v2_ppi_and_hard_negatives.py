@@ -3,6 +3,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.api import ares_routes
+from app.core.ares_judge import ARESJudgeEngine
 from app.core.ares_ppi import aggregate_hard_negative_audit_v2, compute_ares_v2_ppi_report
 from app.core.exceptions import EvalConfigurationError, RagServiceUnavailableError
 from app.core.judge_llm import JudgeLLMService, model_supports_temperature
@@ -174,3 +175,121 @@ def test_ares_v2_hard_negative_audit_endpoint(monkeypatch):
     for counts in data["by_trap_type"].values():
         assert counts["total"] == 5
         assert counts["caught"] == 5
+
+
+def test_judge_llm_retries_transient_503_and_empty_content(monkeypatch):
+    state = {"calls": 0}
+
+    class _Resp:
+        def __init__(self, status_code: int, content: str):
+            self.status_code = status_code
+            self._content = content
+
+        def json(self):
+            return {"choices": [{"message": {"content": self._content}}]}
+
+    def _fake_post(url, headers=None, json=None, timeout=None):
+        state["calls"] += 1
+        if state["calls"] == 1:
+            return _Resp(503, "")
+        if state["calls"] == 2:
+            return _Resp(200, "")
+        return _Resp(200, '{"ok": true}')
+
+    monkeypatch.setattr("app.core.judge_llm.requests.post", _fake_post)
+
+    judge = JudgeLLMService(
+        api_key="sk-test",
+        provider="deepseek",
+        model="deepseek-reasoner",
+        strict=True,
+        max_retries=2,
+        retry_backoff_seconds=(0.0, 0.0),
+    )
+    out = judge._call_llm("Kiểm tra retry")
+    assert out == '{"ok": true}'
+    assert state["calls"] == 3
+
+
+def test_ares_judge_engine_retries_malformed_json_and_handles_newlines():
+    responses = iter([
+        "Tôi không xuất được JSON hợp lệ lần này",
+        '```json\n{\n  "context_relevance": {"label": "[[Yes]]", "confidence": 0.99, "reasoning": "Dòng 1\nDòng 2"},\n  "answer_faithfulness": {"label": "[[No]]", "confidence": 0.98, "reasoning": "Sai liều"},\n  "answer_relevance": {"label": "[[Yes]]", "confidence": 0.95, "reasoning": "Đúng trọng tâm"}\n}\n```',
+    ])
+
+    class _FakeLLM:
+        def _call_llm(self, prompt, temperature=0.0, strict=None):
+            return next(responses)
+
+    engine = ARESJudgeEngine(llm_service=_FakeLLM(), use_v2_idp=True, strict=True)
+    verdicts = engine.evaluate_triplet_idp(
+        question="Liều Adrenalin trẻ 20 kg?",
+        document="Trẻ khoảng 20 kg: 0,3 ml tiêm bắp.",
+        answer="Dùng 0,5 ml tiêm bắp.",
+        strict=True,
+    )
+    assert verdicts["context_relevance"].binary_score == 1.0
+    assert verdicts["answer_faithfulness"].binary_score == 0.0
+    assert verdicts["answer_relevance"].binary_score == 1.0
+
+
+def test_ares_v2_ppi_endpoint_with_preloaded_predictions(monkeypatch):
+    ds = load_golden_dataset_v2()
+    labeled, unlabeled = split_ares_v2_cases(ds)
+
+    preds_by_id = {
+        c.case_id: {
+            "retrieved_contexts": [{"section": "s1", "content": "Phác đồ mẫu"}],
+            "candidate_answer": "Trả lời mẫu",
+            "abstained": bool(c.generation_ground_truth.expected_abstained),
+        }
+        for c in labeled + unlabeled
+    }
+    human_rows = [
+        {
+            "case_id": c.case_id,
+            "category": c.category,
+            "human_context_relevance": 0 if c.generation_ground_truth.expected_abstained else 1,
+            "human_answer_faithfulness": 1,
+            "human_answer_relevance": 1,
+            "reviewer_note": "mock",
+        }
+        for c in labeled
+    ]
+
+    def _mock_triplet(question, document, answer, doctor_labels=None, strict=None, abstained=False):
+        return {
+            "context_relevance": ARESDimensionVerdict(
+                verdict_token="[[No]]" if abstained else "[[Yes]]",
+                binary_score=0.0 if abstained else 1.0,
+                confidence_score=0.95,
+                reasoning="OK",
+            ),
+            "answer_faithfulness": ARESDimensionVerdict(
+                verdict_token="[[Yes]]", binary_score=1.0, confidence_score=0.95, reasoning="OK"
+            ),
+            "answer_relevance": ARESDimensionVerdict(
+                verdict_token="[[Yes]]", binary_score=1.0, confidence_score=0.95, reasoning="OK"
+            ),
+        }
+
+    monkeypatch.setattr(ares_routes.ares_v2_judge, "evaluate_triplet_idp", _mock_triplet)
+    ares_routes.ares_v2_judge.llm.last_used_provider = "DEEPSEEK (deepseek-reasoner)"
+
+    api_client = TestClient(app)
+    resp = api_client.post(
+        "/api/ares/v2/ppi-evaluate",
+        json={
+            "profile": "V6",
+            "predictions_by_case_id": preds_by_id,
+            "human_annotations": human_rows,
+            "save_report": False,
+        },
+    )
+    assert resp.status_code == 200
+    data = resp.json()
+    assert data["status"] == "COMPLETED"
+    assert data["n_labeled"] == 30
+    assert data["N_unlabeled"] == 70
+    assert [row["case_id"] for row in data["case_verdicts"]] == [c.case_id for c in ds.cases]
+    assert data["dimensions"]["context_relevance"]["cohens_kappa"] == 1.0

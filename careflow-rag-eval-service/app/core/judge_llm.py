@@ -1,6 +1,7 @@
 import json
 import os
 import re
+import time
 from typing import Any, Dict, List, Optional
 
 import requests
@@ -57,6 +58,8 @@ class JudgeLLMService:
         timeout_seconds: Optional[int] = None,
         supports_temperature: Optional[bool] = None,
         strict: bool = False,
+        max_retries: int = 2,
+        retry_backoff_seconds: tuple[float, ...] = (1.5, 3.5),
     ):
         self.gemini_api_key = api_key or settings.GEMINI_API_KEY
         self.openai_api_key = api_key or settings.OPENAI_API_KEY
@@ -70,6 +73,8 @@ class JudgeLLMService:
         self.timeout_seconds = timeout_seconds or settings.LLM_JUDGE_TIMEOUT_SECONDS
         self.supports_temperature_override = supports_temperature
         self.strict = strict
+        self.max_retries = max(0, int(max_retries))
+        self.retry_backoff_seconds = tuple(retry_backoff_seconds)
 
         if self.provider == "auto":
             if self.judge_base_url and (self.judge_api_key or self.openai_api_key):
@@ -122,7 +127,7 @@ class JudgeLLMService:
             "Authorization": f"Bearer {api_key}",
         }
         use_temp = model_supports_temperature(model_name, self.supports_temperature_override)
-        max_tokens = 4096 if not use_temp else 2048
+        max_tokens = 8192 if not use_temp else 2048
         payload: Dict[str, Any] = {
             "model": model_name,
             "messages": [{"role": "user", "content": prompt}],
@@ -131,18 +136,31 @@ class JudgeLLMService:
         if use_temp:
             payload["temperature"] = temperature
 
-        try:
-            resp = requests.post(url, headers=headers, json=payload, timeout=self.timeout_seconds)
-            if resp.status_code == 200:
-                data = resp.json()
-                choices = data.get("choices", [])
-                if choices:
-                    content = choices[0].get("message", {}).get("content", "")
-                    if content:
-                        self.last_used_provider = f"{provider_label} ({model_name})"
-                        return content
-        except Exception:
-            pass
+        total_attempts = 1 + self.max_retries
+        for attempt in range(total_attempts):
+            try:
+                resp = requests.post(url, headers=headers, json=payload, timeout=self.timeout_seconds)
+                if resp.status_code == 200:
+                    data = resp.json()
+                    choices = data.get("choices", [])
+                    if choices:
+                        content = choices[0].get("message", {}).get("content", "")
+                        if content:
+                            self.last_used_provider = f"{provider_label} ({model_name})"
+                            return content
+                elif resp.status_code in (400, 401, 403, 404):
+                    return None
+                elif resp.status_code not in (429, 500, 502, 503, 504):
+                    return None
+            except requests.RequestException:
+                pass
+            except Exception:
+                return None
+
+            if attempt < self.max_retries and self.retry_backoff_seconds:
+                delay = self.retry_backoff_seconds[min(attempt, len(self.retry_backoff_seconds) - 1)]
+                if delay > 0:
+                    time.sleep(delay)
         return None
 
     def _call_deepseek(self, prompt: str, temperature: float = 0.0) -> Optional[str]:

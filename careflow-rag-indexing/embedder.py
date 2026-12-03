@@ -22,8 +22,10 @@ def load_embed_cache(cache_path: Path = EMBED_CACHE_PATH) -> Dict[str, np.ndarra
     if not cache_path.exists():
         return {}
     try:
-        data = np.load(cache_path, allow_pickle=False)
-        return {str(h): data["vectors"][i] for i, h in enumerate(data["hashes"])}
+        with np.load(cache_path, allow_pickle=False) as data:
+            hashes = data["hashes"]
+            vectors = data["vectors"]
+        return {str(h): vectors[i] for i, h in enumerate(hashes)}
     except Exception as exc:
         print(f"[WARN] Could not load embedding cache ({exc}), starting fresh.")
         return {}

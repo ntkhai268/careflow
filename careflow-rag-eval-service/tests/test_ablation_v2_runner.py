@@ -42,7 +42,7 @@ def _build_mock_rag_client(ds_by_id):
                         "mode": "OUT_OF_SCOPE_ABSTENTION",
                         "abstained": True,
                         "top1RerankScore": 0.08,
-                        "abstentionThreshold": 0.20,
+                        "abstentionThreshold": 0.35,
                         "retrievedChunks": [],
                         "generatedAnswer": "Ngoài phạm vi 12 phác đồ đã phê duyệt.",
                         "citedIndices": [],

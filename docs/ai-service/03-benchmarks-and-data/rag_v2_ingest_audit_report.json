@@ -1,5 +1,5 @@
 {
-  "timestamp_utc": "2026-12-01T14:50:37.171463+00:00",
+  "timestamp_utc": "2026-12-03T09:07:32.189724+00:00",
   "prefix_mode": "rule",
   "embed_model": "BAAI/bge-m3",
   "vector_dimension": 1024,

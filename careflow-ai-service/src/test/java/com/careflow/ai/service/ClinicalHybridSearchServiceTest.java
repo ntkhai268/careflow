@@ -170,7 +170,7 @@ class ClinicalHybridSearchServiceTest {
     void testV2RerankerAndParentDeduplication() {
         RagInferenceClient inferenceClient = mock(RagInferenceClient.class);
         RagProperties props = new RagProperties();
-        props.setAbstentionThreshold(0.20);
+        props.setAbstentionThreshold(0.35);
         ClinicalHybridSearchService v2Service = new ClinicalHybridSearchService(
                 chunkRepository, geminiClientService, inferenceClient, new VietnameseSparseQueryBuilder(), props
         );
@@ -218,7 +218,7 @@ class ClinicalHybridSearchServiceTest {
     void testAbstentionGateAndAblationFlags() {
         RagInferenceClient inferenceClient = mock(RagInferenceClient.class);
         RagProperties props = new RagProperties();
-        props.setAbstentionThreshold(0.20);
+        props.setAbstentionThreshold(0.35);
         ClinicalHybridSearchService v2Service = new ClinicalHybridSearchService(
                 chunkRepository, geminiClientService, inferenceClient, new VietnameseSparseQueryBuilder(), props
         );

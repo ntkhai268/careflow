@@ -32,7 +32,7 @@ class VietnameseSparseQueryBuilderTest {
     }
 
     @Test
-    @DisplayName("Trích xuất thực thể thuốc/tiếng Latin cho pg_trgm")
+    @DisplayName("Trích xuất thực thể thuốc/tiếng Latin cho pg_trgm (tối đa 2 term, ưu tiên prescribedDrugs)")
     void testExtractDrugOrEntityTerms() {
         List<String> terms = builder.extractDrugOrEntityTerms(
                 "Điều trị viêm phổi với Levofloxacin và kiểm tra Clarithromycin",
@@ -40,7 +40,21 @@ class VietnameseSparseQueryBuilderTest {
         );
 
         assertThat(terms)
-                .contains("cefuroxim", "amoxicillin", "levofloxacin", "clarithromycin")
-                .hasSizeLessThanOrEqualTo(5);
+                .containsExactly("cefuroxim", "amoxicillin")
+                .hasSizeLessThanOrEqualTo(2);
+    }
+
+    @Test
+    @DisplayName("Loại bỏ đơn vị đo, chỉ số xét nghiệm, năm và viết tắt không phải thuốc khỏi trigram terms")
+    void testExtractDrugOrEntityTermsFiltersClinicalUnitsAndNumbers() {
+        List<String> terms = builder.extractDrugOrEntityTerms(
+                "Bệnh nhân HbA1c 8.5 mmol/L, HA 150/90 mmHg, SpO2 94%, CURB-65 2020 kê Metformin và Clarithromycin",
+                List.of()
+        );
+
+        assertThat(terms)
+                .containsExactly("metformin", "clarithromycin")
+                .doesNotContain("hba1c", "mmol", "mmhg", "spo2", "curb", "2020")
+                .hasSizeLessThanOrEqualTo(2);
     }
 }

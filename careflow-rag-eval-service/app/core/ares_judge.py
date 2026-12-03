@@ -183,8 +183,21 @@ class ARESJudgeEngine:
             "}"
         )
 
-        raw = self.llm._call_llm(prompt, strict=is_strict)
-        parsed = self._extract_json_dict(raw) if raw else None
+        raw: Optional[str] = None
+        parsed: Optional[Dict] = None
+        required_dims = ("context_relevance", "answer_faithfulness", "answer_relevance")
+        attempts = 3 if is_strict else 1
+        for _ in range(attempts):
+            raw = self.llm._call_llm(prompt, strict=is_strict)
+            candidate = self._extract_json_dict(raw) if raw else None
+            if (
+                isinstance(candidate, dict)
+                and (not is_strict or all(isinstance(candidate.get(k), dict) for k in required_dims))
+            ):
+                parsed = candidate
+                break
+            if is_strict and isinstance(candidate, dict):
+                parsed = candidate
 
         if is_strict and not parsed:
             raise RagServiceUnavailableError(
@@ -227,14 +240,53 @@ class ARESJudgeEngine:
 
     @staticmethod
     def _extract_json_dict(raw_text: str) -> Optional[Dict]:
-        cleaned = re.sub(r"```json|```", "", raw_text).strip()
+        cleaned = re.sub(r"```(?:json)?|```", "", raw_text, flags=re.IGNORECASE).strip()
+
+        def _try_load(fragment: str) -> Optional[Dict]:
+            for strict_flag in (True, False):
+                try:
+                    loaded = json.loads(fragment, strict=strict_flag)
+                    if isinstance(loaded, dict):
+                        return loaded
+                except Exception:
+                    continue
+            return None
+
         start = cleaned.find("{")
         end = cleaned.rfind("}")
         if start != -1 and end != -1 and end > start:
-            try:
-                return json.loads(cleaned[start : end + 1])
-            except Exception:
-                return None
+            parsed = _try_load(cleaned[start : end + 1])
+            if parsed is not None:
+                return parsed
+
+        # Balanced-brace scan ignoring string literals in case extra braces appear outside JSON
+        depth = 0
+        obj_start = -1
+        in_string = False
+        escaped = False
+        for idx, ch in enumerate(cleaned):
+            if in_string:
+                if escaped:
+                    escaped = False
+                elif ch == "\\":
+                    escaped = True
+                elif ch == '"':
+                    in_string = False
+                continue
+            if ch == '"':
+                in_string = True
+            elif ch == "{":
+                if depth == 0:
+                    obj_start = idx
+                depth += 1
+            elif ch == "}":
+                if depth > 0:
+                    depth -= 1
+                    if depth == 0 and obj_start != -1:
+                        parsed = _try_load(cleaned[obj_start : idx + 1])
+                        if parsed is not None:
+                            return parsed
+                        obj_start = -1
         return None
 
     @staticmethod
