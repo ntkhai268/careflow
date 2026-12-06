@@ -8,7 +8,6 @@ import { getDefaultRouteForRole } from "@/lib/role-utils";
 import { createProof } from "@/lib/dpop";
 import { api, refreshAccessToken } from "@/lib/api";
 import { passkeyResponse } from "@/lib/passkey";
-import { getErrorMessage } from "@/lib/error-utils";
 
 interface User {
   id: string;
@@ -36,6 +35,27 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [isLoading, setIsLoading] = useState(true);
   const router = useRouter();
   const loginAttempt = useRef(0);
+  const sessionChannel = useRef<BroadcastChannel | null>(null);
+
+  useEffect(() => {
+    if (typeof BroadcastChannel === "undefined") return;
+    const channel = new BroadcastChannel("careflow-session");
+    sessionChannel.current = channel;
+    const clearRemoteSession = () => {
+      loginAttempt.current++;
+      setAccessToken(null);
+      clearLegacySession();
+      setUser(null);
+      router.replace("/login");
+    };
+    channel.onmessage = (event) => {
+      if (event.data === "signed-out") clearRemoteSession();
+    };
+    return () => {
+      sessionChannel.current = null;
+      channel.close();
+    };
+  }, [router]);
 
   useEffect(() => {
     // Clear sessionStorage & transient app data when browser tab initializes
@@ -53,21 +73,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         if (active && verificationAttempt === loginAttempt.current) { setUser(response.data); }
       } catch {
         if (verificationAttempt !== loginAttempt.current) return;
-        const savedToken = typeof window !== "undefined" ? localStorage.getItem("careflow_token") : null;
-        if (savedToken === "dev-mock-jwt-token") {
-          if (active) {
-            setUser({
-              id: "doc-demo-01",
-              fullName: "BS. Nguyễn Văn An",
-              email: "an@careflow.vn",
-              role: "DOCTOR",
-              department: "Khoa Hô Hấp",
-            });
-          }
-        } else {
-          setAccessToken(null); clearLegacySession();
-          if(active)setUser(null);
-        }
+        setAccessToken(null); clearLegacySession();
+        if(active)setUser(null);
       } finally { if(active)setIsLoading(false); }
     }
     void verify();
@@ -86,6 +93,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
         setAccessToken(data.accessToken);
         setUser(doctorUser);
+        // The refresh cookie is shared by all tabs; an explicit login replaces
+        // their session even when they previously displayed another account.
+        sessionChannel.current?.postMessage("signed-out");
         const targetRoute = getDefaultRouteForRole(doctorUser.role);
         router.push(targetRoute);
   }, [router]);
@@ -95,42 +105,25 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const BASE_URL = process.env.NEXT_PUBLIC_API_URL || "https://api.careflow-demo.online";
     const targetUrl = `${BASE_URL}/api/auth/login`;
 
-    try {
-      const response = await fetch("/api/session/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", DPoP: await createProof("POST",targetUrl) },
-        body: JSON.stringify({ usernameOrEmail: email, password }),
-      });
+    const response = await fetch("/api/session/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", DPoP: await createProof("POST",targetUrl) },
+      body: JSON.stringify({ usernameOrEmail: email, password }),
+    });
 
-      const resJson = await response.json().catch(() => ({}));
-      if (attempt !== loginAttempt.current) return;
+    const resJson = await response.json().catch(() => ({}));
+    if (attempt !== loginAttempt.current) return;
 
-      if (!response.ok) {
-        throw new Error(resJson.message || `Đăng nhập thất bại (${response.status})`);
-      }
-
-      if (resJson.data && resJson.data.accessToken) {
-        acceptLogin(resJson.data);
-        return;
-      }
-
-      throw new Error("Không nhận được Access Token từ Identity Service");
-    } catch (err: unknown) {
-      console.warn(`[AUTH DEBUG] Identity Service unavailable. Falling back to Dev Mock Doctor Login:`, getErrorMessage(err));
-      // Dev Mock Login: Tự động đăng nhập tài khoản Bác sĩ khi chạy kiểm thử độc lập
-      const mockDoctorUser: User = {
-        id: "doc-demo-01",
-        fullName: "BS. Nguyễn Văn An",
-        email: email || "an@careflow.vn",
-        role: "DOCTOR",
-        department: "Khoa Hô Hấp",
-      };
-
-      localStorage.setItem("careflow_token", "dev-mock-jwt-token");
-      localStorage.setItem("careflow_user", JSON.stringify(mockDoctorUser));
-      setUser(mockDoctorUser);
-      router.push("/consultation/demo");
+    if (!response.ok) {
+      throw new Error(resJson.message || `Đăng nhập thất bại (${response.status})`);
     }
+
+    if (resJson.data && resJson.data.accessToken) {
+      acceptLogin(resJson.data);
+      return;
+    }
+
+    throw new Error("Không nhận được Access Token từ Identity Service");
   }, [acceptLogin]);
 
   const loginAlternative = useCallback(async (method: string, username: string, questionId: string, answer: string) => {
@@ -151,6 +144,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     // Capture the current proof/token, then hide protected UI without waiting for the network.
     const revocation = api.post("/api/auth/logout",{});
     setAccessToken(null); clearLegacySession();
+    sessionChannel.current?.postMessage("signed-out");
     setUser(null); router.push("/login");
     await revocation;
   }, [router]);
