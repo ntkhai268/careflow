@@ -133,6 +133,11 @@ class _VisitResultCard extends StatelessWidget {
                             ).format(appointment.appointmentDate.toLocal()),
                             style: Theme.of(context).textTheme.bodyMedium,
                           ),
+                          if (appointment.timeSlot.trim().isNotEmpty)
+                            Text(
+                              appointment.timeSlot,
+                              style: Theme.of(context).textTheme.bodyMedium,
+                            ),
                         ],
                       ),
                     ),

@@ -438,12 +438,15 @@ class _BookingStep4ScreenState extends ConsumerState<BookingStep4Screen> {
             style: TextStyle(fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 8),
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            title: Text(service.name),
-            subtitle: Text(service.description),
-            trailing: Text(_formatCurrency(service.amount)),
-            onTap: _isSubmitting ? null : _chooseService,
+          Material(
+            type: MaterialType.transparency,
+            child: ListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(service.name),
+              subtitle: Text(service.description),
+              trailing: Text(_formatCurrency(service.amount)),
+              onTap: _isSubmitting ? null : _chooseService,
+            ),
           ),
           if (_services.length > 1)
             TextButton(

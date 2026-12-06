@@ -247,13 +247,11 @@ final activeJourneyBootstrapProvider = FutureProvider.autoDispose<void>((
   final appointments = await ref
       .watch(appointmentServiceProvider)
       .getAppointmentsByPatientId(scope.patientId);
+  final now = DateTime.now();
   final candidates = appointments
       .where(
         (appointment) =>
-            appointment.patientId == scope.patientId &&
-            appointment.allowsActiveJourney &&
-            appointment.status != 'COMPLETED' &&
-            appointment.status != 'CANCELLED',
+            shouldRestoreJourney(appointment, scope.patientId, now),
       )
       .toList();
   if (candidates.isEmpty) return;
@@ -270,6 +268,22 @@ final activeJourneyBootstrapProvider = FutureProvider.autoDispose<void>((
       .read(journeyControllerProvider.notifier)
       .bootstrap(appointment: candidates.first, patientId: scope.patientId);
 });
+
+bool shouldRestoreJourney(
+  Appointment appointment,
+  String patientId,
+  DateTime now,
+) {
+  final today = DateTime(now.year, now.month, now.day);
+  final date = appointment.appointmentDate;
+  final appointmentDay = DateTime(date.year, date.month, date.day);
+  final status = appointment.status.toUpperCase();
+  return appointment.patientId == patientId &&
+      appointment.allowsActiveJourney &&
+      status != 'COMPLETED' &&
+      status != 'CANCELLED' &&
+      !appointmentDay.isBefore(today);
+}
 
 int _activeAppointmentPriority(Appointment appointment) =>
     switch (appointment.status.toUpperCase()) {

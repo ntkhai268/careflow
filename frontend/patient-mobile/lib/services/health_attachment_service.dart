@@ -32,7 +32,11 @@ class HealthAttachmentService {
     IOSink? sink;
     ResponseBody? body;
     var consumed = false;
-    cache.register(cancel);
+    cache.register(cancel, closeFile: () async {
+      final openSink = sink;
+      sink = null;
+      if (openSink != null) await openSink.close();
+    });
     try {
       final response = await api.stream(
         '/patients/$patientId/health-records/files/${attachment.id}',
@@ -54,8 +58,12 @@ class HealthAttachmentService {
       final folder = await Directory(
         '${root.path}/${const Uuid().v4()}',
       ).create(recursive: true);
+      if (epoch != cache.epoch || cancel.isCancelled) {
+        throw const FormatException('Phiên đã thay đổi. Vui lòng thử lại.');
+      }
       file = File('${folder.path}/ho-so.$extension');
-      sink = file.openWrite();
+      final activeSink = file.openWrite();
+      sink = activeSink;
       var received = 0;
       final signature = <int>[];
       consumed = true;
@@ -70,11 +78,11 @@ class HealthAttachmentService {
         if (signature.length < 8) {
           signature.addAll(chunk.take(8 - signature.length));
         }
-        sink.add(chunk);
+        activeSink.add(chunk);
         progress?.call(received, total);
       }
-      await sink.flush();
-      await sink.close();
+      await activeSink.flush();
+      await activeSink.close();
       sink = null;
       if (total >= 0 && received != total ||
           !validSignature(extension, signature)) {
@@ -87,7 +95,8 @@ class HealthAttachmentService {
       }
       return file;
     } catch (_) {
-      if (sink != null) await sink.close();
+      final openSink = sink;
+      if (openSink != null) await openSink.close();
       if (file != null && await file.parent.exists()) {
         await file.parent.delete(recursive: true);
       }

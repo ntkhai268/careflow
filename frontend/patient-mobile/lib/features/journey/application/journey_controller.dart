@@ -41,7 +41,12 @@ class JourneyController extends StateNotifier<AsyncValue<PatientJourney?>> {
     if (_activePatientId != null && _activePatientId != patientId) {
       state = const AsyncData(null);
     }
-    state = const AsyncLoading();
+    final keepCurrent =
+        preservePreviousOnError &&
+        previousJourney != null &&
+        previousJourney.patientId == patientId &&
+        previousJourney.appointmentId == appointment.id;
+    if (!keepCurrent) state = const AsyncLoading();
     _onActionError(null);
     try {
       final journey = await _repository.bootstrap(

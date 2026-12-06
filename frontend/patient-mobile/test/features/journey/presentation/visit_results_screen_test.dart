@@ -42,6 +42,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Nội tổng quát'), findsOneWidget);
+    expect(find.textContaining('08:00 - 09:00'), findsOneWidget);
     expect(find.text('Viêm họng cấp'), findsOneWidget);
     expect(find.text('Toa thuốc'), findsOneWidget);
     expect(find.text('2 loại thuốc'), findsOneWidget);

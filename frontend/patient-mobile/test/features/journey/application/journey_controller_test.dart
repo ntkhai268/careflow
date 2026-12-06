@@ -87,6 +87,23 @@ class SettlementCapableRepository
   Future<void> reset(PatientJourney journey) async {}
 }
 
+class SlowRefreshRepository extends SettlementCapableRepository {
+  int calls = 0;
+  final pending = Completer<PatientJourney>();
+
+  @override
+  Future<PatientJourney> bootstrap({
+    required Appointment appointment,
+    required String patientId,
+  }) {
+    calls++;
+    if (calls == 1) {
+      return Future.value(journeyForPatient(patientId, appointment.id));
+    }
+    return pending.future;
+  }
+}
+
 class ConfigurablePersistence implements JourneyPersistenceAdapter {
   bool setSucceeds = true;
   bool removeSucceeds = true;
@@ -130,6 +147,25 @@ class ControllableJourneyStore implements JourneyStore {
 }
 
 void main() {
+  test('keeps current journey visible during slow refresh', () async {
+    final repository = SlowRefreshRepository();
+    final controller = JourneyController(
+      repository: repository,
+      demoMode: false,
+    );
+    final initial = await controller.bootstrap(
+      appointment: appointmentFor('apt-slow-refresh'),
+      patientId: 'patient-a',
+    );
+    final refresh = controller.refreshCurrentJourney();
+    expect(controller.state.valueOrNull, initial);
+    repository.pending.complete(
+      initial.copyWith(status: JourneyStatus.inConsultation),
+    );
+    expect(await refresh, isTrue);
+    expect(controller.state.requireValue!.status, JourneyStatus.inConsultation);
+    controller.dispose();
+  });
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
   test(
@@ -391,21 +427,28 @@ void main() {
     },
   );
 
-  test('forwards final settlement acknowledgement to the repository capability', () async {
-    final controller = JourneyController(
-      repository: SettlementCapableRepository(),
-      demoMode: true,
-    );
-    controller.state = AsyncData(
-      journeyForPatient('patient-a', 'apt-settlement').copyWith(
-        status: JourneyStatus.paymentDue,
-      ),
-    );
+  test(
+    'forwards final settlement acknowledgement to the repository capability',
+    () async {
+      final controller = JourneyController(
+        repository: SettlementCapableRepository(),
+        demoMode: true,
+      );
+      controller.state = AsyncData(
+        journeyForPatient(
+          'patient-a',
+          'apt-settlement',
+        ).copyWith(status: JourneyStatus.paymentDue),
+      );
 
-    expect(await controller.acknowledgeSettlement(PaymentMethod.online), isTrue);
-    expect(controller.state.requireValue!.status, JourneyStatus.settled);
-    controller.dispose();
-  });
+      expect(
+        await controller.acknowledgeSettlement(PaymentMethod.online),
+        isTrue,
+      );
+      expect(controller.state.requireValue!.status, JourneyStatus.settled);
+      controller.dispose();
+    },
+  );
 
   test(
     'failed persisted mutation retains data and succeeds on retry',

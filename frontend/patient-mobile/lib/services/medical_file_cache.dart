@@ -11,7 +11,7 @@ class MedicalFileCache {
   static final instance = MedicalFileCache();
   Future<Directory>? _root;
   Future<Directory>? _base;
-  final _requests = <CancelToken>{};
+  final _requests = <CancelToken, Future<void> Function()?>{};
   int epoch = 0;
 
   Future<Directory> initialize() => _base ??= () async {
@@ -29,17 +29,22 @@ class MedicalFileCache {
     ).create(recursive: true);
   }();
 
-  void register(CancelToken request) => _requests.add(request);
+  void register(CancelToken request, {Future<void> Function()? closeFile}) =>
+      _requests[request] = closeFile;
   void unregister(CancelToken request) => _requests.remove(request);
 
   Future<void> clear() async {
     epoch++;
-    for (final request in _requests.toList()) {
+    final pending = _root;
+    _root = null;
+    final requests = Map<CancelToken, Future<void> Function()?>.of(_requests);
+    for (final request in requests.keys) {
       request.cancel('Session changed');
     }
     _requests.clear();
-    final pending = _root;
-    _root = null;
+    for (final closeFile in requests.values) {
+      if (closeFile != null) await closeFile();
+    }
     if (pending != null) {
       final root = await pending;
       if (await root.exists()) await root.delete(recursive: true);

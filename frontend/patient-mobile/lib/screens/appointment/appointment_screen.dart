@@ -150,21 +150,28 @@ class _AppointmentScreenState extends ConsumerState<AppointmentScreen> {
               onRefresh: () => _loadAppointments(currentPatientId ?? ''),
               child: _buildAppointmentList(),
             ),
-      floatingActionButton: _appointments.isEmpty
+      bottomNavigationBar: _appointments.isEmpty
           ? null
-          : FloatingActionButton.extended(
-              onPressed: () async {
-                final result = await context.push('/booking/step1');
-                if (result != null && result is String) {
-                  _loadAppointments(result);
-                } else {
-                  _tryLoadAppointments();
-                }
-              },
-              backgroundColor: AppColors.primary,
-              foregroundColor: AppColors.textOnPrimary,
-              icon: const Icon(Icons.add_rounded),
-              label: const Text('Đặt lịch'),
+          : Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+              child: Align(
+                alignment: Alignment.centerRight,
+                heightFactor: 1,
+                child: FloatingActionButton.extended(
+                  onPressed: () async {
+                    final result = await context.push('/booking/step1');
+                    if (result != null && result is String) {
+                      _loadAppointments(result);
+                    } else {
+                      _tryLoadAppointments();
+                    }
+                  },
+                  backgroundColor: AppColors.primary,
+                  foregroundColor: AppColors.textOnPrimary,
+                  icon: const Icon(Icons.add_rounded),
+                  label: const Text('Đặt lịch'),
+                ),
+              ),
             ),
     );
   }
@@ -246,7 +253,12 @@ class _AppointmentScreenState extends ConsumerState<AppointmentScreen> {
 
   Widget _buildAppointmentList() {
     return ListView.builder(
-      padding: const EdgeInsets.all(AppSpacing.base),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.base,
+        AppSpacing.base,
+        AppSpacing.base,
+        96,
+      ),
       itemCount: _appointments.length,
       itemBuilder: (context, index) {
         final appt = _appointments[index];

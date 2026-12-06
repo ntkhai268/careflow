@@ -40,7 +40,7 @@ class VisitTicket {
     roomId: json['roomId'] as String,
     roomDisplayName: json['roomDisplayName'] as String,
     appointmentDate: DateTime.parse(json['appointmentDate'] as String),
-    timeSlot: json['timeSlot'] as String,
+    timeSlot: (json['timeSlot'] as String?) ?? '',
     qrToken: json['qrToken'] as String?,
     status: json['status'] as String,
   );
