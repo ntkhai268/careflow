@@ -21,7 +21,6 @@ export default function AiClinicalTab({
   aiQueryInput,
   setAiQueryInput,
   handleGetAiSuggestions,
-  prescriptionItems,
   onApplyDiagnosisSuggestion,
 }: AiClinicalTabProps) {
   return (
@@ -35,8 +34,8 @@ export default function AiClinicalTab({
             Truy hồi tri thức phác đồ BYT &amp; Dược thư Quốc gia (RAG Hybrid Search)
           </p>
         </div>
-        <span className="text-[10px] bg-[#D9F3EC] text-[#087F6A] border border-[#087F6A]/25 px-2.5 py-0.5 rounded-full font-mono font-bold">
-          BYT Guidelines &amp; Gemini 2.5 Flash
+        <span className="text-[10px] bg-[#D9F3EC] text-[#087F6A] border border-[#087F6A]/25 px-2.5 py-0.5 rounded-lg font-semibold">
+          Phác đồ Bộ Y Tế
         </span>
       </div>
 
@@ -124,18 +123,13 @@ export default function AiClinicalTab({
 
       {!aiLoading && aiResponse && (
         <div className="space-y-3.5">
-          {prescriptionItems.length > 0 &&
-            aiResponse.warnings &&
-            aiResponse.warnings.some(
-              (w) => w.includes("DDI") || w.toLowerCase().includes("tương tác")
-            ) && (
-              <div className="p-3.5 bg-[#FFEBCB] border-l-4 border-[#A86100] rounded-r-xl space-y-1">
+          {aiResponse.warnings?.length > 0 && (
+              <div role="alert" className="p-3.5 bg-[#FFEBCB] border-l-4 border-[#A86100] rounded-r-xl space-y-1">
                 <div className="flex items-center gap-1.5 text-[#A86100] font-bold text-xs">
-                  <span>Cảnh báo tương tác thuốc (Dược Thư Quốc Gia):</span>
+                  <span>Cảnh báo an toàn</span>
                 </div>
                 <ul className="list-disc list-inside text-xs text-[#17242D] space-y-0.5 pl-1">
                   {aiResponse.warnings
-                    .filter((w) => w.includes("DDI") || w.toLowerCase().includes("tương tác"))
                     .map((w, idx) => (
                       <li key={idx}>{w}</li>
                     ))}
@@ -143,16 +137,22 @@ export default function AiClinicalTab({
               </div>
             )}
 
+          {aiResponse.mode === "OUT_OF_SCOPE_ABSTENTION" && (
+            <div className="p-3.5 bg-[#F5F8FA] border-l-4 border-[#4D626E] rounded-r-xl space-y-1">
+              <div className="text-xs font-bold text-[#17242D]">
+                Ngoài phạm vi kho phác đồ hiện tại
+              </div>
+              <p className="text-xs text-[#4D626E]">
+                Câu hỏi nằm ngoài phạm vi 12 phác đồ Bộ Y Tế đang phục vụ; hệ thống tạm dừng sinh khuyến nghị điều trị để bảo đảm an toàn lâm sàng.
+              </p>
+            </div>
+          )}
+
           <div className="p-4 bg-white border border-[#D5E0E6] rounded-xl space-y-2.5">
             <div className="flex items-center justify-between pb-2 border-b border-[#EDF2F5]">
               <span className="text-[11px] font-bold text-[#17242D] uppercase tracking-wide">
                 Kết quả phân tích lâm sàng:
               </span>
-              {aiResponse.model && (
-                <span className="text-[10px] text-[#667985] font-mono">
-                  {aiResponse.model.name}
-                </span>
-              )}
             </div>
             <FormattedAiText content={aiResponse.summary} />
             <ClinicalCitations response={aiResponse} />

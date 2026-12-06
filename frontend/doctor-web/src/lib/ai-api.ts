@@ -60,7 +60,7 @@ export interface VoiceClinicalFieldsResponse {
   extractedFields: VoiceExtractedFields;
 }
 
-const AI_BASE_URL = process.env.NEXT_PUBLIC_AI_API_URL || "http://localhost:8091";
+const AI_BASE_URL = process.env.NEXT_PUBLIC_AI_API_URL || "";
 
 export const aiApi = {
   getClinicalSuggestions: async (consultationId: string, question?: string, context?: ScreenContext) => {
