@@ -72,6 +72,18 @@ public class JwtService {
         UserRole role = UserRole.valueOf(roleClaim);
         var session = sessions.findById(sessionId).orElseThrow(() -> new JwtException("Unknown session"));
         Instant now = Instant.now();
+        Object confirmation = claims.get("cnf");
+        if (!(confirmation instanceof java.util.Map<?,?> binding) || session.getDpopJkt() == null
+                || !session.getDpopJkt().equals(binding.get("jkt"))) throw new JwtException("Missing/mismatched client key binding");
+        String originalBinding = session.getDpopJkt();
+        var visited = new java.util.HashSet<UUID>();
+        while (session.isRevoked() && session.getReplacedByTokenHash() != null) {
+            if (!visited.add(session.getId())) throw new JwtException("Invalid session rotation chain");
+            session = sessions.findForPushByTokenHash(session.getReplacedByTokenHash())
+                    .orElseThrow(() -> new JwtException("Unknown replacement session"));
+            if (!userId.equals(session.getUser().getId()) || !originalBinding.equals(session.getDpopJkt()))
+                throw new JwtException("Invalid session rotation chain");
+        }
         User user = session.getUser();
         if (session.isRevoked() || session.isExpired(now) || InteractiveSessionPolicy.expired(session,now) || !userId.equals(user.getId())
                 || user.getStatus() != UserStatus.ACTIVE || user.getRole() != role) {
@@ -79,12 +91,9 @@ public class JwtService {
         }
         if(requireStaffPasskey && role!=UserRole.PATIENT && !"PASSKEY".equals(session.getAuthenticationMethod()))
             throw new JwtException("Staff session requires passkey authentication");
-        Object confirmation = claims.get("cnf");
-        if (!(confirmation instanceof java.util.Map<?,?> binding) || session.getDpopJkt() == null
-                || !session.getDpopJkt().equals(binding.get("jkt"))) throw new JwtException("Missing/mismatched client key binding");
         Instant expiresAt = claims.getExpiration().toInstant();
         if (session.getExpiresAt().isBefore(expiresAt)) expiresAt = session.getExpiresAt();
-        return new AuthenticatedUser(userId, role, sessionId, expiresAt, session.getDpopJkt());
+        return new AuthenticatedUser(userId, role, session.getId(), expiresAt, session.getDpopJkt());
     }
 
     public long expirationSeconds() {
