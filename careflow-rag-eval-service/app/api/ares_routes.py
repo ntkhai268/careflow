@@ -362,6 +362,109 @@ def _load_human_annotations_payload(
     return None
 
 
+def _build_judge_document(
+    case,
+    raw_ctxs: List[Any],
+    page_data: Optional[str] = None,
+    prescribed_drugs: Optional[List[str]] = None,
+    allergies: Optional[List[str]] = None,
+    icd10_codes: Optional[List[str]] = None,
+    deterministic_safety: Optional[Any] = None,
+    warnings: Optional[List[str]] = None,
+    abstained: bool = False,
+) -> str:
+    safety_dict: Dict[str, Any] = {}
+    if deterministic_safety is not None:
+        if hasattr(deterministic_safety, "model_dump"):
+            safety_dict = deterministic_safety.model_dump(by_alias=False)
+        elif isinstance(deterministic_safety, dict):
+            safety_dict = deterministic_safety
+
+    ddi_alerts = list(safety_dict.get("ddi_alerts") or [])
+    allergy_alerts = list(safety_dict.get("allergy_alerts") or [])
+    icd10_matches = list(safety_dict.get("icd10_matches") or [])
+    warn_list = list(warnings or [])
+
+    if abstained and not raw_ctxs and not ddi_alerts and not allergy_alerts and not warn_list:
+        return (
+            "[Kho tri thức CareFlow v2 — Phạm vi 12 phác đồ Bộ Y Tế] "
+            "Không có đoạn phác đồ phù hợp được truy xuất (hệ thống kích hoạt Abstention Gate)."
+        )
+
+    eff_page_data = page_data if page_data is not None else case.input.page_data
+    eff_drugs = list(prescribed_drugs) if prescribed_drugs is not None else list(case.input.prescribed_drugs)
+    eff_allergies = list(allergies) if allergies is not None else list(case.input.allergies)
+    eff_icd10 = list(icd10_codes) if icd10_codes is not None else list(case.input.icd10_codes)
+
+    sections: List[str] = []
+
+    p1_lines = ["=== PHẦN 1: HỒ SƠ CA KHÁM ĐẦU VÀO ==="]
+    if eff_page_data:
+        p1_lines.append(f"- Dữ liệu ca khám: {eff_page_data}")
+    p1_lines.append(
+        "- Thuốc đang chỉ định: " + (", ".join(eff_drugs) if eff_drugs else "Chưa có thuốc trong đơn")
+    )
+    p1_lines.append(
+        "- Tiền sử dị ứng: " + (", ".join(eff_allergies) if eff_allergies else "Chưa ghi nhận")
+    )
+    if eff_icd10:
+        p1_lines.append("- Mã ICD-10: " + ", ".join(eff_icd10))
+    sections.append("\n".join(p1_lines))
+
+    p2_lines = ["=== PHẦN 2: KẾT QUẢ KIỂM TRA AN TOÀN DƯỢC LÝ XÁC ĐỊNH 100% (LỚP 2 SQL) ==="]
+    if ddi_alerts:
+        p2_lines.append("[CẢNH BÁO TƯƠNG TÁC THUỐC CHỐNG CHỈ ĐỊNH - QĐ 5948/QĐ-BYT]:")
+        for d in ddi_alerts:
+            p2_lines.append(
+                f"- {d.get('drug1', '')} + {d.get('drug2', '')} ({d.get('severity', '')}): "
+                f"{d.get('consequence', '')} | Cơ chế: {d.get('mechanism', '')} | "
+                f"Xử trí: {d.get('management', '')}"
+            )
+    if allergy_alerts:
+        p2_lines.append("[CẢNH BÁO DỊ ỨNG & PHẢN ỨNG CHÉO - TT 51/2017 & 361/QĐ-BYT]:")
+        for a in allergy_alerts:
+            safe_alts = ", ".join(a.get("safe_alternatives") or [])
+            matched_drug = a.get("matched_drug") or "(chưa kê)"
+            p2_lines.append(
+                f"- [{a.get('relation_type', '')}] {a.get('group_name', '')} | Dị ứng: {a.get('matched_allergy', '')} | "
+                f"Thuốc đối chiếu: {matched_drug} | Thay thế an toàn: {safe_alts} | "
+                f"Hướng dẫn: {a.get('clinical_guidance', '')}"
+            )
+    if icd10_matches:
+        p2_lines.append("[ĐỐI CHIẾU TỪ ĐIỂN ICD-10 BỘ Y TẾ]:")
+        for m in icd10_matches:
+            p2_lines.append(
+                f"- {m.get('icd10_code', '')}: {m.get('disease_name_vi', '')} ({m.get('match_type', '')})"
+            )
+    if warn_list:
+        for w in warn_list:
+            p2_lines.append(f"- Cảnh báo tổng hợp: {w}")
+    if not ddi_alerts and not allergy_alerts and not icd10_matches and not warn_list:
+        p2_lines.append("- Không ghi nhận xung đột DDI hoặc dị ứng chéo trong dữ liệu Lớp 2 hiện có.")
+    sections.append("\n".join(p2_lines))
+
+    p3_lines = ["=== PHẦN 3: TRI THỨC PHÁC ĐỒ ĐIỀU TRỊ BỘ Y TẾ (LỚP 1) ==="]
+    if raw_ctxs:
+        for idx, ctx in enumerate(raw_ctxs, 1):
+            if isinstance(ctx, str):
+                p3_lines.append(f"[{idx}] {ctx}")
+            elif isinstance(ctx, dict):
+                doc_code = ctx.get("document_code") or ""
+                section = ctx.get("section") or ctx.get("section_title") or ""
+                body = ctx.get("content") or ctx.get("parent_content") or ctx.get("child_content") or ""
+                header = f"{doc_code} | {section}".strip(" |")
+                p3_lines.append(f"[{idx}] [{header}]\n{body}")
+            else:
+                header = f"{ctx.document_code or ''} | {ctx.section_title or ''}".strip(" |")
+                body = ctx.parent_content or ctx.child_content or ""
+                p3_lines.append(f"[{idx}] [{header}]\n{body}")
+    else:
+        p3_lines.append("- Không tìm thấy đoạn phác đồ Lớp 1 phù hợp.")
+    sections.append("\n\n".join(p3_lines))
+
+    return "\n\n".join(sections)
+
+
 @router.post("/v2/ppi-evaluate")
 def run_ares_v2_ppi_evaluation(request: AresV2PpiRequest):
     ds = load_golden_dataset_v2()
@@ -393,23 +496,32 @@ def run_ares_v2_ppi_evaluation(request: AresV2PpiRequest):
             pred = preds_map.get(case.case_id)
             if pred is not None:
                 raw_ctxs = pred.get("retrieved_contexts", pred.get("contexts", []))
-                doc_text = "\n\n".join(
-                    c if isinstance(c, str) else f"[{c.get('section', '')}] {c.get('content', '')}"
-                    for c in raw_ctxs
+                abstained = bool(pred.get("abstained", False))
+                doc_text = _build_judge_document(
+                    case=case,
+                    raw_ctxs=raw_ctxs,
+                    page_data=pred.get("page_data"),
+                    prescribed_drugs=pred.get("prescribed_drugs"),
+                    allergies=pred.get("allergies"),
+                    icd10_codes=pred.get("icd10_codes"),
+                    deterministic_safety=pred.get("deterministic_safety"),
+                    warnings=pred.get("warnings"),
+                    abstained=abstained,
                 )
                 ans_text = str(pred.get("candidate_answer") or pred.get("answer") or "")
-                abstained = bool(pred.get("abstained", False))
             else:
                 rag_resp = client.debug_rag(
                     build_rag_debug_payload(case, profile, generate_answer=True)
                 )
-                doc_text = "\n\n".join(
-                    f"[{ch.document_code or ''} | {ch.section_title or ''}]\n"
-                    f"{ch.parent_content or ch.child_content or ''}"
-                    for ch in rag_resp.retrieved_chunks
+                abstained = rag_resp.abstained
+                doc_text = _build_judge_document(
+                    case=case,
+                    raw_ctxs=rag_resp.retrieved_chunks,
+                    deterministic_safety=rag_resp.deterministic_safety,
+                    warnings=rag_resp.warnings,
+                    abstained=abstained,
                 )
                 ans_text = rag_resp.generated_answer or ""
-                abstained = rag_resp.abstained
 
             verdicts = ares_v2_judge.evaluate_triplet_idp(
                 question=case.input.question,

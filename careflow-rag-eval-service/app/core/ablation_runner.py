@@ -178,6 +178,15 @@ def _build_predictions_records(
                 "mode": resp.mode,
                 "abstained": resp.abstained,
                 "candidate_answer": resp.generated_answer or "",
+                "page_data": c.input.page_data,
+                "prescribed_drugs": list(c.input.prescribed_drugs),
+                "allergies": list(c.input.allergies),
+                "icd10_codes": list(c.input.icd10_codes),
+                "deterministic_safety": (
+                    resp.deterministic_safety.model_dump(by_alias=False)
+                    if resp.deterministic_safety is not None
+                    else None
+                ),
                 "retrieved_contexts": contexts_payload,
                 "warnings": list(resp.warnings),
                 "cited_indices": list(resp.cited_indices),

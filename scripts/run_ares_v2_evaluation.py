@@ -29,6 +29,20 @@ DEFAULT_HUMAN_PATH = BENCH_DIR / "human_annotations_labeled_30.json"
 DEFAULT_PREDICTIONS_ALL_PATH = BENCH_DIR / "predictions_v6_all_100.json"
 
 
+def _normalize_prediction_entry(v: Dict[str, Any]) -> Dict[str, Any]:
+    return {
+        "retrieved_contexts": v.get("retrieved_contexts", v.get("contexts", [])),
+        "candidate_answer": v.get("candidate_answer") or v.get("answer") or "",
+        "abstained": bool(v.get("abstained", False)),
+        "warnings": list(v.get("warnings") or []),
+        "deterministic_safety": v.get("deterministic_safety"),
+        "page_data": v.get("page_data"),
+        "prescribed_drugs": list(v.get("prescribed_drugs") or []),
+        "allergies": list(v.get("allergies") or []),
+        "icd10_codes": list(v.get("icd10_codes") or []),
+    }
+
+
 def load_predictions_by_case_id(pred_path: Optional[Path]) -> Optional[Dict[str, Dict[str, Any]]]:
     if pred_path is None or not pred_path.exists():
         return None
@@ -42,11 +56,7 @@ def load_predictions_by_case_id(pred_path: Optional[Path]) -> Optional[Dict[str,
             items = raw["cases"]
         else:
             return {
-                k: {
-                    "retrieved_contexts": v.get("retrieved_contexts", v.get("contexts", [])),
-                    "candidate_answer": v.get("candidate_answer") or v.get("answer") or "",
-                    "abstained": bool(v.get("abstained", False)),
-                }
+                k: _normalize_prediction_entry(v)
                 for k, v in raw.items()
                 if isinstance(v, dict)
             }
@@ -56,11 +66,7 @@ def load_predictions_by_case_id(pred_path: Optional[Path]) -> Optional[Dict[str,
     mapping: Dict[str, Dict[str, Any]] = {}
     for item in items:
         if isinstance(item, dict) and item.get("case_id"):
-            mapping[item["case_id"]] = {
-                "retrieved_contexts": item.get("retrieved_contexts", item.get("contexts", [])),
-                "candidate_answer": item.get("candidate_answer") or item.get("answer") or "",
-                "abstained": bool(item.get("abstained", False)),
-            }
+            mapping[item["case_id"]] = _normalize_prediction_entry(item)
     return mapping or None
 
 

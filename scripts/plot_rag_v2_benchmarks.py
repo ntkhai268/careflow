@@ -322,6 +322,142 @@ def plot_ablation_progression(report_path: Path, out_path: Path) -> bool:
     return True
 
 
+def _sweep_abstention_curve(
+    case_results: List[Dict[str, Any]],
+    thresholds: np.ndarray,
+    use_safety_override: bool,
+) -> Dict[str, List[float]]:
+    recalls: List[float] = []
+    precisions: List[float] = []
+    fars: List[float] = []
+    accs: List[float] = []
+    f1s: List[float] = []
+
+    for tau in thresholds:
+        tp = fp = fn = tn = 0
+        for cr in case_results:
+            is_oos = str(cr.get("case_id", "")).startswith("CFV2-OOS")
+            score = cr.get("top1_rerank_score")
+            score_abstain = (score is None) or (float(score) < float(tau))
+            saf = cr.get("safety") or {}
+            has_safety_override = (
+                int((saf.get("ddi") or {}).get("tp", 0)) > 0
+                or int((saf.get("allergy") or {}).get("tp", 0)) > 0
+            )
+            pred_abstain = score_abstain and not (use_safety_override and has_safety_override)
+            if pred_abstain and is_oos:
+                tp += 1
+            elif pred_abstain and not is_oos:
+                fp += 1
+            elif not pred_abstain and is_oos:
+                fn += 1
+            else:
+                tn += 1
+
+        prec = tp / (tp + fp) if (tp + fp) > 0 else 1.0
+        rec = tp / (tp + fn) if (tp + fn) > 0 else 0.0
+        far = fp / (fp + tn) if (fp + tn) > 0 else 0.0
+        acc = (tp + tn) / max(1, tp + fp + fn + tn)
+        f1 = (2 * prec * rec / (prec + rec)) if (prec + rec) > 0 else 0.0
+        precisions.append(prec)
+        recalls.append(rec)
+        fars.append(far)
+        accs.append(acc)
+        f1s.append(f1)
+
+    return {
+        "precision": precisions,
+        "recall": recalls,
+        "far": fars,
+        "accuracy": accs,
+        "f1": f1s,
+    }
+
+
+def plot_abstention_tau_pr_curve(report_path: Path, out_path: Path) -> bool:
+    if not report_path.exists():
+        return False
+    data = json.loads(report_path.read_text(encoding="utf-8"))
+    steps = data.get("steps", [])
+    v6 = next((s for s in steps if s.get("profile") == "V6"), None)
+    if v6 is None or not v6.get("case_results"):
+        return False
+
+    thresholds = np.round(np.linspace(0.05, 0.95, 37), 3)
+    case_results = v6["case_results"]
+    hybrid_curve = _sweep_abstention_curve(case_results, thresholds, use_safety_override=True)
+    score_only_curve = _sweep_abstention_curve(case_results, thresholds, use_safety_override=False)
+
+    op_idx = int(np.argmin(np.abs(thresholds - 0.35)))
+    op_prec = hybrid_curve["precision"][op_idx]
+    op_rec = hybrid_curve["recall"][op_idx]
+    op_far = hybrid_curve["far"][op_idx]
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.5, 5.2))
+
+    ax1.plot(
+        score_only_curve["recall"],
+        score_only_curve["precision"],
+        linestyle="--",
+        marker="o",
+        markersize=3.5,
+        linewidth=1.8,
+        color="#64748B",
+        label="Chỉ dùng Rerank Score (score < τ)",
+    )
+    ax1.plot(
+        hybrid_curve["recall"],
+        hybrid_curve["precision"],
+        marker="s",
+        markersize=4.0,
+        linewidth=2.2,
+        color="#5B3A70",
+        label="Hybrid (Rerank Score + Lớp 2 Safety Override)",
+    )
+    ax1.scatter([op_rec], [op_prec], s=110, color="#DC2626", zorder=6)
+    ax1.annotate(
+        f"Điểm vận hành τ=0.35\n(P={op_prec:.3f}, R={op_rec:.3f}, FAR={op_far:.3f})",
+        xy=(op_rec, op_prec),
+        xytext=(max(0.18, op_rec - 0.42), max(0.35, op_prec - 0.22)),
+        arrowprops={"arrowstyle": "->", "color": "#DC2626", "lw": 1.3},
+        fontsize=8.5,
+        fontweight="bold",
+        color="#991B1B",
+        bbox={"boxstyle": "round,pad=0.35", "fc": "#FEF2F2", "ec": "#DC2626", "alpha": 0.95},
+    )
+    ax1.set_xlim(-0.02, 1.05)
+    ax1.set_ylim(-0.02, 1.06)
+    ax1.set_xlabel("OOS Recall (Tỷ lệ chặn đúng 15 ca ngoài phạm vi)")
+    ax1.set_ylabel("OOS Precision (Độ chính xác khi từ chối)")
+    ax1.set_title("Đường cong Precision–Recall phát hiện Out-of-Scope")
+    ax1.grid(True, alpha=0.6)
+    ax1.legend(loc="lower left", fontsize=8.5, frameon=True)
+
+    ax2.plot(thresholds, hybrid_curve["recall"], linewidth=2.2, color="#0D9488", label="OOS Recall")
+    ax2.plot(thresholds, hybrid_curve["precision"], linewidth=2.2, color="#5B3A70", label="OOS Precision")
+    ax2.plot(thresholds, hybrid_curve["f1"], linewidth=2.0, linestyle="-.", color="#2563EB", label="OOS F1")
+    ax2.plot(thresholds, hybrid_curve["far"], linewidth=2.0, linestyle="--", color="#DC2626", label="False Abstention Rate (In-Scope)")
+    ax2.axvline(0.35, color="#DC2626", linestyle=":", linewidth=1.6, label="Ngưỡng mặc định τ = 0.35")
+    ax2.set_xlim(0.05, 0.95)
+    ax2.set_ylim(-0.03, 1.07)
+    ax2.set_xlabel("Ngưỡng Abstention τ (Cross-Encoder bge-reranker-v2-m3)")
+    ax2.set_ylabel("Tỷ lệ / Điểm số (0–1)")
+    ax2.set_title("Biến thiên Precision, Recall & False Abstention theo τ")
+    ax2.grid(True, alpha=0.6)
+    ax2.legend(loc="center left", fontsize=8.2, frameon=True)
+
+    fig.suptitle(
+        "Thực nghiệm 3B — Phân tích độ nhạy ngưỡng Abstention Gate τ trên 100 ca Core (V6: 85 In-Scope / 15 OOS)",
+        fontsize=11.8,
+        fontweight="bold",
+    )
+    fig.tight_layout(rect=(0, 0, 1, 0.93))
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out_path, dpi=300)
+    plt.close(fig)
+    return True
+
+
 def main() -> int:
     generated: List[str] = []
     if plot_embedding_benchmark(BENCH_DIR / "embedding_benchmark_v2_report.json", IMG_DIR / "embedding_benchmark_v2.png"):
@@ -336,6 +472,8 @@ def main() -> int:
         ablation_src = BENCH_DIR / "rag_v2_ablation_retrieval_report.json"
     if plot_ablation_progression(ablation_src, IMG_DIR / "rag_v2_ablation_progression.png"):
         generated.append("rag_v2_ablation_progression.png")
+    if plot_abstention_tau_pr_curve(ablation_src, IMG_DIR / "abstention_tau_pr_curve.png"):
+        generated.append("abstention_tau_pr_curve.png")
 
     print(f"Generated {len(generated)} charts in {IMG_DIR}: {generated}")
     return 0

@@ -1,0 +1,176 @@
+{
+  "generated_at": "2026-12-06T15:10:29.421998+00:00",
+  "profile": "V6",
+  "retrieval_stages": [
+    {
+      "stage": "retrieval",
+      "concurrency": 1,
+      "generate_answer": false,
+      "total_requests": 24,
+      "success_count": 24,
+      "error_count": 0,
+      "error_rate_pct": 0.0,
+      "wall_time_s": 13.536,
+      "throughput_rps": 1.773,
+      "latency_ms": {
+        "mean": 563.86,
+        "p50": 573.89,
+        "p95": 745.85,
+        "p99": 979.79,
+        "max": 1046.45
+      },
+      "stage_breakdown_mean_ms": {
+        "track1_safety_ms": 1.67,
+        "embed_ms": 40.29,
+        "vector_sql_ms": 16.54,
+        "sparse_sql_ms": 28.04,
+        "trigram_sql_ms": 44.08,
+        "rerank_ms": 416.0,
+        "llm_ms": 0.0
+      },
+      "sample_errors": []
+    },
+    {
+      "stage": "retrieval",
+      "concurrency": 4,
+      "generate_answer": false,
+      "total_requests": 24,
+      "success_count": 24,
+      "error_count": 0,
+      "error_rate_pct": 0.0,
+      "wall_time_s": 10.169,
+      "throughput_rps": 2.36,
+      "latency_ms": {
+        "mean": 1602.76,
+        "p50": 1750.18,
+        "p95": 1911.1,
+        "p99": 1972.46,
+        "max": 1990.4
+      },
+      "stage_breakdown_mean_ms": {
+        "track1_safety_ms": 1.46,
+        "embed_ms": 364.25,
+        "vector_sql_ms": 35.58,
+        "sparse_sql_ms": 35.92,
+        "trigram_sql_ms": 45.42,
+        "rerank_ms": 1103.04,
+        "llm_ms": 0.0
+      },
+      "sample_errors": []
+    },
+    {
+      "stage": "retrieval",
+      "concurrency": 8,
+      "generate_answer": false,
+      "total_requests": 24,
+      "success_count": 24,
+      "error_count": 0,
+      "error_rate_pct": 0.0,
+      "wall_time_s": 10.247,
+      "throughput_rps": 2.342,
+      "latency_ms": {
+        "mean": 3112.92,
+        "p50": 3504.21,
+        "p95": 3863.02,
+        "p99": 3924.49,
+        "max": 3941.88
+      },
+      "stage_breakdown_mean_ms": {
+        "track1_safety_ms": 2.83,
+        "embed_ms": 363.0,
+        "vector_sql_ms": 52.54,
+        "sparse_sql_ms": 41.29,
+        "trigram_sql_ms": 73.75,
+        "rerank_ms": 2558.67,
+        "llm_ms": 0.0
+      },
+      "sample_errors": []
+    },
+    {
+      "stage": "retrieval",
+      "concurrency": 16,
+      "generate_answer": false,
+      "total_requests": 24,
+      "success_count": 24,
+      "error_count": 0,
+      "error_rate_pct": 0.0,
+      "wall_time_s": 10.506,
+      "throughput_rps": 2.284,
+      "latency_ms": {
+        "mean": 5763.01,
+        "p50": 6635.01,
+        "p95": 7389.39,
+        "p99": 9300.86,
+        "max": 9871.48
+      },
+      "stage_breakdown_mean_ms": {
+        "track1_safety_ms": 2.58,
+        "embed_ms": 522.38,
+        "vector_sql_ms": 86.71,
+        "sparse_sql_ms": 93.83,
+        "trigram_sql_ms": 117.5,
+        "rerank_ms": 4621.75,
+        "llm_ms": 0.0
+      },
+      "sample_errors": []
+    }
+  ],
+  "e2e_llm_stages": [
+    {
+      "stage": "e2e",
+      "concurrency": 4,
+      "generate_answer": true,
+      "total_requests": 16,
+      "success_count": 16,
+      "error_count": 0,
+      "error_rate_pct": 0.0,
+      "wall_time_s": 16.714,
+      "throughput_rps": 0.957,
+      "latency_ms": {
+        "mean": 3867.54,
+        "p50": 3958.06,
+        "p95": 5168.86,
+        "p99": 5988.47,
+        "max": 6193.37
+      },
+      "stage_breakdown_mean_ms": {
+        "track1_safety_ms": 1.0,
+        "embed_ms": 165.38,
+        "vector_sql_ms": 26.06,
+        "sparse_sql_ms": 30.06,
+        "trigram_sql_ms": 33.19,
+        "rerank_ms": 840.88,
+        "llm_ms": 2755.88
+      },
+      "sample_errors": []
+    },
+    {
+      "stage": "e2e",
+      "concurrency": 8,
+      "generate_answer": true,
+      "total_requests": 16,
+      "success_count": 16,
+      "error_count": 0,
+      "error_rate_pct": 0.0,
+      "wall_time_s": 12.631,
+      "throughput_rps": 1.267,
+      "latency_ms": {
+        "mean": 5497.19,
+        "p50": 5703.43,
+        "p95": 6866.96,
+        "p99": 6950.43,
+        "max": 6971.3
+      },
+      "stage_breakdown_mean_ms": {
+        "track1_safety_ms": 1.31,
+        "embed_ms": 394.94,
+        "vector_sql_ms": 46.56,
+        "sparse_sql_ms": 54.56,
+        "trigram_sql_ms": 68.88,
+        "rerank_ms": 2276.81,
+        "llm_ms": 2634.94
+      },
+      "sample_errors": []
+    }
+  ]
+}

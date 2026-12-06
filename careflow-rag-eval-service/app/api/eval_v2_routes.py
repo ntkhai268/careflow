@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
-from typing import Optional
+import json
+from pathlib import Path
+from typing import Any, Dict, List, Optional
 from fastapi import APIRouter, HTTPException
 
 from app.core.ablation_profiles import ABLATION_PROFILES, get_ablation_profile
@@ -17,6 +19,9 @@ from app.models.eval_v2_result import (
     CaseEvalV2Result,
     RunCaseV2Request,
 )
+
+REPO_ROOT = Path(__file__).resolve().parents[3]
+BENCH_DIR = REPO_ROOT / "docs" / "ai-service" / "03-benchmarks-and-data"
 
 router = APIRouter(prefix="/api/eval/v2", tags=["RAG Evaluation v2 (Live Java + Ablation)"])
 
@@ -127,3 +132,121 @@ def run_ablation_matrix_endpoint(request: AblationRunRequest):
         raise HTTPException(status_code=503, detail=str(exc)) from exc
     finally:
         client.close()
+
+
+def _read_json_optional(path: Path) -> Optional[Dict[str, Any]]:
+    if not path.exists():
+        return None
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+@router.get("/reports")
+def get_v2_benchmark_reports():
+    ablation_raw = _read_json_optional(BENCH_DIR / "rag_v2_ablation_report.json")
+    if not ablation_raw:
+        raise HTTPException(status_code=503, detail="Chưa tìm thấy báo cáo thực nghiệm RAG v2.")
+
+    ppi_raw = _read_json_optional(BENCH_DIR / "ares_v2_ppi_report.json")
+    hn_raw = _read_json_optional(BENCH_DIR / "ares_v2_hard_negative_audit.json")
+    hnsw_raw = _read_json_optional(BENCH_DIR / "hnsw_pgvector_benchmark_report.json")
+    stress_raw = _read_json_optional(BENCH_DIR / "stress_test_v2_report.json")
+    preds_raw = _read_json_optional(BENCH_DIR / "predictions_v6_all_100.json")
+    ds = load_golden_dataset_v2()
+
+    steps_summary: List[Dict[str, Any]] = []
+    v6_case_results: Dict[str, Dict[str, Any]] = {}
+    for step in ablation_raw.get("steps") or []:
+        steps_summary.append(
+            {
+                "profile": step.get("profile"),
+                "step_index": step.get("step_index"),
+                "title": step.get("title"),
+                "description": step.get("description"),
+                "metrics": step.get("metrics"),
+            }
+        )
+        if step.get("profile") == "V6":
+            for cr in step.get("case_results") or []:
+                v6_case_results[cr["case_id"]] = cr
+
+    preds_by_id: Dict[str, Dict[str, Any]] = {}
+    for p in (preds_raw or {}).get("predictions") or []:
+        if p.get("case_id"):
+            preds_by_id[p["case_id"]] = p
+
+    cases_payload: List[Dict[str, Any]] = []
+    for c in ds.cases:
+        pred = preds_by_id.get(c.case_id, {})
+        cr = v6_case_results.get(c.case_id, {})
+        ctxs = [
+            {
+                "document_code": ctx.get("document_code") or "",
+                "section": ctx.get("section") or "",
+                "rerank_score": ctx.get("rerank_score"),
+                "snippet": str(ctx.get("content") or "")[:550],
+            }
+            for ctx in (pred.get("retrieved_contexts") or [])[:5]
+        ]
+        cases_payload.append(
+            {
+                "case_id": c.case_id,
+                "category": c.category,
+                "ares_split": c.ares_split,
+                "difficulty": c.difficulty,
+                "specialty": c.input.specialty,
+                "question": c.input.question,
+                "page_data": c.input.page_data,
+                "expected_document_codes": list(c.retrieval_ground_truth.expected_document_codes),
+                "expected_abstained": bool(c.generation_ground_truth.expected_abstained),
+                "ground_truth_answer": c.generation_ground_truth.ground_truth_answer,
+                "mode": pred.get("mode") or cr.get("mode") or "",
+                "abstained": bool(pred.get("abstained", cr.get("abstained", False))),
+                "top1_rerank_score": cr.get("top1_rerank_score"),
+                "candidate_answer": pred.get("candidate_answer") or cr.get("generated_answer") or "",
+                "warnings": list(pred.get("warnings") or cr.get("warnings") or []),
+                "cited_indices": list(pred.get("cited_indices") or cr.get("cited_indices") or []),
+                "retrieved_contexts": ctxs,
+                "retrieval_metrics": cr.get("retrieval"),
+                "safety_metrics": cr.get("safety"),
+                "grounding_and_abstention": cr.get("grounding_and_abstention"),
+            }
+        )
+
+    ppi_summary = None
+    if ppi_raw:
+        ppi_summary = {
+            "generated_at": ppi_raw.get("generated_at"),
+            "status": ppi_raw.get("status"),
+            "n_labeled": ppi_raw.get("n_labeled"),
+            "N_unlabeled": ppi_raw.get("N_unlabeled"),
+            "overlap_count": ppi_raw.get("overlap_count"),
+            "dimensions": ppi_raw.get("dimensions"),
+        }
+
+    hn_summary = None
+    if hn_raw:
+        hn_summary = {
+            "generated_at": hn_raw.get("generated_at"),
+            "total_cases": hn_raw.get("total_cases"),
+            "caught_cases": hn_raw.get("caught_cases"),
+            "exact_3d_match_cases": hn_raw.get("exact_3d_match_cases"),
+            "hard_negative_catch_rate_pct": hn_raw.get("hard_negative_catch_rate_pct"),
+            "exact_3d_match_rate_pct": hn_raw.get("exact_3d_match_rate_pct"),
+            "by_trap_type": hn_raw.get("by_trap_type"),
+        }
+
+    return {
+        "generated_at": ablation_raw.get("generated_at"),
+        "total_cases": len(cases_payload),
+        "ablation": {
+            "profiles_order": ablation_raw.get("profiles_order") or [],
+            "steps": steps_summary,
+            "wilcoxon_sequential": ablation_raw.get("wilcoxon_sequential") or [],
+            "wilcoxon_vs_v0": ablation_raw.get("wilcoxon_vs_v0") or [],
+        },
+        "ares_ppi": ppi_summary,
+        "hard_negative": hn_summary,
+        "hnsw": hnsw_raw.get("scales") if hnsw_raw else None,
+        "stress_test": stress_raw,
+        "cases": cases_payload,
+    }

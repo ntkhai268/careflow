@@ -9,6 +9,7 @@ Kế thừa trực tiếp từ:
 from __future__ import annotations
 
 import json
+import os
 import re
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
@@ -16,6 +17,8 @@ from typing import Dict, List, Optional, Tuple
 from app.core.exceptions import RagServiceUnavailableError
 from app.core.judge_llm import JudgeLLMService
 from app.models.ares_result import ARESDimensionVerdict
+
+DEFAULT_MAX_JUDGE_DOC_CHARS = max(8000, int(os.getenv("ARES_JUDGE_MAX_DOC_CHARS", "24000")))
 
 # Nguyên bản 3 System Prompts từ `ARES/ares/prompts.py`
 ARES_CONTEXT_RELEVANCE_SYSTEM_PROMPT = (
@@ -128,6 +131,12 @@ class ARESJudgeEngine:
         return "\n\n".join(blocks)
 
     @staticmethod
+    def _truncate_document(document: str, max_chars: int = DEFAULT_MAX_JUDGE_DOC_CHARS) -> str:
+        if len(document) <= max_chars:
+            return document
+        return document[:max_chars] + "\n...[đã cắt bớt do vượt giới hạn ký tự]"
+
+    @staticmethod
     def _parse_verdict_token(text: str) -> Tuple[str, float]:
         if NO_PATTERN.search(text):
             return "[[No]]", 0.0
@@ -173,7 +182,7 @@ class ARESJudgeEngine:
             f"{few_shot_text}\n\n"
             "=== CA LÂM SÀNG CẦN THẨM ĐỊNH ===\n"
             f"Question: {question}\n"
-            f"Document: {document[:5000]}\n"
+            f"Document: {self._truncate_document(document)}\n"
             f"Answer: {answer}\n\n"
             "Trả về DUY NHẤT một đối tượng JSON hợp lệ (không bọc text ngoài JSON) theo cấu trúc:\n"
             "{\n"

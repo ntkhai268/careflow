@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <title>CareFlow Clinical RAG — Sơ đồ Kiến trúc Thực tế (V0 Hiện tại vs V2 Enhanced)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #f1f3f5;
+      color: #1e1e1e;
+      font-family: 'Be Vietnam Pro', sans-serif;
+      padding: 20px;
+    }
+
+    .board {
+      width: 1760px;
+      margin: 0 auto 36px auto;
+      background: #ffffff;
+      border: 2.5px solid #1e1e1e;
+      border-radius: 18px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 6px 6px 0 #1e1e1e;
+    }
+
+    #board-v0 { height: 860px; }
+    #board-v2 { height: 1150px; }
+
+    .board-title {
+      position: absolute;
+      top: 16px;
+      left: 28px;
+      font-family: 'Caveat', cursive;
+      font-size: 32px;
+      font-weight: 700;
+      color: #1e1e1e;
+      z-index: 10;
+    }
+
+    .board-badge {
+      position: absolute;
+      top: 20px;
+      right: 28px;
+      padding: 6px 18px;
+      border-radius: 999px;
+      border: 2px solid #1e1e1e;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 700;
+      z-index: 10;
+    }
+    .board-badge.v0 { background: #ffd8d8; color: #a61e1e; }
+    .board-badge.v2 { background: #c8f7d2; color: #1b6e2d; }
+
+    .zone {
+      position: absolute;
+      border-radius: 16px;
+      border: 3px dashed #1e1e1e;
+      padding: 14px 16px;
+      z-index: 2;
+    }
+
+    .zone-label {
+      position: absolute;
+      top: -30px;
+      left: 10px;
+      font-family: 'Caveat', cursive;
+      font-size: 25px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .zone.blue   { background: #d0ebff; border-color: #1971c2; }
+    .zone.blue .zone-label { color: #1864ab; }
+
+    .zone.yellow { background: #fff3bf; border-color: #e67700; }
+    .zone.yellow .zone-label { color: #d9730d; }
+
+    .zone.red    { background: #ffd8d8; border-color: #c92a2a; }
+    .zone.red .zone-label { color: #c92a2a; }
+
+    .zone.green  { background: #d3f9d8; border-color: #2b8a3e; }
+    .zone.green .zone-label { color: #2b8a3e; }
+
+    .zone.purple { background: #f3d9fa; border-color: #862e9c; }
+    .zone.purple .zone-label { color: #862e9c; }
+
+    .zone.orange { background: #ffe8cc; border-color: #d9480f; }
+    .zone.orange .zone-label { color: #d9480f; }
+
+    .card {
+      background: rgba(255, 255, 255, 0.92);
+      border: 2px solid #1e1e1e;
+      border-radius: 12px;
+      padding: 10px 12px;
+      box-shadow: 3px 3px 0 rgba(30, 30, 30, 0.85);
+    }
+
+    .card-title {
+      font-family: 'Caveat', cursive;
+      font-size: 23px;
+      font-weight: 700;
+      color: #1e1e1e;
+      margin-bottom: 3px;
+    }
+
+    .card-code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #1864ab;
+      margin-bottom: 4px;
+    }
+
+    .card-text {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.8px;
+      line-height: 1.38;
+      color: #2b2b2b;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      border: 1.6px solid #1e1e1e;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      font-weight: 700;
+      margin-top: 5px;
+    }
+    .pill.bad { background: #ffe3e3; color: #b01212; border-color: #c92a2a; }
+    .pill.good { background: #ebfbee; color: #1b6e2d; border-color: #2b8a3e; }
+
+    .svg-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 4;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ======================================================================= -->
+  <!-- SƠ ĐỒ 1: CAREFLOW CLINICAL RAG V0 (ĐÚNG THEO CODE HIỆN TẠI)             -->
+  <!-- ======================================================================= -->
+  <div class="board" id="board-v0">
+    <div class="board-title">1. Kiến trúc CareFlow Clinical RAG Hiện Tại (V0 — Luồng Đơn Tuyến)</div>
+    <div class="board-badge v0">Current Codebase: careflow-ai-service + pgvector :5433 (1.095 chunks)</div>
+
+    <!-- KHỐI 1: OFFLINE INGESTION V0 -->
+    <div class="zone blue" style="left: 30px; top: 105px; width: 390px; height: 695px;">
+      <div class="zone-label">1. Offline Ingestion (V0)</div>
+      <div style="display:flex; flex-direction:column; gap:14px; height:100%;">
+        <div class="card">
+          <div class="card-title">Kho Tài liệu Gốc (4 Docs)</div>
+          <div class="card-code">docs/rag-docs/</div>
+          <div class="card-text">
+            • 3 file Markdown phác đồ: Viêm phổi (ghi nhầm 4800), ĐTĐ2 (5481), THA (3192 ghi nhầm 5968) → <b>394 chunks</b>.<br/>
+            • 1 file DDI Markdown (5948/QĐ-BYT): <b>701 chunks</b> lặp cùng 1 mẫu câu.
+          </div>
+          <span class="pill bad">Thiếu phác đồ cho 4/6 BN mẫu CareFlow</span>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Chunking &amp; Parsing Cũ</div>
+          <div class="card-code">scripts/ingest_clinical_rag.py</div>
+          <div class="card-text">
+            • Cắt chunk phẳng 1 cấp (Flat Chunks).<br/>
+            • Bảng 2D PDF bị vỡ cột; 48 sơ đồ lưu đồ bị bỏ trống <code>&lt;!-- image --&gt;</code>.<br/>
+            • Dính mục lục, từ viết tắt &amp; 287 dòng hành chính.
+          </div>
+          <span class="pill bad">Template Dilution: 64% DB là câu DDI</span>
+        </div>
+
+        <div class="card">
+          <div class="card-title">External Embedding API</div>
+          <div class="card-code">models/gemini-embedding-2 (768d)</div>
+          <div class="card-text">
+            • Nhúng qua Gemini API, lưu cache tại <code>.rag_embeddings_cache_v2.json</code>.<br/>
+            • Không truyền <code>taskType</code> phân biệt Document vs Query.
+          </div>
+          <span class="pill bad">Phụ thuộc Quota API ngoài</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- KHỐI 2: ONLINE QUERY & HYBRID SEARCH V0 -->
+    <div class="zone yellow" style="left: 475px; top: 105px; width: 775px; height: 425px;">
+      <div class="zone-label">2. Online Retrieval Pipeline (careflow-ai-service :8092)</div>
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:14px;">
+        <div class="card">
+          <div class="card-title">A. Ghép Truy Vấn Thô</div>
+          <div class="card-code">AiClinicalAssistantService.java</div>
+          <div class="card-text">
+            • Bác sĩ gửi <code>question + pageData</code> từ trang <code>consultation/[id]</code>.<br/>
+            • Nối trực tiếp chuỗi <code>question + " " + pageData</code> (chứa cả nhãn UI, sinh hiệu, thuốc) để đi tìm kiếm.
+          </div>
+          <span class="pill bad">Nhiễu truy vấn &amp; không bung từ viết tắt</span>
+        </div>
+
+        <div class="card">
+          <div class="card-title">B. PostgreSQL pgvector (:5433)</div>
+          <div class="card-code">ClinicalGuidelineChunkRepository.java</div>
+          <div class="card-text">
+            • <b>Nhánh 1 (Dense HNSW 768d)</b>: Toán tử Cosine <code>&lt;=&gt;</code> lấy Top-10.<br/>
+            • <b>Nhánh 2 (Sparse BM25 GIN)</b>: Dùng <code>plainto_tsquery('simple', query)</code> (nối bằng phép <b>AND &amp;</b>) lấy Top-10.
+          </div>
+          <span class="pill bad">Phép AND (&amp;) làm BM25 trả 0 kết quả ở câu dài</span>
+        </div>
+
+        <div class="card" style="grid-column: span 2;">
+          <div class="card-title">C. Trộn Kết Quả 1 Tầng (Stage-1 RRF Only)</div>
+          <div class="card-code">ClinicalHybridSearchService.java → Reciprocal Rank Fusion (k = 60)</div>
+          <div class="card-text">
+            • Cộng điểm RRF từ Dense Top-10 và Sparse Top-10: <code>score = 1/(60 + rank_dense) + 1/(60 + rank_bm25)</code> → Cắt thẳng <b>Top-5 Chunks</b>.<br/>
+            • <b>Không có Cross-Encoder Reranker</b> chấm lại cặp (Query, Chunk) → dễ bị <i>Rank Flip</i> giữa thuốc gần tên (Cefuroxim/Ceftriaxon) và ngưỡng số.<br/>
+            • <b>Không có Abstention Gate</b> → câu hỏi ngoài phạm vi (Sản, Ung bướu, Da liễu...) vẫn lấy Top-5 chunk gần nhất đưa vào LLM.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- KHỐI 3: EVAL SERVICE V0 -->
+    <div class="zone red" style="left: 475px; top: 585px; width: 775px; height: 215px;">
+      <div class="zone-label">3. Offline Evaluation Hiện Tại (careflow-rag-eval-service :8095)</div>
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:14px;">
+        <div class="card">
+          <div class="card-title">Python Retriever Riêng + Fallback</div>
+          <div class="card-code">app/core/hybrid_retriever.py</div>
+          <div class="card-text">
+            • Tự viết câu SQL BM25 riêng trong Python (không gọi qua Java <code>careflow-ai-service</code>).<br/>
+            • Khi lỗi kết nối DB tự rơi về <code>GOLDEN_DATASET_FALLBACK</code>.
+          </div>
+          <span class="pill bad">Chưa đo trực tiếp pipeline Java thật</span>
+        </div>
+        <div class="card">
+          <div class="card-title">RAGAs &amp; Stanford ARES PPI</div>
+          <div class="card-code">eval_routes.py &amp; ares_ppi.py</div>
+          <div class="card-text">
+            • Tập Golden Dataset cũ chỉ có 5 ca (tóm tắt tay không khớp chunk ID).<br/>
+            • Tập Labeled và Unlabeled trong ARES PPI đang dùng chung 60 ca + trộn Hard Negative.
+          </div>
+          <span class="pill bad">Cần tách Labeled (n=30) / Unlabeled (N=70)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- KHỐI 4: GENERATION & UI V0 -->
+    <div class="zone purple" style="left: 1305px; top: 105px; width: 425px; height: 695px;">
+      <div class="zone-label">4. Generation &amp; Doctor Web UI (V0)</div>
+      <div style="display:flex; flex-direction:column; gap:14px; height:100%;">
+        <div class="card">
+          <div class="card-title">Quét Chuỗi DDI Thô</div>
+          <div class="card-code">extractRelevantDdiAlerts()</div>
+          <div class="card-text">
+            • Quét tên thuốc trong <code>pageData</code> so khớp chuỗi với các chunk DDI tìm được.<br/>
+            • Chưa có bảng tra cứu dị ứng chéo theo họ thuốc (Beta-lactam, NSAID) và chưa chuẩn hóa chính tả VN/EN (Amoxicilin vs Amoxicillin).
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Prompt 3 Phần &amp; LLM Call</div>
+          <div class="card-code">DeepSeekClientService / GeminiClientService</div>
+          <div class="card-text">
+            • Ghép Top-5 Chunks vào System Prompt → gọi <code>deepseek-chat</code> (fallback <code>gemini-2.5-flash</code>).<br/>
+            • Sinh văn bản tư vấn Markdown.
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Trả Kết Quả Về Doctor Web</div>
+          <div class="card-code">AiClinicalTab.tsx</div>
+          <div class="card-text">
+            • Đính kèm toàn bộ <b>Top-5 <code>evidenceRefs</code></b> làm trích dẫn bên dưới câu trả lời mà không kiểm tra LLM thực sự dùng chunk nào.<br/>
+            • Hiển thị thẻ gợi ý phác đồ + thẻ vàng DDI.
+          </div>
+          <span class="pill bad">Trích dẫn thừa (Unverified Citations)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ARROWS LAYER FOR BOARD V0 -->
+    <svg class="svg-layer" viewBox="0 0 1760 860">
+      <defs>
+        <marker id="arr0" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+          <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#1e1e1e" />
+        </marker>
+      </defs>
+      <path d="M 420 260 L 472 260" stroke="#1e1e1e" stroke-width="3.5" marker-end="url(#arr0)" />
+      <path d="M 1250 310 L 1302 310" stroke="#1e1e1e" stroke-width="3.5" marker-end="url(#arr0)" />
+      <path d="M 860 530 L 860 582" stroke="#c92a2a" stroke-width="3" stroke-dasharray="7 5" marker-end="url(#arr0)" />
+    </svg>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- SƠ ĐỒ 2: CAREFLOW CLINICAL RAG V2 (ENHANCED — ĐÚNG THEO KẾ HOẠCH V2)     -->
+  <!-- ======================================================================= -->
+  <div class="board" id="board-v2">
+    <div class="board-title">2. Kiến trúc CareFlow Clinical RAG v2 (Enhanced — Dual-Track Safety + Two-Stage Retrieval)</div>
+    <div class="board-badge v2">Target V2: 3-Layer Knowledge + GPU Worker (:8096) + Cross-Encoder + Abstention Gate</div>
+
+    <!-- KHỐI 1: OFFLINE 2-TRACK DATA & INDEXING PIPELINE -->
+    <div class="zone blue" style="left: 30px; top: 105px; width: 410px; height: 1005px;">
+      <div class="zone-label">1. Offline Data &amp; Indexing Pipeline (Ngày 2–5)</div>
+      <div style="display:flex; flex-direction:column; gap:13px;">
+        <div class="card">
+          <div class="card-title">Lớp 1: 12 Phác Đồ Chuẩn (5 Cụm Khoa)</div>
+          <div class="card-code">prepare_protocol_markdown.py → markdown_v2/</div>
+          <div class="card-text">
+            • <b>Tim mạch–Nội tiết–Thận</b>: THA (3192), ĐMV mạn (2248), ĐTĐ2 (5481), Thận mạn (2388).<br/>
+            • <b>Hô hấp &amp; TMH</b>: VPCĐ (4815), Hen (1851), COPD (2767), TMH (5643).<br/>
+            • <b>Cơ xương khớp &amp; Tiêu hóa</b>: CXK (361), GERD &amp; H. pylori (VNAGE 2025) + <b>Phản vệ (51/2017)</b>.<br/>
+            • Parse bằng <b>Docling (RTX 4050)</b> + trích xuất &amp; kiểm tra chéo <b>48 sơ đồ lưu đồ</b>; cắt sạch 3.151 dòng rác mục lục/chữ ký số.
+          </div>
+          <span class="pill good">ĐÃ HOÀN TẤT NGÀY 2–3 (24.866 dòng sạch)</span>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Parent-Child &amp; Dual Representation</div>
+          <div class="card-code">scripts/ingest_clinical_rag_v2.py (Ngày 4–5)</div>
+          <div class="card-text">
+            • <b>Parent-Child</b>: Child <code>220–350 tokens</code> (để tìm kiếm) liên kết Parent <code>650–900 tokens</code> (để trả ngữ cảnh rộng).<br/>
+            • <b>Dual Content</b>: Tách <code>embedding_content</code> (chuyển bảng 2D thành <i>Row-wise Key-Value</i> + 1-2 câu Contextual Prefix) và <code>content</code> (giữ bảng Markdown đẹp).
+          </div>
+          <span class="pill good">~4.000 – 7.000 Child Chunks</span>
+        </div>
+
+        <div class="card">
+          <div class="card-title">GPU Embedding Worker (:8096)</div>
+          <div class="card-code">careflow-rag-inference → POST /embed</div>
+          <div class="card-text">
+            • Chạy <b>BAAI/bge-m3 (1024d)</b> trên RTX 4050 / Cloud GPU (FP16).<br/>
+            • Nạp vào <code>clinical_guideline_chunks</code> (PostgreSQL 16 + <code>pgvector 0.8.7</code> + <code>unaccent</code> + <code>pg_trgm</code>).
+          </div>
+          <span class="pill good">ĐÃ DỰNG WORKER NGÀY 1</span>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Lớp 2: 3 Bảng SQL Cấu Trúc Xác Định</div>
+          <div class="card-code">ddi_contraindicated.csv + allergy_cross_reactivity.json</div>
+          <div class="card-text">
+            • <code>clinical_ddi_rules</code>: <b>701 cặp DDI</b> (đã sửa sạch 191 dòng lỗi OCR tách chữ).<br/>
+            • <code>clinical_allergy_groups</code>: <b>6 họ dị ứng chéo</b> (Beta-lactam, NSAID...) + <b>47 alias VN/EN</b>.<br/>
+            • <code>clinical_icd10_dictionary</code>: <b>15.844 mã ICD-10</b> + chỉ mục GIN <code>pg_trgm</code>.
+          </div>
+          <span class="pill good">ĐÃ LÀM SẠCH DATA NGÀY 3 (0% Template Dilution)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- KHỐI 2: ONLINE INPUT & DUAL-TRACK ROUTER -->
+    <div class="zone orange" style="left: 495px; top: 105px; width: 735px; height: 225px;">
+      <div class="zone-label">2. Online Input Decomposer &amp; Dual-Track Router (Ngày 6)</div>
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:14px;">
+        <div class="card">
+          <div class="card-title">Tách Bạch Ngữ Cảnh Ca Khám</div>
+          <div class="card-code">AiClinicalAssistantService.java</div>
+          <div class="card-text">
+            • Không nối bãi text <code>pageData</code> vào câu hỏi.<br/>
+            • Bóc tách có cấu trúc từ <code>pageData</code>: <b>(1) Câu hỏi sạch</b>, <b>(2) Danh sách thuốc đang kê</b>, <b>(3) Tiền sử dị ứng</b>, <b>(4) Mã ICD-10 &amp; Sinh hiệu</b>.
+          </div>
+          <span class="pill good">Triệt tiêu 100% nhiễu UI trong câu truy vấn</span>
+        </div>
+        <div class="card">
+          <div class="card-title">Chuẩn Hóa Thuật Ngữ &amp; Điều Phối</div>
+          <div class="card-code">ClinicalAbbreviationExpander + Router</div>
+          <div class="card-text">
+            • Bung từ viết tắt &amp; từ đồng nghĩa y khoa: <code>THA</code>, <code>ĐTĐ2</code>, <code>VPCĐ</code>, <code>BTM</code>, <code>HCMVM ↔ ĐMV mạn</code>, <code>ClCr ↔ eGFR</code>.<br/>
+            • Kích hoạt <b>song song 2 luồng</b>: <i>Track A (SQL Safety)</i> và <i>Track B (Two-Stage RAG)</i>.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- KHỐI 3A: TRACK A - DETERMINISTIC SQL SAFETY ENGINE -->
+    <div class="zone yellow" style="left: 495px; top: 380px; width: 735px; height: 195px;">
+      <div class="zone-label">3A. Track A — Deterministic Clinical Safety Engine (SQL Exact 100%)</div>
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:14px;">
+        <div class="card">
+          <div class="card-title">Kiểm Tra Tương Tác Thuốc (DDI)</div>
+          <div class="card-code">clinical_ddi_rules (701 cặp 5948/QĐ-BYT)</div>
+          <div class="card-text">
+            • So khớp chính xác từng cặp hoạt chất đang kê qua bảng alias VN/EN (vd: <code>Clopidogrel + Omeprazole</code>, <code>Domperidone + Clarithromycin</code>).<br/>
+            • Trả về Cơ chế, Hậu quả &amp; Hướng xử trí chuẩn BYT.
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Kiểm Tra Dị Ứng Chéo &amp; Mã ICD-10</div>
+          <div class="card-code">clinical_allergy_groups &amp; clinical_icd10_dictionary</div>
+          <div class="card-text">
+            • Bắt trúng dị ứng chéo theo họ thuốc: BN dị ứng <code>Penicillin</code> kê <code>Amoxicillin / Cefuroxim</code>; BN dị ứng <code>Aspirin/NSAID</code> kê <code>Ibuprofen / Diclofenac</code>.<br/>
+            • Tra cứu xác thực mã bệnh trên 15.844 mã ICD-10.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- KHỐI 3B: TRACK B - TWO-STAGE HYBRID RETRIEVAL & ABSTENTION -->
+    <div class="zone green" style="left: 495px; top: 625px; width: 735px; height: 265px;">
+      <div class="zone-label">3B. Track B — Two-Stage Hybrid Retrieval &amp; Abstention Gate (Ngày 6–7)</div>
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:14px;">
+        <div class="card">
+          <div class="card-title">Stage 1: Hybrid Recall → Top-25</div>
+          <div class="card-code">pgvector 0.8.7 + RRF (k = 60)</div>
+          <div class="card-text">
+            • <b>Dense HNSW (1024d bge-m3)</b>: <code>SET LOCAL hnsw.ef_search = 100</code> + <code>hnsw.iterative_scan = relaxed_order</code> khi lọc <code>WHERE specialty</code>.<br/>
+            • <b>Sparse Lexical</b>: Truy vấn <code>OR</code> lọc stopword + <code>unaccent</code> + <code>pg_trgm</code> + nhân trọng số <code>section_title</code>.<br/>
+            • Hợp nhất RRF lấy ra <b>Top-25 Child Chunks</b>.
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Stage 2: Cross-Encoder → Top-5 + Gate τ</div>
+          <div class="card-code">careflow-rag-inference (:8096) → POST /rerank</div>
+          <div class="card-text">
+            • <b>BAAI/bge-reranker-v2-m3</b> chấm trực tiếp 25 cặp <code>(Query, embedding_content)</code> → trị tận gốc lỗi <i>Rank Flip</i>.<br/>
+            • <b>Abstention Gate (τ)</b>: Nếu <code>top1.rerank_score &lt; τ</code> (câu hỏi ngoài 12 phác đồ) → <b>chủ động từ chối an toàn</b>.<br/>
+            • Nếu <code>&gt;= τ</code> → lấy <b>Top-5</b> và bung <b><code>parent_content</code></b>.
+          </div>
+          <span class="pill good">Chặn Hallucination ngay từ tầng Retrieval</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- KHỐI 4: INDEPENDENT EVALUATION SERVICE V2 -->
+    <div class="zone red" style="left: 495px; top: 940px; width: 735px; height: 170px;">
+      <div class="zone-label">4. Rigorous Evaluation &amp; 4 Benchmark Matrices (Ngày 8–14)</div>
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:14px;">
+        <div class="card">
+          <div class="card-title">Chấm Trực Tiếp Hệ Thống Java Thật</div>
+          <div class="card-code">GET/POST /api/ai/internal/rag-debug</div>
+          <div class="card-text">
+            • Xóa sạch 100% <code>GOLDEN_DATASET_FALLBACK</code> (Fail-fast 503).<br/>
+            • Hỗ trợ cờ cấu hình chạy tự động <b>Ablation V0 → V6</b> trên <b>100 ca Golden Dataset v2</b> (gán nhãn bậc 0/1/2/3 đo NDCG@5 + Wilcoxon test).
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">De-biased Judge &amp; Stanford ARES PPI</div>
+          <div class="card-code">deepseek-reasoner (R1) + Cohen's κ</div>
+          <div class="card-text">
+            • Tách model chấm (<code>deepseek-reasoner</code> R1) khỏi model sinh (<code>deepseek-chat</code> V3) để triệt tiêu Self-Bias.<br/>
+            • Tách độc lập tập <b>Labeled (n=30)</b> và <b>Unlabeled (N=70)</b> tính khoảng tin cậy 95% ARES PPI chuẩn toán học.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- KHỐI 5: GROUNDED GENERATION & DOCTOR WEB UI V2 -->
+    <div class="zone purple" style="left: 1285px; top: 105px; width: 445px; height: 1005px;">
+      <div class="zone-label">5. Verified Generation &amp; Clinical UI (Ngày 7 &amp; Tuần 4)</div>
+      <div style="display:flex; flex-direction:column; gap:15px;">
+        <div class="card">
+          <div class="card-title">Strict Grounded Prompting</div>
+          <div class="card-code">DeepSeek-V3 (deepseek-chat)</div>
+          <div class="card-text">
+            • Đưa <b>Top-5 <code>parent_content</code></b> (đã đánh số <code>[1]..[5]</code> kèm mã QĐ-BYT &amp; mục) + kết quả <b>Deterministic DDI/Allergy</b> vào Prompt.<br/>
+            • Bắt buộc LLM gắn mã trích dẫn <code>[1]</code>, <code>[2]</code> ngay sau từng nhận định lâm sàng/liều thuốc.
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Inline Citation Verification</div>
+          <div class="card-code">AiClinicalAssistantService.java (Post-Filter)</div>
+          <div class="card-text">
+            • Java quét các nhãn <code>[1]..[5]</code> thực sự xuất hiện trong câu trả lời của LLM.<br/>
+            • Lọc danh sách <code>evidenceRefs</code>: <b>chỉ trả về đúng các nguồn được LLM trích dẫn</b> (loại bỏ hoàn toàn trích dẫn thừa).
+          </div>
+          <span class="pill good">100% Verified Citations</span>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Giao Diện 3 Khối Tách Biệt Trên Doctor Web</div>
+          <div class="card-code">AiClinicalTab.tsx &amp; ClinicalCitations.tsx</div>
+          <div class="card-text">
+            • <b>Khối 1 (Deterministic Safety Alert)</b>: Cảnh báo Đỏ/Vàng cho Tương tác thuốc DDI (5948/QĐ-BYT) &amp; Dị ứng chéo (51/2017/TT-BYT) với độ chính xác 100%.<br/>
+            • <b>Khối 2 (Guideline Recommendation)</b>: Khuyến nghị phác đồ Bộ Y Tế / VNAGE kèm badge trích dẫn <code>[1]</code> bấm xem nguyên đoạn &amp; nút <code>+ Áp dụng</code>.<br/>
+            • <b>Khối 3 (Out-of-Scope Abstention Banner)</b>: Thông báo rõ khi câu hỏi nằm ngoài 12 tài liệu trong Knowledge Registry, không bịa đặt.
+          </div>
+          <span class="pill good">An toàn Y khoa &amp; Minh bạch trước Hội đồng</span>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Dashboard Thực Nghiệm Học Thuật</div>
+          <div class="card-code">/admin/rag-eval/page.tsx</div>
+          <div class="card-text">
+            • Hiển thị trực quan 4 Bảng Vàng: (1) Benchmark 4 Embedding Models, (2) HNSW Pareto Recall–Latency &amp; <code>iterative_scan</code>, (3) 7-Step Ablation V0→V6, (4) RAGAS + Stanford ARES 95% CI.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ARROWS LAYER FOR BOARD V2 -->
+    <svg class="svg-layer" viewBox="0 0 1760 1150">
+      <defs>
+        <marker id="arr2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+          <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#1e1e1e" />
+        </marker>
+        <marker id="arr2-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+          <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#2b8a3e" />
+        </marker>
+      </defs>
+      <!-- Offline -> Track A & Track B -->
+      <path d="M 440 760 L 492 760" stroke="#1e1e1e" stroke-width="3.5" marker-end="url(#arr2)" />
+      <path d="M 440 960 Q 468 960 468 480 L 492 480" fill="none" stroke="#1e1e1e" stroke-width="3.2" stroke-dasharray="6 4" marker-end="url(#arr2)" />
+
+      <!-- Router -> Track A & Track B (routed around 3A box via central corridor x=1255) -->
+      <path d="M 860 330 L 860 376" stroke="#1e1e1e" stroke-width="3.5" marker-end="url(#arr2)" />
+      <path d="M 1230 220 L 1256 220 L 1256 680 L 1233 680" fill="none" stroke="#2b8a3e" stroke-width="3.5" marker-end="url(#arr2-green)" />
+
+      <!-- Track A & Track B -> Generation -->
+      <path d="M 1230 480 L 1282 480" stroke="#1e1e1e" stroke-width="3.5" marker-end="url(#arr2)" />
+      <path d="M 1230 755 L 1282 755" stroke="#2b8a3e" stroke-width="3.5" marker-end="url(#arr2-green)" />
+
+      <!-- Eval <-> Track B / Generation -->
+      <path d="M 860 890 L 860 936" stroke="#c92a2a" stroke-width="3" stroke-dasharray="6 4" marker-end="url(#arr2)" />
+      <path d="M 1230 1020 L 1282 1020" stroke="#c92a2a" stroke-width="3" stroke-dasharray="6 4" marker-end="url(#arr2)" />
+    </svg>
+  </div>
+
+</body>
+</html>

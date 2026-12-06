@@ -293,3 +293,70 @@ def test_ares_v2_ppi_endpoint_with_preloaded_predictions(monkeypatch):
     assert data["N_unlabeled"] == 70
     assert [row["case_id"] for row in data["case_verdicts"]] == [c.case_id for c in ds.cases]
     assert data["dimensions"]["context_relevance"]["cohens_kappa"] == 1.0
+
+
+def test_ares_judge_preserves_long_context_up_to_24k_and_routes_include_layer2_safety():
+    captured_prompts = []
+
+    class _FakeLLM:
+        def _call_llm(self, prompt, temperature=0.0, strict=None):
+            captured_prompts.append(prompt)
+            return json.dumps(
+                {
+                    "context_relevance": {"label": "[[Yes]]", "confidence": 0.99, "reasoning": "OK"},
+                    "answer_faithfulness": {"label": "[[Yes]]", "confidence": 0.99, "reasoning": "OK"},
+                    "answer_relevance": {"label": "[[Yes]]", "confidence": 0.99, "reasoning": "OK"},
+                }
+            )
+
+    long_tail_marker = "ĐOẠN_CUỐI_CHUNK_5_LINEZOLID_600MG"
+    long_doc = ("A" * 16500) + "\n" + long_tail_marker
+    engine = ARESJudgeEngine(llm_service=_FakeLLM(), use_v2_idp=True, strict=True)
+    engine.evaluate_triplet_idp(
+        question="Liều Linezolid?",
+        document=long_doc,
+        answer="600 mg mỗi 12 giờ.",
+        strict=True,
+    )
+    assert long_tail_marker in captured_prompts[0]
+    assert "đã cắt bớt" not in captured_prompts[0]
+
+    ds = load_golden_dataset_v2()
+    sample_case = next(c for c in ds.cases if c.case_id == "CFV2-SAF-001")
+    built_doc = ares_routes._build_judge_document(
+        case=sample_case,
+        raw_ctxs=[
+            {
+                "document_code": "4815/QĐ-BYT",
+                "section": "Điều trị VPMPCĐ",
+                "content": "Phác đồ VPMPCĐ chuẩn.",
+            }
+        ],
+        deterministic_safety={
+            "ddi_alerts": [
+                {
+                    "drug1": "Clarithromycin",
+                    "drug2": "Simvastatin",
+                    "severity": "CONTRAINDICATED",
+                    "mechanism": "Ức chế CYP3A4",
+                    "consequence": "Tiêu cơ vân cấp",
+                    "management": "Ngừng Simvastatin",
+                }
+            ],
+            "allergy_alerts": [],
+            "icd10_matches": [
+                {
+                    "icd10_code": "J18.9",
+                    "disease_name_vi": "Viêm phổi, không đặc hiệu",
+                    "match_type": "EXACT_CODE",
+                }
+            ],
+        },
+        warnings=["CHỐNG CHỈ ĐỊNH DDI (5948/QĐ-BYT): Clarithromycin + Simvastatin"],
+        abstained=False,
+    )
+    assert "PHẦN 2: KẾT QUẢ KIỂM TRA AN TOÀN DƯỢC LÝ" in built_doc
+    assert "Tiêu cơ vân cấp" in built_doc
+    assert "Ngừng Simvastatin" in built_doc
+    assert "[1] [4815/QĐ-BYT | Điều trị VPMPCĐ]" in built_doc
+

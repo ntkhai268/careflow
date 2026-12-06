@@ -172,6 +172,11 @@ def test_ablation_runner_v0_vs_v6_and_blind_predictions_compatibility(tmp_path):
     assert "Có output mô hình" in html
     assert "llm_answer_faithfulness" not in html
 
+    raw_preds = json.loads(pred_path.read_text(encoding="utf-8"))["predictions"]
+    assert "page_data" in raw_preds[0]
+    assert "deterministic_safety" in raw_preds[0]
+    assert "warnings" in raw_preds[0]
+
 
 def test_eval_v2_rest_endpoints(monkeypatch):
     ds = load_golden_dataset_v2()
@@ -194,3 +199,10 @@ def test_eval_v2_rest_endpoints(monkeypatch):
     )
     assert r_case.status_code == 200
     assert r_case.json()["retrieval"]["child"]["recall@5"] == 1.0
+
+    r_rep = api_client.get("/api/eval/v2/reports")
+    assert r_rep.status_code == 200
+    rep_json = r_rep.json()
+    assert rep_json["total_cases"] == 100
+    assert "V6" in rep_json["ablation"]["profiles_order"]
+    assert len(rep_json["cases"]) == 100
