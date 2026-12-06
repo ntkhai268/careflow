@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.zaxxer.hikari.*;
 import org.flywaydb.core.Flyway;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.*;
@@ -22,7 +23,7 @@ public class VoiceConfiguration {
     @EnableScheduling
     @ConditionalOnProperty(name="careflow.voice.enabled",havingValue="true")
     static class Enabled {
-        @Bean VoiceJobStore voiceJobStore(HikariDataSource source,ObjectMapper mapper,VoiceProperties p) {
+        @Bean VoiceJobStore voiceJobStore(@Qualifier("voiceDataSource") HikariDataSource source,ObjectMapper mapper,VoiceProperties p) {
             VoiceJobStore store=new VoiceJobStore(source,mapper,p);store.recover();return store;
         }
         @Bean VoiceDependencies voiceDependencies(VoiceProperties p,ObjectMapper mapper,Environment env,org.springframework.beans.factory.ObjectProvider<com.careflow.common.security.InternalTlsMaterial> tls) {
@@ -43,7 +44,7 @@ public class VoiceConfiguration {
             HikariConfig config=new HikariConfig();config.setJdbcUrl(p.getJdbcUrl());config.setUsername(p.getDbUser());config.setPassword(p.getDbPassword());
             config.setMaximumPoolSize(4);config.setConnectionTimeout(5000);config.setPoolName("voice-jobs");
             HikariDataSource source=new HikariDataSource(config);
-            var flyway=Flyway.configure().dataSource(source).locations("classpath:db/voice-migration").baselineOnMigrate(true);
+            var flyway=Flyway.configure().dataSource(source).locations("classpath:db/voice-migration").baselineOnMigrate(true).outOfOrder(true);
             if(p.getJdbcUrl()!=null&&p.getJdbcUrl().startsWith("jdbc:h2:"))flyway.target("2");
             try{flyway.load().migrate();}
             catch(RuntimeException e){source.close();throw e;}
