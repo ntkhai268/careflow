@@ -84,4 +84,38 @@ class DeterministicClinicalSafetyServiceTest {
         assertThat(service.resolveDrugsForAllergyChecking(freeTextRxCtx, List.of("penicillin")))
                 .containsExactly("amoxicillin");
     }
+
+    @Test
+    @DisplayName("Lọc bỏ Fluoroquinolon (<18 tuổi) và Doxycyclin (<8 tuổi) khỏi safeAlternatives ở bệnh nhi")
+    void testPediatricAgeSafetyFilterStripsFluoroquinoloneAndDoxycycline() {
+        DeterministicClinicalSafetyService service = new DeterministicClinicalSafetyService(null, new ObjectMapper());
+        DeterministicClinicalSafetyService.AllergyAlert rawAlert = new DeterministicClinicalSafetyService.AllergyAlert(
+                "BETA_LACTAM_PENICILLIN",
+                "Kháng sinh nhóm Penicillin",
+                "penicillin",
+                "",
+                "ACTIVE_ALLERGY_PROFILE",
+                "CRITICAL_DIRECT_HIGH_CROSS",
+                List.of("azithromycin", "clarithromycin", "levofloxacin", "moxifloxacin", "doxycycline"),
+                "Ưu tiên Macrolid (Azithromycin, Clarithromycin) hoặc Fluoroquinolon hô hấp (Levofloxacin, Moxifloxacin) theo 4815/QĐ-BYT.",
+                "51/2017/TT-BYT"
+        );
+
+        List<DeterministicClinicalSafetyService.AllergyAlert> child7 = service.applyPatientAgeSafetyFilter(List.of(rawAlert), 7);
+        assertThat(child7).hasSize(1);
+        assertThat(child7.getFirst().safeAlternatives())
+                .containsExactly("azithromycin", "clarithromycin")
+                .doesNotContain("levofloxacin", "moxifloxacin", "doxycycline");
+        assertThat(child7.getFirst().clinicalGuidance())
+                .contains("LƯU Ý NHI KHOA — Bệnh nhi 7 tuổi")
+                .doesNotContain("hoặc Fluoroquinolon");
+
+        List<DeterministicClinicalSafetyService.AllergyAlert> teen14 = service.applyPatientAgeSafetyFilter(List.of(rawAlert), 14);
+        assertThat(teen14.getFirst().safeAlternatives())
+                .containsExactly("azithromycin", "clarithromycin", "doxycycline")
+                .doesNotContain("levofloxacin", "moxifloxacin");
+
+        List<DeterministicClinicalSafetyService.AllergyAlert> adult = service.applyPatientAgeSafetyFilter(List.of(rawAlert), 45);
+        assertThat(adult.getFirst().safeAlternatives()).contains("levofloxacin", "moxifloxacin", "doxycycline");
+    }
 }

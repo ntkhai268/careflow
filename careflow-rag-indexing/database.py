@@ -107,6 +107,68 @@ def _vec_literal(vec: np.ndarray) -> str:
     return "[" + ",".join(f"{float(x):.6f}" for x in vec) + "]"
 
 
+def _insert_layer2_rows(
+    cur,
+    ddi_rows: List[Tuple[Any, ...]],
+    allergy_rows: List[Tuple[Any, ...]],
+    icd10_rows: List[Tuple[Any, ...]],
+) -> None:
+    import psycopg2.extras
+
+    psycopg2.extras.execute_values(
+        cur,
+        """
+        INSERT INTO public.clinical_ddi_rules
+            (id, stt, table_type, drug_1_raw, drug_2_raw, drug_1_norm, drug_2_norm,
+             drug_1_aliases, drug_2_aliases, severity, mechanism, consequence, management, source_code)
+        VALUES %s
+        """,
+        ddi_rows,
+        page_size=500,
+    )
+    psycopg2.extras.execute_values(
+        cur,
+        """
+        INSERT INTO public.clinical_allergy_groups
+            (id, group_code, group_name, source_reference, cross_reactivity_severity,
+             allergy_triggers, direct_contraindicated_drugs, cross_reactive_drugs,
+             safe_alternatives, vn_en_aliases, clinical_guidance, triggers_search_text)
+        VALUES %s
+        """,
+        allergy_rows,
+    )
+    psycopg2.extras.execute_values(
+        cur,
+        """
+        INSERT INTO public.clinical_icd10_dictionary
+            (icd10_code, disease_name_vi, disease_name_vi_unaccent, disease_name_en,
+             chapter, block, search_text)
+        VALUES %s
+        """,
+        icd10_rows,
+        page_size=1000,
+    )
+
+
+def sync_layer2_tables(
+    conn,
+    ddi_rows: List[Tuple[Any, ...]],
+    allergy_rows: List[Tuple[Any, ...]],
+    icd10_rows: List[Tuple[Any, ...]],
+) -> None:
+    conn.autocommit = False
+    with conn.cursor() as cur:
+        cur.execute(
+            "TRUNCATE TABLE public.clinical_ddi_rules, public.clinical_allergy_groups, public.clinical_icd10_dictionary;"
+        )
+        _insert_layer2_rows(cur, ddi_rows, allergy_rows, icd10_rows)
+    conn.commit()
+    conn.autocommit = True
+    with conn.cursor() as cur:
+        for tbl in ("clinical_ddi_rules", "clinical_allergy_groups", "clinical_icd10_dictionary"):
+            cur.execute(f"ANALYZE public.{tbl};")
+
+
 def apply_schema_and_ingest_all(
     conn,
     all_chunks: List[ChildChunkRecord],
@@ -163,39 +225,7 @@ def apply_schema_and_ingest_all(
         if batch:
             psycopg2.extras.execute_values(cur, chunk_sql, batch, page_size=250)
 
-        psycopg2.extras.execute_values(
-            cur,
-            """
-            INSERT INTO public.clinical_ddi_rules
-                (id, stt, table_type, drug_1_raw, drug_2_raw, drug_1_norm, drug_2_norm,
-                 drug_1_aliases, drug_2_aliases, severity, mechanism, consequence, management, source_code)
-            VALUES %s
-            """,
-            ddi_rows,
-            page_size=500,
-        )
-        psycopg2.extras.execute_values(
-            cur,
-            """
-            INSERT INTO public.clinical_allergy_groups
-                (id, group_code, group_name, source_reference, cross_reactivity_severity,
-                 allergy_triggers, direct_contraindicated_drugs, cross_reactive_drugs,
-                 safe_alternatives, vn_en_aliases, clinical_guidance, triggers_search_text)
-            VALUES %s
-            """,
-            allergy_rows,
-        )
-        psycopg2.extras.execute_values(
-            cur,
-            """
-            INSERT INTO public.clinical_icd10_dictionary
-                (icd10_code, disease_name_vi, disease_name_vi_unaccent, disease_name_en,
-                 chapter, block, search_text)
-            VALUES %s
-            """,
-            icd10_rows,
-            page_size=1000,
-        )
+        _insert_layer2_rows(cur, ddi_rows, allergy_rows, icd10_rows)
 
     conn.commit()
     conn.autocommit = True

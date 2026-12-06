@@ -29,6 +29,8 @@ class ClinicalContextDecomposerTest {
         );
 
         assertThat(ctx.cleanQuestion()).isEqualTo("Bệnh nhân này chọn kháng sinh gì an toàn?");
+        assertThat(ctx.patientAgeYears()).isEqualTo(62);
+        assertThat(ctx.isPediatric()).isFalse();
         assertThat(ctx.symptoms()).contains("Ho khạc đờm xanh");
         assertThat(ctx.diagnosis()).contains("Viêm phổi cộng đồng");
         assertThat(ctx.allergies()).containsExactly("Penicillin");
@@ -81,5 +83,52 @@ class ClinicalContextDecomposerTest {
         assertThat(ctx.prescribedDrugs()).containsExactly("Clarithromycin", "Simvastatin");
         assertThat(ctx.allergies()).containsExactly("Penicillin");
         assertThat(ctx.icd10Codes()).containsExactly("J18.0");
+    }
+
+    @Test
+    void standaloneSpecificQuestionDoesNotInheritUnrelatedEncounterDiagnosis() {
+        DecomposedClinicalContext ctx = decomposer.decompose(
+                "Phác đồ điều trị ung thư phổi di căn não là gì?",
+                "Triệu chứng: Ho khan và đau họng | Chẩn đoán: Viêm mũi họng cấp | Mã ICD: J00"
+        );
+
+        assertThat(ctx.retrievalQuery()).isEqualTo(ctx.cleanQuestion());
+        assertThat(ctx.retrievalQuery()).doesNotContain("Viêm mũi họng", "J00", "Ho khan");
+    }
+
+    @Test
+    void underspecifiedFollowUpQuestionUsesCurrentEncounterContext() {
+        DecomposedClinicalContext ctx = decomposer.decompose(
+                "Nên làm gì tiếp theo?",
+                "Triệu chứng: Ho sốt | Chẩn đoán: Viêm phổi cộng đồng"
+        );
+
+        assertThat(ctx.retrievalQuery()).contains("Viêm phổi cộng đồng", "Ho sốt");
+    }
+
+    @Test
+    @DisplayName("Trích xuất tuổi bệnh nhi từ pageData và câu hỏi để áp dụng giới hạn kháng sinh nhi khoa")
+    void extractsPediatricAgeFromPageDataAndQuestion() {
+        DecomposedClinicalContext pipePediatric = decomposer.decompose(
+                "Nguyên tắc chọn kháng sinh cho trẻ là gì?",
+                "Bệnh nhân: Phạm Đức Anh, Nam, 7 tuổi, 22 kg | Chẩn đoán: Viêm amiđan cấp | Dị ứng: Penicillin"
+        );
+        assertThat(pipePediatric.patientAgeYears()).isEqualTo(7);
+        assertThat(pipePediatric.isPediatric()).isTrue();
+        assertThat(pipePediatric.retrievalQuery()).doesNotContain("Phạm Đức Anh");
+
+        DecomposedClinicalContext questionPediatric = decomposer.decompose(
+                "Bệnh nhi 6 tháng tuổi sốt cao dùng thuốc gì?",
+                null
+        );
+        assertThat(questionPediatric.patientAgeYears()).isEqualTo(0);
+        assertThat(questionPediatric.isPediatric()).isTrue();
+
+        DecomposedClinicalContext thresholdNotPatientAge = decomposer.decompose(
+                "Người bệnh >= 65 tuổi chưa có tiền sử loét dạ dày dùng NSAID sao?",
+                null
+        );
+        assertThat(thresholdNotPatientAge.patientAgeYears()).isNull();
+        assertThat(thresholdNotPatientAge.isPediatric()).isFalse();
     }
 }

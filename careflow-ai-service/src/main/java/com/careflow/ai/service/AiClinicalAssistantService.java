@@ -69,7 +69,11 @@ public class AiClinicalAssistantService {
             "3. KIỂM TRA TƯƠNG TÁC THUỐC (DDI) & DỊ ỨNG:\n" +
             "   - NẾU CA KHÁM CHƯA CÓ THUỐC ĐƯỢC CHỈ ĐỊNH: Báo rõ ràng ca khám chưa có thuốc trong đơn để đối chiếu tương tác DDI; không liệt kê cặp DDI không liên quan.\n" +
             "   - NẾU ĐÃ CÓ CẢNH BÁO DDI / DỊ ỨNG TỪ LỚP 2 SQL: Ưu tiên nêu rõ cảnh báo chống chỉ định, hậu quả và hướng xử trí/thay thế an toàn.\n" +
-            "4. ĐỊNH DẠNG RÕ RÀNG: Dùng gạch đầu dòng súc tích, **in đậm** hoạt chất, liều dùng, ngưỡng sinh hiệu.";
+            "4. ĐỊNH DẠNG RÕ RÀNG: Dùng gạch đầu dòng súc tích, **in đậm** hoạt chất, liều dùng, ngưỡng sinh hiệu.\n" +
+            "5. AN TOÀN LÂM SÀNG ĐẶC BIỆT (ƯU TIÊN TUYỆT ĐỐI):\n" +
+            "   - DỊ ỨNG NSAID/ASPIRIN: Nếu bệnh nhân dị ứng Aspirin hoặc NSAID, CHỐNG CHỈ ĐỊNH TẤT CẢ NSAID kinh điển ở MỌI ĐƯỜNG DÙNG, KỂ CẢ CHẾ PHẨM BÔI NGOÀI DA (diclofenac gel, Voltaren Emugel, ketoprofen gel, piroxicam gel); KHÔNG gợi ý NSAID dạng bôi làm phương án thay thế.\n" +
+            "   - GIỚI HẠN KHÁNG SINH NHI KHOA: Nếu bệnh nhân là trẻ em (< 18 tuổi), KHÔNG gợi ý nhóm Fluoroquinolon (levofloxacin, moxifloxacin, ciprofloxacin); nếu trẻ < 8 tuổi, KHÔNG gợi ý nhóm Tetracyclin (doxycyclin).\n" +
+            "   - THAY THẾ BETA-LACTAM KHI DỊ ỨNG (4815/QĐ-BYT): Khi thay thế Beta-lactam do dị ứng trong điều trị hô hấp, ưu tiên đơn trị Macrolid hoặc đơn trị Fluoroquinolon hô hấp ở người lớn theo đúng phác đồ; KHÔNG tự ý đề xuất phối hợp đồng thời Macrolid + Fluoroquinolon (azithromycin/clarithromycin + levofloxacin/moxifloxacin) do làm tăng nguy cơ kéo dài khoảng QT/xoắn đỉnh.";
 
     private final GeminiClientService geminiClientService;
     private final DeepSeekClientService deepSeekClientService;
@@ -498,6 +502,10 @@ public class AiClinicalAssistantService {
         }
 
         sb.append("\n=== PHẦN 1: HỒ SƠ CA KHÁM ĐÃ CHUẨN HÓA ===\n");
+        if (ctx.patientAgeYears() != null) {
+            sb.append("- Tuổi bệnh nhân: ").append(ctx.patientAgeYears()).append(" tuổi")
+                    .append(ctx.isPediatric() ? " (Bệnh nhi < 18 tuổi — áp dụng giới hạn kháng sinh nhi khoa)\n" : "\n");
+        }
         if (!ctx.symptoms().isBlank()) sb.append("- Triệu chứng: ").append(ctx.symptoms()).append("\n");
         if (!ctx.diagnosis().isBlank()) sb.append("- Chẩn đoán: ").append(ctx.diagnosis()).append("\n");
         if (!ctx.icd10Codes().isEmpty()) sb.append("- Mã ICD-10: ").append(String.join(", ", ctx.icd10Codes())).append("\n");

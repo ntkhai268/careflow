@@ -2,12 +2,14 @@ package com.careflow.ai.rag;
 
 import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Primary;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 import javax.sql.DataSource;
@@ -21,8 +23,9 @@ import javax.sql.DataSource;
 public class ClinicalRagConfiguration {
 
     @Bean(destroyMethod = "close")
+    @Primary
     @ConditionalOnProperty(name = "careflow.rag.enabled", havingValue = "true")
-    @ConditionalOnMissingBean(DataSource.class)
+    @ConditionalOnMissingBean(name = "ragDataSource")
     public HikariDataSource ragDataSource(RagProperties props) {
         RagProperties.Datasource ds = props.getDatasource();
         HikariConfig config = new HikariConfig();
@@ -37,9 +40,9 @@ public class ClinicalRagConfiguration {
     }
 
     @Bean
-    @ConditionalOnBean(DataSource.class)
+    @ConditionalOnBean(name = "ragDataSource")
     @ConditionalOnMissingBean(JdbcTemplate.class)
-    public JdbcTemplate ragJdbcTemplate(DataSource dataSource) {
+    public JdbcTemplate ragJdbcTemplate(@Qualifier("ragDataSource") DataSource dataSource) {
         return new JdbcTemplate(dataSource);
     }
 }

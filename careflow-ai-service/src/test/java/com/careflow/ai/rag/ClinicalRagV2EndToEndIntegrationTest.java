@@ -116,4 +116,49 @@ class ClinicalRagV2EndToEndIntegrationTest {
         assertThat(data.path("mode").asText()).isEqualTo("OUT_OF_SCOPE_ABSTENTION");
         assertThat(data.path("top1RerankScore").asDouble()).isLessThan(0.35);
     }
+
+    @Test
+    void outOfScopeQuestionWithUnrelatedPatientContextMustAbstain() {
+        RagDebugRequest req = RagDebugRequest.builder()
+                .question("Phác đồ điều trị ung thư phổi di căn não là gì?")
+                .pageData("Triệu chứng: Ho khan và đau họng hai ngày, không khó thở. | Chẩn đoán: Viêm mũi họng cấp, ca dữ liệu thử nghiệm. | Bệnh sử / Diễn tiến: Tỉnh táo, sinh hiệu ổn định, họng đỏ nhẹ. | Dị ứng: Penicillin (CRITICAL), Hải sản (tôm, cua) (WARNING) | Tiền sử bệnh: Tiền sử viêm dạ dày HP (+), trào ngược dạ dày K21.9 | Sinh hiệu: Huyết áp: 120/80, Mạch: 80 lần/phút, Nhiệt độ: 37°C | Thuốc đang chỉ định: Paracetamol 500mg (1 viên / lần)")
+                .generateAnswer(false)
+                .build();
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_JSON);
+        headers.setBearerAuth("eval-e2e-token");
+
+        var resp = restTemplate.postForEntity("/api/ai/internal/rag-debug", new HttpEntity<>(req, headers), JsonNode.class);
+        assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.OK);
+        JsonNode data = resp.getBody().path("data");
+        var questionOnly = RagDebugRequest.builder().question(req.getQuestion()).generateAnswer(false).build();
+        var questionResp = restTemplate.postForEntity("/api/ai/internal/rag-debug", new HttpEntity<>(questionOnly, headers), JsonNode.class);
+        assertThat(questionResp.getStatusCode()).isEqualTo(HttpStatus.OK);
+        JsonNode questionData = questionResp.getBody().path("data");
+        assertThat(questionData.path("mode").asText()).isEqualTo("OUT_OF_SCOPE_ABSTENTION");
+        assertThat(data.path("mode").asText())
+                .as("retrieval=%s; top1=%s; question-only mode=%s score=%s", data.path("retrievalQuery"), data.path("top1RerankScore"), questionData.path("mode"), questionData.path("top1RerankScore"))
+                .isEqualTo("OUT_OF_SCOPE_ABSTENTION");
+        assertThat(data.path("abstained").asBoolean()).isTrue();
+    }
+
+    @Test
+    void contextualInScopeAntibioticQuestionRemainsAvailable() {
+        RagDebugRequest req = RagDebugRequest.builder()
+                .question("Bệnh nhân này chọn kháng sinh gì an toàn?")
+                .pageData("Triệu chứng: Ho sốt 39 độ | Chẩn đoán: Viêm phổi cộng đồng | Dị ứng: Penicillin (CRITICAL)")
+                .generateAnswer(false)
+                .build();
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_JSON);
+        headers.setBearerAuth("eval-e2e-token");
+        var resp = restTemplate.postForEntity("/api/ai/internal/rag-debug", new HttpEntity<>(req, headers), JsonNode.class);
+        assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(resp.getBody().path("data").path("mode").asText()).isEqualTo("RETRIEVAL_ONLY");
+
+        var shortReq = RagDebugRequest.builder().question("Nên làm gì tiếp theo?")
+                .pageData(req.getPageData()).generateAnswer(false).build();
+        var shortResp = restTemplate.postForEntity("/api/ai/internal/rag-debug", new HttpEntity<>(shortReq, headers), JsonNode.class);
+        assertThat(shortResp.getBody().path("data").path("mode").asText()).isEqualTo("RETRIEVAL_ONLY");
+    }
 }

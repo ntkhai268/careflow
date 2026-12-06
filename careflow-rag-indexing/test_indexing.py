@@ -92,3 +92,41 @@ def test_layer2_exact_counts() -> None:
     assert len(ddi_rows) == 701
     assert len(allergy_rows) == 6
     assert len(icd10_rows) == 15844
+
+
+def test_layer2_only_cli_arg_and_preserves_layer1_chunks(monkeypatch) -> None:
+    import cli
+    import database
+    import psycopg2.extras
+
+    executed_sql: list[str] = []
+
+    class _FakeCursor:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, exc_type, exc, tb):
+            return False
+
+        def execute(self, sql: str, *args, **kwargs):
+            executed_sql.append(sql)
+
+    class _FakeConn:
+        autocommit = True
+
+        def cursor(self):
+            return _FakeCursor()
+
+        def commit(self):
+            pass
+
+    args = cli.parse_args(["--layer2-only"])
+    assert args.layer2_only is True
+
+    monkeypatch.setattr(psycopg2.extras, "execute_values", lambda *a, **kw: None)
+    ddi_rows, allergy_rows, icd10_rows = load_layer2_data()
+    database.sync_layer2_tables(_FakeConn(), ddi_rows[:1], allergy_rows[:1], icd10_rows[:1])
+    joined_sql = "\n".join(executed_sql)
+    assert "clinical_guideline_documents" not in joined_sql
+    assert "clinical_guideline_chunks" not in joined_sql
+    assert "TRUNCATE TABLE public.clinical_ddi_rules, public.clinical_allergy_groups, public.clinical_icd10_dictionary" in joined_sql

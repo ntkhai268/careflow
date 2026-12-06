@@ -32,6 +32,33 @@ public class ClinicalContextDecomposer {
                     + "trước|truoc|sau|khi|ăn|an|chia|đều|deu|mỗi|moi)(?![\\p{L}\\p{N}])"
     );
     private static final Pattern MULTISPACE_PATTERN = Pattern.compile("\\s+");
+    private static final Pattern ENCOUNTER_REFERENCE_PATTERN = Pattern.compile(
+            "(?iuU)(?:\\b(?:benh nhan|nguoi benh|ca|truong hop|tinh trang|trieu chung|ho so|don thuoc)\\s+nay\\b"
+                    + "|\\b(?:tiep theo|hien tai|theo ho so|cua benh nhan|cho benh nhan|dang dung|dang su dung)\\b)"
+    );
+    private static final Pattern SEGMENT_AGE_YEARS_PATTERN = Pattern.compile(
+            "(?iuU)(?:^|[\\s,(])(?<![<>]=?\\s*)(\\d{1,3})\\s*(?:tuổi|tuoi)(?![\\p{L}\\p{N}])"
+    );
+    private static final Pattern SEGMENT_AGE_MONTHS_PATTERN = Pattern.compile(
+            "(?iuU)(?:^|[\\s,(])(?<![<>]=?\\s*)(\\d{1,2})\\s*(?:tháng\\s*tuổi|thang\\s*tuoi|tháng|thang)(?![\\p{L}\\p{N}])"
+    );
+    private static final Pattern QUESTION_AGE_YEARS_PATTERN = Pattern.compile(
+            "(?iuU)(?<![\\p{L}\\p{N}])(?:bệnh\\s*nhi|benh\\s*nhi|bệnh\\s*nhân|benh\\s*nhan|bn|trẻ|tre|bé|be|nam|nữ|nu)"
+                    + "(?:\\s+(?:nam|nữ|nu))?\\s*,?\\s*(\\d{1,3})\\s*(?:tuổi|tuoi)(?![\\p{L}\\p{N}])"
+    );
+    private static final Pattern QUESTION_AGE_MONTHS_PATTERN = Pattern.compile(
+            "(?iuU)(?<![\\p{L}\\p{N}])(?:bệnh\\s*nhi|benh\\s*nhi|trẻ|tre|bé|be)"
+                    + "(?:\\s+(?:nam|nữ|nu))?\\s*,?\\s*(\\d{1,2})\\s*(?:tháng\\s*tuổi|thang\\s*tuoi|tháng|thang)(?![\\p{L}\\p{N}])"
+    );
+    private static final Set<String> NON_SPECIFIC_QUESTION_TERMS = Set.of(
+            "phac", "do", "dieu", "tri", "huong", "dan", "chan", "doan", "phan", "biet",
+            "can", "lam", "sang", "xet", "nghiem", "de", "xuat", "goi", "y", "tu", "van",
+            "khang", "sinh", "thuoc", "lieu", "dung", "tuong", "tac", "an", "toan", "luu",
+            "benh", "nhan", "nguoi", "truong", "hop", "tinh", "trang", "trieu", "chung",
+            "ho", "so", "nay", "hien", "tai", "tiep", "theo", "cua", "cho", "trong",
+            "voi", "khi", "neu", "thi", "la", "gi", "nao", "nen", "hay", "toi",
+            "bac", "si", "giup", "mot", "ve", "khong", "co", "the", "sao"
+    );
     private static final Set<String> EMPTY_MARKERS = Set.of(
             "không", "khong", "không có", "khong co", "không rõ", "khong ro",
             "chưa rõ", "chua ro", "chưa ghi nhận", "chua ghi nhan",
@@ -59,8 +86,28 @@ public class ClinicalContextDecomposer {
             String clinicalNotes,
             String medicalHistory,
             String vitals,
-            String retrievalQuery
+            String retrievalQuery,
+            Integer patientAgeYears
     ) {
+        public DecomposedClinicalContext(
+                String cleanQuestion,
+                List<String> prescribedDrugs,
+                List<String> allergies,
+                List<String> icd10Codes,
+                String symptoms,
+                String diagnosis,
+                String clinicalNotes,
+                String medicalHistory,
+                String vitals,
+                String retrievalQuery
+        ) {
+            this(cleanQuestion, prescribedDrugs, allergies, icd10Codes,
+                    symptoms, diagnosis, clinicalNotes, medicalHistory, vitals, retrievalQuery, null);
+        }
+
+        public boolean isPediatric() {
+            return patientAgeYears != null && patientAgeYears < 18;
+        }
     }
 
     public DecomposedClinicalContext decompose(String rawQuestion, String pageData) {
@@ -85,6 +132,7 @@ public class ClinicalContextDecomposer {
         String clinicalNotes = "";
         String medicalHistory = "";
         String vitals = "";
+        Integer patientAgeYears = null;
 
         if (pageData != null && !pageData.isBlank()) {
             String trimmed = pageData.trim();
@@ -121,6 +169,7 @@ public class ClinicalContextDecomposer {
                         }
                     }
                     vitals = buildVitalsSummary(node);
+                    patientAgeYears = extractAgeFromJson(node);
                 }
             } else {
                 String[] segments = trimmed.split("\\s*\\|\\s*|\\r?\\n");
@@ -155,10 +204,16 @@ public class ClinicalContextDecomposer {
                         parseDrugSegment(val, drugs);
                     } else if (keyNorm.startsWith("ma icd") || keyNorm.equals("icd10")) {
                         extractIcd10Into(val.toUpperCase(Locale.ROOT), icd10s);
+                    } else if ((keyNorm.startsWith("benh nhan") || keyNorm.equals("patient") || keyNorm.startsWith("benh nhi") || keyNorm.equals("tuoi") || keyNorm.equals("age"))
+                            && patientAgeYears == null) {
+                        patientAgeYears = extractAgeFromSegment(val);
                     }
-                    // Skip "Bệnh nhân: <name> (<gender>, <age>)" UI boilerplate
+                    // Skip "Bệnh nhân: <name> (<gender>, <age>)" UI boilerplate from retrievalQuery
                 }
             }
+        }
+        if (patientAgeYears == null) {
+            patientAgeYears = extractAgeFromQuestion(cleanQuestion);
         }
 
         if (explicitDrugs != null) {
@@ -209,7 +264,10 @@ public class ClinicalContextDecomposer {
             }
         }
 
-        String retrievalQuery = MULTISPACE_PATTERN.matcher(String.join(" ", retrievalParts)).replaceAll(" ").trim();
+        String encounterQuery = MULTISPACE_PATTERN.matcher(String.join(" ", retrievalParts)).replaceAll(" ").trim();
+        String retrievalQuery = shouldUseEncounterContext(cleanQuestion)
+                ? encounterQuery
+                : cleanQuestion;
         if (retrievalQuery.isBlank() && !clinicalNotes.isBlank()) {
             retrievalQuery = clinicalNotes;
         }
@@ -224,8 +282,24 @@ public class ClinicalContextDecomposer {
                 clinicalNotes,
                 medicalHistory,
                 vitals,
-                retrievalQuery
+                retrievalQuery,
+                patientAgeYears
         );
+    }
+
+    private static boolean shouldUseEncounterContext(String cleanQuestion) {
+        if (cleanQuestion == null || cleanQuestion.isBlank()
+                || ENCOUNTER_REFERENCE_PATTERN.matcher(VietnameseSparseQueryBuilder.unaccentLower(cleanQuestion)).find()) {
+            return true;
+        }
+        if (ICD10_PATTERN.matcher(cleanQuestion.toUpperCase(Locale.ROOT)).find()) {
+            return false;
+        }
+        long specificTerms = java.util.Arrays.stream(VietnameseSparseQueryBuilder.unaccentLower(cleanQuestion).split("\\s+"))
+                .filter(term -> term.length() > 1)
+                .filter(term -> !NON_SPECIFIC_QUESTION_TERMS.contains(term))
+                .count();
+        return specificTerms < 2;
     }
 
     private JsonNode tryParseJson(String raw) {
@@ -326,5 +400,81 @@ public class ClinicalContextDecomposer {
             return false;
         }
         return container.toLowerCase(Locale.ROOT).contains(sub.toLowerCase(Locale.ROOT));
+    }
+
+    private static Integer extractAgeFromJson(JsonNode node) {
+        for (String field : List.of("patientAge", "age", "tuoi")) {
+            JsonNode val = node.path(field);
+            if (!val.isMissingNode() && !val.isNull()) {
+                if (val.isInt() || val.isLong()) {
+                    int parsed = val.asInt();
+                    if (parsed >= 0 && parsed <= 130) {
+                        return parsed;
+                    }
+                }
+                Integer fromText = extractAgeFromSegment(val.asText(""));
+                if (fromText != null) {
+                    return fromText;
+                }
+            }
+        }
+        return null;
+    }
+
+    private static Integer extractAgeFromSegment(String text) {
+        if (text == null || text.isBlank()) {
+            return null;
+        }
+        Matcher ym = SEGMENT_AGE_YEARS_PATTERN.matcher(text);
+        if (ym.find()) {
+            int parsed = safeParseBoundedAge(ym.group(1), 130);
+            if (parsed >= 0) {
+                return parsed;
+            }
+        }
+        Matcher mm = SEGMENT_AGE_MONTHS_PATTERN.matcher(text);
+        if (mm.find()) {
+            int months = safeParseBoundedAge(mm.group(1), 36);
+            if (months >= 0) {
+                return 0;
+            }
+        }
+        if (text.trim().matches("\\d{1,3}")) {
+            int raw = safeParseBoundedAge(text.trim(), 130);
+            if (raw >= 0) {
+                return raw;
+            }
+        }
+        return null;
+    }
+
+    private static Integer extractAgeFromQuestion(String text) {
+        if (text == null || text.isBlank()) {
+            return null;
+        }
+        Matcher ym = QUESTION_AGE_YEARS_PATTERN.matcher(text);
+        if (ym.find()) {
+            int parsed = safeParseBoundedAge(ym.group(1), 130);
+            if (parsed >= 0) {
+                return parsed;
+            }
+        }
+        Matcher mm = QUESTION_AGE_MONTHS_PATTERN.matcher(text);
+        if (mm.find()) {
+            int months = safeParseBoundedAge(mm.group(1), 36);
+            if (months >= 0) {
+                return 0;
+            }
+        }
+        return null;
+    }
+
+    private static int safeParseBoundedAge(String raw, int maxInclusive) {
+        try {
+            int val = Integer.parseInt(raw);
+            return (val >= 0 && val <= maxInclusive) ? val : -1;
+        } catch (NumberFormatException ignored) {
+            return -1;
+        }
     }
 }

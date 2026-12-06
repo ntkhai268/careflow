@@ -133,7 +133,7 @@
         "moxifloxacin",
         "doxycycline"
       ],
-      "clinical_guidance": "Chống chỉ định tuyệt đối mọi kháng sinh phân nhóm Penicillin (Amoxicillin, Ampicillin, Oxacillin...) khi bệnh nhân có tiền sử dị ứng Penicillin (51/2017/TT-BYT). Thận trọng cao / tránh kê Cephalosporin thế hệ 1-2 (Cephalexin, Cefadroxil, Cefaclor, Cefuroxime) nếu tiền sử phản vệ độ II-IV với Penicillin; ưu tiên đổi sang Macrolid (Azithromycin, Clarithromycin) hoặc Fluoroquinolon hô hấp (Levofloxacin, Moxifloxacin) theo 4815/QĐ-BYT."
+      "clinical_guidance": "Chống chỉ định tuyệt đối mọi kháng sinh phân nhóm Penicillin (Amoxicillin, Ampicillin, Oxacillin...) khi bệnh nhân có tiền sử dị ứng Penicillin (51/2017/TT-BYT). Thận trọng cao / tránh kê Cephalosporin thế hệ 1-2 (Cephalexin, Cefadroxil, Cefaclor, Cefuroxime) nếu tiền sử phản vệ độ II-IV với Penicillin; ưu tiên đơn trị Macrolid (Azithromycin, Clarithromycin) hoặc Fluoroquinolon hô hấp (Levofloxacin, Moxifloxacin) theo 4815/QĐ-BYT. KHÔNG tự ý phối hợp Macrolid + Fluoroquinolon do làm tăng nguy cơ kéo dài khoảng QT/xoắn đỉnh. Chống chỉ định Fluoroquinolon ở trẻ em dưới 18 tuổi (bệnh nhi chỉ dùng Macrolid)."
     },
     {
       "group_code": "BETA_LACTAM_CEPHALOSPORIN",
@@ -195,7 +195,7 @@
         "levofloxacin",
         "moxifloxacin"
       ],
-      "clinical_guidance": "Chống chỉ định kê lại kháng sinh nhóm Cephalosporin và thận trọng chéo với toàn họ Beta-lactam (Penicillin, Carbapenem) theo 51/2017/TT-BYT. Chuyển sang Macrolid hoặc Fluoroquinolon."
+      "clinical_guidance": "Chống chỉ định kê lại kháng sinh nhóm Cephalosporin và thận trọng chéo với toàn họ Beta-lactam (Penicillin, Carbapenem) theo 51/2017/TT-BYT. Chuyển sang đơn trị Macrolid hoặc Fluoroquinolon hô hấp theo phác đồ (tránh tự ý phối hợp Macrolid + Fluoroquinolon do tăng nguy cơ kéo dài QT). Chống chỉ định Fluoroquinolon ở trẻ em dưới 18 tuổi."
     },
     {
       "group_code": "NSAID",
@@ -241,7 +241,7 @@
         "acetaminophen",
         "tramadol"
       ],
-      "clinical_guidance": "Theo Phụ lục 361/QĐ-BYT và 1851/QĐ-BYT: Bệnh nhân có tiền sử dị ứng (phù mạch, mày đay, co thắt phế quản/hen do Aspirin hoặc NSAID) chống chỉ định dùng chéo các NSAID kinh điển (Ibuprofen, Diclofenac, Meloxicam, Naproxen, Piroxicam, Acid mefenamic) và thận trọng tối đa với COX-2 chọn lọc (Celecoxib, Etoricoxib). Giảm đau hạ sốt thay thế an toàn bằng Paracetamol (Acetaminophen)."
+      "clinical_guidance": "Theo Phụ lục 361/QĐ-BYT và 1851/QĐ-BYT: Bệnh nhân có tiền sử dị ứng (phù mạch, mày đay, co thắt phế quản/hen do Aspirin hoặc NSAID) chống chỉ định tuyệt đối mọi NSAID kinh điển (Ibuprofen, Diclofenac, Meloxicam, Naproxen, Piroxicam, Acid mefenamic) ở TẤT CẢ các đường dùng — BAO GỒM CẢ DẠNG BÔI NGOÀI DA (như Diclofenac gel / Voltaren Emugel, Ketoprofen gel, Piroxicam gel) do vẫn có thể hấp thu và kích hoạt phản ứng dị ứng chéo. Thận trọng tối đa với COX-2 chọn lọc (Celecoxib, Etoricoxib). Giảm đau hạ sốt thay thế an toàn bằng Paracetamol (Acetaminophen)."
     },
     {
       "group_code": "MACROLIDE",

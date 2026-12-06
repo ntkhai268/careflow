@@ -257,4 +257,36 @@ class AiClinicalAssistantServiceTest {
                 .contains("tiêu cơ vân cấp")
                 .contains("CROSS_REACTIVE_CAUTION");
     }
+
+    @Test
+    @DisplayName("Prompt bảo vệ nhi khoa & quy tắc an toàn đặc biệt: đính kèm tuổi bệnh nhi và quy tắc cấm gel NSAID / phối hợp QT")
+    void testPediatricAgeAndClinicalSafetyRulesInjectedInPrompt() {
+        AiClinicalAssistantService v2Assistant = new AiClinicalAssistantService(
+                geminiClientService,
+                deepSeekClientService,
+                clinicalHybridSearchService
+        );
+        when(deepSeekClientService.isDeepSeekConfigured()).thenReturn(true);
+        ArgumentCaptor<String> sysCaptor = ArgumentCaptor.forClass(String.class);
+        ArgumentCaptor<String> promptCaptor = ArgumentCaptor.forClass(String.class);
+        when(deepSeekClientService.generateClinicalContent(sysCaptor.capture(), promptCaptor.capture()))
+                .thenReturn("Khuyến nghị dùng Azithromycin và Paracetamol cho bệnh nhi.");
+
+        ClinicalSuggestionRequest req = ClinicalSuggestionRequest.builder()
+                .consultationId(UUID.randomUUID().toString())
+                .question("Bệnh nhi nam 7 tuổi dị ứng Penicillin chọn kháng sinh gì?")
+                .pageData("Bệnh nhân: Phạm Đức Anh, Nam, 7 tuổi | Chẩn đoán: Viêm amiđan cấp | Dị ứng: Penicillin")
+                .build();
+
+        v2Assistant.getClinicalSuggestions(req);
+
+        assertThat(sysCaptor.getValue())
+                .contains("DỊ ỨNG NSAID/ASPIRIN")
+                .contains("diclofenac gel")
+                .contains("GIỚI HẠN KHÁNG SINH NHI KHOA")
+                .contains("Macrolid + Fluoroquinolon");
+        assertThat(promptCaptor.getValue())
+                .contains("Tuổi bệnh nhân: 7 tuổi")
+                .contains("Bệnh nhi < 18 tuổi");
+    }
 }

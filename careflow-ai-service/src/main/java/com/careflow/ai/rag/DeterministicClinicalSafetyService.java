@@ -34,6 +34,15 @@ public class DeterministicClinicalSafetyService {
     private static final Pattern ICD_LOOKUP_HINT = Pattern.compile(
             "(?iuU)(?<![\\p{L}\\p{N}])(?:icd|icd-10|icd10|mã bệnh|ma benh|mã|ma)(?![\\p{L}\\p{N}])"
     );
+    private static final Set<String> PEDIATRIC_CONTRAINDICATED_FQ = Set.of(
+            "levofloxacin", "moxifloxacin", "ciprofloxacin", "ofloxacin", "norfloxacin", "gemifloxacin"
+    );
+    private static final Set<String> UNDER8_CONTRAINDICATED_TETRA = Set.of(
+            "doxycycline", "doxycyclin", "tetracycline", "tetracyclin", "minocycline"
+    );
+    private static final Pattern GUIDANCE_FQ_OPTION_PATTERN = Pattern.compile(
+            "(?iu)\\s*(?:hoặc|or)\\s*(?:Fluoroquinolon\\s*(?:hô\\s*hấp)?|Quinolon\\s*(?:hô\\s*hấp)?)(?:\\s*\\([^)]*\\))?"
+    );
 
     private static final Map<String, String> VN_EN_ALIASES = buildAliasMap();
 
@@ -137,12 +146,67 @@ public class DeterministicClinicalSafetyService {
 
         List<String> allergiesToCheck = resolveAllergiesForChecking(ctx);
         List<String> drugsForAllergy = resolveDrugsForAllergyChecking(ctx, allergiesToCheck);
-        List<AllergyAlert> allergyAlerts = queryAllergyAlerts(allergiesToCheck, drugsForAllergy);
+        List<AllergyAlert> allergyAlerts = applyPatientAgeSafetyFilter(
+                queryAllergyAlerts(allergiesToCheck, drugsForAllergy),
+                ctx.patientAgeYears()
+        );
 
         List<Icd10Match> icd10Matches = queryIcd10Matches(ctx);
         long latencyMs = (System.nanoTime() - t0) / 1_000_000L;
 
         return new DeterministicSafetyResult(ddiAlerts, allergyAlerts, icd10Matches, latencyMs);
+    }
+
+    List<AllergyAlert> applyPatientAgeSafetyFilter(List<AllergyAlert> alerts, Integer patientAgeYears) {
+        if (alerts == null || alerts.isEmpty() || patientAgeYears == null || patientAgeYears >= 18) {
+            return alerts != null ? alerts : List.of();
+        }
+        List<AllergyAlert> filtered = new ArrayList<>(alerts.size());
+        for (AllergyAlert a : alerts) {
+            List<String> safe = new ArrayList<>();
+            boolean removedFq = false;
+            boolean removedTetra = false;
+            if (a.safeAlternatives() != null) {
+                for (String alt : a.safeAlternatives()) {
+                    String canon = canonicalizeDrug(alt);
+                    if (PEDIATRIC_CONTRAINDICATED_FQ.contains(canon)) {
+                        removedFq = true;
+                        continue;
+                    }
+                    if (patientAgeYears < 8 && UNDER8_CONTRAINDICATED_TETRA.contains(canon)) {
+                        removedTetra = true;
+                        continue;
+                    }
+                    safe.add(alt);
+                }
+            }
+            String guidance = a.clinicalGuidance() != null ? a.clinicalGuidance() : "";
+            boolean mentionsFq = removedFq || guidance.toLowerCase(Locale.ROOT).contains("fluoroquinolon");
+            if (mentionsFq || removedTetra) {
+                guidance = GUIDANCE_FQ_OPTION_PATTERN.matcher(guidance).replaceAll("");
+                if (!guidance.contains("LƯU Ý NHI KHOA")) {
+                    String extra = patientAgeYears < 8
+                            ? " và Doxycyclin/Tetracyclin ở trẻ < 8 tuổi"
+                            : "";
+                    guidance = guidance + String.format(
+                            " [LƯU Ý NHI KHOA — Bệnh nhi %d tuổi]: Chống chỉ định Fluoroquinolon ở trẻ em < 18 tuổi%s; ưu tiên lựa chọn an toàn phù hợp lứa tuổi.",
+                            patientAgeYears, extra
+                    );
+                }
+            }
+            filtered.add(new AllergyAlert(
+                    a.groupCode(),
+                    a.groupName(),
+                    a.matchedAllergy(),
+                    a.matchedDrug(),
+                    a.relationType(),
+                    a.severity(),
+                    List.copyOf(safe),
+                    guidance,
+                    a.sourceReference()
+            ));
+        }
+        return List.copyOf(filtered);
     }
 
     public static String canonicalizeDrug(String raw) {
