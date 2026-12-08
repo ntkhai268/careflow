@@ -103,8 +103,8 @@ public class QueueDataInitializer implements CommandLineRunner {
         // Patient 3: Làn Khám thông thường (APPOINTMENT)
         createQueueEntry(config, deptId,
                 UUID.fromString("a0000001-0000-0000-0000-000000000003"),
-                UUID.fromString("f0000001-0000-0000-0000-000000000006"),
-                UUID.fromString("00000001-0000-0000-0000-000000000006"),
+                UUID.fromString("f0000001-0000-0000-0000-000000000003"),
+                UUID.fromString("00000001-0000-0000-0000-000000000003"),
                 today, 3, "NOI-003", PriorityLevel.APPOINTMENT, QueueStatus.CHECKED_IN, now.minusSeconds(1200));
 
         // Patient 4: Làn Khám thông thường (APPOINTMENT)

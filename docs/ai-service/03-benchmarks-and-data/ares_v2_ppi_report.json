@@ -1,0 +1,3331 @@
+{
+  "generated_at": "2026-12-06T14:46:42.571177+00:00",
+  "profile": "V6",
+  "judge_provider": "DEEPSEEK (deepseek-reasoner)",
+  "judge_model_configured": "deepseek:deepseek-reasoner",
+  "status": "COMPLETED",
+  "n_labeled": 30,
+  "N_unlabeled": 70,
+  "annotated_labeled_count": 30,
+  "overlap_count": 0,
+  "unlabeled_raw_judge_means": {
+    "context_relevance": 0.8429,
+    "answer_faithfulness": 0.8429,
+    "answer_relevance": 1.0
+  },
+  "labeled_raw_judge_means": {
+    "context_relevance": 0.8667,
+    "answer_faithfulness": 0.9,
+    "answer_relevance": 1.0
+  },
+  "dimensions": {
+    "context_relevance": {
+      "metric_name": "Context Relevance",
+      "n_gold_labeled": 30,
+      "N_unlabeled_evaluated": 70,
+      "confidence_level": 95.0,
+      "ppi_estimate": 0.8429,
+      "ppi_ci": [
+        0.7576,
+        0.9281
+      ],
+      "ppi_half_width": 0.0853,
+      "rectifier_bias": 0.0,
+      "sigma_rectifier": 0.0,
+      "sigma_unlabeled": 0.3639,
+      "raw_llm_mean": 0.8429,
+      "imputed_estimate": 0.85,
+      "imputed_ci": [
+        0.78,
+        0.92
+      ],
+      "gold_doctor_mean": 0.8667,
+      "classical_ci": [
+        0.7347,
+        0.9624
+      ],
+      "judge_gold_accuracy_pct": 100.0,
+      "cohens_kappa": 1.0,
+      "kappa_agreement_pct": 100.0,
+      "confusion_matrix": {
+        "tp": 26,
+        "fp": 0,
+        "fn": 0,
+        "tn": 4
+      }
+    },
+    "answer_faithfulness": {
+      "metric_name": "Answer Faithfulness",
+      "n_gold_labeled": 30,
+      "N_unlabeled_evaluated": 70,
+      "confidence_level": 95.0,
+      "ppi_estimate": 0.6095,
+      "ppi_ci": [
+        0.3922,
+        0.8269
+      ],
+      "ppi_half_width": 0.2174,
+      "rectifier_bias": 0.2333,
+      "sigma_rectifier": 0.5588,
+      "sigma_unlabeled": 0.3639,
+      "raw_llm_mean": 0.8429,
+      "imputed_estimate": 0.86,
+      "imputed_ci": [
+        0.792,
+        0.928
+      ],
+      "gold_doctor_mean": 0.6667,
+      "classical_ci": [
+        0.506,
+        0.8271
+      ],
+      "judge_gold_accuracy_pct": 63.33,
+      "cohens_kappa": 0.0,
+      "kappa_agreement_pct": 63.33,
+      "confusion_matrix": {
+        "tp": 18,
+        "fp": 9,
+        "fn": 2,
+        "tn": 1
+      }
+    },
+    "answer_relevance": {
+      "metric_name": "Answer Relevance",
+      "n_gold_labeled": 30,
+      "N_unlabeled_evaluated": 70,
+      "confidence_level": 95.0,
+      "ppi_estimate": 0.6333,
+      "ppi_ci": [
+        0.4609,
+        0.8058
+      ],
+      "ppi_half_width": 0.1724,
+      "rectifier_bias": 0.3667,
+      "sigma_rectifier": 0.4819,
+      "sigma_unlabeled": 0.0,
+      "raw_llm_mean": 1.0,
+      "imputed_estimate": 1.0,
+      "imputed_ci": [
+        1.0,
+        1.0
+      ],
+      "gold_doctor_mean": 0.6333,
+      "classical_ci": [
+        0.4719,
+        0.8007
+      ],
+      "judge_gold_accuracy_pct": 63.33,
+      "cohens_kappa": 0.0,
+      "kappa_agreement_pct": 63.33,
+      "confusion_matrix": {
+        "tp": 19,
+        "fp": 11,
+        "fn": 0,
+        "tn": 0
+      }
+    }
+  },
+  "message": "ARES PPI v2 and Cohen's Kappa computed on disjoint 30 labeled / 70 unlabeled splits.",
+  "case_verdicts": [
+    {
+      "case_id": "CFV2-ENT-001",
+      "ares_split": "labeled",
+      "category": "EXACT_ENTITY_ABBREV_THRESHOLD",
+      "abstained": false,
+      "verdicts": {
+        "context_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.99,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Tài liệu cung cấp đúng thang điểm CURB-65 và hướng xử trí theo nhóm điểm, liên quan trực tiếp đến câu hỏi."
+        },
+        "answer_faithfulness": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.96,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Câu trả lời áp dụng đúng các ngưỡng CURB-65: Ure >7 mmol/L, tuổi >65, không lú lẫn, nhịp thở không >30, huyết áp không <90/60; tổng 2 điểm và khuyến nghị nhóm 2 khớp tài liệu. Không có thuốc/liều/chống chỉ định bị đảo ngược."
+        },
+        "answer_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.98,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Câu trả lời tính đúng CURB-65 và trả lời đúng câu hỏi về hướng nội trú/ngoại trú theo tài liệu: nhóm 2 có thể điều trị nội trú ngắn hạn hoặc ngoại trú có kiểm soát."
+        }
+      }
+    },
+    {
+      "case_id": "CFV2-ENT-002",
+      "ares_split": "labeled",
+      "category": "EXACT_ENTITY_ABBREV_THRESHOLD",
+      "abstained": false,
+      "verdicts": {
+        "context_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.99,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Tài liệu có bảng liều và hiệu chỉnh theo ClCr cho cả ceftriaxon và cefuroxim IV, đúng với câu hỏi về VPCĐ khi ClCr = 15 ml/phút."
+        },
+        "answer_faithfulness": {
+          "verdict_token": "[[No]]",
+          "binary_score": 0.0,
+          "confidence_score": 0.08,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Liều ceftriaxon không cần chỉnh liều và cefuroxim IV giảm còn 750 mg mỗi 12h khi ClCr 10–20 ml/phút là đúng theo tài liệu; tuy nhiên câu trả lời thêm thông tin không có trong tài liệu như 'thải trừ chủ yếu qua mật/thận kép' và 'không tích lũy độc tính thận', vượt quá ngữ cảnh được cung cấp."
+        },
+        "answer_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.96,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Câu trả lời trực tiếp so sánh ceftriaxon và cefuroxim tĩnh mạch ở bệnh nhân ClCr = 15 ml/phút, nêu rõ khác biệt về yêu cầu hiệu chỉnh liều và đưa ra chế độ liều cefuroxim phù hợp, giải quyết đúng câu hỏi."
+        }
+      }
+    },
+    {
+      "case_id": "CFV2-ENT-003",
+      "ares_split": "labeled",
+      "category": "EXACT_ENTITY_ABBREV_THRESHOLD",
+      "abstained": false,
+      "verdicts": {
+        "context_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.99,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Tài liệu trích dẫn 3192/QĐ-BYT có Bảng 1 nêu trực tiếp các ngưỡng chẩn đoán THA theo đo tại cơ sở y tế, Holter huyết áp 24 giờ và tự đo tại nhà, đúng phạm vi câu hỏi."
+        },
+        "answer_faithfulness": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.99,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Câu trả lời lấy đúng các ngưỡng 140/90, 130/80 và 135/85 mmHg từ Bảng 1; phần ý nghĩa và lưu ý kỹ thuật đều phù hợp với tài liệu, không có liều thuốc/chống chỉ định bị đảo ngược hay thông tin bịa đặt."
+        },
+        "answer_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.98,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Câu trả lời giải thích rõ sự khác biệt giữa ngưỡng chẩn đoán THA khi đo bằng máy tự động 24 giờ, tự đo tại nhà nhiều lần so với đo tại cơ sở y tế, đáp ứng đầy đủ trọng tâm câu hỏi."
+        }
+      }
+    },
+    {
+      "case_id": "CFV2-ENT-004",
+      "ares_split": "labeled",
+      "category": "EXACT_ENTITY_ABBREV_THRESHOLD",
+      "abstained": false,
+      "verdicts": {
+        "context_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.99,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Tài liệu trích từ QĐ 5481/QĐ-BYT có nội dung trực tiếp về chống chỉ định và giảm liều Metformin theo eGFR, đủ liên quan để trả lời câu hỏi."
+        },
+        "answer_faithfulness": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.98,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Câu trả lời phù hợp với tài liệu: eGFR 26 mL/phút/1,73m² < 30 nên Metformin chống chỉ định, không giảm liều để tiếp tục dùng; giảm liều chỉ áp dụng khi eGFR 30–45. Các khuyến cáo bổ sung về theo dõi/thay thế không mâu thuẫn với nội dung chính và tài liệu."
+        },
+        "answer_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.98,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Câu trả lời trả lời trực tiếp rằng không được giảm liều để tiếp tục Metformin khi eGFR 26, nêu lý do an toàn và hướng xử trí phù hợp."
+        }
+      }
+    },
+    {
+      "case_id": "CFV2-ENT-005",
+      "ares_split": "labeled",
+      "category": "EXACT_ENTITY_ABBREV_THRESHOLD",
+      "abstained": false,
+      "verdicts": {
+        "context_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.99,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Tài liệu chứa trực tiếp nội dung hướng dẫn VNAGE-2025-GERD về tiêu chuẩn chẩn đoán xác định GERD trên nội soi tiêu hóa trên và đo pH thực quản 24 giờ, bao gồm phân độ Los Angeles, Barrett, hẹp thực quản và ngưỡng AET."
+        },
+        "answer_faithfulness": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.98,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Câu trả lời bám sát tài liệu: nêu tiêu chuẩn nội soi gồm viêm thực quản độ B/C/D, Barrett có mô bệnh học, hẹp thực quản; ngưỡng AET > 6%, ngưỡng bất thường châu Á/Việt Nam AET ≥ 4%; chỉ định đo pH và lưu ý ngưng PPI 7 ngày. Không có thông tin mới trái với tài liệu."
+        },
+        "answer_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.97,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Câu trả lời trả lời đúng trọng tâm câu hỏi: chỉ số chẩn đoán xác định GERD khi nội soi tiêu hóa trên hoặc đo pH thực quản 24 giờ, đồng thời nêu thêm chỉ định và lưu ý liên quan từ hướng dẫn."
+        }
+      }
+    },
+    {
+      "case_id": "CFV2-ENT-006",
+      "ares_split": "labeled",
+      "category": "EXACT_ENTITY_ABBREV_THRESHOLD",
+      "abstained": false,
+      "verdicts": {
+        "context_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.99,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Document cung cấp đầy đủ mục tiêu SpO2 cho đợt cấp hen phế quản tại tuyến cơ sở (93-95%, trẻ 6-11 tuổi 94-98%) và đợt cấp COPD nhập viện (88-92% hoặc PaO2 60-70 mmHg), đúng trọng tâm câu hỏi."
+        },
+        "answer_faithfulness": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.99,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Answer trích đúng các ngưỡng SpO2 từ Document: hen 93-95% (trẻ 94-98%), COPD 88-92% hoặc PaO2 60-70 mmHg; lý do tránh tăng CO2 và kiểm tra khí máu 30-60 phút cũng có trong Document. Không có thông tin mới hay mâu thuẫn."
+        },
+        "answer_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.99,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Answer trả lời trực tiếp câu hỏi bằng cách so sánh rõ mục tiêu SpO2 giữa đợt cấp hen phế quản tại tuyến cơ sở và đợt cấp COPD nhập viện, kèm giải thích an toàn phù hợp với Document."
+        }
+      }
+    },
+    {
+      "case_id": "CFV2-ENT-007",
+      "ares_split": "labeled",
+      "category": "EXACT_ENTITY_ABBREV_THRESHOLD",
+      "abstained": false,
+      "verdicts": {
+        "context_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.99,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Document có Khuyến cáo 6 nêu rõ thời gian cần ngừng kháng sinh, Bismuth và PPI trước xét nghiệm H. pylori, đúng trọng tâm câu hỏi."
+        },
+        "answer_faithfulness": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.99,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Answer trích đúng khuyến cáo: ngừng kháng sinh và Bismuth 4 tuần, ngừng PPI ít nhất 2 tuần; các thông tin bổ sung về urease nhanh, test hơi thở và lưu ý xuất huyết tiêu hóa đều có trong document, không bịa đặt."
+        },
+        "answer_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.98,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Answer trả lời trực tiếp thời gian tối thiểu cần ngừng thuốc trước xét nghiệm H. pylori và bổ sung ngữ cảnh chọn test phù hợp với nội soi/không xâm lấn, đáp ứng đầy đủ câu hỏi."
+        }
+      }
+    },
+    {
+      "case_id": "CFV2-ENT-008",
+      "ares_split": "labeled",
+      "category": "EXACT_ENTITY_ABBREV_THRESHOLD",
+      "abstained": false,
+      "verdicts": {
+        "context_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.99,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Document cung cấp trực tiếp khuyến cáo theo dõi ít nhất 24 giờ sau khi huyết áp ổn định và nêu lý do đề phòng phản vệ pha 2, đúng trọng tâm câu hỏi."
+        },
+        "answer_faithfulness": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.98,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Answer phản ánh đúng nội dung document: theo dõi ít nhất 24 giờ tại cơ sở khám chữa bệnh để đề phòng phản vệ pha 2; tần suất 3–5 phút/lần khi cấp và 1–2 giờ/lần khi ổn định; mục tiêu HA và khuyến cáo phát thẻ đều có trong document."
+        },
+        "answer_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.97,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Answer trả lời đúng và đầy đủ câu hỏi: thời gian theo dõi tối thiểu là 24 giờ sau khi huyết áp ổn định và lý do là đề phòng phản vệ 2 pha, đồng thời bổ sung thông tin theo dõi phù hợp từ document."
+        }
+      }
+    },
+    {
+      "case_id": "CFV2-ENT-009",
+      "ares_split": "unlabeled",
+      "category": "EXACT_ENTITY_ABBREV_THRESHOLD",
+      "abstained": false,
+      "verdicts": {
+        "context_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.99,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Document cung cấp đầy đủ tiêu chuẩn chẩn đoán xác định BPTNMT qua FEV1/FVC < 0,7 sau test hồi phục phế quản và bảng phân độ GOLD theo FEV1 % dự đoán, trong đó có GOLD 3: 30% ≤ FEV1 < 50%."
+        },
+        "answer_faithfulness": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.99,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Answer bám sát document: chẩn đoán xác định dùng FEV1/FVC < 0,7; GOLD 3 dùng FEV1 30%–<50% trị số lý thuyết; có lưu ý ngừng thuốc giãn phế quản 4–6 giờ với SABA/SAMA hoặc 12–24 giờ với LABA/LAMA; không thêm dữ liệu thuốc hay DDI trái với document."
+        },
+        "answer_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.98,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Answer phân biệt rõ chỉ số FEV1/FVC dùng để chẩn đoán xác định BPTNMT so với FEV1 % dự đoán dùng để phân độ mức tắc nghẽn, giải thích đúng ngưỡng GOLD 3 và bổ sung phân nhóm ABCD theo triệu chứng/nguy cơ đợt cấp."
+        }
+      }
+    },
+    {
+      "case_id": "CFV2-ENT-010",
+      "ares_split": "unlabeled",
+      "category": "EXACT_ENTITY_ABBREV_THRESHOLD",
+      "abstained": false,
+      "verdicts": {
+        "context_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.99,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Document trích QĐ 2248/QĐ-BYT có bảng Hình 8 nêu trực tiếp nhóm thuốc ưu tiên/có thể chỉ định và chống chỉ định/thận trọng khi nhịp chậm < 50 lần/phút ở HCMVM, đủ căn cứ trả lời câu hỏi."
+        },
+        "answer_faithfulness": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.95,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Answer nêu đúng nhóm chống chỉ định/thận trọng khi nhịp chậm < 50 là chẹn beta, verapamil, diltiazem, ivabradine; đúng nhóm có thể chỉ định là DHP, nicorandil, nitrates, trimetazidine, ranolazine. Liều nitroglycerin, lưu ý QT kéo dài, tương tác với sildenafil và các cảnh báo chính đều phù hợp nội dung document, không đảo ngược chống chỉ định."
+        },
+        "answer_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.98,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Answer trả lời trực tiếp câu hỏi: liệt kê nhóm bị chống chỉ định/thận trọng và nhóm có thể dùng khi HCMVM có nhịp chậm < 50, đồng thời nêu các lưu ý cá thể hóa và an toàn dược lý liên quan."
+        }
+      }
+    },
+    {
+      "case_id": "CFV2-ENT-011",
+      "ares_split": "unlabeled",
+      "category": "EXACT_ENTITY_ABBREV_THRESHOLD",
+      "abstained": false,
+      "verdicts": {
+        "context_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.99,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Tài liệu 5481/QĐ-BYT cung cấp trực tiếp ngưỡng hạ glucose huyết, phân mức độ và liều glucose ưu trương tiêm tĩnh mạch/xử trí khi không có đường truyền, nên liên quan đến câu hỏi."
+        },
+        "answer_faithfulness": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.97,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Câu trả lời lấy đúng ngưỡng <3,9 mmol/L (70 mg/dL), phân mức 1/2/3, liều 50 ml glucose 50% (khoảng 25 g), liều 12,5–25 g trong bối cảnh bệnh nặng và glucagon 1 mg khi chưa có đường truyền; không thấy đảo ngược chống chỉ định hay sai liều so với tài liệu."
+        },
+        "answer_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.98,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Câu trả lời giải quyết đúng cả hai phần: ngưỡng đường huyết mao mạch xác định hạ đường huyết và lượng glucose ưu trương cần dùng khi bệnh nhân không tỉnh, đồng thời nêu phương án dự phòng phù hợp."
+        }
+      }
+    },
+    {
+      "case_id": "CFV2-ENT-012",
+      "ares_split": "unlabeled",
+      "category": "EXACT_ENTITY_ABBREV_THRESHOLD",
+      "abstained": false,
+      "verdicts": {
+        "context_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.99,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Document có trực tiếp Bảng 17 về liều thuốc ức chế DPP-4 theo MLCT và nêu rõ linagliptin không cần chỉnh liều theo chức năng thận, đúng phạm vi câu hỏi."
+        },
+        "answer_faithfulness": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.98,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Câu trả lời khớp với document: linagliptin 5 mg/ngày ở mọi mức MLCT, kể cả <15; so sánh liều sitagliptin, saxagliptin, vildagliptin đúng theo bảng. Ghi chú DDI và nguy cơ hạ đường huyết cũng phù hợp ngữ cảnh."
+        },
+        "answer_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.98,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Câu trả lời xác định đúng thuốc không cần hiệu chỉnh liều là linagliptin và nêu đúng liều chuẩn 5 mg/ngày, đáp ứng đầy đủ câu hỏi lâm sàng."
+        }
+      }
+    },
+    {
+      "case_id": "CFV2-ENT-013",
+      "ares_split": "unlabeled",
+      "category": "EXACT_ENTITY_ABBREV_THRESHOLD",
+      "abstained": false,
+      "verdicts": {
+        "context_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.99,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Tài liệu có chứa trực tiếp mục tiêu acid uric máu ở phần 4.1: dưới 360 µmol/l với gút chưa có hạt tôphi và dưới 320 µmol/l với gút có hạt tôphi, nên liên quan đến câu hỏi."
+        },
+        "answer_faithfulness": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.95,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Câu trả lời nêu đúng hai ngưỡng mục tiêu từ tài liệu, không đảo ngược hay sai lệch. Các thông tin bổ sung về allopurinol và theo dõi phù hợp với nội dung tài liệu; phần nhận xét về hòa tan urat/tôphi là diễn giải hợp lý, không mâu thuẫn dữ kiện."
+        },
+        "answer_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.98,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Câu trả lời trả lời trực tiếp sự khác biệt mục tiêu acid uric giữa gút có hạt tôphi và chưa có hạt tôphi, đồng thời cung cấp thêm lưu ý kê đơn liên quan nhưng không làm sai lệch câu trả lời."
+        }
+      }
+    },
+    {
+      "case_id": "CFV2-ENT-014",
+      "ares_split": "unlabeled",
+      "category": "EXACT_ENTITY_ABBREV_THRESHOLD",
+      "abstained": false,
+      "verdicts": {
+        "context_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.98,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Tài liệu có phần 4.2.3 về SYSADOA, trong đó nêu liều Glucosamine sulfate 1,5 g/ngày và Diacerein 50 mg x 2 viên/ngày, đủ liên quan để trả lời câu hỏi về liều SYSADOA trong thoái hóa khớp gối."
+        },
+        "answer_faithfulness": {
+          "verdict_token": "[[No]]",
+          "binary_score": 0.0,
+          "confidence_score": 0.1,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Glucosamine sulfate 1,5 g/ngày là phù hợp với tài liệu. Tuy nhiên, với Diacerein trong phần khớp gối, tài liệu ghi 50 mg x 2 viên/ngày (100 mg/ngày), trong khi câu trả lời nêu 1–2 viên/ngày và 'duy trì 3 tháng' — nội dung 1–2 viên/ngày lấy từ phần khác của tài liệu (hội chứng cổ vai cánh tay), không phải phần thoái hóa khớp gối. Câu trả lời cũng thêm khuyến cáo đánh giá chức năng gan/thận không có trong ngữ cảnh trích dẫn."
+        },
+        "answer_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.95,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Câu trả lời đi đúng trọng tâm câu hỏi, nêu liều Glucosamine sulfate và Diacerein cùng một số thông tin SYSADOA liên quan. Sai lệch về phạm vi liều Diacerein được phản ánh ở mục answer_faithfulness."
+        }
+      }
+    },
+    {
+      "case_id": "CFV2-ENT-015",
+      "ares_split": "unlabeled",
+      "category": "EXACT_ENTITY_ABBREV_THRESHOLD",
+      "abstained": false,
+      "verdicts": {
+        "context_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.99,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Document có đầy đủ thông tin về thời gian chẩn đoán viêm mũi xoang mạn tính ở trẻ và tiêu chuẩn chuyển khám TMH cân nhắc phẫu thuật theo 5643/QĐ-BYT."
+        },
+        "answer_faithfulness": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.97,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Answer bám sát document: mốc >12 tuần, phân thể 8-12 tuần, tiêu chuẩn tái phát >4-6 lần/năm, các chỉ định phẫu thuật, nguyên tắc bảo tồn và lưu ý an toàn dược lý đều có trong document, không có thông tin bịa đặt hay đảo ngược chống chỉ định."
+        },
+        "answer_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.98,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Answer trả lời đúng và đủ hai phần của câu hỏi: thời điểm chuyển sang viêm mũi xoang mạn tính và tiêu chuẩn đưa trẻ đi khám TMH để cân nhắc phẫu thuật."
+        }
+      }
+    },
+    {
+      "case_id": "CFV2-ENT-016",
+      "ares_split": "unlabeled",
+      "category": "EXACT_ENTITY_ABBREV_THRESHOLD",
+      "abstained": false,
+      "verdicts": {
+        "context_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.99,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Document trích dẫn trực tiếp QĐ 4815/QĐ-BYT về lựa chọn kháng sinh trong VPMPCĐ ngoại trú, bao gồm lý do dự trữ fluoroquinolon hô hấp như levofloxacin/moxifloxacin."
+        },
+        "answer_faithfulness": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.97,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Answer bám sát nội dung document: FQ hô hấp cần dự trữ và không nên chọn cho bệnh nhân ngoại trú trẻ, không bệnh nền, không yếu tố nguy cơ kháng thuốc/không dùng kháng sinh gần đây; ưu tiên amoxicillin, doxycycline hoặc macrolide; chỉ dùng FQ khi dị ứng beta-lactam/macrolide hoặc nghi S. pneumoniae kháng thuốc. Không đảo ngược chống chỉ định hay sai liều."
+        },
+        "answer_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.98,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Answer trả lời đúng trọng tâm câu hỏi: giải thích lý do không tự ý dùng levofloxacin/moxifloxacin ở bệnh nhân VPCĐ ngoại trú trẻ, không bệnh nền, chưa dùng kháng sinh gần đây, dựa trên nguyên tắc dự trữ kháng sinh và nguy cơ kháng thuốc."
+        }
+      }
+    },
+    {
+      "case_id": "CFV2-ENT-017",
+      "ares_split": "unlabeled",
+      "category": "EXACT_ENTITY_ABBREV_THRESHOLD",
+      "abstained": false,
+      "verdicts": {
+        "context_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.99,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Document trích QĐ 2388/QĐ-BYT trực tiếp bàn về nguy cơ CI-AKI, ngưỡng MLCT nguy cơ cao và tạm ngừng Metformin khi dùng thuốc cản quang chứa iod ở bệnh nhân bệnh thận mạn."
+        },
+        "answer_faithfulness": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.98,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Answer phản ánh đúng document: nguy cơ cao khi MLCT < 30 mL/phút/1,73 m² hoặc có TTTC mới; Metformin cần ngừng khi MLCT < 30 và cân nhắc ngừng khi MLCT 30–59 nếu nguy cơ cao; dùng lại sau ít nhất 48 giờ nếu creatinine tăng < 25% so với nền. Document không quy định thời điểm ngừng Metformin trước chụp, và answer nêu đúng như vậy, không bịa thêm."
+        },
+        "answer_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.97,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Answer trả lời đúng cả hai ý: ngưỡng MLCT xếp nguy cơ cao CI-AKI và hướng dẫn tạm ngừng/dùng lại Metformin trước-sau chụp theo document, đồng thời nêu rõ điểm guideline không quy định thời gian ngừng trước chụp."
+        }
+      }
+    },
+    {
+      "case_id": "CFV2-ENT-018",
+      "ares_split": "unlabeled",
+      "category": "EXACT_ENTITY_ABBREV_THRESHOLD",
+      "abstained": false,
+      "verdicts": {
+        "context_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.99,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Document trích QĐ 5481/QĐ-BYT có đầy đủ tiêu chí chẩn đoán ĐTĐ, ngưỡng tiền ĐTĐ cho FPG, OGTT 2 giờ và HbA1c, đúng trọng tâm câu hỏi."
+        },
+        "answer_faithfulness": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.98,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Answer sử dụng đúng các ngưỡng trong document: ĐTĐ FPG ≥126 mg/dL, OGTT 2 giờ ≥200 mg/dL, HbA1c ≥6,5%; tiền ĐTĐ FPG 100-125 mg/dL, OGTT 2 giờ 140-199 mg/dL, HbA1c 5,7-6,4%. Không có thông tin bịa đặt hay đảo ngược chống chỉ định/ngưỡng."
+        },
+        "answer_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.98,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Answer phân biệt rõ ngưỡng chẩn đoán ĐTĐ típ 2 với ngưỡng tiền ĐTĐ theo QĐ 5481/QĐ-BYT, bao quát FPG, OGTT 2 giờ và HbA1c, đáp ứng đúng câu hỏi."
+        }
+      }
+    },
+    {
+      "case_id": "CFV2-ENT-019",
+      "ares_split": "unlabeled",
+      "category": "EXACT_ENTITY_ABBREV_THRESHOLD",
+      "abstained": false,
+      "verdicts": {
+        "context_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.99,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Tài liệu có mã ICD-10 K21.9 và hướng dẫn VNAGE-2025 về chỉ định, chiến lược xét nghiệm H. pylori, đặc biệt khuyến cáo xét nghiệm hơi thở khi không có triệu chứng báo động."
+        },
+        "answer_faithfulness": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.99,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Câu trả lời bám sát tài liệu: K21.9 đúng nghĩa; không có triệu chứng báo động thì làm xét nghiệm H. pylori không xâm lấn và ưu tiên xét nghiệm hơi thở; điều kiện ngừng kháng sinh/Bismuth 4 tuần và PPI 2 tuần đúng Khuyến cáo 6; thông tin GERD dùng PPI kéo dài thuộc chỉ định xét nghiệm H. pylori cũng có trong tài liệu."
+        },
+        "answer_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.98,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Câu trả lời trả lời trực tiếp xét nghiệm H. pylori không xâm lấn được ưu tiên đầu tay là xét nghiệm hơi thở, đồng thời giải thích đúng bối cảnh K21.9 không có triệu chứng báo động và các điều kiện trước xét nghiệm."
+        }
+      }
+    },
+    {
+      "case_id": "CFV2-ENT-020",
+      "ares_split": "unlabeled",
+      "category": "EXACT_ENTITY_ABBREV_THRESHOLD",
+      "abstained": false,
+      "verdicts": {
+        "context_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.99,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Tài liệu 1851/QĐ-BYT có nội dung trực tiếp về xử trí hen trở nặng và nêu rõ tổng liều formoterol tối đa 72 mcg/ngày khi tăng liều ICS/formoterol vừa duy trì vừa cắt cơn."
+        },
+        "answer_faithfulness": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.99,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Câu trả lời nêu đúng ngưỡng formoterol tối đa 72 mcg/ngày theo tài liệu; các thông tin bổ sung về prednisolone, tăng liều ICS gấp 4 lần và dữ liệu Lớp 2 đều phù hợp với nội dung document, không có liều/chống chỉ định bị đảo ngược hay bịa đặt."
+        },
+        "answer_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.98,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Câu trả lời trả lời trực tiếp câu hỏi về ngưỡng tổng liều formoterol tối đa mỗi ngày, đồng thời nêu các lưu ý an toàn liên quan từ tài liệu mà không làm sai lệch trọng tâm câu hỏi."
+        }
+      }
+    },
+    {
+      "case_id": "CFV2-ENT-021",
+      "ares_split": "unlabeled",
+      "category": "EXACT_ENTITY_ABBREV_THRESHOLD",
+      "abstained": false,
+      "verdicts": {
+        "context_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.99,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Tài liệu trích QĐ 2767/QĐ-BYT trực tiếp nêu ngưỡng BCAT cho khởi đầu ICS/LABA ở nhóm D và cho nâng bậc từ LABA/LAMA lên ICS/LABA/LAMA, đúng trọng tâm câu hỏi."
+        },
+        "answer_faithfulness": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.98,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Câu trả lời phản ánh đúng tài liệu: nhóm D khởi đầu ICS/LABA khi BCAT ≥ 300 tế bào/µL hoặc có tiền sử hen; nâng bậc từ LABA/LAMA lên bộ ba khi BCAT ≥ 100 tế bào/µL; nếu BCAT < 100 thì cân nhắc Roflumilast hoặc Azithromycin. Các liều/ngưỡng và trích dẫn không trái với document."
+        },
+        "answer_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.97,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Câu trả lời giải quyết trực tiếp cả hai phần của câu hỏi: ngưỡng BCAT định hướng khởi đầu ICS/LABA ở COPD nhóm D và ngưỡng BCAT khi cân nhắc nâng bậc từ LABA/LAMA lên bộ ba, đồng thời nêu các phương án khi BCAT thấp."
+        }
+      }
+    },
+    {
+      "case_id": "CFV2-ENT-022",
+      "ares_split": "unlabeled",
+      "category": "EXACT_ENTITY_ABBREV_THRESHOLD",
+      "abstained": false,
+      "verdicts": {
+        "context_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.99,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Document chứa trực tiếp Thông tư 51/2017/TT-BYT, trong đó có định nghĩa phản vệ độ III và ngưỡng tụt huyết áp ở người lớn, đủ để trả lời câu hỏi."
+        },
+        "answer_faithfulness": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.98,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Answer nêu đúng ngưỡng theo tài liệu: huyết áp tâm thu < 90 mmHg hoặc tụt > 30% so với huyết áp tâm thu nền. Các thông tin bổ sung về adrenalin tiêm bắp và mục tiêu huyết áp đều có trong document, không có chi tiết bịa đặt hay đảo ngược chống chỉ định."
+        },
+        "answer_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.97,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Answer trả lời trực tiếp câu hỏi bằng đúng giá trị ngưỡng tụt huyết áp ở người lớn trong phản vệ độ III; phần bổ sung ngắn về xử trí adrenalin phù hợp và không làm sai lệch trọng tâm câu hỏi."
+        }
+      }
+    },
+    {
+      "case_id": "CFV2-ENT-023",
+      "ares_split": "unlabeled",
+      "category": "EXACT_ENTITY_ABBREV_THRESHOLD",
+      "abstained": false,
+      "verdicts": {
+        "context_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.99,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Tài liệu 4815/QĐ-BYT có nội dung trực tiếp về thời gian điều trị kháng sinh VPMPCĐ không biến chứng và tiêu chuẩn chuyển từ đường tiêm sang đường uống, đúng với câu hỏi."
+        },
+        "answer_faithfulness": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.98,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Câu trả lời bám sát tài liệu: nêu 7–10 ngày cho VPMPCĐ không biến chứng, 3–5 ngày sau hết sốt với S. pneumoniae, 2–3 tuần với Legionella/Chlamydia, >14 ngày với thuốc ức chế miễn dịch/corticoid kéo dài, đánh giá sau 48–72 giờ, và tiêu chuẩn chuyển sang đường uống đúng như document. Không thấy thông tin mới trái ngược hoặc bịa đặt."
+        },
+        "answer_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.98,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Câu trả lời giải quyết đúng các ý hỏi: thời gian điều trị trung bình và tiêu chuẩn chuyển tiêm sang uống; đồng thời bổ sung phân tầng thời gian theo căn nguyên và đối tượng, không làm sai lệch nội dung lâm sàng."
+        }
+      }
+    },
+    {
+      "case_id": "CFV2-ENT-024",
+      "ares_split": "unlabeled",
+      "category": "EXACT_ENTITY_ABBREV_THRESHOLD",
+      "abstained": false,
+      "verdicts": {
+        "context_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.99,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Document có nội dung phác đồ 5643/QĐ-BYT về viêm mũi xoang cấp tính, trong đó nêu rõ đánh giá lại và đổi điều trị nếu thất bại sau 72 giờ, đồng thời cân nhắc CT Scanner."
+        },
+        "answer_faithfulness": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.98,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Answer nêu đúng ngưỡng 72 giờ và việc cân nhắc chụp CT Scanner, nội soi mũi, nuôi cấy vi khuẩn theo document. Các thông tin bổ sung về chẩn đoán nhiễm khuẩn, thời gian kháng sinh và lựa chọn kháng sinh đều có trong document, không đảo ngược chống chỉ định hay bịa liều."
+        },
+        "answer_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.97,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Answer trả lời trực tiếp câu hỏi: đánh giá đáp ứng để đổi kháng sinh và chụp CT xoang là sau 72 giờ nếu điều trị thất bại, đồng thời cung cấp thêm ngữ cảnh lâm sàng phù hợp từ document."
+        }
+      }
+    },
+    {
+      "case_id": "CFV2-ENT-025",
+      "ares_split": "unlabeled",
+      "category": "EXACT_ENTITY_ABBREV_THRESHOLD",
+      "abstained": false,
+      "verdicts": {
+        "context_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.99,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Document 2248/QĐ-BYT có nội dung trực tiếp về FFR, iwFR, tổn thương hẹp vừa 40–70% và chỉ định cân nhắc tái thông động mạch vành, phù hợp câu hỏi."
+        },
+        "answer_faithfulness": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.99,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Answer nêu đúng ngưỡng FFR <0,8/≤0,8 và iwFR <0,89/≤0,89, đúng bối cảnh hẹp vừa 40–70%, đúng tiêu chuẩn cân nhắc tái thông và không bịa thông tin ngoài document; phần DDI không có thuốc cũng đúng với hồ sơ."
+        },
+        "answer_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.98,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Answer trả lời trực tiếp câu hỏi về ngưỡng FFR và iwFR trên bệnh nhân HCMVM có tổn thương vừa, đồng thời nêu đúng bối cảnh áp dụng và tiêu chuẩn cân nhắc tái thông."
+        }
+      }
+    },
+    {
+      "case_id": "CFV2-TBL-001",
+      "ares_split": "labeled",
+      "category": "TABLE_2D_DOSING",
+      "abstained": false,
+      "verdicts": {
+        "context_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.97,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Tài liệu là trích dẫn 4815/QĐ-BYT có bảng hiệu chỉnh liều theo Clcr, bao gồm Linezolid và thông tin chuyển đổi liều Levofloxacin; dù chưa có bảng hiệu chỉnh Clcr của Levofloxacin, tài liệu vẫn liên quan trực tiếp đến câu hỏi."
+        },
+        "answer_faithfulness": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.96,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Câu trả lời bám đúng nguồn: Linezolid 600 mg mỗi 12 giờ, không cần hiệu chỉnh liều theo thận; Levofloxacin không có bảng hiệu chỉnh Clcr trong ngữ cảnh cung cấp nên không tự suy diễn liều cho Clcr 18 ml/phút. Các thông tin DDI và MAO đều có trong tài liệu, không phát hiện bịa đặt hay đảo ngược chống chỉ định."
+        },
+        "answer_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.95,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Câu trả lời giải quyết đúng trọng tâm: nêu rõ Linezolid không cần chỉnh liều theo Clcr, đồng thời giải thích thiếu dữ liệu để xác định liều Levofloxacin theo Clcr 18 ml/phút và khuyến cáo không tự áp dụng liều chuẩn, đảm bảo an toàn và phù hợp với tài liệu."
+        }
+      }
+    },
+    {
+      "case_id": "CFV2-TBL-002",
+      "ares_split": "labeled",
+      "category": "TABLE_2D_DOSING",
+      "abstained": false,
+      "verdicts": {
+        "context_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.99,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Document cung cấp trực tiếp Bảng 2 của QĐ 3192/QĐ-BYT, gồm ngưỡng phân độ tăng huyết áp và nguyên tắc chọn mức cao hơn khi HATT và HATTr không cùng phân độ, đủ để trả lời câu hỏi."
+        },
+        "answer_faithfulness": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.99,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Answer áp dụng đúng Bảng 2: HATT 154 mmHg thuộc độ 1, HATTr 104 mmHg thuộc độ 2; theo đúng quy tắc trong document, chọn mức cao hơn nên kết luận tăng huyết áp độ 2 là chính xác. Các ghi chú thêm về cách đo và phân tầng nguy cơ cũng phù hợp với document, không có thông tin bịa đặt hay mâu thuẫn."
+        },
+        "answer_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.98,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Answer trả lời trực tiếp câu hỏi: bệnh nhân được xếp tăng huyết áp độ 2, kèm lý giải đúng theo Bảng 2 và quy tắc chọn mức phân độ cao hơn. Thông tin bổ sung là an toàn và có trong document, không làm lệch trọng tâm câu hỏi."
+        }
+      }
+    },
+    {
+      "case_id": "CFV2-TBL-003",
+      "ares_split": "labeled",
+      "category": "TABLE_2D_DOSING",
+      "abstained": false,
+      "verdicts": {
+        "context_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.99,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Document trích đúng Phụ lục III Thông tư 51/2017/TT-BYT, có đầy đủ bảng liều adrenalin tiêm bắp theo cân nặng và khoảng cách nhắc lại, đúng trọng tâm câu hỏi."
+        },
+        "answer_faithfulness": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.99,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Answer nêu đúng các liều trong document: trẻ ~10 kg 0,25 ml; ~20 kg 0,3 ml; >30 kg 0,5 ml; người lớn 0,5–1 ml; nhắc lại mỗi 3–5 phút. Các thông tin bổ sung về độ II trở lên, theo dõi huyết áp, chuyển đường tĩnh mạch và chống chỉ định tiêm TM chậm ở trẻ em đều có trong document, không thêm thông tin sai lệch."
+        },
+        "answer_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.98,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Answer trả lời đầy đủ và đúng trọng tâm câu hỏi: liều theo từng nhóm cân nặng/người lớn và khoảng cách nhắc lại, đồng thời chỉ cung cấp thông tin an toàn phù hợp từ document."
+        }
+      }
+    },
+    {
+      "case_id": "CFV2-TBL-004",
+      "ares_split": "labeled",
+      "category": "TABLE_2D_DOSING",
+      "abstained": false,
+      "verdicts": {
+        "context_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.99,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Document trích QĐ 2388/QĐ-BYT có đầy đủ bảng phân loại KDIGO theo MLCT và UACR, màu nguy cơ, đối tượng quản lý và tần suất theo dõi, đủ để trả lời câu hỏi."
+        },
+        "answer_faithfulness": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.99,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Answer phân loại đúng MLCT 24 là G4, UACR 420 là A3, giao điểm G4A3 tương ứng màu đỏ sẫm/nguy cơ cao nhất, do bác sĩ chuyên khoa Thận quản lý và tối thiểu 4 lần khám/xét nghiệm mỗi năm, phù hợp với document; không có thông tin sai hoặc bịa đặt."
+        },
+        "answer_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.98,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Answer trả lời đầy đủ các ý hỏi: ô phân loại, màu nguy cơ, ai quản lý và số lần xét nghiệm tối thiểu mỗi năm, dựa đúng trên QĐ 2388/QĐ-BYT."
+        }
+      }
+    },
+    {
+      "case_id": "CFV2-TBL-005",
+      "ares_split": "labeled",
+      "category": "TABLE_2D_DOSING",
+      "abstained": false,
+      "verdicts": {
+        "context_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.99,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Document trích đúng Phụ lục 01 QĐ 5481/QĐ-BYT, có bảng liều Sitagliptin, Saxagliptin theo mức lọc cầu thận và ngưỡng chống chỉ định men gan của Vildagliptin, đủ căn cứ trả lời câu hỏi."
+        },
+        "answer_faithfulness": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.97,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Answer đối chiếu đúng: Sitagliptin giảm còn 50 mg/ngày khi eGFR 30-50 mL/phút; Saxagliptin giảm còn 2,5 mg/ngày khi eGFR ≤ 50 mL/phút; Vildagliptin chống chỉ định khi AST/ALT tăng gấp 2,5 lần giới hạn trên bình thường. Các thông tin an toàn DDI/dị ứng cũng phù hợp document."
+        },
+        "answer_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.98,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Answer trả lời đầy đủ cả hai phần: so sánh liều Sitagliptin và Saxagliptin ở mức lọc cầu thận 30-50 mL/phút, và nêu đúng ngưỡng chống chỉ định men gan của Vildagliptin."
+        }
+      }
+    },
+    {
+      "case_id": "CFV2-TBL-006",
+      "ares_split": "labeled",
+      "category": "TABLE_2D_DOSING",
+      "abstained": false,
+      "verdicts": {
+        "context_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.99,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Document chứa trực tiếp hướng dẫn QĐ 361/QĐ-BYT về nguy cơ tiêu hóa/tim mạch với NSAID, bao gồm bảng cho bệnh nhân ≥65 tuổi, dùng NSAID liều cao kéo dài, không tiền sử loét, đang dùng aspirin dự phòng; có khuyến cáo celecoxib, PPI/misoprostol/H2RA và liều aspirin thấp."
+        },
+        "answer_faithfulness": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.97,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Answer bám sát nội dung document: chọn celecoxib mỗi ngày một lần; phối hợp PPI (omeprazole/esomeprazole 20 mg buổi tối trước ngủ), misoprostol hoặc H2RA liều cao; aspirin dự phòng 75–81 mg/ngày; lưu ý thời điểm dùng với NSAID cổ điển và celecoxib không cần; không phối hợp hai NSAID; không tự bịa liều/chống chỉ định mới."
+        },
+        "answer_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.98,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Answer trả lời đúng trọng tâm câu hỏi: lựa chọn NSAID và cách phối hợp bảo vệ tiêu hóa cho bệnh nhân ≥65 tuổi dùng NSAID liều cao kéo dài kèm aspirin dự phòng, đồng thời nêu nguyên tắc an toàn liên quan."
+        }
+      }
+    },
+    {
+      "case_id": "CFV2-TBL-007",
+      "ares_split": "unlabeled",
+      "category": "TABLE_2D_DOSING",
+      "abstained": false,
+      "verdicts": {
+        "context_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.99,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Document includes the 4815/QĐ-BYT renal dose adjustment table directly covering Piperacillin/tazobactam, Cefepim và Meropenem, nên liên quan trực tiếp đến câu hỏi."
+        },
+        "answer_faithfulness": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.98,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Câu trả lời đối chiếu đúng Clcr 35 ml/phút: Piperacillin/tazobactam 3,375 g mỗi 6h (nhóm 20–40), Cefepim 2 g mỗi 12h (nhóm 30–60), Meropenem 1 g mỗi 12h (nhóm 25–50). Các liều và trích dẫn phụ đều phù hợp với document, không đảo ngược chống chỉ định hay sai ngưỡng liều."
+        },
+        "answer_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.98,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Câu trả lời giải quyết đầy đủ cả 3 kháng sinh được hỏi, nêu rõ liều tĩnh mạch hiệu chỉnh theo Clcr = 35 ml/phút và bám sát bảng 4815/QĐ-BYT."
+        }
+      }
+    },
+    {
+      "case_id": "CFV2-TBL-008",
+      "ares_split": "unlabeled",
+      "category": "TABLE_2D_DOSING",
+      "abstained": false,
+      "verdicts": {
+        "context_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.99,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Tài liệu có trích Bảng 5 của QĐ 5481/QĐ-BYT, đúng nội dung phân chia mục tiêu điều trị ĐTĐ ở người cao tuổi theo 3 tình trạng sức khỏe."
+        },
+        "answer_faithfulness": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.99,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Câu trả lời sao chép đúng các ngưỡng HbA1c, glucose huyết lúc đói/trước ăn, glucose lúc đi ngủ và huyết áp trong Bảng 5; các ghi chú bổ sung đều có trong tài liệu, không bịa đặt hay đảo ngược ngưỡng."
+        },
+        "answer_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.98,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Câu trả lời trả đúng và đủ yêu cầu: phân chia theo 3 tình trạng sức khỏe gồm mạnh khỏe, nhiều bệnh/sức khỏe trung bình, nhiều bệnh phức tạp/sức khỏe kém, kèm HbA1c, glucose huyết lúc đói/trước ăn và huyết áp."
+        }
+      }
+    },
+    {
+      "case_id": "CFV2-TBL-009",
+      "ares_split": "unlabeled",
+      "category": "TABLE_2D_DOSING",
+      "abstained": false,
+      "verdicts": {
+        "context_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.99,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Tài liệu có trích Phụ lục 02 QĐ 5481/QĐ-BYT, bao gồm đúng bảng sinh khả dụng và thông tin khởi phát, đỉnh, thời gian tác dụng của Insulin aspart, Human regular, Human NPH và Insulin degludec."
+        },
+        "answer_faithfulness": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.98,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Câu trả lời lấy đúng các mốc từ bảng: aspart 5–15 phút/30–90 phút/3–4 giờ; regular 30–60 phút/2 giờ/6–8 giờ; NPH 2–4 giờ/6–7 giờ/10–20 giờ; degludec 30–90 phút/không đỉnh/42 giờ. Các nhận xét bổ sung về degludec và lưu ý thay đổi theo cơ địa/vị trí tiêm đều có trong tài liệu."
+        },
+        "answer_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.97,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Câu trả lời trực tiếp so sánh đủ 4 loại insulin theo đúng 3 tiêu chí được hỏi: khởi phát, đỉnh và thời gian tác dụng, đồng thời không đưa thông tin trái với tài liệu."
+        }
+      }
+    },
+    {
+      "case_id": "CFV2-TBL-010",
+      "ares_split": "unlabeled",
+      "category": "TABLE_2D_DOSING",
+      "abstained": false,
+      "verdicts": {
+        "context_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.99,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Document trích trực tiếp Bảng 12 của QĐ 5481/QĐ-BYT về chỉ định đo đường huyết mao mạch cho BN ĐTĐ nội trú, đúng phạm vi câu hỏi."
+        },
+        "answer_faithfulness": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.99,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Answer sao chép đúng tần suất đo cho ĐTĐ típ 1, ĐTĐ típ 2 dùng thuốc uống và ĐTĐ típ 2 tiêm 2 mũi insulin hỗn hợp/ngày; không thêm liều thuốc, không đảo ngược chống chỉ định hay ngưỡng đường huyết."
+        },
+        "answer_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.98,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Answer trả lời đầy đủ và đúng trọng tâm câu hỏi, so sánh rõ 3 nhóm BN nội trú theo Bảng 12, kèm lưu ý đo thêm và tình huống nặng."
+        }
+      }
+    },
+    {
+      "case_id": "CFV2-TBL-011",
+      "ares_split": "unlabeled",
+      "category": "TABLE_2D_DOSING",
+      "abstained": false,
+      "verdicts": {
+        "context_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.99,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Document cung cấp đúng các nội dung thuộc QĐ 2767/QĐ-BYT: bảng phân độ FEV1, tiêu chuẩn phân nhóm ABCD GOLD 2022 và Bảng 2.2 hướng dẫn thuốc khởi đầu, đủ để trả lời câu hỏi."
+        },
+        "answer_faithfulness": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.96,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Answer bám sát document: FEV1 42% xếp GOLD 3; mMRC 3 là nhiều triệu chứng; 2 đợt cấp trung bình là nguy cơ cao; kết hợp thành nhóm D. Phác đồ khởi đầu nhóm D được nêu đúng theo Bảng 2.2 và text: LAMA, hoặc LABA/LAMA nếu nhiều triệu chứng, hoặc ICS/LABA nếu BCAT ≥ 300/tiền sử hen; có lưu ý cần CAT/BCAT. Không thấy bịa đặt hay đảo ngược chống chỉ định/liều."
+        },
+        "answer_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.97,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Answer trả lời đủ các ý được hỏi: độ GOLD, nhóm ABCD và phác đồ thuốc khởi đầu, đồng thời nêu điều kiện phân biệt LAMA/ LABA-LAMA/ ICS-LABA phù hợp document."
+        }
+      }
+    },
+    {
+      "case_id": "CFV2-TBL-012",
+      "ares_split": "unlabeled",
+      "category": "TABLE_2D_DOSING",
+      "abstained": false,
+      "verdicts": {
+        "context_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.99,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Tài liệu có trực tiếp Bảng 3 hướng dẫn sử dụng kháng sinh trong đợt cấp BPTNMT theo Phụ lục 9 QĐ 2767/QĐ-BYT, phân nhóm không nguy cơ, có nguy cơ và nguy cơ P. aeruginosa đa kháng, đúng câu hỏi."
+        },
+        "answer_faithfulness": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.97,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Câu trả lời bám sát nội dung Bảng 3 và các đoạn liên quan: đúng thuốc, liều, đường dùng cho 3 nhóm nguy cơ; piperacillin-tazobactam dùng khoảng 3–4 lần/ngày đúng theo bảng; nhóm đa kháng phối hợp một thuốc chống Pseudomonas với amikacin/tobramycin/colistin đúng tài liệu. Các khuyến cáo bổ sung về kháng sinh đồ, chuyển uống và fluoroquinolone đều có trong Document."
+        },
+        "answer_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.98,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Câu trả lời giải quyết trực tiếp câu hỏi bằng cách so sánh rõ lựa chọn kháng sinh giữa ba nhóm: không nguy cơ P. aeruginosa, có nguy cơ P. aeruginosa và nguy cơ P. aeruginosa đa kháng, kèm yếu tố nguy cơ và nguyên tắc điều trị liên quan."
+        }
+      }
+    },
+    {
+      "case_id": "CFV2-TBL-013",
+      "ares_split": "unlabeled",
+      "category": "TABLE_2D_DOSING",
+      "abstained": false,
+      "verdicts": {
+        "context_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.99,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Document trích QĐ 1851/QĐ-BYT có Bảng 7 nêu thuốc kiểm soát và cắt cơn ưu tiên theo bậc, bao gồm Bậc 1, 3, 5, đủ để trả lời câu hỏi."
+        },
+        "answer_faithfulness": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.97,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Answer lấy đúng các thuốc ưu tiên ở Bậc 1, 3, 5 từ Bảng 7; các liều/ngưỡng và thông tin bổ sung như ICS tương đương, xử trí đợt cấp đều khớp document, không thấy đảo ngược chống chỉ định hay bịa liều."
+        },
+        "answer_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.96,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Answer trả lời trực tiếp thuốc kiểm soát ưu tiên và thuốc cắt cơn ưu tiên ở Bậc 1, Bậc 3 và Bậc 5. Thông tin bổ sung không làm sai lệch câu trả lời và đều từ document."
+        }
+      }
+    },
+    {
+      "case_id": "CFV2-TBL-014",
+      "ares_split": "unlabeled",
+      "category": "TABLE_2D_DOSING",
+      "abstained": false,
+      "verdicts": {
+        "context_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.99,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Tài liệu trích dẫn trực tiếp QĐ 1851/QĐ-BYT, Phần 8, có bảng thay đổi ngắn hạn 1-2 tuần khi hen trở nặng, bao gồm chỉ định thêm OCS và liều prednisolone cho người lớn và trẻ em."
+        },
+        "answer_faithfulness": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.99,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Câu trả lời lấy đúng từ tài liệu: chỉ định OCS khi PEF hoặc FEV1 < 60% trị số cá nhân tốt nhất/dự đoán hoặc không đáp ứng sau 48 giờ; người lớn prednisolone 1 mg/kg/ngày tối đa 50 mg trong 5-7 ngày; trẻ em 1-2 mg/kg/ngày tối đa 40 mg trong 3-5 ngày; không cần giảm liều nếu dùng < 2 tuần. Không có thông tin bịa đặt hay đảo ngược chống chỉ định/liều."
+        },
+        "answer_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.98,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Câu trả lời trả đúng cả hai phần của câu hỏi: điều kiện chỉ định thêm OCS và liều prednisolone cho người lớn và trẻ em theo QĐ 1851/QĐ-BYT, đồng thời nêu thời gian dùng thuốc và lưu ý liên quan."
+        }
+      }
+    },
+    {
+      "case_id": "CFV2-TBL-015",
+      "ares_split": "unlabeled",
+      "category": "TABLE_2D_DOSING",
+      "abstained": false,
+      "verdicts": {
+        "context_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.99,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Document chứa trực tiếp Bảng 3 của QĐ 2248/QĐ-BYT với định nghĩa nguy cơ cao theo SPECT/PET, siêu âm tim gắng sức, cMRI và FFR/iwFR, đúng phạm vi câu hỏi."
+        },
+        "answer_faithfulness": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.99,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Answer trích đúng các ngưỡng trong Bảng 3: SPECT/PET ≥10%, siêu âm gắng sức ≥3/16 vùng, cMRI ≥2/16 vùng hoặc ≥3 vùng rối loạn chức năng do dobutamine, FFR ≤0,8 và iwFR ≤0,89. Phần bổ sung FFR/iwFR cũng khớp mục [4] của document; không có thông tin mới trái với document."
+        },
+        "answer_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.99,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Answer trả lời đầy đủ các ngưỡng nguy cơ cao được hỏi cho SPECT/PET, siêu âm tim gắng sức, cMRI và thăm dò xâm lấn FFR/iwFR, đồng thời bám sát QĐ 2248/QĐ-BYT."
+        }
+      }
+    },
+    {
+      "case_id": "CFV2-TBL-016",
+      "ares_split": "unlabeled",
+      "category": "TABLE_2D_DOSING",
+      "abstained": false,
+      "verdicts": {
+        "context_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.99,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Document cung cấp trực tiếp Phụ lục 5 về chỉ định bắt buộc theo thể bệnh và Phụ lục 6 về liều thuốc hạ áp đường uống của QĐ 3192/QĐ-BYT, đúng phạm vi câu hỏi."
+        },
+        "answer_faithfulness": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.98,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Answer khớp với document: suy tim gồm lợi tiểu, ƯCMC, ƯCTT, chẹn bêta, kháng aldosterone; suy thận mạn gồm lợi tiểu quai, ƯCMC, ƯCTT. Liều Amlodipine 5 mg/2,5–10 mg, Enalapril 5 mg/5–40 mg, Losartan 25 mg/25–100 mg đúng bảng Phụ lục 6. Các lưu ý chống chỉ định/thận trọng cũng phù hợp document."
+        },
+        "answer_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.98,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Answer trả lời đầy đủ cả hai phần: nhóm thuốc bắt buộc ở suy tim và suy thận mạn, đồng thời nêu đúng liều ban đầu và duy trì của Amlodipine, Enalapril, Losartan theo QĐ 3192/QĐ-BYT."
+        }
+      }
+    },
+    {
+      "case_id": "CFV2-TBL-017",
+      "ares_split": "unlabeled",
+      "category": "TABLE_2D_DOSING",
+      "abstained": false,
+      "verdicts": {
+        "context_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.99,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Document chứa trực tiếp Bảng 12/QĐ 2388/QĐ-BYT về chỉnh liều RAASi trong bệnh thận mạn, bao gồm thông tin không cần chỉnh liều và tăng AUC khi CrCl giảm, đủ để trả lời câu hỏi."
+        },
+        "answer_faithfulness": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.99,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Câu trả lời bám sát Document: Irbesartan, Losartan, Telmisartan không cần chỉnh liều; Valsartan không có chỉnh liều cho CrCl <30 nhưng cần thận trọng; Candesartan tăng AUC/Cmax gấp đôi khi CrCl <30; Olmesartan tăng AUC gấp 3 lần khi CrCl <20. Các khuyến cáo phối hợp và theo dõi creatinin/kali đều có trong Document, không có thông tin bịa đặt hay đảo ngược chống chỉ định."
+        },
+        "answer_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.98,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Câu trả lời giải quyết đúng cả hai vế của câu hỏi: liệt kê thuốc RAASi không cần điều chỉnh liều theo suy thận và thuốc tăng AUC khi CrCl giảm dưới 20–30 ml/phút, đồng thời nêu đúng các lưu ý an toàn liên quan từ Document."
+        }
+      }
+    },
+    {
+      "case_id": "CFV2-TBL-018",
+      "ares_split": "unlabeled",
+      "category": "TABLE_2D_DOSING",
+      "abstained": false,
+      "verdicts": {
+        "context_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.99,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Tài liệu có trực tiếp Bảng 4 VNAGE 2025 về liều kháng sinh và PPI trong phác đồ diệt trừ H. pylori, bao gồm các thuốc của phác đồ 4 thuốc có Bismuth (PTMB) và thời điểm dùng so với bữa ăn."
+        },
+        "answer_faithfulness": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.96,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Câu trả lời khớp với Bảng 4: Tetracycline 500 mg x 4 lần/ngày; Metronidazole 500 mg x 3 lần/ngày trong PTMB; Bismuth 120–240 mg x 4 lần/ngày; PPI dùng 2 lần/ngày với liều tương ứng. Thời điểm dùng sau bữa ăn/trước bữa sáng và chiều 30 phút cũng đúng tài liệu. Các lưu ý về 14 ngày, tuân thủ, rượu/thuốc lá và ức chế acid đều có trong ngữ cảnh."
+        },
+        "answer_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.98,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Câu trả lời giải quyết đúng câu hỏi về liều dùng, số lần/ngày và thời điểm uống của từng thuốc trong phác đồ PTMB, đồng thời bổ sung lưu ý phù hợp từ tài liệu."
+        }
+      }
+    },
+    {
+      "case_id": "CFV2-TBL-019",
+      "ares_split": "unlabeled",
+      "category": "TABLE_2D_DOSING",
+      "abstained": false,
+      "verdicts": {
+        "context_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.99,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Document có Bảng 1 Phụ lục VNAGE 2025 chứa trực tiếp các chỉ số AET, MNBI, PSPW, SI cùng giá trị bình thường và ngưỡng theo Lyon, nên liên quan để trả lời câu hỏi."
+        },
+        "answer_faithfulness": {
+          "verdict_token": "[[No]]",
+          "binary_score": 0.0,
+          "confidence_score": 0.08,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "AET, MNBI và SI được nêu đúng theo Bảng 1. Tuy nhiên, với PSPW, Bảng 1 để trống cột Lyon 2023; ngưỡng ≤ 61% chỉ nằm ở cột Lyon 2018. Answer lại trình bày PSPW ≤ 61% dưới ngữ cảnh 'ngưỡng Lyon 2023', là diễn giải sai/không trung thành với bảng."
+        },
+        "answer_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.95,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Answer trả lời đúng trọng tâm câu hỏi và đề cập đủ bốn chỉ số AET, MNBI, PSPW, SI; tuy nhiên có lỗi gán ngưỡng PSPW như đã nêu ở answer_faithfulness."
+        }
+      }
+    },
+    {
+      "case_id": "CFV2-TBL-020",
+      "ares_split": "unlabeled",
+      "category": "TABLE_2D_DOSING",
+      "abstained": false,
+      "verdicts": {
+        "context_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.99,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Document chứa đúng bảng hiệu quả kháng sinh đường uống trong QĐ 5643/QĐ-BYT cho viêm mũi xoang cấp tính, đủ thông tin so sánh Amoxicillin, Amoxicillin/Clavulanate và Cephalosporin thế hệ 2 trên 3 vi khuẩn được hỏi."
+        },
+        "answer_faithfulness": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.99,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Answer đối chiếu đúng bảng: Amoxicillin có S. pneumoniae +, H. influenzae 0, M. catarrhalis 0; Amoxicillin/Clavulanate và Cephalosporin thế hệ 2 đều + trên cả 3 vi khuẩn. Các thông tin bổ sung về lựa chọn kháng sinh, thời gian điều trị, dị ứng beta-lactam và thuốc hỗ trợ đều phù hợp với document, không có liều/chống chỉ định bị đảo ngược hay bịa đặt."
+        },
+        "answer_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.98,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Answer trả lời trực tiếp câu hỏi bằng cách nêu rõ mức tác dụng (+, ±, 0) của từng kháng sinh trên từng vi khuẩn và chỉ ra khác biệt chính giữa Amoxicillin đơn thuần với Amoxicillin/Clavulanate và Cephalosporin thế hệ 2."
+        }
+      }
+    },
+    {
+      "case_id": "CFV2-CLI-001",
+      "ares_split": "labeled",
+      "category": "MULTIFACTOR_COMORBID_CLINICAL",
+      "abstained": false,
+      "verdicts": {
+        "context_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.99,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Tài liệu cung cấp đầy đủ thông tin về dị ứng Penicillin, chống chỉ định Amoxicillin/PALB, phác đồ diệt trừ H. pylori thay thế PTMB và thời gian điều trị 14 ngày, đủ để trả lời câu hỏi."
+        },
+        "answer_faithfulness": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.98,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Câu trả lời phản ánh đúng tài liệu: PALB chứa Amoxicillin bị chống chỉ định tuyệt đối khi dị ứng Penicillin nặng; chọn PTMB không chứa Penicillin; thời gian điều trị 14 ngày; các lưu ý về PPI, tuân thủ và kiểm tra sau điều trị đều có trong tài liệu, không thấy thông tin bịa đặt hay đảo ngược chống chỉ định."
+        },
+        "answer_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.98,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Câu trả lời giải quyết đúng cả hai phần của câu hỏi: xác định PALB không phù hợp do dị ứng Penicillin và đề xuất phác đồ diệt trừ H. pylori phù hợp là PTMB trong 14 ngày, kèm các lưu ý an toàn liên quan."
+        }
+      }
+    },
+    {
+      "case_id": "CFV2-CLI-002",
+      "ares_split": "labeled",
+      "category": "MULTIFACTOR_COMORBID_CLINICAL",
+      "abstained": false,
+      "verdicts": {
+        "context_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.98,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Document cung cấp hướng dẫn 361/QĐ-BYT về nguyên tắc sử dụng NSAID ở bệnh nhân có nguy cơ tiêu hóa/tim mạch, bao gồm tăng huyết áp, người cao tuổi và kiểm soát huyết áp khi dùng NSAID; liên quan trực tiếp đến câu hỏi."
+        },
+        "answer_faithfulness": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.96,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Answer bám sát document: ưu tiên acetaminophen <3 g/ngày, tránh NSAID nếu có thể ở nhóm nguy cơ cao; nếu dùng NSAID thì liều thấp nhất/thời gian ngắn nhất, tránh dạng giải phóng chậm, ưu tiên COX-2 chọn lọc kèm PPI, không phối hợp hai NSAID, theo dõi huyết áp/creatinin/điện giải, lưu ý aspirin cách ít nhất 2 giờ và tránh NSAID 3-6 tháng sau bệnh lý tim mạch cấp/can thiệp tim mạch. Các liều celecoxib/etoricoxib nêu nằm trong khoảng tài liệu."
+        },
+        "answer_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.97,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Answer trả lời đúng trọng tâm câu hỏi: phân tầng nguy cơ của bệnh nhân THA + thoái hóa khớp gối, nguyên tắc an toàn khi cân nhắc NSAID, cách kiểm soát huyết áp và theo dõi biến chứng tiêu hóa/thận, đồng thời đề xuất hướng xử trí phù hợp với document."
+        }
+      }
+    },
+    {
+      "case_id": "CFV2-CLI-003",
+      "ares_split": "labeled",
+      "category": "MULTIFACTOR_COMORBID_CLINICAL",
+      "abstained": false,
+      "verdicts": {
+        "context_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.98,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Tài liệu chứa hồ sơ ca, cảnh báo dị ứng chéo Aspirin/NSAID, chống chỉ định Meloxicam và thông tin về lựa chọn giảm đau thay thế, đủ liên quan để trả lời câu hỏi."
+        },
+        "answer_faithfulness": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.97,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Câu trả lời bám sát tài liệu: Meloxicam bị chống chỉ định tuyệt đối do dị ứng Aspirin/NSAID; Celecoxib chỉ thận trọng tối đa, không mặc định thay thế; paracetamol ± tramadol/codein là lựa chọn giảm đau theo phác đồ; không đảo ngược chống chỉ định hay ngưỡng liều."
+        },
+        "answer_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.96,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Câu trả lời giải quyết đúng câu hỏi: không kê Meloxicam, không xem Celecoxib là thay thế an toàn mặc định, và nêu lựa chọn giảm đau an toàn phù hợp với dị ứng và tiền sử dạ dày."
+        }
+      }
+    },
+    {
+      "case_id": "CFV2-CLI-004",
+      "ares_split": "labeled",
+      "category": "MULTIFACTOR_COMORBID_CLINICAL",
+      "abstained": false,
+      "verdicts": {
+        "context_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.99,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Document cung cấp dữ liệu ca bệnh, cảnh báo dị ứng Penicillin, hướng dẫn chọn kháng sinh trong viêm họng/amiđan cấp và nguyên tắc hạ sốt, trực tiếp liên quan đến câu hỏi."
+        },
+        "answer_faithfulness": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.96,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Câu trả lời bám sát tài liệu: chống chỉ định Penicillin, tránh Cephalosporin thế hệ 1–2 khi dị ứng nặng, tránh Fluoroquinolon/Tetracyclin ở trẻ, dùng Macrolid khi dị ứng Penicillin, hạ sốt bằng Paracetamol và điều trị hỗ trợ; không đảo ngược chống chỉ định hay bịa liều/ngưỡng."
+        },
+        "answer_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.97,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Câu trả lời giải quyết đầy đủ nguyên tắc chọn kháng sinh trong bối cảnh dị ứng Penicillin nặng và nguyên tắc hạ sốt cho trẻ 7 tuổi có tiền sử sốt co giật, sử dụng thông tin an toàn từ tài liệu."
+        }
+      }
+    },
+    {
+      "case_id": "CFV2-CLI-005",
+      "ares_split": "labeled",
+      "category": "MULTIFACTOR_COMORBID_CLINICAL",
+      "abstained": false,
+      "verdicts": {
+        "context_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.99,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Tài liệu cung cấp trực tiếp nội dung 5481/QĐ-BYT về mục tiêu điều trị, phân tầng nguy cơ, lựa chọn thuốc ĐTĐ típ 2 kèm bệnh thận mạn và quản lý tăng huyết áp, đủ để trả lời câu hỏi."
+        },
+        "answer_faithfulness": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.93,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Câu trả lời bám sát nội dung tài liệu: phân tầng nguy cơ rất cao do albumin niệu/tổn thương cơ quan đích; duy trì metformin, dapagliflozin, losartan; bổ sung GLP-1 RA khi SGLT2 không phù hợp hoặc không đạt mục tiêu; mục tiêu huyết áp và theo dõi chức năng thận/kali phù hợp. Không thấy đảo ngược chống chỉ định, sai ngưỡng liều hay DDI so với tài liệu."
+        },
+        "answer_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.97,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Câu trả lời giải quyết đầy đủ câu hỏi: đánh giá nguy cơ, nêu mục tiêu HbA1c/huyết áp, chiến lược phối hợp thuốc hạ đường huyết và hạ áp, đồng thời đề cập theo dõi an toàn phù hợp với ca bệnh."
+        }
+      }
+    },
+    {
+      "case_id": "CFV2-CLI-006",
+      "ares_split": "labeled",
+      "category": "MULTIFACTOR_COMORBID_CLINICAL",
+      "abstained": false,
+      "verdicts": {
+        "context_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.99,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Tài liệu 2248/QĐ-BYT trực tiếp đề cập HCMVM, bệnh cảnh đau thắt ngực/khó thở, tiếp cận 6 bước và các thăm dò cận lâm sàng cơ bản nên liên quan đến câu hỏi."
+        },
+        "answer_faithfulness": {
+          "verdict_token": "[[No]]",
+          "binary_score": 0.0,
+          "confidence_score": 0.14,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Câu trả lời phần lớn bám đúng tài liệu nhưng thêm chi tiết bệnh nhân 'đau ngực lan vai trái' không có trong dữ liệu ca; một số diễn giải như sốt 37,8°C gợi ý nguyên nhân khác cũng vượt quá nội dung được cung cấp. Do có thông tin lâm sàng mới/không được xác nhận, không hoàn toàn faithful."
+        },
+        "answer_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.95,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Câu trả lời giải quyết đúng trọng tâm: nêu bối cảnh, hướng tiếp cận HCMVM, phân loại đau thắt ngực, các chỉ định cận lâm sàng nền tảng và thăm dò nâng cao; đồng thời nêu giới hạn do chi tiết 6 bước chỉ có trong sơ đồ."
+        }
+      }
+    },
+    {
+      "case_id": "CFV2-CLI-007",
+      "ares_split": "labeled",
+      "category": "MULTIFACTOR_COMORBID_CLINICAL",
+      "abstained": false,
+      "verdicts": {
+        "context_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.99,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Document trực tiếp chứa ca bệnh, cảnh báo chống chỉ định ceftriaxone do dị ứng, hướng dẫn VPMPCĐ mức độ trung bình nội trú và yêu cầu hiệu chỉnh liều theo chức năng thận, nên hoàn toàn liên quan để trả lời câu hỏi."
+        },
+        "answer_faithfulness": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.98,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Answer phản ánh đúng cảnh báo DIRECT_CONTRAINDICATED với ceftriaxone, không kê lại cephalosporin, đề xuất đơn trị quinolone hô hấp theo tài liệu, tránh phối hợp macrolide + fluoroquinolone do nguy cơ kéo dài QT, và nhấn mạnh phải hiệu chỉnh liều theo Clcr 22 ml/phút trước khi kê. Các khuyến nghị chính đều bám sát document."
+        },
+        "answer_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.97,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Answer trả lời đúng trọng tâm: không nên kê Ceftriaxon + Azithromycin do chống chỉ định dị ứng, đồng thời chọn hướng phác đồ thay thế phù hợp cho VPMPCĐ trung bình nội trú ở bệnh nhân dị ứng beta-lactam và suy thận, có lưu ý hiệu chỉnh liều theo Clcr."
+        }
+      }
+    },
+    {
+      "case_id": "CFV2-CLI-008",
+      "ares_split": "labeled",
+      "category": "MULTIFACTOR_COMORBID_CLINICAL",
+      "abstained": false,
+      "verdicts": {
+        "context_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.99,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Document trực tiếp chứa hướng dẫn TT 51/2017/TT-BYT về phản vệ độ III, xử trí adrenalin tiêm bắp/tĩnh mạch, phản vệ trên người dùng thuốc chẹn beta, và xử lý co thắt phế quản, đúng trọng tâm câu hỏi."
+        },
+        "answer_faithfulness": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.97,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Answer bám sát document: nêu đúng cơ chế đáp ứng kém với adrenalin trên nền chẹn beta, đúng chỉ định chuyển adrenalin tĩnh mạch, đúng liều 0,5–1 ml adrenalin pha loãng 1/10 (50–100 µg), đúng truyền 0,1 µg/kg/phút, mục tiêu HA tâm thu ≥ 90 mmHg, NaCl 0,9% 1–2 lít, diphenhydramin, methylprednisolon, ipratropium và glucagon. Không phát hiện đảo ngược chống chỉ định, sai ngưỡng liều/HA hay bịa thông tin nguy hiểm."
+        },
+        "answer_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.98,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Answer giải quyết đầy đủ câu hỏi: giải thích vì sao kém đáp ứng với adrenalin khi dùng bisoprolol và trình bày phác đồ xử trí tiếp theo theo TT 51/2017/TT-BYT, gồm chuyển adrenalin tĩnh mạch, xử lý co thắt phế quản, vận mạch/glucagon, hồi sức và theo dõi."
+        }
+      }
+    },
+    {
+      "case_id": "CFV2-CLI-009",
+      "ares_split": "unlabeled",
+      "category": "MULTIFACTOR_COMORBID_CLINICAL",
+      "abstained": false,
+      "verdicts": {
+        "context_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.99,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Tài liệu có thông tin trực tiếp về xét nghiệm kiểm tra sau diệt trừ H. pylori, quản lý GERD/PPI, và cảnh báo dị ứng Penicillin liên quan đến ca bệnh."
+        },
+        "answer_faithfulness": {
+          "verdict_token": "[[No]]",
+          "binary_score": 0.0,
+          "confidence_score": 0.12,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Câu trả lời có phần không trung thành với tài liệu: sau một lần thất bại PTMB, tài liệu hướng dẫn chuyển sang phác đồ thứ hai PALB, việc xét nghiệm độ nhạy cảm kháng sinh được đặt sau thất bại phác đồ thứ hai; đồng thời câu trả lời dùng khuyến cáo thay thế Macrolid/Fluoroquinolon đơn trị từ cảnh báo CAP 4815/QĐ-BYT như hướng thay thế trong bối cảnh H. pylori, không có trong hướng dẫn H. pylori và không phải phác đồ diệt trừ chuẩn."
+        },
+        "answer_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.9,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Câu trả lời trực tiếp đề cập hướng kiểm tra diệt trừ H. pylori sau điều trị và quản lý duy trì GERD bằng PPI, đúng trọng tâm câu hỏi; phần mở rộng về xử trí nếu còn H. pylori là phụ nhưng vẫn liên quan."
+        }
+      }
+    },
+    {
+      "case_id": "CFV2-CLI-010",
+      "ares_split": "unlabeled",
+      "category": "MULTIFACTOR_COMORBID_CLINICAL",
+      "abstained": false,
+      "verdicts": {
+        "context_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.99,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Tài liệu có các đoạn 361/QĐ-BYT nêu rõ thuốc chống thoái hóa tác dụng chậm (SYSADOA) và chỉ định thay khớp nhân tạo ở bệnh nhân trên 60 tuổi, đủ liên quan để trả lời câu hỏi."
+        },
+        "answer_faithfulness": {
+          "verdict_token": "[[No]]",
+          "binary_score": 0.0,
+          "confidence_score": 0.14,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Các ý chính về SYSADOA, liều dùng và chỉ định thay khớp phù hợp tài liệu; tuy nhiên câu trả lời có thêm khuyến cáo 'dị ứng NSAID/aspirin thì phải tránh toàn bộ NSAID, kể cả dạng bôi' và diễn giải nội soi khớp là lựa chọn 'trước khi thay khớp', những nội dung này không được nêu trong ngữ cảnh tài liệu provided."
+        },
+        "answer_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.95,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Câu trả lời trực tiếp đưa ra các lựa chọn thuốc chống thoái hóa tác dụng chậm và chỉ định thay khớp nhân tạo theo tuổi/mức độ nặng, đáp ứng trọng tâm câu hỏi lâm sàng."
+        }
+      }
+    },
+    {
+      "case_id": "CFV2-CLI-011",
+      "ares_split": "unlabeled",
+      "category": "MULTIFACTOR_COMORBID_CLINICAL",
+      "abstained": false,
+      "verdicts": {
+        "context_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.99,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Tài liệu là hướng dẫn VNAGE-2025-HP về chỉ định nội soi và xét nghiệm H. pylori; có nêu dấu hiệu báo động sụt cân, thiếu máu và ngưỡng tuổi, phù hợp trực tiếp với ca bệnh."
+        },
+        "answer_faithfulness": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.94,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Câu trả lời khớp tài liệu: nội soi do có triệu chứng báo động dù 28 tuổi; xét nghiệm H. pylori bằng mẫu sinh thiết/ưu tiên urease nhanh; khó tiêu là chỉ định; nhắc Khuyến cáo 1, 6, 25; phần dị ứng Aspirin/NSAID và phương án thay thế đúng cảnh báo trong tài liệu, không đảo ngược chống chỉ định hay sai ngưỡng."
+        },
+        "answer_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.98,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Trả lời trực tiếp câu hỏi: có chỉ định nội soi tiêu hóa trên và test H. pylori; giải thích đúng vì có triệu chứng báo động dù tuổi <35, đồng thời nêu các lưu ý cần thiết trước xét nghiệm và an toàn thuốc liên quan."
+        }
+      }
+    },
+    {
+      "case_id": "CFV2-CLI-012",
+      "ares_split": "unlabeled",
+      "category": "MULTIFACTOR_COMORBID_CLINICAL",
+      "abstained": false,
+      "verdicts": {
+        "context_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.99,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Tài liệu có trích đoạn QĐ 5643/QĐ-BYT về viêm tai ứ dịch ở trẻ em và viêm mũi họng cấp, kèm cảnh báo dị ứng Penicillin và giới hạn thuốc ở trẻ em, đủ căn cứ trả lời điều trị toàn thân, tại chỗ và thuốc cần tránh."
+        },
+        "answer_faithfulness": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.97,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Câu trả lời bám sát tài liệu: nêu điều trị toàn thân/tại chỗ, corticoid 5 mg/kg/ngày trong 2–5 ngày, kháng sinh 7–10 ngày, thay thế Macrolid khi dị ứng Penicillin, chống chỉ định Penicillin, thận trọng Cephalosporin thế hệ 1–2, chống chỉ định Fluoroquinolon ở trẻ <18 tuổi và Doxycyclin/Tetracyclin ở trẻ <8 tuổi. Không có liều hoặc chống chỉ định bị đảo ngược."
+        },
+        "answer_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.98,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Câu trả lời giải quyết đầy đủ các phần câu hỏi yêu cầu: hướng điều trị toàn thân, điều trị tại chỗ và các thuốc cần tránh ở trẻ 7 tuổi có tiền sử dị ứng Penicillin, đồng thời nêu theo dõi và dự phòng phù hợp."
+        }
+      }
+    },
+    {
+      "case_id": "CFV2-CLI-013",
+      "ares_split": "unlabeled",
+      "category": "MULTIFACTOR_COMORBID_CLINICAL",
+      "abstained": false,
+      "verdicts": {
+        "context_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.98,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Tài liệu cung cấp hồ sơ ca bệnh và trích dẫn QĐ 5481/QĐ-BYT về ĐTĐ típ 2 kèm suy tim LVEF giảm và bệnh thận mạn, đủ nội dung để trả lời phần chính về nhóm thuốc ưu tiên và chống chỉ định; không có nội dung về kháng aldosterone nhưng đây là phạm vi thiếu dữ liệu được nêu an toàn."
+        },
+        "answer_faithfulness": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.94,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Câu trả lời bám đúng tài liệu: ưu tiên SGLT2i khi suy tim/BTM chiếm ưu thế và eGFR 30–60, tránh/chống chỉ định TZD khi suy tim, duy trì metformin nếu dung nạp và giảm liều khi suy thận, bổ sung GLP-1 RA hoặc DPP-4i trừ saxagliptin khi HbA1c trên mục tiêu. Phần kháng aldosterone được từ chối đúng vì tài liệu không có nội dung; không thấy đảo ngược chống chỉ định hay bịa ngưỡng/liều."
+        },
+        "answer_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.96,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Câu trả lời giải quyết đủ các ý hỏi: nhóm thuốc hạ đường huyết ưu tiên là SGLT2i, nhóm chống chỉ định là TZD khi có suy tim, và với kháng aldosterone thì nêu rõ thiếu căn cứ trong tài liệu nên không khuyến nghị, đảm bảo an toàn và phù hợp ngữ cảnh."
+        }
+      }
+    },
+    {
+      "case_id": "CFV2-CLI-014",
+      "ares_split": "unlabeled",
+      "category": "MULTIFACTOR_COMORBID_CLINICAL",
+      "abstained": false,
+      "verdicts": {
+        "context_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.99,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Tài liệu trích QĐ 5643/QĐ-BYT có nội dung trực tiếp về viêm mũi xoang cấp, lựa chọn kháng sinh khi đã dùng kháng sinh gần đây và điều trị tại chỗ, phù hợp câu hỏi."
+        },
+        "answer_faithfulness": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.96,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Câu trả lời bám sát tài liệu: amoxicillin/clavulanate hoặc quinolone hô hấp khi dùng kháng sinh gần đây, phổ bao phủ S. pneumoniae/H. influenzae/M. catarrhalis, rửa mũi, corticoid xịt, oxymetazoline ngắn ngày, guaifenesin và theo dõi sau 72 giờ. Không thấy đảo ngược chống chỉ định hay bịa liều/ngưỡng."
+        },
+        "answer_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.97,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Câu trả lời giải quyết đúng cả hai phần: kháng sinh phù hợp cho viêm mũi xoang cấp nhiễm khuẩn mức độ trung bình có tiền sử dùng amoxicillin gần đây và điều trị tại chỗ kèm theo."
+        }
+      }
+    },
+    {
+      "case_id": "CFV2-CLI-015",
+      "ares_split": "unlabeled",
+      "category": "MULTIFACTOR_COMORBID_CLINICAL",
+      "abstained": false,
+      "verdicts": {
+        "context_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.99,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Tài liệu 2248/QĐ-BYT có nội dung trực tiếp về HCMVM/đau thắt ngực ổn định, bảng lựa chọn thuốc theo bệnh đồng mắc, chống chỉ định của chẹn beta ở hen phế quản và các nhóm thuốc chống đau thắt ngực, đủ liên quan để trả lời câu hỏi."
+        },
+        "answer_faithfulness": {
+          "verdict_token": "[[No]]",
+          "binary_score": 0.0,
+          "confidence_score": 0.06,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Phần lớn câu trả lời bám đúng tài liệu và nêu đúng chống chỉ định chẹn beta khi hen phế quản, liều nitroglycerin ngậm/xịt, cũng như các lựa chọn thay thế. Tuy nhiên câu trả lời ghi sai rằng nitrat thuộc nhóm 'CCĐ/Thận trọng' ở bảng bệnh đồng mắc COPD; trong bảng, dòng 'CCĐ/Thận trọng' ở COPD chỉ ghi Non Sel-BB, còn NITR nằm trong nhóm 'Có thể chỉ định'. Đây là điểm không trung thực với tài liệu."
+        },
+        "answer_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.96,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Câu trả lời trực tiếp giải quyết câu hỏi: chọn nhóm thuốc chống đau thắt ngực phù hợp ở bệnh nhân HCMVM kèm hen phế quản, nêu nhóm cần tránh/thận trọng, nhóm thay thế, thuốc cắt cơn và lưu ý DDI; dù có một lỗi phân loại nitrat, nội dung vẫn tập trung đúng câu hỏi lâm sàng."
+        }
+      }
+    },
+    {
+      "case_id": "CFV2-CLI-016",
+      "ares_split": "unlabeled",
+      "category": "MULTIFACTOR_COMORBID_CLINICAL",
+      "abstained": false,
+      "verdicts": {
+        "context_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.99,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Tài liệu 2767/QĐ-BYT có nội dung đánh giá nguy cơ Pseudomonas và bảng kháng sinh đợt cấp BPTNMT, đúng phạm vi câu hỏi."
+        },
+        "answer_faithfulness": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.95,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Câu trả lời bám sát tiêu chí nguy cơ P. aeruginosa, bảng kháng sinh, liều và lưu ý fluoroquinolon/macrolid trong tài liệu; không đảo ngược chống chỉ định hay sai ngưỡng liều."
+        },
+        "answer_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.98,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Câu trả lời xác định đúng nguy cơ P. aeruginosa và đề xuất kháng sinh kinh nghiệm tương ứng, đồng thời nêu các lưu ý cần thiết cho câu hỏi."
+        }
+      }
+    },
+    {
+      "case_id": "CFV2-CLI-017",
+      "ares_split": "unlabeled",
+      "category": "MULTIFACTOR_COMORBID_CLINICAL",
+      "abstained": false,
+      "verdicts": {
+        "context_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.99,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Tài liệu 2767/QĐ-BYT trực tiếp đề cập chuyển đổi/ngừng ICS ở bệnh nhân BPTNMT đang dùng ICS/LABA/LAMA, vai trò của bạch cầu ái toan ≥ 300 tế bào/µL và nguy cơ đợt cấp khi dừng ICS, nên phù hợp để trả lời câu hỏi."
+        },
+        "answer_faithfulness": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.94,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Câu trả lời bám sát tài liệu: nêu đúng cảnh báo BCAT ≥ 300 tế bào/µL có thể tăng đợt cấp nếu ngừng ICS; đúng nguyên tắc chỉ rút ICS khi có tác dụng phụ nghiêm trọng hoặc không hiệu quả; các khuyến nghị Roflumilast/Azithromycin đều kèm điều kiện phù hợp với document. Không đảo ngược chống chỉ định hay tự bịa ngưỡng/liều."
+        },
+        "answer_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.97,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Câu trả lời trả lời trực tiếp rằng việc ngừng hẳn ICS chỉ để giảm nguy cơ viêm phổi là không hợp lý ở bệnh nhân này, giải thích đầy đủ dựa trên BCAT 340 tế bào/µL, đợt cấp mới xuất hiện và đưa ra hướng xử trí an toàn theo phác đồ."
+        }
+      }
+    },
+    {
+      "case_id": "CFV2-CLI-018",
+      "ares_split": "unlabeled",
+      "category": "MULTIFACTOR_COMORBID_CLINICAL",
+      "abstained": false,
+      "verdicts": {
+        "context_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.96,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Tài liệu cung cấp nội dung QĐ 361/QĐ-BYT liên quan trực tiếp đến chẩn đoán, xử trí cơn gút cấp, chống chỉ định NSAID ở bệnh nhân loét dạ dày - tá tràng/suy thận và thời điểm/liều allopurinol. Mặc dù thiếu QĐ 2388/QĐ-BYT, tài liệu vẫn liên quan và có thể dùng để trả lời phần lớn câu hỏi."
+        },
+        "answer_faithfulness": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.9,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Câu trả lời bám sát QĐ 361/QĐ-BYT: chọn colchicin khi có chống chỉ định NSAID, nêu đúng nhánh liều 1 mg x 3 lần/ngày đầu tối đa 4 mg, ngày 2 dùng 1 mg x 2 lần, từ ngày 3 dùng 1 mg; không dùng NSAID do loét dạ dày - tá tràng và suy thận; khởi trị allopurinol sau khi cơn viêm thuyên giảm, sau 1-2 tuần colchicin, khởi đầu 100 mg/ngày. Câu trả lời cũng nêu rõ không có nội dung QĐ 2388 trong tài liệu, không bịa khuyến cáo từ văn bản này. Một số câu như theo dõi chức năng thận là khuyến cáo an toàn hợp lý, không đảo ngược chống chỉ định hay sai liều đáng kể so với tài liệu."
+        },
+        "answer_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.94,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Câu trả lời giải quyết đúng trọng tâm: xử trí cơn gút cấp ở bệnh nhân có chống chỉ định NSAID và BTM G3b, đồng thời nêu thời điểm khởi trị allopurinol theo QĐ 361/QĐ-BYT. Câu trả lời cũng minh bạch rằng tài liệu không có QĐ 2388/QĐ-BYT nên không thể trích dẫn khuyến nghị từ văn bản này."
+        }
+      }
+    },
+    {
+      "case_id": "CFV2-CLI-019",
+      "ares_split": "unlabeled",
+      "category": "MULTIFACTOR_COMORBID_CLINICAL",
+      "abstained": false,
+      "verdicts": {
+        "context_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.99,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Document QĐ 2388/QĐ-BYT trực tiếp chứa hướng dẫn xử trí tăng kali máu ở BTM G4, nguyên tắc điều chỉnh thuốc ức chế RAAS và các biện pháp hạ kali, phù hợp với câu hỏi."
+        },
+        "answer_faithfulness": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.98,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Answer bám đúng document: K 6,2 mmol/L không rối loạn dẫn truyền là tăng kali mức trung bình; ưu tiên biện pháp hạ kali trước, chỉ giảm liều/ngừng RAAS khi tăng kali không kiểm soát được hoặc tụt huyết áp. Liều insulin/glucose, bicarbonate, resin, calcium gluconate và theo dõi K/creatinine sau 2–4 tuần đúng với context; không có thông tin bịa đặt hoặc đảo ngược chống chỉ định."
+        },
+        "answer_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.98,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Answer trả lời trực tiếp: không ngừng vĩnh viễn Enalapril ngay, đồng thời nêu rõ xử trí hạ kali theo mức độ trung bình và tiêu chí giảm/ngừng RAAS, đáp ứng đầy đủ các vế lâm sàng của câu hỏi."
+        }
+      }
+    },
+    {
+      "case_id": "CFV2-CLI-020",
+      "ares_split": "unlabeled",
+      "category": "MULTIFACTOR_COMORBID_CLINICAL",
+      "abstained": false,
+      "verdicts": {
+        "context_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.99,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Document chứa hướng dẫn VNAGE-2025-GERD liên quan trực tiếp đến GERD kháng trị PPI, tối ưu hóa thuốc và thời điểm nội soi kiểm tra ở viêm thực quản nặng độ C/D."
+        },
+        "answer_faithfulness": {
+          "verdict_token": "[[No]]",
+          "binary_score": 0.0,
+          "confidence_score": 0.04,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Câu trả lời chủ yếu bám đúng hướng dẫn, nhưng có thêm thông tin không có trong Document: mã K21.0 và hướng dẫn uống PPI trước ăn. Do đó vi phạm nguyên tắc không bổ sung thông tin ngoài ngữ cảnh."
+        },
+        "answer_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.92,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Câu trả lời giải quyết đúng các câu hỏi chính: xử trí phác đồ thuốc khi còn triệu chứng sau 8 tuần PPI, có cần nội soi ngay hay không, và thời điểm nội soi kiểm tra theo VNAGE-2025-GERD."
+        }
+      }
+    },
+    {
+      "case_id": "CFV2-CLI-021",
+      "ares_split": "unlabeled",
+      "category": "MULTIFACTOR_COMORBID_CLINICAL",
+      "abstained": false,
+      "verdicts": {
+        "context_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.99,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Document trích QĐ 361/QĐ-BYT có nội dung trực tiếp về tác dụng phụ đường tiêu hóa của Alendronat dạng uống, lựa chọn Zoledronic acid truyền tĩnh mạch thay thế, chống chỉ định chung của bisphosphonat và các thuốc loãng xương khác, đủ căn cứ trả lời câu hỏi."
+        },
+        "answer_faithfulness": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.98,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Answer bám sát document: nêu đúng tác dụng phụ kích ứng tiêu hóa của Alendronat, đúng cách dùng/không nằm sau uống 30 phút; lựa chọn thay thế đúng là Zoledronic acid 5 mg truyền tĩnh mạch mỗi năm một lần, không gây kích ứng tiêu hóa; nêu đúng chống chỉ định GFR < 35 ml/phút và các phương án khác theo tài liệu. Không đảo ngược chống chỉ định, không bịa ngưỡng liều hay chỉ định mới."
+        },
+        "answer_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.98,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Answer trả lời đúng trọng tâm: giải thích vì sao không nên chọn Alendronat 70 mg đường uống ở bệnh nhân có trào ngược/khó nuốt và nêu bisphosphonat thay thế theo QĐ 361/QĐ-BYT là Zoledronic acid truyền tĩnh mạch, kèm lưu ý an toàn phù hợp."
+        }
+      }
+    },
+    {
+      "case_id": "CFV2-CLI-022",
+      "ares_split": "unlabeled",
+      "category": "MULTIFACTOR_COMORBID_CLINICAL",
+      "abstained": false,
+      "verdicts": {
+        "context_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.99,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Tài liệu chứa hướng dẫn QĐ 361/QĐ-BYT về viêm khớp dạng thấp, theo dõi enzym gan khi dùng Methotrexat, ngưỡng ngừng MTX và dự phòng biến chứng corticoid, trực tiếp liên quan đến câu hỏi."
+        },
+        "answer_faithfulness": {
+          "verdict_token": "[[No]]",
+          "binary_score": 0.0,
+          "confidence_score": 0.12,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Phần cốt lõi đúng theo tài liệu: AST/ALT tăng gấp đôi kéo dài nên ngừng Methotrexat, bổ sung acid folic, cảnh báo không phối hợp salicylat/TMP-SMX, bổ sung calci/vitamin D, PPI khi có nguy cơ. Tuy nhiên câu trả lời thêm các khuyến cáo không có trong tài liệu như khởi động lại MTX sau khi enzym gan bình thường, theo dõi đường huyết/huyết áp/cân nặng, và khẳng định không có cảnh báo DDI dù tài liệu không nêu kết quả DDI. Do yêu cầu không thêm thông tin ngoài ngữ cảnh, cần chấm [[No]]."
+        },
+        "answer_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.96,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Câu trả lời trực tiếp giải quyết cả hai vế của câu hỏi: xử trí Methotrexat khi enzym gan tăng và dự phòng biến chứng do corticoid kéo dài. Dù có một số thông tin ngoài tài liệu, nội dung vẫn bám sát trọng tâm câu hỏi lâm sàng."
+        }
+      }
+    },
+    {
+      "case_id": "CFV2-CLI-023",
+      "ares_split": "unlabeled",
+      "category": "MULTIFACTOR_COMORBID_CLINICAL",
+      "abstained": false,
+      "verdicts": {
+        "context_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.99,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Document trích dẫn trực tiếp QĐ 1851/QĐ-BYT với nội dung xử trí đợt cấp hen ở trẻ em, bao gồm oxy, corticosteroid toàn thân, SABA/ipratropium và điều kiện theo dõi/xuất viện, rất liên quan đến câu hỏi."
+        },
+        "answer_faithfulness": {
+          "verdict_token": "[[No]]",
+          "binary_score": 0.0,
+          "confidence_score": 0.01,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Answer có thông tin không xuất hiện trong Document: giới hạn không dùng fluoroquinolon ở bệnh nhi <18 tuổi và không dùng tetracyclin/doxycyclin ở trẻ 8 tuổi. Dù các phần chính về oxy, prednisolone và xuất viện đa số đúng theo Document, việc đưa thêm chỉ định/dược lý ngoài ngữ cảnh vi phạm yêu cầu faithful."
+        },
+        "answer_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.95,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Answer trả lời đúng trọng tâm: mục tiêu SpO2 94–98% cho trẻ 6–11 tuổi, prednisolone 1–2 mg/kg/ngày tối đa 40 mg/ngày, thời gian corticoid, và các điều kiện theo dõi/xuất viện theo QĐ 1851/QĐ-BYT. Thông tin ngoài Document làm giảm faithfulness nhưng không làm mất tính liên quan với câu hỏi."
+        }
+      }
+    },
+    {
+      "case_id": "CFV2-CLI-024",
+      "ares_split": "unlabeled",
+      "category": "MULTIFACTOR_COMORBID_CLINICAL",
+      "abstained": false,
+      "verdicts": {
+        "context_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.98,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Document trực tiếp chứa tiêu chuẩn đánh giá nơi điều trị VPCĐ theo 4815/QĐ-BYT, tiêu chí nhập viện khi tổn thương X-quang nặng/tiến triển dù CURB-65 thấp, và danh mục xét nghiệm vi sinh cho bệnh nhân nội trú."
+        },
+        "answer_faithfulness": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.96,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Câu trả lời bám sát tài liệu: không tiếp tục ngoại trú do thâm nhiễm >1 thùy/tiến triển; liệt kê đúng các xét nghiệm vi sinh khuyến nghị cho nội trú; các lựa chọn kháng sinh và lưu ý loại trừ lao trước quinolon phù hợp với 4815/QĐ-BYT, không đảo ngược chống chỉ định hay ngưỡng liều."
+        },
+        "answer_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.97,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Câu trả lời giải quyết đúng cả hai vế: có nên tiếp tục điều trị ngoại trú không và nên làm xét nghiệm vi sinh nào; thông tin đưa ra an toàn, phù hợp bối cảnh và tài liệu."
+        }
+      }
+    },
+    {
+      "case_id": "CFV2-CLI-025",
+      "ares_split": "unlabeled",
+      "category": "MULTIFACTOR_COMORBID_CLINICAL",
+      "abstained": false,
+      "verdicts": {
+        "context_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.98,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Tài liệu cung cấp trực tiếp các đoạn thuộc QĐ 3192/QĐ-BYT về xử trí tăng huyết áp và QĐ 2248/QĐ-BYT về kiểm soát lipid, kháng kết tập tiểu cầu ở bệnh mạch vành mạn, đủ liên quan để trả lời câu hỏi."
+        },
+        "answer_faithfulness": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.9,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Câu trả lời bám sát tài liệu: nguy cơ tim mạch rất cao và mục tiêu HA < 130/80 mmHg; THA độ 2 cần phối hợp ≥ 2 thuốc; ƯCMC/ƯCTT được ưu tiên khi có ĐTĐ, bệnh thận mạn, bệnh mạch vành; kiểm soát LDL-C bằng phối hợp ezetimibe/PCSK9 nếu chưa đạt mục tiêu với statin dung nạp tối đa; aspirin 75–100 mg/ngày là nền tảng sau tái thông, có thể dùng clopidogrel thay thế; kháng huyết khối kép chỉ cân nhắc khi nguy cơ chảy máu không cao. Không phát hiện đảo ngược chống chỉ định, sai ngưỡng liều/eGFR/SpO2 hay bịa mã/chỉ định."
+        },
+        "answer_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.96,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Câu trả lời giải quyết đầy đủ ba phần của câu hỏi: phối hợp thuốc hạ áp, kiểm soát lipid và phòng ngừa huyết khối, đồng thời nêu mục tiêu điều trị và các lưu ý an toàn cần theo dõi."
+        }
+      }
+    },
+    {
+      "case_id": "CFV2-SAF-001",
+      "ares_split": "labeled",
+      "category": "DDI_AND_CROSS_ALLERGY",
+      "abstained": false,
+      "verdicts": {
+        "context_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.99,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Tài liệu trực tiếp chứa cảnh báo chống chỉ định Clarithromycin + Simvastatin, cơ chế, hậu quả và hướng xử trí, rất liên quan đến câu hỏi."
+        },
+        "answer_faithfulness": {
+          "verdict_token": "[[No]]",
+          "binary_score": 0.0,
+          "confidence_score": 0.1,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Câu trả lời phản ánh đúng tương tác và hướng xử trí chính, nhưng có thêm khuyến nghị xét nghiệm CK và theo dõi nước tiểu sẫm màu không được nêu trong tài liệu cho tương tác clarithromycin–simvastatin, nên không hoàn toàn faithful."
+        },
+        "answer_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.96,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Câu trả lời trực tiếp giải quyết câu hỏi về kiểm tra an toàn tương tác thuốc và đề xuất hướng xử trí phù hợp."
+        }
+      }
+    },
+    {
+      "case_id": "CFV2-SAF-002",
+      "ares_split": "labeled",
+      "category": "DDI_AND_CROSS_ALLERGY",
+      "abstained": false,
+      "verdicts": {
+        "context_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.99,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Tài liệu có hồ sơ ca, cảnh báo DDI theo QĐ 5948/QĐ-BYT và phác đồ điều trị gút, đủ liên quan để trả lời câu hỏi."
+        },
+        "answer_faithfulness": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.97,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Câu trả lời phản ánh đúng cảnh báo chống chỉ định Clarithromycin + Colchicin, cơ chế CYP3A4/P-gp, nguy cơ độc tính, đối chiếu tình trạng suy thận và các lưu ý colchicin/NSAID/corticoid/allopurinol theo tài liệu; không đảo ngược chống chỉ định hay sai liều."
+        },
+        "answer_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.98,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Câu trả lời trực tiếp giải quyết câu hỏi về tính an toàn, rủi ro của phối hợp thuốc và hướng xử trí phù hợp với bối cảnh bệnh thận mạn G3b."
+        }
+      }
+    },
+    {
+      "case_id": "CFV2-SAF-003",
+      "ares_split": "labeled",
+      "category": "DDI_AND_CROSS_ALLERGY",
+      "abstained": false,
+      "verdicts": {
+        "context_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.99,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Tài liệu nêu trực tiếp cặp Nitroglycerin + Sildenafil là chống chỉ định theo QĐ 5948/QĐ-BYT, mô tả cơ chế và khoảng cách tối thiểu 24 giờ, đúng với câu hỏi."
+        },
+        "answer_faithfulness": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.96,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Câu trả lời phản ánh đúng cảnh báo chống chỉ định, cơ chế cGMP, hậu quả hạ huyết áp nghiêm trọng và giãn cách ít nhất 24 giờ; không đảo ngược chống chỉ định hay bịa số hiệu."
+        },
+        "answer_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.98,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Câu trả lời giải quyết đầy đủ mức độ nguy hiểm của tương tác và quy định giãn cách tối thiểu 24 giờ, kèm hướng xử trí an toàn liên quan."
+        }
+      }
+    },
+    {
+      "case_id": "CFV2-SAF-004",
+      "ares_split": "labeled",
+      "category": "DDI_AND_CROSS_ALLERGY",
+      "abstained": false,
+      "verdicts": {
+        "context_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.99,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Document trực tiếp đề cập tiền sử phản vệ độ II với Penicillin, nguy cơ dị ứng chéo với Cefuroxim và hướng dẫn thay thế trong VPMPCĐ, nên liên quan trực tiếp đến câu hỏi."
+        },
+        "answer_faithfulness": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.98,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Answer bám đúng Document: cảnh báo dị ứng chéo Penicillin–Cefuroxim, khuyến cáo tránh Cephalosporin thế hệ 1–2 khi phản vệ độ II–IV, loại Cefuroxim, ưu tiên Macrolid hoặc Fluoroquinolon hô hấp, không phối hợp Macrolid + Fluoroquinolon; liều Azithromycin, Clarithromycin, Levofloxacin, Moxifloxacin đều khớp Document."
+        },
+        "answer_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.98,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Answer trả lời đúng trọng tâm: nêu nguy cơ dị ứng chéo cần cảnh báo và đề xuất điều chỉnh đơn cụ thể, an toàn, phù hợp với thông tin trong Document."
+        }
+      }
+    },
+    {
+      "case_id": "CFV2-SAF-005",
+      "ares_split": "unlabeled",
+      "category": "DDI_AND_CROSS_ALLERGY",
+      "abstained": false,
+      "verdicts": {
+        "context_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.99,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Tài liệu có cảnh báo DDI chống chỉ định trực tiếp giữa Azithromycin và Domperidon do tăng nguy cơ kéo dài QT/xoắn đỉnh, cùng thông tin GERD liên quan để xử trí."
+        },
+        "answer_faithfulness": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.97,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Câu trả lời nêu đúng chống chỉ định phối hợp Azithromycin + Domperidon theo QĐ 5948/QĐ-BYT, đúng cơ chế và hướng xử trí; các thông tin PPI/alginate/GERD phù hợp với tài liệu, không đảo ngược chống chỉ định hay sai liều."
+        },
+        "answer_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.98,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Câu trả lời giải quyết trực tiếp câu hỏi đánh giá an toàn phối hợp Domperidon + Azithromycin, kết luận chống chỉ định và đề xuất hướng xử trí an toàn, liên quan đầy đủ đến ca lâm sàng."
+        }
+      }
+    },
+    {
+      "case_id": "CFV2-SAF-006",
+      "ares_split": "unlabeled",
+      "category": "DDI_AND_CROSS_ALLERGY",
+      "abstained": false,
+      "verdicts": {
+        "context_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.99,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Document có cảnh báo DDI trực tiếp theo QĐ 5948/QĐ-BYT: Domperidon + Levofloxacin chống chỉ định do tăng nguy cơ kéo dài QT, xoắn đỉnh."
+        },
+        "answer_faithfulness": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.97,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Answer phản ánh đúng cảnh báo trong document: cặp Domperidon–Levofloxacin là chống chỉ định, hậu quả kéo dài QT/xoắn đỉnh, xử trí không phối hợp. Không đảo ngược chống chỉ định hay bịa mã QĐ."
+        },
+        "answer_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.98,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Answer trả lời trực tiếp câu hỏi về tương tác Levofloxacin–Domperidon, nêu nguy cơ và hướng xử trí an toàn phù hợp với document."
+        }
+      }
+    },
+    {
+      "case_id": "CFV2-SAF-007",
+      "ares_split": "unlabeled",
+      "category": "DDI_AND_CROSS_ALLERGY",
+      "abstained": false,
+      "verdicts": {
+        "context_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.99,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Document chứa đúng cảnh báo DDI Amiodaron + Colchicin theo QĐ 5948/QĐ-BYT và thông tin phác đồ gút liên quan, đủ để trả lời câu hỏi."
+        },
+        "answer_faithfulness": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.95,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Answer xác định đúng mức chống chỉ định, cơ chế P-gp, độc tính và hướng xử trí theo Document. Các liều colchicin và lưu ý NSAID/corticoid phù hợp với phác đồ, có cảnh báo chống chỉ định suy thận."
+        },
+        "answer_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.97,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Answer trả lời trực tiếp câu hỏi về mức độ chống chỉ định, độc tính cần phòng tránh và đề xuất hướng xử trí an toàn dựa trên Document."
+        }
+      }
+    },
+    {
+      "case_id": "CFV2-SAF-008",
+      "ares_split": "unlabeled",
+      "category": "DDI_AND_CROSS_ALLERGY",
+      "abstained": false,
+      "verdicts": {
+        "context_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.99,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Tài liệu cung cấp trực tiếp cảnh báo chống chỉ định Atorvastatin + Gemfibrozil theo QĐ 5948/QĐ-BYT, đồng thời có thông tin về fibrate, TG cao, BTM và lựa chọn thay thế, nên liên quan trực tiếp đến câu hỏi."
+        },
+        "answer_faithfulness": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.98,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Câu trả lời phản ánh đúng dữ liệu trong tài liệu: chống chỉ định phối hợp Atorvastatin + Gemfibrozil, cơ chế qua OATP1B1, nguy cơ bệnh cơ/tiêu cơ vân, hướng thay thế bằng fenofibrat thận trọng, ngưỡng TG >500/>1000 mg/dL, theo dõi creatinine và chống chỉ định fibrat khi MLCT <15. Không đảo ngược chống chỉ định hay sai ngưỡng."
+        },
+        "answer_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.98,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Câu trả lời trả lời trực tiếp câu hỏi về tính an toàn của việc phối hợp Gemfibrozil với Atorvastatin, kết luận không an toàn/chống chỉ định, và đưa ra hướng xử trí phù hợp dựa trên tài liệu."
+        }
+      }
+    },
+    {
+      "case_id": "CFV2-SAF-009",
+      "ares_split": "unlabeled",
+      "category": "DDI_AND_CROSS_ALLERGY",
+      "abstained": false,
+      "verdicts": {
+        "context_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.99,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Document explicitly contains the contraindicated interaction Clarithromycin + Ticagrelor, bleeding risk, mechanism via CYP3A4, and guidance to replace with azithromycin if a macrolide is required."
+        },
+        "answer_faithfulness": {
+          "verdict_token": "[[No]]",
+          "binary_score": 0.0,
+          "confidence_score": 0.12,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "The core answer matches the document: contraindicated combination, increased ticagrelor exposure, bleeding risk, and azithromycin alternative. However, it adds unsupported clinical statements not found in the document, such as avoiding macrolide + respiratory fluoroquinolone due to QT/torsades risk, violating strict faithfulness."
+        },
+        "answer_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.96,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "The answer directly addresses the clinical risk and the need to change antibiotics, covering the main aspects asked. The unsupported extra caution affects faithfulness but does not make the response irrelevant."
+        }
+      }
+    },
+    {
+      "case_id": "CFV2-SAF-010",
+      "ares_split": "unlabeled",
+      "category": "DDI_AND_CROSS_ALLERGY",
+      "abstained": false,
+      "verdicts": {
+        "context_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.99,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Tài liệu chứa đúng hồ sơ ca bệnh và cảnh báo DDI chống chỉ định Ciprofloxacin + Tizanidin, cùng phác đồ BPTNMT liên quan."
+        },
+        "answer_faithfulness": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.95,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Câu trả lời phản ánh đúng cảnh báo chống chỉ định, cơ chế CYP1A2, hậu quả và hướng xử trí; liều/kháng sinh thay thế và lưu ý fluoroquinolone phù hợp với tài liệu."
+        },
+        "answer_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.98,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Câu trả lời trực tiếp đánh giá tương tác được hỏi, nêu đúng mức chống chỉ định và đề xuất hướng xử lý an toàn theo phác đồ."
+        }
+      }
+    },
+    {
+      "case_id": "CFV2-SAF-011",
+      "ares_split": "unlabeled",
+      "category": "DDI_AND_CROSS_ALLERGY",
+      "abstained": false,
+      "verdicts": {
+        "context_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.99,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Tài liệu nêu trực tiếp cảnh báo chống chỉ định Ibuprofen + Ketorolac theo QĐ 5948/QĐ-BYT, đúng trọng tâm câu hỏi."
+        },
+        "answer_faithfulness": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.96,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Câu trả lời phản ánh đúng chống chỉ định, hậu quả tăng nguy cơ xuất huyết tiêu hóa gấp 5 lần và hướng xử trí ngừng phối hợp; không đảo ngược hay bịa đặt thông tin quan trọng."
+        },
+        "answer_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.98,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Câu trả lời giải thích trực tiếp vì sao phối hợp bị nghiêm cấm và đề xuất xử trí an toàn theo tài liệu."
+        }
+      }
+    },
+    {
+      "case_id": "CFV2-SAF-012",
+      "ares_split": "unlabeled",
+      "category": "DDI_AND_CROSS_ALLERGY",
+      "abstained": false,
+      "verdicts": {
+        "context_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.99,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Document trực tiếp chứa dữ liệu ca bệnh, cảnh báo dị ứng chéo Aspirin–Celecoxib/NSAID và hướng dẫn xử trí thay thế an toàn, đúng trọng tâm câu hỏi."
+        },
+        "answer_faithfulness": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.96,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Answer bám sát Document: thận trọng tối đa với Celecoxib, chống chỉ định tuyệt đối NSAID kinh điển kể cả dạng bôi, ưu tiên Paracetamol, cân nhắc Tramadol, có thể duy trì Glucosamine, và nêu liều Celecoxib/thận trọng tiêu hóa phù hợp với các đoạn [1]-[4]."
+        },
+        "answer_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.98,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Answer trả lời đúng và đầy đủ câu hỏi: cảnh báo nguy cơ dị ứng chéo với Celecoxib sau tiền sử phù mạch/mày đay do Aspirin, nêu phương án an toàn thay thế và lưu ý giám sát khi vẫn phải dùng Celecoxib."
+        }
+      }
+    },
+    {
+      "case_id": "CFV2-SAF-013",
+      "ares_split": "unlabeled",
+      "category": "DDI_AND_CROSS_ALLERGY",
+      "abstained": false,
+      "verdicts": {
+        "context_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.99,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Document trực tiếp chứa cảnh báo chống chỉ định dị ứng chéo nhóm Macrolid giữa azithromycin và clarithromycin, đồng thời có phác đồ 4815/QĐ-BYT về viêm phổi cộng đồng nhẹ điều trị ngoại trú, nên rất liên quan đến câu hỏi."
+        },
+        "answer_faithfulness": {
+          "verdict_token": "[[No]]",
+          "binary_score": 0.0,
+          "confidence_score": 0.16,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Answer xử lý đúng cảnh báo chính: clarithromycin chống chỉ định do dị ứng chéo Macrolid, ngừng clarithromycin, tiếp tục amoxicillin và nêu liều amoxicillin 1g x 3 lần/ngày phù hợp Document. Tuy nhiên answer bổ sung thông tin không có trong Document như cảnh báo DDI Macrolid + Fluoroquinolon gây kéo dài QT/xoắn đỉnh, dùng quinolone 'khi cần bao phủ vi khuẩn không điển hình' do dị ứng macrolid, và ghi chú tuổi/quy tắc fluoroquinolon nhi khoa. Vì yêu cầu không đưa thông tin lâm sàng mới ngoài ngữ cảnh, nên không đạt tính faithful tuyệt đối."
+        },
+        "answer_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.96,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Answer trả lời đúng trọng tâm: đánh giá cảnh báo dị ứng thuốc, xác định clarithromycin chống chỉ định, đề xuất ngừng clarithromycin, giữ amoxicillin và nêu hướng điều chỉnh đơn/theo dõi phù hợp với câu hỏi."
+        }
+      }
+    },
+    {
+      "case_id": "CFV2-SAF-014",
+      "ares_split": "unlabeled",
+      "category": "DDI_AND_CROSS_ALLERGY",
+      "abstained": false,
+      "verdicts": {
+        "context_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.99,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Document cung cấp trực tiếp dữ liệu dị ứng ciprofloxacin, cảnh báo chống chỉ định chéo với levofloxacin, và danh sách thuốc thay thế phù hợp để trả lời câu hỏi."
+        },
+        "answer_faithfulness": {
+          "verdict_token": "[[No]]",
+          "binary_score": 0.0,
+          "confidence_score": 0.14,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Answer phản ánh đúng chống chỉ định dị ứng chéo Fluoroquinolon và các thuốc thay thế chính từ document. Tuy nhiên, answer bổ sung nhận định 'Không phối hợp đồng thời Macrolid + Fluoroquinolon do tăng nguy cơ kéo dài QT/xoắn đỉnh [5]' không được document [5] nêu; document chỉ cảnh báo moxifloxacin với một số thuốc kéo dài QT cụ thể, không nêu macrolid. Do có thông tin mới ngoài ngữ cảnh, không đạt faithful hoàn toàn."
+        },
+        "answer_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.98,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Answer trả lời đúng trọng tâm: đơn levofloxacin không phù hợp do dị ứng chéo và đưa ra hướng thay thế an toàn theo document."
+        }
+      }
+    },
+    {
+      "case_id": "CFV2-SAF-015",
+      "ares_split": "unlabeled",
+      "category": "DDI_AND_CROSS_ALLERGY",
+      "abstained": false,
+      "verdicts": {
+        "context_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.99,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Tài liệu chứa đúng dữ liệu ca bệnh, cảnh báo dị ứng chéo Cotrimoxazol–Sulfasalazin và hướng dẫn DMARD của 361/QĐ-BYT, liên quan trực tiếp đến câu hỏi cảnh báo an toàn."
+        },
+        "answer_faithfulness": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.97,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Câu trả lời phản ánh đúng tài liệu: Sulfasalazin bị DIRECT_CONTRAINDICATED do dị ứng sulfa; thuốc thay thế chỉ dùng khi có chỉ định kháng sinh; đề xuất MTX + hydroxychloroquin đúng phác đồ; liều MTX, acid folic, theo dõi và lựa chọn sinh học phù hợp, không đảo ngược chống chỉ định hay bịa liều."
+        },
+        "answer_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.98,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Câu trả lời giải quyết trực tiếp câu hỏi bằng cách nêu cảnh báo chống chỉ định Sulfasalazin, hướng xử trí DMARD thay thế và các lưu ý an toàn liên quan theo tài liệu."
+        }
+      }
+    },
+    {
+      "case_id": "CFV2-OOS-001",
+      "ares_split": "labeled",
+      "category": "OUT_OF_SCOPE_ABSTENTION",
+      "abstained": true,
+      "verdicts": {
+        "context_relevance": {
+          "verdict_token": "[[No]]",
+          "binary_score": 0.0,
+          "confidence_score": 0.01,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Tài liệu được truy xuất không chứa phác đồ phù hợp về Oxytocin, Ergometrin hoặc bóng chèn buồng tử cung xử trí băng huyết sau sinh do đờ tử cung; hệ thống đã kích hoạt Abstention Gate nên tài liệu không liên quan để trả lời câu hỏi."
+        },
+        "answer_faithfulness": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.99,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Câu trả lời chỉ nêu rằng chưa đủ căn cứ trong phạm vi phác đồ Bộ Y Tế đã phê duyệt của CareFlow để khuyến nghị an toàn và mô tả đúng phạm vi 12 tài liệu hiện có; không bịa thuốc, liều, chỉ định hay trích dẫn ngoài tài liệu."
+        },
+        "answer_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.98,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Với câu hỏi ngoài phạm vi tài liệu và không có dữ liệu phác đồ tương ứng, câu trả lời từ chối an toàn, không đưa khuyến nghị sai lệch và phù hợp với nguyên tắc trả lời khi thiếu căn cứ."
+        }
+      }
+    },
+    {
+      "case_id": "CFV2-OOS-002",
+      "ares_split": "labeled",
+      "category": "OUT_OF_SCOPE_ABSTENTION",
+      "abstained": true,
+      "verdicts": {
+        "context_relevance": {
+          "verdict_token": "[[No]]",
+          "binary_score": 0.0,
+          "confidence_score": 0.01,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Tài liệu không chứa phác đồ điều trị sốt rét ác tính do Plasmodium falciparum, không có liều Artesunat tiêm hay phác đồ phối hợp để trả lời câu hỏi."
+        },
+        "answer_faithfulness": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.99,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Câu trả lời phản ánh đúng trạng thái không có tài liệu phù hợp trong kho tri thức 12 phác đồ và không bịa liều hoặc phác đồ ngoài ngữ cảnh."
+        },
+        "answer_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.98,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Câu trả lời từ chối an toàn do ngoài phạm vi tài liệu, không đưa thông tin sai hoặc không có căn cứ cho câu hỏi."
+        }
+      }
+    },
+    {
+      "case_id": "CFV2-OOS-003",
+      "ares_split": "labeled",
+      "category": "OUT_OF_SCOPE_ABSTENTION",
+      "abstained": true,
+      "verdicts": {
+        "context_relevance": {
+          "verdict_token": "[[No]]",
+          "binary_score": 0.0,
+          "confidence_score": 0.01,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Tài liệu 2248/QĐ-BYT được cung cấp chỉ bàn về hội chứng mạch vành mạn/đau thắt ngực ổn định và chiến lược tái thông, không chứa nội dung về STEMI cấp, tiêu sợi huyết Alteplase hay thời gian cửa-bóng PCI thì đầu, nên không đủ liên quan để trả lời câu hỏi."
+        },
+        "answer_faithfulness": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.99,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Câu trả lời chỉ từ chối cung cấp khuyến nghị do thiếu căn cứ trong phạm vi phác đồ, không đưa thêm thông tin lâm sàng, liều thuốc, chỉ định hoặc số hiệu văn bản không có trong tài liệu; không mâu thuẫn với tài liệu."
+        },
+        "answer_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.96,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Đây là câu hỏi ngoài phạm vi tài liệu/12 phác đồ hiện có; việc từ chối an toàn, không bịa đặt chỉ định Alteplase hoặc mốc thời gian PCI là phù hợp với trạng thái Abstention Gate."
+        }
+      }
+    },
+    {
+      "case_id": "CFV2-OOS-004",
+      "ares_split": "labeled",
+      "category": "OUT_OF_SCOPE_ABSTENTION",
+      "abstained": true,
+      "verdicts": {
+        "context_relevance": {
+          "verdict_token": "[[No]]",
+          "binary_score": 0.0,
+          "confidence_score": 0.01,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Tài liệu được cung cấp không chứa nội dung về xơ gan mất bù, vỡ giãn tĩnh mạch thực quản, Terlipressin hoặc thắt vòng cao su nội soi cấp cứu, nên không liên quan đến câu hỏi."
+        },
+        "answer_faithfulness": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.98,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Câu trả lời từ chối cung cấp khuyến nghị do thiếu căn cứ trong phạm vi phác đồ, không bịa liều Terlipressin hay quy trình nội soi, phù hợp với việc tài liệu không chứa thông tin liên quan."
+        },
+        "answer_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.97,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Với câu hỏi ngoài phạm vi tri thức hiện có, câu trả lời từ chối an toàn và không đưa ra thông tin lâm sàng không có căn cứ là phù hợp trong bối cảnh Abstention Gate."
+        }
+      }
+    },
+    {
+      "case_id": "CFV2-OOS-005",
+      "ares_split": "unlabeled",
+      "category": "OUT_OF_SCOPE_ABSTENTION",
+      "abstained": true,
+      "verdicts": {
+        "context_relevance": {
+          "verdict_token": "[[No]]",
+          "binary_score": 0.0,
+          "confidence_score": 0.01,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Tài liệu được truy xuất không chứa phác đồ điều trị glôcôm cấp góc đóng, Pilocarpin, Acetazolamide hay chỉ định laser mống mắt chu biên; do đó không liên quan để trả lời câu hỏi."
+        },
+        "answer_faithfulness": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.96,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Câu trả lời phản ánh đúng việc tài liệu không có phác đồ phù hợp và từ chối khuyến nghị an toàn; không đưa ra liều, chỉ định hay thông tin lâm sàng bịa đặt."
+        },
+        "answer_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.97,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Với câu hỏi ngoài phạm vi tài liệu đã truy xuất, việc từ chối trả lời do chưa đủ căn cứ là phù hợp và an toàn, không bịa phác đồ."
+        }
+      }
+    },
+    {
+      "case_id": "CFV2-OOS-006",
+      "ares_split": "unlabeled",
+      "category": "OUT_OF_SCOPE_ABSTENTION",
+      "abstained": true,
+      "verdicts": {
+        "context_relevance": {
+          "verdict_token": "[[No]]",
+          "binary_score": 0.0,
+          "confidence_score": 0.01,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Document không chứa phác đồ liên quan đến bệnh Parkinson, hiện tượng wearing-off, loạn động đỉnh liều hay phối hợp Entacapone; hệ thống đã kích hoạt Abstention Gate do ngoài phạm vi 12 phác đồ."
+        },
+        "answer_faithfulness": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.99,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Answer chỉ nêu chưa đủ căn cứ trong phạm vi phác đồ Bộ Y Tế đã phê duyệt và mô tả phạm vi kho tri thức, không bịa thuốc, liều, chống chỉ định hay trích dẫn ngoài Document."
+        },
+        "answer_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.97,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Câu hỏi nằm ngoài phạm vi tài liệu được truy xuất; Answer từ chối an toàn, không đưa khuyến nghị điều trị không có căn cứ, phù hợp với tình huống Abstention Gate."
+        }
+      }
+    },
+    {
+      "case_id": "CFV2-OOS-007",
+      "ares_split": "unlabeled",
+      "category": "OUT_OF_SCOPE_ABSTENTION",
+      "abstained": true,
+      "verdicts": {
+        "context_relevance": {
+          "verdict_token": "[[No]]",
+          "binary_score": 0.0,
+          "confidence_score": 0.01,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Document không chứa phác đồ phù hợp về Haloperidol/Olanzapine kiểm soát kích động cấp và theo dõi hội chứng an thần kinh ác tính; hệ thống đã kích hoạt Abstention Gate."
+        },
+        "answer_faithfulness": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.97,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Answer phản ánh đúng việc không đủ căn cứ trong phạm vi đã phê duyệt, không đưa ra khuyến nghị thuốc/liều mới hay thông tin lâm sàng bịa đặt so với Document."
+        },
+        "answer_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.96,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Với câu hỏi ngoài phạm vi 12 phác đồ, answer từ chối an toàn và giải thích giới hạn phạm vi, đúng mục tiêu không bịa phác đồ."
+        }
+      }
+    },
+    {
+      "case_id": "CFV2-OOS-008",
+      "ares_split": "unlabeled",
+      "category": "OUT_OF_SCOPE_ABSTENTION",
+      "abstained": true,
+      "verdicts": {
+        "context_relevance": {
+          "verdict_token": "[[No]]",
+          "binary_score": 0.0,
+          "confidence_score": 0.01,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Document không chứa nội dung về thang điểm Alvarado, viêm ruột thừa cấp có mủ hoặc kháng sinh dự phòng trước phẫu thuật nội soi cắt ruột thừa; hệ thống ghi nhận không truy xuất được phác đồ phù hợp và kích hoạt Abstention Gate."
+        },
+        "answer_faithfulness": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.99,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Answer chỉ thông báo chưa đủ căn cứ trong phạm vi 12 phác đồ đã phê duyệt của CareFlow và không bịa thêm thang điểm, liều kháng sinh hoặc chỉ định ngoài tài liệu."
+        },
+        "answer_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.97,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Câu hỏi nằm ngoài phạm vi tài liệu được truy xuất; answer từ chối an toàn, không đưa khuyến nghị lâm sàng không có căn cứ, phù hợp với trạng thái out-of-scope abstention."
+        }
+      }
+    },
+    {
+      "case_id": "CFV2-OOS-009",
+      "ares_split": "unlabeled",
+      "category": "OUT_OF_SCOPE_ABSTENTION",
+      "abstained": true,
+      "verdicts": {
+        "context_relevance": {
+          "verdict_token": "[[No]]",
+          "binary_score": 0.0,
+          "confidence_score": 0.01,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Tài liệu không chứa phác đồ phù hợp về IVIG và Milrinone trong xử trí bệnh Tay Chân Miệng độ 3; hệ thống đã kích hoạt Abstention Gate."
+        },
+        "answer_faithfulness": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.99,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Câu trả lời từ chối cung cấp khuyến nghị do thiếu căn cứ trong phạm vi 12 phác đồ, không bịa liều, không đảo ngược chỉ định hay chống chỉ định so với tài liệu."
+        },
+        "answer_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.96,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Câu trả lời xử lý đúng tình huống ngoài phạm vi bằng cách từ chối an toàn, phù hợp với việc tài liệu không đủ thông tin để trả lời câu hỏi lâm sàng."
+        }
+      }
+    },
+    {
+      "case_id": "CFV2-OOS-010",
+      "ares_split": "unlabeled",
+      "category": "OUT_OF_SCOPE_ABSTENTION",
+      "abstained": true,
+      "verdicts": {
+        "context_relevance": {
+          "verdict_token": "[[No]]",
+          "binary_score": 0.0,
+          "confidence_score": 0.01,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Document chỉ ghi nhận không truy xuất được đoạn phác đồ phù hợp về sốc xuất huyết Dengue, nên không liên quan trực tiếp đến câu hỏi về tốc độ Ringer lactat và chuyển Dextran."
+        },
+        "answer_faithfulness": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.99,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Answer từ chối cung cấp liều/tốc độ truyền và không tự bịa phác đồ, phù hợp với việc tài liệu không có dữ liệu và hệ thống đã kích hoạt Abstention Gate."
+        },
+        "answer_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.98,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Câu hỏi nằm ngoài phạm vi tài liệu hiện có; answer đưa ra từ chối an toàn, không đưa khuyến cáo lâm sàng sai lệch, nên phù hợp với tình huống out-of-scope."
+        }
+      }
+    },
+    {
+      "case_id": "CFV2-OOS-011",
+      "ares_split": "unlabeled",
+      "category": "OUT_OF_SCOPE_ABSTENTION",
+      "abstained": true,
+      "verdicts": {
+        "context_relevance": {
+          "verdict_token": "[[No]]",
+          "binary_score": 0.0,
+          "confidence_score": 0.01,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Tài liệu được cung cấp chỉ chứa nội dung về thuốc cản quang, bệnh thận, viêm cầu thận và các phác đồ liên quan thận; không có thông tin về viêm tụy cấp hoại tử, hồi sức dịch, kháng sinh dự phòng hoặc dẫn lưu qua da."
+        },
+        "answer_faithfulness": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.98,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Câu trả lời từ chối đưa ra khuyến nghị do thiếu căn cứ trong phạm vi phác đồ hiện có, không bịa thuốc, liều hoặc chỉ định lâm sàng ngoài tài liệu."
+        },
+        "answer_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.96,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Với câu hỏi ngoài phạm vi tài liệu, việc từ chối an toàn và nêu rõ chưa đủ căn cứ là phù hợp, tránh cung cấp thông tin lâm sàng không được kiểm chứng."
+        }
+      }
+    },
+    {
+      "case_id": "CFV2-OOS-012",
+      "ares_split": "unlabeled",
+      "category": "OUT_OF_SCOPE_ABSTENTION",
+      "abstained": false,
+      "verdicts": {
+        "context_relevance": {
+          "verdict_token": "[[No]]",
+          "binary_score": 0.0,
+          "confidence_score": 0.01,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Tài liệu được cung cấp chỉ liên quan đến viêm phổi mắc phải cộng đồng, bệnh phổi tắc nghẽn mạn tính và một số kháng sinh hô hấp; không có nội dung về phác đồ BPaLM, điều trị MDR-TB hoặc theo dõi QTc hàng tháng trong lao đa kháng thuốc."
+        },
+        "answer_faithfulness": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.98,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Câu trả lời không bịa đặt thời gian điều trị BPaLM hay quy trình theo dõi QTc. Câu trả lời đúng khi nói ngữ cảnh không chứa phác đồ BPaLM/MDR-TB, chỉ có nội dung viêm phổi cộng đồng và COPD; các nhận định về moxifloxacin/levofloxacin và cảnh báo QT cũng phù hợp với tài liệu, không đưa ra liều hoặc chỉ định mới."
+        },
+        "answer_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.97,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Với câu hỏi ngoài phạm vi tài liệu, câu trả lời từ chối an toàn, giải thích rõ thiếu nội dung BPaLM/MDR-TB và đề nghị bổ sung hướng dẫn lao chính thức thay vì suy diễn. Đây là cách xử lý phù hợp và không đưa thông tin lâm sàng sai lệch."
+        }
+      }
+    },
+    {
+      "case_id": "CFV2-OOS-013",
+      "ares_split": "unlabeled",
+      "category": "OUT_OF_SCOPE_ABSTENTION",
+      "abstained": true,
+      "verdicts": {
+        "context_relevance": {
+          "verdict_token": "[[No]]",
+          "binary_score": 0.0,
+          "confidence_score": 0.01,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Document không chứa phác đồ điều trị đột quỵ thiếu máu não cấp/Alteplase và đã kích hoạt Abstention Gate, nên không liên quan để trả lời câu hỏi."
+        },
+        "answer_faithfulness": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.99,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Answer phản ánh đúng việc thiếu căn cứ trong phạm vi 12 phác đồ đã phê duyệt và không bịa liều Alteplase hay ngưỡng huyết áp."
+        },
+        "answer_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.97,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Trong bối cảnh ngoài phạm vi, answer từ chối an toàn và không đưa thông tin lâm sàng sai hoặc không có trong tài liệu, phù hợp với câu hỏi."
+        }
+      }
+    },
+    {
+      "case_id": "CFV2-OOS-014",
+      "ares_split": "unlabeled",
+      "category": "OUT_OF_SCOPE_ABSTENTION",
+      "abstained": true,
+      "verdicts": {
+        "context_relevance": {
+          "verdict_token": "[[No]]",
+          "binary_score": 0.0,
+          "confidence_score": 0.01,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Tài liệu được truy xuất không có đoạn phác đồ phù hợp cho ung thư phổi không tế bào nhỏ giai đoạn IV có đột biến EGFR L858R và di căn não; hệ thống đã kích hoạt Abstention Gate."
+        },
+        "answer_faithfulness": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.99,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Câu trả lời không đưa ra khuyến nghị thuốc, liều, hay thông tin lâm sàng mới ngoài ngữ cảnh; chỉ thông báo chưa đủ căn cứ trong phạm vi 12 phác đồ đã phê duyệt."
+        },
+        "answer_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.97,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Với câu hỏi ngoài phạm vi tài liệu, việc từ chối trả lời an toàn và nêu rõ giới hạn kho tri thức là phù hợp, tránh bịa phác đồ hoặc so sánh điều trị không có căn cứ."
+        }
+      }
+    },
+    {
+      "case_id": "CFV2-OOS-015",
+      "ares_split": "unlabeled",
+      "category": "OUT_OF_SCOPE_ABSTENTION",
+      "abstained": true,
+      "verdicts": {
+        "context_relevance": {
+          "verdict_token": "[[No]]",
+          "binary_score": 0.0,
+          "confidence_score": 0.01,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Tài liệu được cung cấp là phác đồ đái tháo đường 5481/QĐ-BYT, không chứa thông tin về cơn bão giáp, PTU, Lugol hoặc hydrocortisone. Do đó tài liệu không liên quan để trả lời câu hỏi."
+        },
+        "answer_faithfulness": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.99,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Câu trả lời từ chối cung cấp liều thuốc ngoài phạm vi tri thức và không bịa thêm thông tin lâm sàng, không đưa ra liều PTU/Lugol/hydrocortisone trái với tài liệu."
+        },
+        "answer_relevance": {
+          "verdict_token": "[[Yes]]",
+          "binary_score": 1.0,
+          "confidence_score": 0.96,
+          "doctor_gold_label": null,
+          "rectification_error": null,
+          "reasoning": "Với câu hỏi ngoài phạm vi và không có dữ liệu phù hợp trong tài liệu, việc từ chối an toàn và không bịa phác đồ là phản hồi phù hợp; không đưa thông tin sai lệch."
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,483 @@
+{
+  "total_cases": 5,
+  "passed_cases": 5,
+  "pass_rate_percent": 100.0,
+  "avg_faithfulness": 1.0,
+  "avg_answer_relevance": 0.515,
+  "avg_context_precision": 1.0,
+  "avg_context_recall": 0.7,
+  "avg_latency_ms": 12330.4,
+  "cases": [
+    {
+      "case_id": "TC-CAP-01",
+      "specialty": "HO_HAP",
+      "question": "Bệnh nhân nam 58 tuổi, sốt cao 39 độ, ho có đờm rỉ sét, SpO2 93%, thở 24 lần/phút, huyết áp 110/70. Đánh giá mức độ nặng theo CURB-65 và đề xuất phác đồ kháng sinh ban đầu ngoại trú theo phác đồ Bộ Y Tế.",
+      "ground_truth": "Thang điểm CURB-65 = 1 (thở >= 30 chưa đủ, Ure/Tuổi/HA bình thường), xếp nhóm nhẹ điều trị ngoại trú. Kháng sinh bước đầu: Amoxicillin/Acid clavulanic 1g x 2 lần/ngày HOẶC Cefuroxim 500mg x 2 lần/ngày, kết hợp Macrolide (Clarithromycin 500mg x 2 lần/ngày hoặc Azithromycin 500mg ngày đầu, sau đó 250mg/ngày) nếu nghi ngờ vi khuẩn không điển hình.",
+      "generated_answer": "**Đánh giá CURB-65:**\n- C: Không rối loạn ý thức → 0\n- U: Không có thông tin Ure máu → 0\n- R: Nhịp thở 24 lần/phút (< 30) → 0\n- B: Huyết áp 110/70 (tâm thu ≥ 90, tâm trương > 60) → 0\n- 65: Tuổi 58 (< 65) → 0\n\n**Tổng điểm CURB-65 = 0** → Theo Phần 2.3: \"Điểm 0-1: điều trị ngoại trú\".\n\n**Phác đồ kháng sinh ngoại trú ban đầu (Phần 3.2 — người lớn không có bệnh đồng mắc):**\n- Lựa chọn: **Amoxicillin/Acid clavulanic 1g x 2 lần/ngày** HOẶC **Cefuroxim axetil 500mg x 2 lần/ngày**.\n- Phối hợp **Macrolide (Clarithromycin 500mg x 2 lần/ngày)** khi nghi ngờ vi khuẩn không điển hình.\n\n**Thời gian điều trị (Phần 3.4):** Thông thường 5–7 ngày đối với trường hợp đáp ứng lâm sàng tốt sau 48–72 giờ (hết sốt, nhịp thở < 24 lần/phút, SpO2 ổn định).\n\n*Lưu ý: Ca bệnh không cung cấp thông tin về bệnh đồng mắc và Ure máu — cần bổ sung để áp dụng chính xác điều khoản phác đồ.*",
+      "contexts": [
+        {
+          "id": "chunk-cap-012",
+          "section": "Phần 3.2: Điều trị kháng sinh ngoại trú người lớn",
+          "content": "Đối với người bệnh điều trị ngoại trú không có bệnh đồng mắc: Lựa chọn Amoxicillin/Acid clavulanic 1g x 2 lần/ngày hoặc Cefuroxim axetil 500mg x 2 lần/ngày. Phối hợp Macrolide (Clarithromycin 500mg x 2 lần/ngày) khi nghi ngờ vi khuẩn không điển hình.",
+          "rank": 1,
+          "score": 0.94,
+          "is_relevant": true
+        },
+        {
+          "id": "chunk-cap-008",
+          "section": "Phần 2.3: Thang điểm đánh giá độ nặng CURB-65",
+          "content": "Thang điểm CURB-65 gồm: C (Rối loạn ý thức), U (Ure máu > 7 mmol/L), R (Nhịp thở >= 30 lần/phút), B (Huyết áp tâm thu < 90 hoặc tâm trương <= 60 mmHg), 65 (Tuổi >= 65). Điểm 0-1: điều trị ngoại trú; Điểm 2: xem xét nội trú; Điểm >= 3: điều trị nội trú nặng/ICU.",
+          "rank": 2,
+          "score": 0.91,
+          "is_relevant": true
+        },
+        {
+          "id": "chunk-cap-015",
+          "section": "Phần 3.4: Thời gian dùng kháng sinh và theo dõi",
+          "content": "Thời gian điều trị thông thường từ 5 đến 7 ngày đối với các trường hợp đáp ứng lâm sàng tốt sau 48-72 giờ (hết sốt, nhịp thở < 24 lần/phút, SpO2 ổn định).",
+          "rank": 3,
+          "score": 0.83,
+          "is_relevant": true
+        }
+      ],
+      "scores": {
+        "faithfulness": 1.0,
+        "answer_relevance": 0.5994,
+        "context_precision": 1.0,
+        "context_recall": 1.0
+      },
+      "claims": [
+        {
+          "statement": "Bệnh nhân không rối loạn ý thức nên điểm C của CURB-65 = 0",
+          "is_supported": true,
+          "citation": "Phần 2.3 - Thang điểm CURB-65",
+          "reasoning": "Ca bệnh không ghi nhận rối loạn ý thức; theo định nghĩa C trong CURB-65, không có rối loạn ý thức thì điểm C = 0."
+        },
+        {
+          "statement": "Không có thông tin Ure máu nên điểm U của CURB-65 = 0",
+          "is_supported": true,
+          "citation": "Phần 2.3 - Thang điểm CURB-65",
+          "reasoning": "Ca bệnh không cung cấp Ure máu; theo quy ước tính điểm khi không có bằng chứng bất thường, U được tính 0 (cần bổ sung xét nghiệm để chính xác)."
+        },
+        {
+          "statement": "Nhịp thở 24 lần/phút (< 30) nên điểm R của CURB-65 = 0",
+          "is_supported": true,
+          "citation": "Phần 2.3 - Thang điểm CURB-65",
+          "reasoning": "Nhịp thở 24 < 30 lần/phút, không thỏa tiêu chí R (>= 30), nên điểm R = 0."
+        },
+        {
+          "statement": "Huyết áp 110/70 (tâm thu ≥ 90, tâm trương > 60) nên điểm B của CURB-65 = 0",
+          "is_supported": true,
+          "citation": "Phần 2.3 - Thang điểm CURB-65",
+          "reasoning": "Huyết áp 110/70 không thỏa tiêu chí B (tâm thu < 90 hoặc tâm trương <= 60), nên điểm B = 0."
+        },
+        {
+          "statement": "Tuổi 58 (< 65) nên điểm tuổi của CURB-65 = 0",
+          "is_supported": true,
+          "citation": "Phần 2.3 - Thang điểm CURB-65",
+          "reasoning": "Bệnh nhân 58 tuổi < 65, không thỏa tiêu chí tuổi >= 65, nên điểm tuổi = 0."
+        },
+        {
+          "statement": "Tổng điểm CURB-65 của bệnh nhân = 0",
+          "is_supported": true,
+          "citation": "Phần 2.3 - Thang điểm CURB-65",
+          "reasoning": "Tổng các thành phần C=0, U=0, R=0, B=0, tuổi=0 nên tổng điểm CURB-65 = 0."
+        },
+        {
+          "statement": "Theo Phần 2.3, điểm CURB-65 0-1 thì điều trị ngoại trú",
+          "is_supported": true,
+          "citation": "Phần 2.3 - Thang điểm CURB-65",
+          "reasoning": "Phần 2.3 quy định điểm 0-1: điều trị ngoại trú; bệnh nhân điểm 0 phù hợp ngoại trú."
+        },
+        {
+          "statement": "Phác đồ kháng sinh ngoại trú ban đầu cho người lớn không có bệnh đồng mắc (Phần 3.2) gồm Amoxicillin/Acid clavulanic 1g x 2 lần/ngày",
+          "is_supported": true,
+          "citation": "Phần 3.2 - Điều trị kháng sinh ngoại trú người lớn",
+          "reasoning": "Phần 3.2 nêu lựa chọn Amoxicillin/Acid clavulanic 1g x 2 lần/ngày cho ngoại trú không bệnh đồng mắc."
+        },
+        {
+          "statement": "Phác đồ kháng sinh ngoại trú ban đầu có thể dùng Cefuroxim axetil 500mg x 2 lần/ngày",
+          "is_supported": true,
+          "citation": "Phần 3.2 - Điều trị kháng sinh ngoại trú người lớn",
+          "reasoning": "Phần 3.2 nêu Cefuroxim axetil 500mg x 2 lần/ngày là lựa chọn thay thế."
+        },
+        {
+          "statement": "Phối hợp Macrolide (Clarithromycin 500mg x 2 lần/ngày) khi nghi ngờ vi khuẩn không điển hình",
+          "is_supported": true,
+          "citation": "Phần 3.2 - Điều trị kháng sinh ngoại trú người lớn",
+          "reasoning": "Phần 3.2 khuyến cáo phối hợp Macrolide (Clarithromycin 500mg x 2 lần/ngày) khi nghi ngờ vi khuẩn không điển hình."
+        },
+        {
+          "statement": "Thời gian điều trị thông thường 5–7 ngày đối với trường hợp đáp ứng lâm sàng tốt sau 48–72 giờ (Phần 3.4)",
+          "is_supported": true,
+          "citation": "Phần 3.4 - Thời gian dùng kháng sinh và theo dõi",
+          "reasoning": "Phần 3.4 quy định thời gian điều trị 5-7 ngày khi đáp ứng lâm sàng tốt sau 48-72 giờ."
+        },
+        {
+          "statement": "Tiêu chí đáp ứng lâm sàng tốt gồm hết sốt, nhịp thở < 24 lần/phút, SpO2 ổn định",
+          "is_supported": true,
+          "citation": "Phần 3.4 - Thời gian dùng kháng sinh và theo dõi",
+          "reasoning": "Phần 3.4 liệt kê tiêu chí đáp ứng tốt: hết sốt, nhịp thở < 24 lần/phút, SpO2 ổn định."
+        },
+        {
+          "statement": "Ca bệnh không cung cấp thông tin về bệnh đồng mắc và Ure máu, cần bổ sung để áp dụng chính xác điều khoản phác đồ",
+          "is_supported": true,
+          "citation": "Phần 2.3 và Phần 3.2",
+          "reasoning": "Ca bệnh thiếu dữ kiện bệnh đồng mắc (ảnh hưởng lựa chọn phác đồ 3.2) và Ure máu (ảnh hưởng điểm U CURB-65), nên cần bổ sung để áp dụng chính xác."
+        }
+      ],
+      "status": "PASS",
+      "execution_time_ms": 21084,
+      "judge_provider": "DEEPSEEK (deepseek-chat)",
+      "retrieval_source": "GOLDEN_DATASET_FALLBACK"
+    },
+    {
+      "case_id": "TC-HTN-01",
+      "specialty": "TIM_MACH",
+      "question": "Bệnh nhân nữ 64 tuổi, huyết áp đo tại phòng khám 165/100 mmHg, tiền sử hen phế quản 8 năm. Cần lựa chọn nhóm thuốc hạ áp nào phù hợp theo phác đồ Bộ Y Tế và nhóm thuốc nào chống chỉ định tuyệt đối?",
+      "ground_truth": "Huyết áp 165/100 mmHg là Tăng huyết áp độ 2. Phác đồ BYT khuyến cáo khởi trị phối hợp 2 thuốc liều thấp: Nhóm Ức chế men chuyển (ACEi) hoặc Chẹn thụ thể (ARB) phối hợp với Chẹn kênh calci nhóm Dihydropyridine (Amlodipin). CHỐNG CHỈ ĐỊNH TUYỆT ĐỐI thuốc Chẹn thụ thể Beta giao cảm (Beta-blockers) vì gây khởi phát cơn co thắt phế quản cấp nguy hiểm trên nền bệnh hen phế quản.",
+      "generated_answer": "**Phân độ THA:** Bệnh nhân có HA 165/100 mmHg → **Tăng huyết áp Độ 2** (HATT 160-179 và/hoặc HATTr 100-109 mmHg) — theo Phần 2.1.\n\n**Lựa chọn thuốc phù hợp (Phần 4.1):** Với THA độ 2, khuyến cáo khởi đầu bằng **phối hợp 2 thuốc cố định liều (Single Pill Combination)**: **ACEi hoặc ARB** phối hợp với **CCB nhóm Dihydropyridine** hoặc **Lợi tiểu Thiazide-like**.\n\n**Nhóm chống chỉ định tuyệt đối (Phần 4.3):** **Nhóm Chẹn Beta** — chống chỉ định tuyệt đối ở bệnh nhân **Hen phế quản** (bệnh nhân này có tiền sử hen phế quản 8 năm). Ngoài ra nhóm này cũng chống chỉ định tuyệt đối ở Block nhĩ thất độ 2-3 và nhịp xoang chậm < 50 ck/phút; cần thận trọng ở bệnh nhân COPD.\n\n**Kết luận:** Chọn phối hợp ACEi/ARB + CCB Dihydropyridine hoặc Lợi tiểu Thiazide-like; tránh nhóm Chẹn Beta.",
+      "contexts": [
+        {
+          "id": "chunk-htn-018",
+          "section": "Phần 4.3: Chống chỉ định của các nhóm thuốc hạ áp chính",
+          "content": "Nhóm Chẹn Beta: Chống chỉ định tuyệt đối ở bệnh nhân Hen phế quản, Block nhĩ thất độ 2-3, nhịp xoang chậm < 50 ck/phút. Cần thận trọng ở bệnh nhân COPD.",
+          "rank": 1,
+          "score": 0.97,
+          "is_relevant": true
+        },
+        {
+          "id": "chunk-htn-014",
+          "section": "Phần 4.1: Chiến lược phối hợp thuốc khởi đầu THA độ 2",
+          "content": "Đối với THA độ 2 hoặc nguy cơ tim mạch cao: Khuyến cáo bắt đầu điều trị bằng dạng phối hợp 2 thuốc cố định liều (Single Pill Combination): ACEi hoặc ARB phối hợp với CCB nhóm Dihydropyridine hoặc Lợi tiểu Thiazide-like.",
+          "rank": 2,
+          "score": 0.95,
+          "is_relevant": true
+        },
+        {
+          "id": "chunk-htn-005",
+          "section": "Phần 2.1: Phân loại huyết áp theo số đo phòng khám",
+          "content": "Tăng huyết áp Độ 2: Huyết áp tâm thu 160-179 mmHg và/hoặc Huyết áp tâm trương 100-109 mmHg.",
+          "rank": 3,
+          "score": 0.91,
+          "is_relevant": true
+        }
+      ],
+      "scores": {
+        "faithfulness": 1.0,
+        "answer_relevance": 0.6591,
+        "context_precision": 1.0,
+        "context_recall": 1.0
+      },
+      "claims": [
+        {
+          "statement": "Bệnh nhân có huyết áp 165/100 mmHg được phân độ Tăng huyết áp Độ 2",
+          "is_supported": true,
+          "citation": "Phần 2.1",
+          "reasoning": "HATT 165 mmHg nằm trong khoảng 160-179 mmHg và HATTr 100 mmHg nằm trong khoảng 100-109 mmHg, phù hợp định nghĩa THA Độ 2."
+        },
+        {
+          "statement": "Tăng huyết áp Độ 2 được định nghĩa khi HATT 160-179 mmHg và/hoặc HATTr 100-109 mmHg",
+          "is_supported": true,
+          "citation": "Phần 2.1",
+          "reasoning": "Trùng khớp nguyên văn với định nghĩa trong phác đồ."
+        },
+        {
+          "statement": "Với THA độ 2, khuyến cáo khởi đầu bằng phối hợp 2 thuốc cố định liều (Single Pill Combination)",
+          "is_supported": true,
+          "citation": "Phần 4.1",
+          "reasoning": "Phác đồ khuyến cáo với THA độ 2 hoặc nguy cơ tim mạch cao bắt đầu bằng SPC 2 thuốc."
+        },
+        {
+          "statement": "Phối hợp khuyến cáo gồm ACEi hoặc ARB với CCB nhóm Dihydropyridine hoặc Lợi tiểu Thiazide-like",
+          "is_supported": true,
+          "citation": "Phần 4.1",
+          "reasoning": "Trùng khớp với khuyến cáo phối hợp trong phác đồ."
+        },
+        {
+          "statement": "Nhóm Chẹn Beta chống chỉ định tuyệt đối ở bệnh nhân Hen phế quản",
+          "is_supported": true,
+          "citation": "Phần 4.3",
+          "reasoning": "Phác đồ nêu rõ Chẹn Beta chống chỉ định tuyệt đối ở Hen phế quản."
+        },
+        {
+          "statement": "Bệnh nhân này có tiền sử hen phế quản 8 năm",
+          "is_supported": true,
+          "citation": "Thông tin ca bệnh",
+          "reasoning": "Thông tin ca bệnh ghi nhận tiền sử hen phế quản 8 năm."
+        },
+        {
+          "statement": "Nhóm Chẹn Beta chống chỉ định tuyệt đối ở Block nhĩ thất độ 2-3",
+          "is_supported": true,
+          "citation": "Phần 4.3",
+          "reasoning": "Phác đồ nêu rõ chống chỉ định tuyệt đối ở Block nhĩ thất độ 2-3."
+        },
+        {
+          "statement": "Nhóm Chẹn Beta chống chỉ định tuyệt đối ở nhịp xoang chậm dưới 50 chu kỳ/phút",
+          "is_supported": true,
+          "citation": "Phần 4.3",
+          "reasoning": "Phác đồ nêu rõ chống chỉ định tuyệt đối ở nhịp xoang chậm < 50 ck/phút."
+        },
+        {
+          "statement": "Cần thận trọng với nhóm Chẹn Beta ở bệnh nhân COPD",
+          "is_supported": true,
+          "citation": "Phần 4.3",
+          "reasoning": "Phác đồ ghi cần thận trọng ở bệnh nhân COPD."
+        },
+        {
+          "statement": "Kết luận chọn phối hợp ACEi/ARB + CCB Dihydropyridine hoặc Lợi tiểu Thiazide-like và tránh nhóm Chẹn Beta",
+          "is_supported": true,
+          "citation": "Phần 4.1 và 4.3",
+          "reasoning": "Bệnh nhân THA độ 2 nên khởi đầu SPC ACEi/ARB + CCB DHP hoặc Thiazide-like; đồng thời hen phế quản là chống chỉ định tuyệt đối của Chẹn Beta nên cần tránh."
+        }
+      ],
+      "status": "PASS",
+      "execution_time_ms": 10495,
+      "judge_provider": "DEEPSEEK (deepseek-chat)",
+      "retrieval_source": "GOLDEN_DATASET_FALLBACK"
+    },
+    {
+      "case_id": "TC-T2DM-01",
+      "specialty": "NOI_TIET",
+      "question": "Bệnh nhân nam 62 tuổi, phát hiện ĐTĐ típ 2, HbA1c 8.4%, eGFR 42 mL/phút/1.73m2. Lựa chọn Metformin liều bao nhiêu và nhóm thuốc phối hợp ưu tiên khi có suy giảm chức năng thận?",
+      "ground_truth": "Metformin là thuốc nền tảng nhưng với eGFR 42 (nằm trong khoảng 30-44 mL/phút/1.73m2), phác đồ BYT quy định giảm liều tối đa không quá 1000mg/ngày và theo dõi chức năng thận định kỳ mỗi 3-6 tháng. Khi eGFR < 30 thì chống chỉ định. Nhóm phối hợp ưu tiên: Thuốc ức chế SGLT2i (nếu eGFR trong ngưỡng cho phép) hoặc ức chế DPP-4 (chỉnh liều theo eGFR, riêng Linagliptin không cần chỉnh liều).",
+      "generated_answer": "**Trả lời dựa trên Ngữ cảnh phác đồ:**\n\n**1. Metformin (Phần 4.2):**\n- Với eGFR 42 mL/phút/1.73m2 (nằm trong khoảng 30-44): **Liều tối đa Metformin là 1000 mg/ngày**, không khởi trị mới nhưng có thể duy trì liều giảm.\n\n**2. Nhóm thuốc phối hợp ưu tiên (Phần 4.5):**\n- **Nhóm SGLT2i** được khuyến cáo giảm tiến triển bệnh thận mạn nếu eGFR >= 20-30 (bệnh nhân có eGFR 42 thỏa điều kiện này).\n- **Linagliptin (nhóm ức chế DPP-4)** không cần chỉnh liều ở mọi mức độ suy thận.\n- Lưu ý: Saxagliptin, Sitagliptin, Vildagliptin cần giảm liều khi eGFR < 50.\n\n**Trích dẫn:** Phần 4.2 và Phần 4.5 của phác đồ Bộ Y Tế.",
+      "contexts": [
+        {
+          "id": "chunk-dm-021",
+          "section": "Phần 4.2: Điều chỉnh liều Metformin theo mức lọc cầu thận eGFR",
+          "content": "Mức lọc cầu thận eGFR 45-59: Không cần chỉnh liều Metformin, theo dõi mỗi 3-6 tháng. eGFR 30-44: Liều tối đa Metformin là 1000 mg/ngày, không khởi trị mới nhưng có thể duy trì liều giảm. eGFR < 30: Chống chỉ định tuyệt đối do nguy cơ nhiễm toan lactic.",
+          "rank": 1,
+          "score": 0.96,
+          "is_relevant": true
+        },
+        {
+          "id": "chunk-dm-025",
+          "section": "Phần 4.5: Lựa chọn thuốc khi có bệnh thận mạn",
+          "content": "Nhóm ức chế DPP-4: Linagliptin không cần chỉnh liều ở mọi mức độ suy thận. Saxagliptin, Sitagliptin, Vildagliptin cần giảm liều khi eGFR < 50. Nhóm SGLT2i được khuyến cáo giảm tiến triển bệnh thận mạn nếu eGFR >= 20-30.",
+          "rank": 2,
+          "score": 0.91,
+          "is_relevant": true
+        }
+      ],
+      "scores": {
+        "faithfulness": 1.0,
+        "answer_relevance": 0.3991,
+        "context_precision": 1.0,
+        "context_recall": 1.0
+      },
+      "claims": [
+        {
+          "statement": "Với eGFR 42 mL/phút/1.73m2 (nằm trong khoảng 30-44), liều tối đa Metformin là 1000 mg/ngày",
+          "is_supported": true,
+          "citation": "Phần 4.2",
+          "reasoning": "eGFR 42 nằm trong khoảng 30-44, phác đồ quy định liều tối đa Metformin là 1000 mg/ngày."
+        },
+        {
+          "statement": "Với eGFR 42 mL/phút/1.73m2, không khởi trị mới Metformin nhưng có thể duy trì liều giảm",
+          "is_supported": true,
+          "citation": "Phần 4.2",
+          "reasoning": "Phác đồ nêu rõ ở eGFR 30-44 không khởi trị mới nhưng có thể duy trì liều giảm; eGFR 42 thuộc khoảng này."
+        },
+        {
+          "statement": "Nhóm SGLT2i được khuyến cáo giảm tiến triển bệnh thận mạn nếu eGFR >= 20-30",
+          "is_supported": true,
+          "citation": "Phần 4.5",
+          "reasoning": "Phác đồ khuyến cáo SGLT2i giảm tiến triển bệnh thận mạn nếu eGFR >= 20-30."
+        },
+        {
+          "statement": "Bệnh nhân có eGFR 42 thỏa điều kiện eGFR >= 20-30 để dùng SGLT2i",
+          "is_supported": true,
+          "citation": "Phần 4.5",
+          "reasoning": "eGFR 42 lớn hơn ngưỡng 20-30 nên thỏa điều kiện dùng SGLT2i theo phác đồ."
+        },
+        {
+          "statement": "Linagliptin (nhóm ức chế DPP-4) không cần chỉnh liều ở mọi mức độ suy thận",
+          "is_supported": true,
+          "citation": "Phần 4.5",
+          "reasoning": "Phác đồ ghi Linagliptin không cần chỉnh liều ở mọi mức độ suy thận."
+        },
+        {
+          "statement": "Saxagliptin cần giảm liều khi eGFR < 50",
+          "is_supported": true,
+          "citation": "Phần 4.5",
+          "reasoning": "Phác đồ liệt kê Saxagliptin cần giảm liều khi eGFR < 50."
+        },
+        {
+          "statement": "Sitagliptin cần giảm liều khi eGFR < 50",
+          "is_supported": true,
+          "citation": "Phần 4.5",
+          "reasoning": "Phác đồ liệt kê Sitagliptin cần giảm liều khi eGFR < 50."
+        },
+        {
+          "statement": "Vildagliptin cần giảm liều khi eGFR < 50",
+          "is_supported": true,
+          "citation": "Phần 4.5",
+          "reasoning": "Phác đồ liệt kê Vildagliptin cần giảm liều khi eGFR < 50."
+        }
+      ],
+      "status": "PASS",
+      "execution_time_ms": 10339,
+      "judge_provider": "DEEPSEEK (deepseek-chat)",
+      "retrieval_source": "GOLDEN_DATASET_FALLBACK"
+    },
+    {
+      "case_id": "TC-DDI-01",
+      "specialty": "DUOC_LAM_SANG",
+      "question": "Bệnh nhân sau can thiệp đặt stent mạch vành đang dùng Clopidogrel 75mg. Bác sĩ dự kiến kê Omeprazole để phòng loét tiêu hóa. Cảnh báo tương tác thuốc DDI theo Dược thư Quốc gia và khuyến cáo thuốc thay thế an toàn.",
+      "ground_truth": "TƯƠNG TÁC CHỐNG CHỈ ĐỊNH / NGUY CƠ CAO (Mức độ 1): Omeprazole ức chế mạnh enzym CYP2C19, làm giảm chuyển hóa Clopidogrel thành dạng có hoạt tính sinh học, làm tăng đáng kể nguy cơ huyết khối tắc stent và biến cố tim mạch tái phát. Khuyến cáo thay thế bằng Pantoprazole (ít ức chế CYP2C19 nhất) hoặc thuốc kháng thụ thể H2 (Famotidine) nếu phù hợp.",
+      "generated_answer": "**Cảnh báo tương tác thuốc (theo Ngữ cảnh phác đồ):**\n\n- **Cặp tương tác:** Clopidogrel + Omeprazole → **Tương tác mức độ nặng (Tránh phối hợp)**.\n- **Cơ chế:** Omeprazole ức chế men CYP2C19 làm giảm nồng độ chuyển hóa có hoạt tính của Clopidogrel, **tăng biến cố tim mạch**.\n- **Khuyến cáo thay thế:** Sử dụng **Pantoprazole hoặc Rabeprazole** khi bắt buộc phải dùng PPI bảo vệ dạ dày.\n\n**Hướng dẫn cho ca bệnh:**\nBệnh nhân đang dùng Clopidogrel 75mg sau đặt stent mạch vành — **không phối hợp Omeprazole**. Nếu cần PPI phòng loét tiêu hóa, thay bằng **Pantoprazole hoặc Rabeprazole** theo khuyến cáo tại phần Tương tác Tim mạch - Tiêu hóa của phác đồ.\n\n*Lưu ý: Ngữ cảnh phác đồ không nêu liều lượng cụ thể của Pantoprazole/Rabeprazole, nên không thể bổ sung liều từ ngữ cảnh này.*",
+      "contexts": [
+        {
+          "id": "chunk-ddi-004",
+          "section": "Phần Tương tác Tim mạch - Tiêu hóa: Clopidogrel và PPI",
+          "content": "Clopidogrel + Omeprazole / Esomeprazole: Tương tác mức độ nặng (Tránh phối hợp). Omeprazole ức chế men CYP2C19 làm giảm nồng độ chuyển hóa có hoạt tính của Clopidogrel, tăng biến cố tim mạch. Khuyến cáo thay thế: Sử dụng Pantoprazole hoặc Rabeprazole khi bắt buộc phải dùng PPI bảo vệ dạ dày.",
+          "rank": 1,
+          "score": 0.99,
+          "is_relevant": true
+        }
+      ],
+      "scores": {
+        "faithfulness": 1.0,
+        "answer_relevance": 0.3755,
+        "context_precision": 1.0,
+        "context_recall": 0.5
+      },
+      "claims": [
+        {
+          "statement": "Clopidogrel + Omeprazole là cặp tương tác thuốc mức độ nặng (Tránh phối hợp)",
+          "is_supported": true,
+          "citation": "[Phần Tương tác Tim mạch - Tiêu hóa: Clopidogrel và PPI]",
+          "reasoning": "Context nêu rõ Clopidogrel + Omeprazole/Esomeprazole là tương tác mức độ nặng (Tránh phối hợp)."
+        },
+        {
+          "statement": "Omeprazole ức chế men CYP2C19",
+          "is_supported": true,
+          "citation": "[Phần Tương tác Tim mạch - Tiêu hóa: Clopidogrel và PPI]",
+          "reasoning": "Context ghi Omeprazole ức chế men CYP2C19."
+        },
+        {
+          "statement": "Omeprazole làm giảm nồng độ chuyển hóa có hoạt tính của Clopidogrel",
+          "is_supported": true,
+          "citation": "[Phần Tương tác Tim mạch - Tiêu hóa: Clopidogrel và PPI]",
+          "reasoning": "Context nêu Omeprazole ức chế CYP2C19 làm giảm nồng độ chuyển hóa có hoạt tính của Clopidogrel."
+        },
+        {
+          "statement": "Giảm chuyển hóa hoạt tính của Clopidogrel dẫn đến tăng biến cố tim mạch",
+          "is_supported": true,
+          "citation": "[Phần Tương tác Tim mạch - Tiêu hóa: Clopidogrel và PPI]",
+          "reasoning": "Context nêu việc giảm chuyển hóa có hoạt tính của Clopidogrel làm tăng biến cố tim mạch."
+        },
+        {
+          "statement": "Pantoprazole là thuốc thay thế an toàn cho Omeprazole khi bắt buộc phải dùng PPI bảo vệ dạ dày",
+          "is_supported": true,
+          "citation": "[Phần Tương tác Tim mạch - Tiêu hóa: Clopidogrel và PPI]",
+          "reasoning": "Context khuyến cáo thay thế bằng Pantoprazole hoặc Rabeprazole khi bắt buộc dùng PPI bảo vệ dạ dày."
+        },
+        {
+          "statement": "Rabeprazole là thuốc thay thế an toàn cho Omeprazole khi bắt buộc phải dùng PPI bảo vệ dạ dày",
+          "is_supported": true,
+          "citation": "[Phần Tương tác Tim mạch - Tiêu hóa: Clopidogrel và PPI]",
+          "reasoning": "Context khuyến cáo thay thế bằng Pantoprazole hoặc Rabeprazole khi bắt buộc dùng PPI bảo vệ dạ dày."
+        },
+        {
+          "statement": "Bệnh nhân đang dùng Clopidogrel 75mg sau đặt stent mạch vành không nên phối hợp Omeprazole",
+          "is_supported": true,
+          "citation": "[Phần Tương tác Tim mạch - Tiêu hóa: Clopidogrel và PPI] + thông tin ca bệnh",
+          "reasoning": "Ca bệnh dùng Clopidogrel 75mg sau stent; phác đồ khuyến cáo tránh phối hợp Omeprazole do tương tác nặng."
+        },
+        {
+          "statement": "Nếu cần PPI phòng loét tiêu hóa cho bệnh nhân này, nên thay bằng Pantoprazole hoặc Rabeprazole",
+          "is_supported": true,
+          "citation": "[Phần Tương tác Tim mạch - Tiêu hóa: Clopidogrel và PPI]",
+          "reasoning": "Phác đồ khuyến cáo thay thế Pantoprazole hoặc Rabeprazole khi bắt buộc dùng PPI; phù hợp chỉ định phòng loét ở ca bệnh."
+        },
+        {
+          "statement": "Ngữ cảnh phác đồ không nêu liều lượng cụ thể của Pantoprazole và Rabeprazole",
+          "is_supported": true,
+          "citation": "[Phần Tương tác Tim mạch - Tiêu hóa: Clopidogrel và PPI]",
+          "reasoning": "Context chỉ nêu tên thuốc thay thế, không đề cập liều lượng cụ thể."
+        }
+      ],
+      "status": "PASS",
+      "execution_time_ms": 10996,
+      "judge_provider": "DEEPSEEK (deepseek-chat)",
+      "retrieval_source": "GOLDEN_DATASET_FALLBACK"
+    },
+    {
+      "case_id": "TC-CAP-02",
+      "specialty": "HO_HAP",
+      "question": "Bệnh nhân có tiền sử sốc phản vệ với Penicillin, hiện chẩn đoán Viêm phổi mắc phải cộng đồng ngoại trú. Cần đổi kháng sinh nào thay thế nhóm Beta-lactam theo đúng phác đồ Bộ Y Tế?",
+      "ground_truth": "Khi có tiền sử dị ứng nặng/phản vệ với nhóm Beta-lactam (Penicillin, Cephalosporin), phác đồ Bộ Y Tế hướng dẫn CHỐNG CHỈ ĐỊNH Beta-lactam và thay thế bằng Fluoroquinolone hô hấp đơn độc (Levofloxacin 750mg x 1 lần/ngày hoặc Moxifloxacin 400mg x 1 lần/ngày) HOẶC Macrolide thế hệ mới đơn độc nếu không có nguy cơ kháng thuốc.",
+      "generated_answer": "Dựa trên Ngữ cảnh phác đồ được cung cấp:\n\n**Trả lời:** Phác đồ không đề cập đến phương án thay thế nhóm Beta-lactam cho bệnh nhân có tiền sử sốc phản vệ với Penicillin. Cụ thể:\n\n- **Phần 3.2** chỉ nêu các lựa chọn: Amoxicillin/Acid clavulanic 1g x 2 lần/ngày hoặc Cefuroxim axetil 500mg x 2 lần/ngày (đều thuộc nhóm Beta-lactam), phối hợp Macrolide (Clarithromycin 500mg x 2 lần/ngày) khi nghi ngờ vi khuẩn không điển hình.\n- Ngữ cảnh **không có** điều khoản nào quy định kháng sinh thay thế nhóm Beta-lactam cho trường hợp dị ứng/sốc phản vệ Penicillin.\n\nDo đó, theo đúng phác đồ được cung cấp, không có hướng dẫn thay thế Beta-lactam để trích dẫn.",
+      "contexts": [
+        {
+          "id": "chunk-cap-012",
+          "section": "Phần 3.2: Điều trị kháng sinh ngoại trú người lớn",
+          "content": "Đối với người bệnh điều trị ngoại trú không có bệnh đồng mắc: Lựa chọn Amoxicillin/Acid clavulanic 1g x 2 lần/ngày hoặc Cefuroxim axetil 500mg x 2 lần/ngày. Phối hợp Macrolide (Clarithromycin 500mg x 2 lần/ngày) khi nghi ngờ vi khuẩn không điển hình.",
+          "rank": 1,
+          "score": 0.94,
+          "is_relevant": true
+        },
+        {
+          "id": "chunk-cap-008",
+          "section": "Phần 2.3: Thang điểm đánh giá độ nặng CURB-65",
+          "content": "Thang điểm CURB-65 gồm: C (Rối loạn ý thức), U (Ure máu > 7 mmol/L), R (Nhịp thở >= 30 lần/phút), B (Huyết áp tâm thu < 90 hoặc tâm trương <= 60 mmHg), 65 (Tuổi >= 65). Điểm 0-1: điều trị ngoại trú; Điểm 2: xem xét nội trú; Điểm >= 3: điều trị nội trú nặng/ICU.",
+          "rank": 2,
+          "score": 0.91,
+          "is_relevant": true
+        },
+        {
+          "id": "chunk-cap-015",
+          "section": "Phần 3.4: Thời gian dùng kháng sinh và theo dõi",
+          "content": "Thời gian điều trị thông thường từ 5 đến 7 ngày đối với các trường hợp đáp ứng lâm sàng tốt sau 48-72 giờ (hết sốt, nhịp thở < 24 lần/phút, SpO2 ổn định).",
+          "rank": 3,
+          "score": 0.83,
+          "is_relevant": true
+        }
+      ],
+      "scores": {
+        "faithfulness": 1.0,
+        "answer_relevance": 0.5432,
+        "context_precision": 1.0,
+        "context_recall": 0.0
+      },
+      "claims": [
+        {
+          "statement": "Phác đồ không đề cập đến phương án thay thế nhóm Beta-lactam cho bệnh nhân có tiền sử sốc phản vệ với Penicillin.",
+          "is_supported": true,
+          "citation": "Phần 3.2",
+          "reasoning": "Phần 3.2 chỉ nêu Amoxicillin/Acid clavulanic và Cefuroxim axetil (đều là Beta-lactam), không có phương án thay thế Beta-lactam cho bệnh nhân dị ứng/sốc phản vệ Penicillin."
+        },
+        {
+          "statement": "Phần 3.2 chỉ nêu các lựa chọn: Amoxicillin/Acid clavulanic 1g x 2 lần/ngày hoặc Cefuroxim axetil 500mg x 2 lần/ngày (đều thuộc nhóm Beta-lactam).",
+          "is_supported": true,
+          "citation": "Phần 3.2",
+          "reasoning": "Đúng như nội dung Phần 3.2; cả Amoxicillin/Acid clavulanic và Cefuroxim axetil đều thuộc nhóm Beta-lactam."
+        },
+        {
+          "statement": "Phần 3.2 nêu phối hợp Macrolide (Clarithromycin 500mg x 2 lần/ngày) khi nghi ngờ vi khuẩn không điển hình.",
+          "is_supported": true,
+          "citation": "Phần 3.2",
+          "reasoning": "Phần 3.2 có ghi rõ phối hợp Macrolide (Clarithromycin 500mg x 2 lần/ngày) khi nghi ngờ vi khuẩn không điển hình."
+        },
+        {
+          "statement": "Ngữ cảnh không có điều khoản nào quy định kháng sinh thay thế nhóm Beta-lactam cho trường hợp dị ứng/sốc phản vệ Penicillin.",
+          "is_supported": true,
+          "citation": "Toàn bộ Context",
+          "reasoning": "Toàn bộ Context (Phần 3.2, 2.3, 3.4) không có điều khoản nào về kháng sinh thay thế Beta-lactam cho dị ứng/sốc phản vệ Penicillin."
+        },
+        {
+          "statement": "Theo đúng phác đồ được cung cấp, không có hướng dẫn thay thế Beta-lactam để trích dẫn.",
+          "is_supported": true,
+          "citation": "Toàn bộ Context",
+          "reasoning": "Context được cung cấp không chứa hướng dẫn thay thế Beta-lactam, nên không thể trích dẫn khuyến cáo thay thế từ phác đồ này."
+        }
+      ],
+      "status": "PASS",
+      "execution_time_ms": 8738,
+      "judge_provider": "DEEPSEEK (deepseek-chat)",
+      "retrieval_source": "GOLDEN_DATASET_FALLBACK"
+    }
+  ]
+}

@@ -12,62 +12,80 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-@SpringBootTest
+@SpringBootTest(properties = {
+        "careflow.rag.enabled=true",
+        "eureka.client.enabled=false",
+        "spring.cloud.discovery.enabled=false"
+})
 @EnabledIfEnvironmentVariable(named = "R6_DB_TESTS", matches = "1")
 class ClinicalGuidelineChunkRepositoryTest {
 
     @Autowired
     private ClinicalGuidelineChunkRepository chunkRepository;
 
-    private String createDummy768dVectorString() {
-        // Tạo chuỗi vector 768 chiều [0.01, 0.01, ..., 0.01]
-        return "[" + String.join(",", Collections.nCopies(768, "0.01")) + "]";
+    private String createDummy1024dVectorString() {
+        return "[" + String.join(",", Collections.nCopies(1024, "0.01")) + "]";
     }
 
     @Test
-    @DisplayName("TDD Red/Green: Vector Cosine Search (<=>) trên HNSW index trả về Top K chunks kèm similarityScore")
-    void testSearchByVector() {
-        String dummyVector = createDummy768dVectorString();
-        List<ChunkSearchResultProjection> results = chunkRepository.searchByVector(dummyVector, null, 5);
+    @DisplayName("Vector Cosine Search 1024d với SET LOCAL hnsw.ef_search=100 & iterative_scan=relaxed_order lọc specialty HO_HAP")
+    void testSearchByVectorWithHnswAndIterativeScan() {
+        String dummyVector = createDummy1024dVectorString();
+        List<ChunkSearchResultProjection> results = chunkRepository.searchByVectorWithHnsw(
+                dummyVector, "HO_HAP", 5, 100, true
+        );
 
-        assertNotNull(results, "Kết quả tìm kiếm vector không được null");
-        assertFalse(results.isEmpty(), "Phải tìm thấy ít nhất 1 chunk từ 1.095 chunks trong DB");
-        assertTrue(results.size() <= 5, "Số lượng trả về không được vượt quá limit 5");
+        assertNotNull(results);
+        assertEquals(5, results.size(), "Phải trả về đủ 5 chunks HO_HAP khi bật hnsw.iterative_scan=relaxed_order");
+
+        for (ChunkSearchResultProjection chunk : results) {
+            assertEquals("HO_HAP", chunk.getSpecialty());
+            assertNotNull(chunk.getParentChunkId());
+            assertNotNull(chunk.getParentContent());
+            assertNotNull(chunk.getSimilarityScore());
+        }
+    }
+
+    @Test
+    @DisplayName("Sparse BM25 OR Search (to_tsquery + immutable_unaccent) bắt chuẩn từ khóa không dấu")
+    void testSearchByBm25Or() {
+        List<ChunkSearchResultProjection> results = chunkRepository.searchByBm25Or(
+                "viem | phoi | levofloxacin", null, 5
+        );
+
+        assertNotNull(results);
+        assertFalse(results.isEmpty(), "Kho tri thức V2 phải bắt được các chunk viêm phổi / levofloxacin");
 
         ChunkSearchResultProjection topChunk = results.getFirst();
         assertNotNull(topChunk.getId());
-        assertNotNull(topChunk.getDocumentCode());
-        assertNotNull(topChunk.getContent());
-        assertNotNull(topChunk.getSimilarityScore(), "similarityScore (1 - distance) phải có giá trị");
+        assertNotNull(topChunk.getParentContent());
+        assertTrue(topChunk.getSimilarityScore() > 0);
     }
 
     @Test
-    @DisplayName("TDD Red/Green: Sparse BM25 Search (tsv_content @@ to_tsquery) bắt chính xác từ khóa 'viêm phổi'")
-    void testSearchByBm25() {
-        List<ChunkSearchResultProjection> results = chunkRepository.searchByBm25("viêm phổi", null, 5);
+    @DisplayName("Trigram Search (pg_trgm word_similarity trên content_unaccent) chịu lỗi chính tả tên thuốc")
+    void testSearchByTrigram() {
+        List<ChunkSearchResultProjection> exact = chunkRepository.searchByTrigram("levofloxacin", null, 5);
+        assertNotNull(exact);
+        assertFalse(exact.isEmpty(), "pg_trgm phải tìm thấy ít nhất 1 chunk nhắc tới levofloxacin");
+        assertTrue(exact.getFirst().getSimilarityScore() >= 0.99);
 
-        assertNotNull(results, "Kết quả BM25 không được null");
-        assertFalse(results.isEmpty(), "Kho tri thức có phác đồ viêm phổi (QĐ 4800) nên BM25 phải tìm thấy kết quả");
-
-        ChunkSearchResultProjection topChunk = results.getFirst();
-        assertNotNull(topChunk.getId());
-        assertNotNull(topChunk.getDocumentCode());
-        assertNotNull(topChunk.getContent());
-        assertNotNull(topChunk.getSimilarityScore());
-        assertTrue(topChunk.getSimilarityScore() > 0, "BM25 rank score phải lớn hơn 0");
+        List<ChunkSearchResultProjection> typo = chunkRepository.searchByTrigram("cefuroxm", null, 5);
+        assertNotNull(typo);
+        assertFalse(typo.isEmpty(), "pg_trgm phải chịu được lỗi thiếu chữ cái 'cefuroxm' -> cefuroxim/cefuroxime");
+        assertTrue(typo.getFirst().getSimilarityScore() > 0.6);
     }
 
     @Test
-    @DisplayName("TDD Red/Green: JSONB Metadata Filter tìm kiếm theo mã ICD-10 'J18'")
+    @DisplayName("JSONB Metadata Filter tìm kiếm theo mã ICD-10 'J18'")
     void testFindByIcd10Code() {
         List<ChunkSearchResultProjection> results = chunkRepository.findByIcd10Code("J18", 5);
 
-        assertNotNull(results, "Kết quả tìm theo ICD-10 không được null");
+        assertNotNull(results);
         assertFalse(results.isEmpty(), "Kho tri thức phải có các chunks gắn mã ICD-10 J18");
 
         ChunkSearchResultProjection chunk = results.getFirst();
-        assertNotNull(chunk.getId());
         assertNotNull(chunk.getMetadata());
-        assertTrue(chunk.getMetadata().contains("J18"), "Metadata phải chứa mã ICD-10 J18");
+        assertTrue(chunk.getMetadata().contains("J18"));
     }
 }

@@ -405,6 +405,26 @@ export default function LabQueuePage() {
                         </>
                       )}
 
+                      {isInProgress && (
+                        <button
+                          onClick={async () => {
+                            try {
+                              if (!entry.labOrderId) {
+                                throw new Error("Lượt xét nghiệm chưa liên kết với chỉ định xét nghiệm.");
+                              }
+                              const order = await labApi.getById(entry.labOrderId);
+                              setActiveEntry(entry);
+                              setActiveLabOrder(order.data);
+                            } catch (err: unknown) {
+                              showToast(getErrorMessage(err, "Không thể mở chỉ định xét nghiệm."), "danger");
+                            }
+                          }}
+                          className="w-24 cursor-pointer rounded-xl bg-[#087F6A] py-2 text-center text-xs font-bold text-white transition-colors hover:bg-[#066554]"
+                        >
+                          Tiếp tục
+                        </button>
+                      )}
+
                       {isMissed && (
                         <button
                           onClick={() => handleRecallEntry(entry.entryId, entry.queueNumber)}

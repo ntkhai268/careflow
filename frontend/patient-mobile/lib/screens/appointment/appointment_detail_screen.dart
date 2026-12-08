@@ -245,9 +245,7 @@ class _AppointmentDetailScreenState
           Icon(Icons.error_outline, size: 64, color: AppColors.error),
           const SizedBox(height: 16),
           Text(
-            _error == _unauthorizedMessage
-                ? _unauthorizedMessage
-                : 'Không tìm thấy phiếu khám',
+            _error!,
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 8),

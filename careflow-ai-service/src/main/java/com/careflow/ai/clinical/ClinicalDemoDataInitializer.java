@@ -1,6 +1,7 @@
 package com.careflow.ai.clinical;
 
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Profile;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -16,7 +17,7 @@ import java.util.UUID;
 public class ClinicalDemoDataInitializer implements CommandLineRunner {
     private final ClinicalStore store;
     private final JdbcTemplate jdbc;
-    public ClinicalDemoDataInitializer(ClinicalStore store,javax.sql.DataSource source){this.store=store;jdbc=new JdbcTemplate(source);}
+    public ClinicalDemoDataInitializer(ClinicalStore store,@Qualifier("voiceDataSource") javax.sql.DataSource source){this.store=store;jdbc=new JdbcTemplate(source);}
     @Override public void run(String... args){
         String title="SYNTHETIC CAREFLOW SOFTWARE TEST";
         if(jdbc.queryForObject("SELECT count(*) FROM ai_guideline_sources WHERE title=?",Integer.class,title)==0){

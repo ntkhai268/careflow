@@ -225,7 +225,7 @@ class InProgressAppointmentService extends AppointmentService {
       patientId: patientId,
       department: 'NOI_TONG_QUAT',
       departmentDisplayName: 'General Medicine',
-      appointmentDate: DateTime.utc(2026, 8, 8),
+      appointmentDate: DateTime.now(),
       timeSlot: '08:00 - 08:30',
       status: 'IN_PROGRESS',
       statusDisplayName: 'IN_PROGRESS',

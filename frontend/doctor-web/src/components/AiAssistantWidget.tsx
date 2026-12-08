@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAuth } from "@/contexts/AuthContext";
@@ -28,10 +27,12 @@ function Assistant({ consultationId }: { consultationId?: string }) {
   const sequence = useRef(0);
 
   useEffect(() => {
-    active.current = true;
+    const activeRef = active;
+    const sequenceRef = sequence;
+    activeRef.current = true;
     return () => {
-      active.current = false;
-      sequence.current++;
+      activeRef.current = false;
+      sequenceRef.current += 1;
     };
   }, []);
 
@@ -152,9 +153,9 @@ function Assistant({ consultationId }: { consultationId?: string }) {
       <button
         onClick={() => setOpen((v) => !v)}
         aria-label="Mở trợ lý phác đồ"
-        className="flex h-14 w-14 items-center justify-center rounded-full border bg-white shadow-lg"
+        className="flex items-center gap-2 rounded-xl border border-[#0277A8]/40 bg-[#0B2534] px-4 py-2.5 text-xs font-semibold text-white shadow-lg transition-colors hover:bg-[#12354A] cursor-pointer"
       >
-        <Image src="/ai-ferret-cutout.png" width={46} height={46} alt="CareFlow AI" />
+        <span>Tra cứu phác đồ</span>
       </button>
     </div>
   );

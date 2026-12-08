@@ -35,6 +35,9 @@ spring:
     virtual:
       enabled: true
 
+ai:
+  primary-provider: ${AI_PRIMARY_PROVIDER:deepseek}
+
 gemini:
   api-key: ${GEMINI_API_KEY:}
   model: ${GEMINI_MODEL:gemini-2.5-flash}
@@ -42,6 +45,7 @@ gemini:
 deepseek:
   api-key: ${DEEPSEEK_API_KEY:}
   model: ${DEEPSEEK_MODEL:deepseek-chat}
+  timeout-seconds: ${DEEPSEEK_TIMEOUT_SECONDS:30}
 
 elevenlabs:
   api-key: ${ELEVENLABS_API_KEY:}
@@ -93,3 +97,30 @@ careflow:
     content-key: ${AI_CONTENT_KEY:}
     retention-days: ${AI_CONTENT_RETENTION_DAYS:7}
     allow-synthetic: ${AI_ALLOW_SYNTHETIC:false}
+
+  rag:
+    enabled: ${RAG_ENABLED:false}
+    inference-base-url: ${RAG_INFERENCE_URL:http://127.0.0.1:8096}
+    inference-api-key: ${RAG_INFERENCE_API_KEY:}
+    inference-timeout-ms: ${RAG_INFERENCE_TIMEOUT_MS:15000}
+    vector-candidate-limit: 25
+    sparse-candidate-limit: 25
+    trigram-candidate-limit: 10
+    rerank-candidate-limit: 25
+    final-top-k: 5
+    rrf-k: 60
+    hnsw-ef-search: 100
+    hnsw-iterative-scan: true
+    use-reranker: true
+    use-parent-expansion: true
+    use-abbreviation-expansion: true
+    use-deterministic-safety: true
+    use-trigram-sparse: true
+    use-inline-citation-verification: true
+    use-abstention-gate: true
+    abstention-threshold: ${RAG_ABSTENTION_THRESHOLD:0.35}
+    datasource:
+      url: ${AI_DB_URL:jdbc:postgresql://localhost:5433/careflow_ai}
+      username: ${AI_DB_USER:careflow}
+      password: ${AI_DB_PASS:careflow}
+      max-pool-size: 8

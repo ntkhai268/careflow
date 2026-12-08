@@ -1,0 +1,74 @@
+[
+  {
+    "md_file": "docs/rag-docs/treatment-protocol/markdown_v2/1851_QD_BYT_hen_phe_quan.md",
+    "lines": 951,
+    "table_count": 14,
+    "mismatched_tables": 0
+  },
+  {
+    "md_file": "docs/rag-docs/treatment-protocol/markdown_v2/2248_QD_BYT_mach_vanh_man.md",
+    "lines": 494,
+    "table_count": 8,
+    "mismatched_tables": 0
+  },
+  {
+    "md_file": "docs/rag-docs/treatment-protocol/markdown_v2/2388_QD_BYT_benh_than_man.md",
+    "lines": 3537,
+    "table_count": 67,
+    "mismatched_tables": 0
+  },
+  {
+    "md_file": "docs/rag-docs/treatment-protocol/markdown_v2/2767_QD_BYT_copd.md",
+    "lines": 1750,
+    "table_count": 27,
+    "mismatched_tables": 0
+  },
+  {
+    "md_file": "docs/rag-docs/treatment-protocol/markdown_v2/3192_QD_BYT_tang_huyet_ap.md",
+    "lines": 298,
+    "table_count": 14,
+    "mismatched_tables": 0
+  },
+  {
+    "md_file": "docs/rag-docs/treatment-protocol/markdown_v2/4815_QD_BYT_viem_phoi_cong_dong.md",
+    "lines": 1110,
+    "table_count": 16,
+    "mismatched_tables": 0
+  },
+  {
+    "md_file": "docs/rag-docs/treatment-protocol/markdown_v2/51_2017_TT_BYT_xu_tri_phan_ve.md",
+    "lines": 389,
+    "table_count": 6,
+    "mismatched_tables": 0
+  },
+  {
+    "md_file": "docs/rag-docs/treatment-protocol/markdown_v2/5481_QD_BYT_dai_thao_duong_tip2.md",
+    "lines": 1561,
+    "table_count": 20,
+    "mismatched_tables": 0
+  },
+  {
+    "md_file": "docs/rag-docs/treatment-protocol/markdown_v2/5643_QD_BYT_tai_mui_hong.md",
+    "lines": 8523,
+    "table_count": 16,
+    "mismatched_tables": 0
+  },
+  {
+    "md_file": "docs/rag-docs/treatment-protocol/markdown_v2/HDĐT-Cơ-Xương-Khớp.md",
+    "lines": 5110,
+    "table_count": 12,
+    "mismatched_tables": 0
+  },
+  {
+    "md_file": "docs/rag-docs/treatment-protocol/markdown_v2/VNAGE_2025_dong_thuan_hp_da_day.md",
+    "lines": 666,
+    "table_count": 10,
+    "mismatched_tables": 0
+  },
+  {
+    "md_file": "docs/rag-docs/treatment-protocol/markdown_v2/VNAGE_2025_huong_dan_gerd.md",
+    "lines": 477,
+    "table_count": 10,
+    "mismatched_tables": 0
+  }
+]

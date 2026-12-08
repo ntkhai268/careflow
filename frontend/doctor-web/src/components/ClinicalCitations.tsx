@@ -20,7 +20,7 @@ export default function ClinicalCitations({ response }: { response: ClinicalSugg
             {c.title} · {c.revision}
           </a>
           <p className="mt-1 text-slate-500">
-            Đã rà soát {new Date(c.reviewedAt || Date.now()).toLocaleDateString("vi-VN")} · Mã nội dung{" "}
+            Đã rà soát {c.reviewedAt ? new Date(c.reviewedAt).toLocaleDateString("vi-VN") : "Chưa ghi nhận"} · Mã nội dung{" "}
             {c.contentHash ? c.contentHash.slice(0, 12) : idx}
           </p>
           <blockquote className="mt-2 whitespace-pre-wrap border-l-2 border-purple-300 pl-3">
@@ -28,9 +28,11 @@ export default function ClinicalCitations({ response }: { response: ClinicalSugg
           </blockquote>
         </article>
       ))}
-      <p className="text-xs text-slate-500">
-        {response.model?.name || "CareFlow AI"} · {response.disclaimer}
-      </p>
+      {response.disclaimer && (
+        <p className="text-xs text-slate-500">
+          {response.disclaimer}
+        </p>
+      )}
     </div>
   );
 }

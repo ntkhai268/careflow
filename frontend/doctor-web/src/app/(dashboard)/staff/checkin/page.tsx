@@ -232,7 +232,10 @@ export default function StaffCheckinPage() {
         await fetchRoomQueue();
       }
     } catch (err: unknown) {
-      const errorMessage = getErrorMessage(err, "Mã QR không hợp lệ hoặc đã quá hạn.");
+      const rawMessage = getErrorMessage(err, "Mã QR không hợp lệ hoặc đã quá hạn.");
+      const errorMessage = rawMessage.startsWith("QueueEntry not found with ticketCode:")
+        ? "Không tìm thấy phiếu khám. Vui lòng kiểm tra lại mã phiếu."
+        : rawMessage;
       setError(errorMessage);
       notifyAi(`Rất tiếc. ${errorMessage}`);
     } finally {

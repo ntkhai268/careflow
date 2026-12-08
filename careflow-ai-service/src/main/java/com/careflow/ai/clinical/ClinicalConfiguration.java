@@ -1,6 +1,7 @@
 package com.careflow.ai.clinical;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
@@ -13,7 +14,7 @@ import javax.sql.DataSource;
 @ConditionalOnProperty(name = "careflow.clinical.enabled", havingValue = "true")
 public class ClinicalConfiguration {
     @Bean
-    ClinicalStore clinicalStore(DataSource source,
+    ClinicalStore clinicalStore(@Qualifier("voiceDataSource") DataSource source,
                                 ObjectMapper json,
                                 @Value("${careflow.clinical.content-key}") String key,
                                 @Value("${careflow.clinical.retention-days:7}") int days) {

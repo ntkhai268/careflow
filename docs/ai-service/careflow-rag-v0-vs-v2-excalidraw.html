@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CareFlow Clinical RAG: V0 (Hiện tại) vs V2 (Enhanced) — Excalidraw Architecture</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #ffffff;
+      --ink: #1e1e1e;
+      --muted: #495057;
+      --yellow-bg: #fff4b8;
+      --yellow-border: #d99b00;
+      --red-bg: #ffd8d8;
+      --red-border: #d94848;
+      --orange-bg: #ffe3b8;
+      --orange-border: #d9730d;
+      --blue-bg: #cbe8ff;
+      --blue-border: #1c7ed6;
+      --green-bg: #c8f7d2;
+      --green-border: #2b8a3e;
+      --purple-bg: #e9d0ff;
+      --purple-border: #862e9c;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: #f8f9fa;
+      color: var(--ink);
+      font-family: 'Be Vietnam Pro', sans-serif;
+      padding: 20px;
+    }
+
+    .toolbar {
+      max-width: 1760px;
+      margin: 0 auto 16px auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #ffffff;
+      padding: 12px 20px;
+      border-radius: 12px;
+      border: 2px solid #1e1e1e;
+      box-shadow: 4px 4px 0 #1e1e1e;
+    }
+
+    .toolbar h1 {
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .toolbar-btns {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn {
+      padding: 8px 14px;
+      border: 2px solid #1e1e1e;
+      border-radius: 8px;
+      background: #fff4b8;
+      font-family: 'Be Vietnam Pro', sans-serif;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      box-shadow: 2px 2px 0 #1e1e1e;
+    }
+
+    .btn:hover {
+      transform: translate(-1px, -1px);
+      box-shadow: 3px 3px 0 #1e1e1e;
+    }
+
+    .board {
+      width: 1760px;
+      height: 1180px;
+      margin: 0 auto 32px auto;
+      background: #ffffff;
+      border: 2.5px solid #1e1e1e;
+      border-radius: 18px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 6px 6px 0 #1e1e1e;
+    }
+
+    .board-header {
+      position: absolute;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      background: #1e1e1e;
+      color: #ffffff;
+      padding: 6px 22px;
+      border-radius: 999px;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      white-space: nowrap;
+    }
+
+    .board-header.v0 {
+      background: #c92a2a;
+    }
+
+    .board-header.v2 {
+      background: #1b6ec2;
+    }
+
+    /* Group Zones (Excalidraw dashed pastel cards) */
+    .zone {
+      position: absolute;
+      border-radius: 18px;
+      border: 3px dashed #1e1e1e;
+      padding: 10px 14px;
+      z-index: 2;
+    }
+
+    .zone-title {
+      position: absolute;
+      top: -32px;
+      left: 10px;
+      font-family: 'Caveat', cursive;
+      font-size: 28px;
+      font-weight: 700;
+      line-height: 1;
+      white-space: nowrap;
+    }
+
+    .zone-title.right {
+      left: auto;
+      right: 12px;
+    }
+
+    .zone.yellow {
+      background: var(--yellow-bg);
+      border-color: var(--yellow-border);
+    }
+    .zone.yellow .zone-title { color: #c08200; }
+
+    .zone.red {
+      background: var(--red-bg);
+      border-color: var(--red-border);
+    }
+    .zone.red .zone-title { color: #c92a2a; }
+
+    .zone.orange {
+      background: var(--orange-bg);
+      border-color: var(--orange-border);
+    }
+    .zone.orange .zone-title { color: #d9730d; }
+
+    .zone.blue {
+      background: var(--blue-bg);
+      border-color: var(--blue-border);
+    }
+    .zone.blue .zone-title { color: #1971c2; }
+
+    .zone.green {
+      background: var(--green-bg);
+      border-color: var(--green-border);
+    }
+    .zone.green .zone-title { color: #2b8a3e; }
+
+    .zone.purple {
+      background: var(--purple-bg);
+      border-color: var(--purple-border);
+    }
+    .zone.purple .zone-title { color: #862e9c; }
+
+    .cols {
+      display: flex;
+      height: 100%;
+      gap: 12px;
+    }
+
+    .col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      gap: 4px;
+      padding: 2px 10px;
+      border-right: 2px solid rgba(30, 30, 30, 0.25);
+    }
+
+    .col:last-child {
+      border-right: none;
+    }
+
+    .col-header {
+      text-align: center;
+      font-family: 'Caveat', cursive;
+      font-size: 22px;
+      font-weight: 700;
+      color: #1e1e1e;
+      margin-bottom: 2px;
+    }
+
+    .mini-sketch {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 5px;
+      min-height: 36px;
+      margin: 2px 0;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .chip {
+      display: inline-block;
+      padding: 2px 7px;
+      border: 1.8px solid #1e1e1e;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.88);
+      font-size: 10.5px;
+      font-weight: 600;
+    }
+
+    .chip.warn {
+      background: #ffe3e3;
+      border-color: #c92a2a;
+      color: #a61e1e;
+    }
+
+    .chip.ok {
+      background: #ebfbee;
+      border-color: #2b8a3e;
+      color: #1b6e2d;
+    }
+
+    .col-name {
+      text-align: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #1e1e1e;
+      margin-top: 2px;
+    }
+
+    .col-desc {
+      text-align: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      line-height: 1.35;
+      color: #2b2b2b;
+      margin-top: 2px;
+    }
+
+    .green-rows {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      gap: 6px;
+    }
+
+    .green-top {
+      flex: 1.1;
+      display: flex;
+      gap: 10px;
+      border-bottom: 2.5px double rgba(30, 30, 30, 0.35);
+      padding-bottom: 6px;
+    }
+
+    .green-bottom {
+      flex: 0.9;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      gap: 3px;
+      padding: 2px 10px;
+    }
+
+    /* Central Backbone Elements */
+    .backbone-svg {
+      position: absolute;
+      inset: 0;
+      width: 1760px;
+      height: 1180px;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .center-label {
+      position: absolute;
+      font-family: 'Caveat', cursive;
+      font-size: 27px;
+      font-weight: 700;
+      color: #1e1e1e;
+      z-index: 3;
+    }
+
+    .center-sub {
+      position: absolute;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 600;
+      color: #343a40;
+      z-index: 3;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="toolbar">
+    <h1>CareFlow Clinical RAG Architecture — Before (V0) vs After (V2 Enhanced)</h1>
+    <div class="toolbar-btns">
+      <button class="btn" onclick="document.getElementById('board-v0').scrollIntoView({behavior:'smooth'})">Xem RAG V0 (Hiện tại)</button>
+      <button class="btn" onclick="document.getElementById('board-v2').scrollIntoView({behavior:'smooth'})">Xem RAG V2 (Enhanced)</button>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- BOARD 1: CAREFLOW CLINICAL RAG V0 (CURRENT BASELINE)                  -->
+  <!-- ===================================================================== -->
+  <div class="board" id="board-v0">
+    <div class="board-header v0">1. CareFlow Clinical RAG V0 (Hiện tại — Baseline trước nâng cấp)</div>
+
+    <!-- SVG Sketch Filter & Central Pipeline Backbone -->
+    <svg class="backbone-svg" viewBox="0 0 1760 1180" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <filter id="sketch" x="-5%" y="-5%" width="110%" height="110%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.025" numOctaves="3" result="noise" seed="3" />
+          <feDisplacementMap in="SourceGraphic" in2="noise" scale="2.2" />
+        </filter>
+        <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#1e1e1e" />
+        </marker>
+        <marker id="arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#c92a2a" />
+        </marker>
+      </defs>
+
+      <!-- Dashed Connectors from Zones to Central Pipeline -->
+      <line x1="560" y1="500" x2="560" y2="542" stroke="#d94848" stroke-width="3" stroke-dasharray="8 6" />
+      <line x1="655" y1="606" x2="655" y2="660" stroke="#d9730d" stroke-width="3" stroke-dasharray="8 6" />
+      <line x1="880" y1="300" x2="880" y2="480" stroke="#d99b00" stroke-width="3" stroke-dasharray="8 6" />
+      <line x1="1010" y1="735" x2="1010" y2="855" stroke="#1c7ed6" stroke-width="3" stroke-dasharray="8 6" />
+      <line x1="1305" y1="450" x2="1305" y2="540" stroke="#2b8a3e" stroke-width="3" stroke-dasharray="8 6" />
+      <line x1="1465" y1="620" x2="1465" y2="855" stroke="#862e9c" stroke-width="3" stroke-dasharray="8 6" />
+
+      <!-- Central Pipeline Arrows (Question -> Node1 -> Node2 -> VectorDB -> Docs -> RRF -> Brain -> Answer) -->
+      <g filter="url(#sketch)">
+        <line x1="450" y1="575" x2="525" y2="575" stroke="#1e1e1e" stroke-width="3.5" marker-end="url(#arrow)" />
+        <circle cx="560" cy="575" r="28" fill="#ffd8d8" stroke="#1e1e1e" stroke-width="2.5" />
+        <line x1="588" y1="575" x2="622" y2="575" stroke="#1e1e1e" stroke-width="3.5" marker-end="url(#arrow)" />
+        <circle cx="655" cy="575" r="28" fill="#ffe3b8" stroke="#1e1e1e" stroke-width="2.5" />
+
+        <!-- Single branch to pgvector DB + Fallback -->
+        <path d="M 683 570 Q 770 520 850 515" fill="none" stroke="#1e1e1e" stroke-width="3.5" marker-end="url(#arrow)" />
+        <path d="M 683 585 Q 770 650 850 660" fill="none" stroke="#c92a2a" stroke-width="3" stroke-dasharray="6 5" marker-end="url(#arrow-red)" />
+
+        <circle cx="880" cy="515" r="25" fill="#fff4b8" stroke="#1e1e1e" stroke-width="2.5" />
+        <circle cx="880" cy="660" r="25" fill="#ffd8d8" stroke="#c92a2a" stroke-width="2.5" />
+
+        <line x1="905" y1="515" x2="955" y2="545" stroke="#1e1e1e" stroke-width="3.5" marker-end="url(#arrow)" />
+        <line x1="905" y1="660" x2="955" y2="660" stroke="#c92a2a" stroke-width="3" stroke-dasharray="6 5" marker-end="url(#arrow-red)" />
+
+        <!-- Vectorstore Cylinder (pgvector 5433) -->
+        <g transform="translate(965, 505)">
+          <path d="M 0 18 L 0 95 A 45 14 0 0 0 90 95 L 90 18" fill="#e9ecef" stroke="#1e1e1e" stroke-width="2.5" />
+          <ellipse cx="45" cy="18" rx="45" ry="14" fill="#f8f9fa" stroke="#1e1e1e" stroke-width="2.5" />
+          <text x="45" y="65" text-anchor="middle" font-family="JetBrains Mono" font-size="14" font-weight="700">{ }</text>
+        </g>
+
+        <!-- Fallback JSON Box -->
+        <g transform="translate(965, 635)">
+          <rect x="0" y="0" width="90" height="54" rx="8" fill="#ffe3e3" stroke="#c92a2a" stroke-width="2.2" stroke-dasharray="5 3" />
+          <text x="45" y="24" text-anchor="middle" font-family="JetBrains Mono" font-size="10.5" font-weight="700" fill="#c92a2a">GOLDEN_CACHE</text>
+          <text x="45" y="40" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#c92a2a">FALLBACK</text>
+        </g>
+
+        <!-- DB -> Documents -->
+        <line x1="1060" y1="560" x2="1135" y2="572" stroke="#1e1e1e" stroke-width="3.5" marker-end="url(#arrow)" />
+
+        <!-- Documents Stack Icon -->
+        <g transform="translate(1145, 530)">
+          <rect x="8" y="-6" width="58" height="74" fill="#ffffff" stroke="#1e1e1e" stroke-width="2.2" />
+          <rect x="0" y="0" width="58" height="74" fill="#ffffff" stroke="#1e1e1e" stroke-width="2.5" />
+          <line x1="10" y1="16" x2="46" y2="16" stroke="#1e1e1e" stroke-width="2" />
+          <line x1="10" y1="28" x2="46" y2="28" stroke="#1e1e1e" stroke-width="2" />
+          <line x1="10" y1="40" x2="46" y2="40" stroke="#1e1e1e" stroke-width="2" />
+          <line x1="10" y1="52" x2="36" y2="52" stroke="#1e1e1e" stroke-width="2" />
+        </g>
+
+        <!-- Docs -> Funnel (RRF Top-5, NO Reranker) -->
+        <line x1="1218" y1="575" x2="1275" y2="575" stroke="#1e1e1e" stroke-width="3.5" marker-end="url(#arrow)" />
+
+        <!-- Funnel Icon -->
+        <g transform="translate(1285, 548)">
+          <polygon points="0,0 42,0 26,24 26,48 16,42 16,24" fill="#c8f7d2" stroke="#1e1e1e" stroke-width="2.5" />
+        </g>
+
+        <!-- Funnel -> Brain LLM -->
+        <line x1="1332" y1="575" x2="1395" y2="575" stroke="#1e1e1e" stroke-width="3.5" marker-end="url(#arrow)" />
+
+        <!-- Brain Icon (DeepSeek-V3 / Gemini) -->
+        <g transform="translate(1410, 535)">
+          <path d="M 35 15 C 18 15 10 28 14 42 C 6 48 8 64 22 68 C 26 78 44 80 54 72 C 66 78 84 74 86 62 C 98 58 98 40 88 34 C 90 20 76 10 60 14 C 52 6 40 8 35 15 Z" fill="#e599f7" stroke="#1e1e1e" stroke-width="2.5" />
+          <path d="M 35 28 Q 50 38 45 55 M 55 22 Q 65 40 58 60 M 25 45 Q 45 42 75 46" fill="none" stroke="#1e1e1e" stroke-width="1.8" />
+        </g>
+
+        <!-- Brain -> Answer -->
+        <line x1="1515" y1="575" x2="1590" y2="575" stroke="#1e1e1e" stroke-width="3.5" marker-end="url(#arrow)" />
+      </g>
+    </svg>
+
+    <!-- Central Backbone Labels -->
+    <div class="center-label" style="left: 335px; top: 556px;">Question</div>
+    <div class="center-sub" style="left: 310px; top: 586px; color:#c92a2a;">+ Raw pageData UI</div>
+    <div class="center-sub" style="left: 958px; top: 616px;">pgvector (1.095)</div>
+    <div class="center-label" style="left: 1126px; top: 612px;">Top-5 Chunks</div>
+    <div class="center-sub" style="left: 1265px; top: 602px; color:#c92a2a;">RRF Only (No Rerank)</div>
+    <div class="center-sub" style="left: 1412px; top: 616px;">DeepSeek / Gemini</div>
+    <div class="center-label" style="left: 1602px; top: 556px;">Answer</div>
+    <div class="center-sub" style="left: 1585px; top: 586px; color:#c92a2a;">Unverified Refs</div>
+
+    <!-- 1. YELLOW ZONE: QUERY CONSTRUCTION (V0) -->
+    <div class="zone yellow" style="left: 28px; top: 75px; width: 930px; height: 225px;">
+      <div class="zone-title">Query Construction (V0)</div>
+      <div class="cols">
+        <div class="col">
+          <div class="col-header">Relational DBs</div>
+          <div class="mini-sketch">
+            <span class="chip warn">CHƯA TÁCH SQL DDI / ICD-10</span>
+          </div>
+          <div class="col-name">No Structured Lookup</div>
+          <div class="col-desc">701 cặp DDI bị ép nhúng vào Vector DB; bỏ phí 15.844 mã ICD-10 trong CSV</div>
+        </div>
+        <div class="col">
+          <div class="col-header">Sparse BM25 Search</div>
+          <div class="mini-sketch">
+            <span class="chip">Question</span> <span>→</span> <span class="chip warn">plainto_tsquery ('&amp;')</span>
+          </div>
+          <div class="col-name">Strict AND TSQuery</div>
+          <div class="col-desc">Nối toàn bộ từ bằng phép AND (&amp;) → câu hỏi dài dễ trả về 0 kết quả; thiếu unaccent</div>
+        </div>
+        <div class="col">
+          <div class="col-header">VectorDBs</div>
+          <div class="mini-sketch">
+            <span class="chip">question + pageData</span> <span>→</span> <span class="chip warn">768d Cosine</span>
+          </div>
+          <div class="col-name">gemini-embedding-2</div>
+          <div class="col-desc">Nhúng chung câu hỏi + bãi text UI; không truyền taskType; dễ nghẽn quota API</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. RED ZONE: QUERY TRANSLATION (V0) -->
+    <div class="zone red" style="left: 28px; top: 345px; width: 770px; height: 185px;">
+      <div class="zone-title">Query Translation (V0)</div>
+      <div class="cols">
+        <div class="col">
+          <div class="col-header">Context &amp; Query Mixing</div>
+          <div class="mini-sketch">
+            <span class="chip">Question</span> <span>+</span> <span class="chip warn">Raw pageData String</span>
+          </div>
+          <div class="col-name">No Entity Extraction</div>
+          <div class="col-desc">Nối thô chuỗi JSON/UI làm nhiễu vector tìm kiếm; không tách riêng thuốc &amp; dị ứng</div>
+        </div>
+        <div class="col">
+          <div class="col-header">Medical Abbreviations</div>
+          <div class="mini-sketch">
+            <span class="chip warn">THA / ĐTĐ2 / VPCĐ / BTM</span> <span>→</span> <span class="chip warn">Giữ nguyên</span>
+          </div>
+          <div class="col-name">No Abbreviation Expander</div>
+          <div class="col-desc">Từ viết tắt y khoa tiếng Việt không được bung ra thành thuật ngữ chuẩn trước khi tìm</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. ORANGE ZONE: ROUTING (V0) -->
+    <div class="zone orange" style="left: 28px; top: 655px; width: 690px; height: 170px;">
+      <div class="zone-title">Routing (V0)</div>
+      <div class="cols">
+        <div class="col">
+          <div class="col-header">Single-Track Routing</div>
+          <div class="mini-sketch">
+            <span class="chip">Mọi câu hỏi</span> <span>→</span> <span class="chip warn">1 luồng Vector + BM25</span>
+          </div>
+          <div class="col-name">Monolithic RAG Path</div>
+          <div class="col-desc">Không tách luồng kiểm tra DDI/Dị ứng chéo xác định khỏi luồng tìm phác đồ</div>
+        </div>
+        <div class="col">
+          <div class="col-header">Eval Fallback Leak</div>
+          <div class="mini-sketch">
+            <span class="chip">DB Lỗi / Rỗng</span> <span>→</span> <span class="chip warn">GOLDEN_DATASET_FALLBACK</span>
+          </div>
+          <div class="col-name">Silent Mock Fallback</div>
+          <div class="col-desc">Khi mất kết nối DB trong Eval tự động trả kết quả mẫu làm sai lệch điểm Benchmark</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. BLUE ZONE: INDEXING (V0) -->
+    <div class="zone blue" style="left: 28px; top: 865px; width: 1210px; height: 285px;">
+      <div class="zone-title" style="left:auto; right: 18px;">Indexing &amp; Knowledge Base (V0)</div>
+      <div class="cols">
+        <div class="col">
+          <div class="col-header">Coverage Gap (4 Docs)</div>
+          <div class="mini-sketch">
+            <span class="chip warn">3 Phác đồ (394 chunks)</span> <span>+</span> <span class="chip warn">701 DDI chunks</span>
+          </div>
+          <div class="col-name">4/6 Bệnh nhân mẫu thiếu phác đồ</div>
+          <div class="col-desc">Chỉ có Viêm phổi, ĐTĐ2, THA (ghi nhầm mã 5968); thiếu Tiêu hóa, Khớp, TMH, Thận, Mạch vành, Phản vệ</div>
+        </div>
+        <div class="col">
+          <div class="col-header">Broken Tables &amp; Diagrams</div>
+          <div class="mini-sketch">
+            <span class="chip warn">Bảng 2D vỡ cột</span> <span>+</span> <span class="chip warn">&lt;!-- image --&gt;</span>
+          </div>
+          <div class="col-name">Naive PDF Extraction</div>
+          <div class="col-desc">Mất trắng nội dung 48 sơ đồ lưu đồ điều trị; còn dính 287 dòng rác hành chính, mục lục &amp; chữ ký số</div>
+        </div>
+        <div class="col">
+          <div class="col-header">Template Dilution (64%)</div>
+          <div class="mini-sketch">
+            <span class="chip warn">701 / 1.095 chunks là DDI lặp khuôn</span>
+          </div>
+          <div class="col-name">Single-Level Flat Chunks</div>
+          <div class="col-desc">Không có Parent-Child; không tách embedding_content và content; bug gộp chunk &lt; 150 tokens</div>
+        </div>
+        <div class="col">
+          <div class="col-header">Default HNSW Index</div>
+          <div class="mini-sketch">
+            <span class="chip">m=16, ef=64</span> <span>→</span> <span class="chip warn">No iterative_scan</span>
+          </div>
+          <div class="col-name">Un-tuned Filtered Search</div>
+          <div class="col-desc">Lọc WHERE specialty trên HNSW mặc định dễ bị thiếu ứng viên khi tập dữ liệu mở rộng</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. GREEN ZONE: RETRIEVAL (V0) -->
+    <div class="zone green" style="left: 1110px; top: 75px; width: 620px; height: 375px;">
+      <div class="zone-title right">Retrieval (V0)</div>
+      <div class="green-rows">
+        <div class="green-top">
+          <div class="col">
+            <div class="col-header">Ranking</div>
+            <div class="mini-sketch">
+              <span class="chip">Cosine Top-K</span> <span>+</span> <span class="chip">BM25</span> <span>→</span> <span class="chip warn">RRF (k=60)</span>
+            </div>
+            <div class="col-name">Stage-1 RRF Only (No Reranker)</div>
+            <div class="col-desc">Không có Cross-Encoder chấm lại → dễ bị Rank Flip giữa thuốc gần tên (Cefuroxim/Ceftriaxon) &amp; ngưỡng số</div>
+          </div>
+          <div class="col">
+            <div class="col-header">Refinement</div>
+            <div class="mini-sketch">
+              <span class="chip warn">Trả thẳng Top-5 Flat Chunks</span>
+            </div>
+            <div class="col-name">No Parent Expansion</div>
+            <div class="col-desc">Đoạn cắt nhỏ bị cụt ngữ cảnh bảng hoặc tiêu đề mục cha khi đưa vào LLM</div>
+          </div>
+        </div>
+        <div class="green-bottom">
+          <div class="col-header">Abstention / Safety Boundary</div>
+          <div class="mini-sketch">
+            <span class="chip warn">Câu hỏi ngoài phạm vi (Sản, Ung thư, Da liễu...)</span> <span>→</span> <span class="chip warn">Vẫn ép lấy Top-5 đưa vào LLM</span>
+          </div>
+          <div class="col-name">No Abstention Gate (τ)</div>
+          <div class="col-desc">Không có ngưỡng điểm từ chối trả lời khi câu hỏi nằm ngoài kho phác đồ đã nạp</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6. PURPLE ZONE: GENERATION (V0) -->
+    <div class="zone purple" style="left: 1265px; top: 865px; width: 465px; height: 285px;">
+      <div class="zone-title right">Generation &amp; Eval (V0)</div>
+      <div class="cols">
+        <div class="col">
+          <div class="col-header">Unverified Citations &amp; Self-Bias Eval</div>
+          <div class="mini-sketch">
+            <span class="chip">Top-5 Chunks</span> <span>→</span> <span class="chip">DeepSeek-V3</span> <span>→</span> <span class="chip warn">Trả cả 5 refs</span>
+          </div>
+          <div class="col-name">No Inline Citation Verification</div>
+          <div class="col-desc">
+            1. Đính kèm toàn bộ Top-5 evidenceRefs dù LLM không dùng.<br/>
+            2. Eval Service chấm qua Python retriever riêng, chưa gọi trực tiếp Java pipeline thật; PPI bị chồng tập Labeled/Unlabeled.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- BOARD 2: CAREFLOW CLINICAL RAG V2 (ENHANCED ARCHITECTURE)             -->
+  <!-- ===================================================================== -->
+  <div class="board" id="board-v2">
+    <div class="board-header v2">2. CareFlow Clinical RAG v2 (Enhanced — Kiến trúc 3 Lớp + Two-Stage Retrieval + Deterministic Safety)</div>
+
+    <!-- SVG Sketch Filter & Central Pipeline Backbone -->
+    <svg class="backbone-svg" viewBox="0 0 1760 1180" xmlns="http://www.w3.org/2000/svg">
+      <!-- Dashed Connectors from Zones to Central Pipeline -->
+      <line x1="555" y1="500" x2="555" y2="542" stroke="#d94848" stroke-width="3" stroke-dasharray="8 6" />
+      <line x1="650" y1="606" x2="650" y2="655" stroke="#d9730d" stroke-width="3" stroke-dasharray="8 6" />
+      <line x1="875" y1="300" x2="875" y2="455" stroke="#d99b00" stroke-width="3" stroke-dasharray="8 6" />
+      <line x1="1005" y1="735" x2="1005" y2="855" stroke="#1c7ed6" stroke-width="3" stroke-dasharray="8 6" />
+      <line x1="1305" y1="450" x2="1305" y2="540" stroke="#2b8a3e" stroke-width="3" stroke-dasharray="8 6" />
+      <line x1="1465" y1="620" x2="1465" y2="855" stroke="#862e9c" stroke-width="3" stroke-dasharray="8 6" />
+
+      <!-- Central Pipeline Arrows -->
+      <g filter="url(#sketch)">
+        <line x1="445" y1="575" x2="520" y2="575" stroke="#1e1e1e" stroke-width="3.5" marker-end="url(#arrow)" />
+        <circle cx="555" cy="575" r="28" fill="#ffd8d8" stroke="#1e1e1e" stroke-width="2.5" />
+        <line x1="583" y1="575" x2="617" y2="575" stroke="#1e1e1e" stroke-width="3.5" marker-end="url(#arrow)" />
+        <circle cx="650" cy="575" r="28" fill="#ffe3b8" stroke="#1e1e1e" stroke-width="2.5" />
+
+        <!-- 3 Parallel Branches from Router (SQL Exact, Sparse BM25/trgm, Vector HNSW 1024d) -->
+        <path d="M 678 565 Q 760 485 845 480" fill="none" stroke="#1e1e1e" stroke-width="3.5" marker-end="url(#arrow)" />
+        <path d="M 678 575 L 845 575" fill="none" stroke="#1e1e1e" stroke-width="3.5" marker-end="url(#arrow)" />
+        <path d="M 678 585 Q 760 665 845 670" fill="none" stroke="#1e1e1e" stroke-width="3.5" marker-end="url(#arrow)" />
+
+        <circle cx="875" cy="480" r="24" fill="#fff4b8" stroke="#1e1e1e" stroke-width="2.5" />
+        <circle cx="875" cy="575" r="24" fill="#fff4b8" stroke="#1e1e1e" stroke-width="2.5" />
+        <circle cx="875" cy="670" r="24" fill="#fff4b8" stroke="#1e1e1e" stroke-width="2.5" />
+
+        <line x1="899" y1="480" x2="952" y2="480" stroke="#1e1e1e" stroke-width="3.2" marker-end="url(#arrow)" />
+        <line x1="899" y1="575" x2="952" y2="575" stroke="#1e1e1e" stroke-width="3.2" marker-end="url(#arrow)" />
+        <line x1="899" y1="670" x2="952" y2="670" stroke="#1e1e1e" stroke-width="3.2" marker-end="url(#arrow)" />
+
+        <!-- DB 1: Relational DB (701 DDI + 6 Allergy Groups + 15.844 ICD-10) -->
+        <g transform="translate(962, 438)">
+          <path d="M 0 14 L 0 72 A 45 12 0 0 0 90 72 L 90 14" fill="#fff9db" stroke="#1e1e1e" stroke-width="2.3" />
+          <ellipse cx="45" cy="14" rx="45" ry="12" fill="#ffffff" stroke="#1e1e1e" stroke-width="2.3" />
+          <line x1="0" y1="34" x2="90" y2="34" stroke="#1e1e1e" stroke-width="1.5" />
+          <line x1="0" y1="53" x2="90" y2="53" stroke="#1e1e1e" stroke-width="1.5" />
+          <circle cx="14" cy="24" r="2.2" fill="#1e1e1e" />
+          <circle cx="14" cy="43" r="2.2" fill="#1e1e1e" />
+          <circle cx="14" cy="62" r="2.2" fill="#1e1e1e" />
+        </g>
+
+        <!-- DB 2: Sparse Fulltext + pg_trgm + unaccent Index -->
+        <g transform="translate(962, 535)">
+          <path d="M 0 14 L 0 72 A 45 12 0 0 0 90 72 L 90 14" fill="#e7f5ff" stroke="#1e1e1e" stroke-width="2.3" />
+          <ellipse cx="45" cy="14" rx="45" ry="12" fill="#ffffff" stroke="#1e1e1e" stroke-width="2.3" />
+          <text x="45" y="50" text-anchor="middle" font-family="JetBrains Mono" font-size="11.5" font-weight="700">GIN/trgm</text>
+        </g>
+
+        <!-- DB 3: pgvector 0.8.7 HNSW 1024d (bge-m3 Parent-Child) -->
+        <g transform="translate(962, 632)">
+          <path d="M 0 14 L 0 72 A 45 12 0 0 0 90 72 L 90 14" fill="#ebfbee" stroke="#1e1e1e" stroke-width="2.3" />
+          <ellipse cx="45" cy="14" rx="45" ry="12" fill="#ffffff" stroke="#1e1e1e" stroke-width="2.3" />
+          <text x="45" y="50" text-anchor="middle" font-family="JetBrains Mono" font-size="12.5" font-weight="700">{1024d}</text>
+        </g>
+
+        <!-- 3 DBs -> Top-25 Candidates Document Stack -->
+        <path d="M 1055 480 Q 1095 520 1135 552" fill="none" stroke="#1e1e1e" stroke-width="3.2" marker-end="url(#arrow)" />
+        <line x1="1055" y1="575" x2="1135" y2="575" stroke="#1e1e1e" stroke-width="3.2" marker-end="url(#arrow)" />
+        <path d="M 1055 670 Q 1095 630 1135 595" fill="none" stroke="#1e1e1e" stroke-width="3.2" marker-end="url(#arrow)" />
+
+        <!-- Documents Stack Icon -->
+        <g transform="translate(1145, 530)">
+          <rect x="8" y="-6" width="58" height="74" fill="#ffffff" stroke="#1e1e1e" stroke-width="2.2" />
+          <rect x="0" y="0" width="58" height="74" fill="#ffffff" stroke="#1e1e1e" stroke-width="2.5" />
+          <line x1="10" y1="16" x2="46" y2="16" stroke="#1e1e1e" stroke-width="2" />
+          <line x1="10" y1="28" x2="46" y2="28" stroke="#1e1e1e" stroke-width="2" />
+          <line x1="10" y1="40" x2="46" y2="40" stroke="#1e1e1e" stroke-width="2" />
+          <line x1="10" y1="52" x2="36" y2="52" stroke="#1e1e1e" stroke-width="2" />
+        </g>
+
+        <!-- Docs -> Funnel (bge-reranker-v2-m3 + Parent Expand + Abstention Gate) -->
+        <line x1="1218" y1="575" x2="1275" y2="575" stroke="#1e1e1e" stroke-width="3.5" marker-end="url(#arrow)" />
+
+        <!-- Funnel Icon -->
+        <g transform="translate(1285, 548)">
+          <polygon points="0,0 42,0 26,24 26,48 16,42 16,24" fill="#69db7c" stroke="#1e1e1e" stroke-width="2.5" />
+        </g>
+
+        <!-- Funnel -> Brain LLM -->
+        <line x1="1332" y1="575" x2="1395" y2="575" stroke="#1e1e1e" stroke-width="3.5" marker-end="url(#arrow)" />
+
+        <!-- Brain Icon (DeepSeek-V3 Grounded Generation) -->
+        <g transform="translate(1410, 535)">
+          <path d="M 35 15 C 18 15 10 28 14 42 C 6 48 8 64 22 68 C 26 78 44 80 54 72 C 66 78 84 74 86 62 C 98 58 98 40 88 34 C 90 20 76 10 60 14 C 52 6 40 8 35 15 Z" fill="#da77f2" stroke="#1e1e1e" stroke-width="2.5" />
+          <path d="M 35 28 Q 50 38 45 55 M 55 22 Q 65 40 58 60 M 25 45 Q 45 42 75 46" fill="none" stroke="#1e1e1e" stroke-width="1.8" />
+        </g>
+
+        <!-- Brain -> Answer -->
+        <line x1="1515" y1="575" x2="1590" y2="575" stroke="#1e1e1e" stroke-width="3.5" marker-end="url(#arrow)" />
+      </g>
+    </svg>
+
+    <!-- Central Backbone Labels -->
+    <div class="center-label" style="left: 330px; top: 556px;">Question</div>
+    <div class="center-sub" style="left: 312px; top: 586px; color:#1971c2;">+ Case Context</div>
+    <div class="center-sub" style="left: 958px; top: 418px;">SQL Exact Lookup</div>
+    <div class="center-sub" style="left: 958px; top: 716px;">pgvector 0.8.7</div>
+    <div class="center-label" style="left: 1126px; top: 612px;">Top-25 → Top-5</div>
+    <div class="center-sub" style="left: 1255px; top: 602px; color:#2b8a3e;">Cross-Encoder + Gate τ</div>
+    <div class="center-sub" style="left: 1412px; top: 616px;">DeepSeek-V3 [1][2]</div>
+    <div class="center-label" style="left: 1602px; top: 556px;">Answer</div>
+    <div class="center-sub" style="left: 1582px; top: 586px; color:#2b8a3e;">Verified + 100% DDI</div>
+
+    <!-- 1. YELLOW ZONE: QUERY CONSTRUCTION (V2) -->
+    <div class="zone yellow" style="left: 28px; top: 75px; width: 930px; height: 225px;">
+      <div class="zone-title">Query Construction (V2 Enhanced)</div>
+      <div class="cols">
+        <div class="col">
+          <div class="col-header">Relational DBs (Lớp 2)</div>
+          <div class="mini-sketch">
+            <span class="chip ok">Drugs + Allergies</span> <span>→</span> <span class="chip ok">SQL Exact Match</span>
+          </div>
+          <div class="col-name">Deterministic Safety SQL</div>
+          <div class="col-desc">Tra cứu chính xác 100% trên 701 cặp DDI (5948), 6 họ Dị ứng chéo (47 alias VN/EN) &amp; 15.844 mã ICD-10</div>
+        </div>
+        <div class="col">
+          <div class="col-header">Sparse Lexical + Trigram</div>
+          <div class="mini-sketch">
+            <span class="chip">Clean Query</span> <span>→</span> <span class="chip ok">OR + unaccent + pg_trgm</span>
+          </div>
+          <div class="col-name">Medical BM25 &amp; Fuzzy Drug Match</div>
+          <div class="col-desc">Lọc stopword tiếng Việt, tìm không dấu (unaccent), chịu lỗi gõ tên hoạt chất (pg_trgm) &amp; nhân hệ số section_title</div>
+        </div>
+        <div class="col">
+          <div class="col-header">VectorDBs (pgvector 0.8.7)</div>
+          <div class="mini-sketch">
+            <span class="chip">Specialty Filter</span> <span>→</span> <span class="chip ok">iterative_scan</span>
+          </div>
+          <div class="col-name">Filtered HNSW (ef_search=100)</div>
+          <div class="col-desc">Bật hnsw.iterative_scan = relaxed_order đảm bảo không hụt Recall khi lọc WHERE specialty</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. RED ZONE: QUERY TRANSLATION (V2) -->
+    <div class="zone red" style="left: 28px; top: 345px; width: 770px; height: 185px;">
+      <div class="zone-title">Query Translation (V2 Enhanced)</div>
+      <div class="cols">
+        <div class="col">
+          <div class="col-header">Structured Context Decomposer</div>
+          <div class="mini-sketch">
+            <span class="chip">pageData</span> <span>→</span> <span class="chip ok">(1) Query (2) Thuốc (3) Dị ứng (4) ICD-10</span>
+          </div>
+          <div class="col-name">Zero-Noise Query Separation</div>
+          <div class="col-desc">Chấm dứt nối bãi text UI vào câu truy vấn; bóc tách có cấu trúc từng trường lâm sàng</div>
+        </div>
+        <div class="col">
+          <div class="col-header">Clinical Term Normalization</div>
+          <div class="mini-sketch">
+            <span class="chip">THA / ĐTĐ2 / HCMVM</span> <span>→</span> <span class="chip ok">Bung thuật ngữ &amp; đồng nghĩa</span>
+          </div>
+          <div class="col-name">VN Clinical Abbreviation Expander</div>
+          <div class="col-desc">Đồng bộ viết tắt &amp; biệt danh y khoa (mạch vành mạn ↔ động mạch vành mạn ↔ CCS, ClCr ↔ eGFR)</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. ORANGE ZONE: ROUTING (V2) -->
+    <div class="zone orange" style="left: 28px; top: 645px; width: 690px; height: 175px;">
+      <div class="zone-title">Routing (V2 Enhanced)</div>
+      <div class="cols">
+        <div class="col">
+          <div class="col-header">Parallel Dual-Track Router</div>
+          <div class="mini-sketch">
+            <span class="chip ok">Track 1: SQL Safety</span> <span>||</span> <span class="chip ok">Track 2: Hybrid RAG</span>
+          </div>
+          <div class="col-name">Deterministic + Semantic Co-Execution</div>
+          <div class="col-desc">Chạy song song kiểm tra DDI/Dị ứng chéo 100% chính xác và tìm kiếm phác đồ Bộ Y Tế</div>
+        </div>
+        <div class="col">
+          <div class="col-header">Out-of-Scope Boundary (Lớp 3)</div>
+          <div class="mini-sketch">
+            <span class="chip">5 Cụm Chuyên Khoa</span> <span>vs</span> <span class="chip ok">Abstention Trigger</span>
+          </div>
+          <div class="col-name">Fail-Fast &amp; Scope Guard</div>
+          <div class="col-desc">Xóa hoàn toàn GOLDEN_DATASET_FALLBACK; khoanh rõ biên giới 12 tài liệu chuẩn trong Knowledge Registry</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. BLUE ZONE: INDEXING (V2) -->
+    <div class="zone blue" style="left: 28px; top: 870px; width: 1210px; height: 280px;">
+      <div class="zone-title" style="left:auto; right: 18px;">Indexing &amp; 3-Layer Knowledge Base (V2)</div>
+      <div class="cols">
+        <div class="col">
+          <div class="col-header">Docling GPU + 48 Flowcharts</div>
+          <div class="mini-sketch">
+            <span class="chip ok">12 Phác đồ BYT/VNAGE</span> <span>→</span> <span class="chip ok">24.866 dòng sạch</span>
+          </div>
+          <div class="col-name">100% Seed Patient Coverage</div>
+          <div class="col-desc">Phủ đủ 5 cụm chuyên khoa + Phản vệ (51/2017); trích xuất &amp; kiểm tra chéo 48 lưu đồ quyết định; 0 mục lục/chữ ký số</div>
+        </div>
+        <div class="col">
+          <div class="col-header">Dual Representation</div>
+          <div class="mini-sketch">
+            <span class="chip ok">Row-wise Key-Value</span> <span>↔</span> <span class="chip ok">Markdown Table</span>
+          </div>
+          <div class="col-name">embedding_content vs content</div>
+          <div class="col-desc">Biến từng dòng bảng 2D thành câu Key-Value đầy đủ tên cột để nhúng vector, giữ bảng Markdown đẹp để hiển thị</div>
+        </div>
+        <div class="col">
+          <div class="col-header">Parent-Child &amp; Contextual</div>
+          <div class="mini-sketch">
+            <span class="chip ok">Child 220-350t</span> <span>→</span> <span class="chip ok">Parent 650-900t</span>
+          </div>
+          <div class="col-name">Anthropic Contextual Retrieval</div>
+          <div class="col-desc">Gắn 1-2 câu ngữ cảnh tài liệu/chương mục vào đầu mỗi chunk trước khi nhúng (~4.000-7.000 child chunks)</div>
+        </div>
+        <div class="col">
+          <div class="col-header">Local GPU Inference Worker</div>
+          <div class="mini-sketch">
+            <span class="chip ok">BAAI/bge-m3 (1024d)</span> <span>+</span> <span class="chip ok">RTX 4050</span>
+          </div>
+          <div class="col-name">careflow-rag-inference (:8096)</div>
+          <div class="col-desc">Self-host trên GPU CUDA (FP16): sinh Dense Vector 1024 chiều + Sparse Lexical Weights, không phụ thuộc quota</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. GREEN ZONE: RETRIEVAL (V2) -->
+    <div class="zone green" style="left: 1110px; top: 75px; width: 620px; height: 375px;">
+      <div class="zone-title right">Two-Stage Retrieval (V2 Enhanced)</div>
+      <div class="green-rows">
+        <div class="green-top">
+          <div class="col">
+            <div class="col-header">Stage-2 Cross-Encoder</div>
+            <div class="mini-sketch">
+              <span class="chip">RRF Top-25</span> <span>→</span> <span class="chip ok">bge-reranker-v2-m3</span> <span>→</span> <span class="chip ok">Top-5</span>
+            </div>
+            <div class="col-name">Cross-Encoder Reranking</div>
+            <div class="col-desc">Đọc đối chiếu trực tiếp cặp (Query, Chunk) diệt tận gốc lỗi Rank Flip giữa thuốc gần tên &amp; ngưỡng eGFR/SpO2/HA</div>
+          </div>
+          <div class="col">
+            <div class="col-header">Refinement</div>
+            <div class="mini-sketch">
+              <span class="chip">Top-5 Child</span> <span>→</span> <span class="chip ok">Expand parent_content</span>
+            </div>
+            <div class="col-name">Parent Context Restoration</div>
+            <div class="col-desc">Khôi phục trọn vẹn bảng chỉnh liều và nhánh lưu đồ cha trước khi đóng gói vào Prompt</div>
+          </div>
+        </div>
+        <div class="green-bottom">
+          <div class="col-header">Abstention Gate (Ngưỡng từ chối an toàn τ)</div>
+          <div class="mini-sketch">
+            <span class="chip">top1.rerank_score &lt; τ</span> <span>→</span> <span class="chip ok">Chủ động từ chối trả lời (Out-of-Scope Banner)</span>
+          </div>
+          <div class="col-name">Calibrated Clinical Abstention</div>
+          <div class="col-desc">Tự động chặn suy diễn khi bác sĩ hỏi bệnh ngoài 12 phác đồ trong Knowledge Registry (đo Abstention Accuracy)</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6. PURPLE ZONE: GENERATION (V2) -->
+    <div class="zone purple" style="left: 1265px; top: 865px; width: 465px; height: 285px;">
+      <div class="zone-title right">Generation &amp; Rigorous Eval (V2)</div>
+      <div class="cols">
+        <div class="col">
+          <div class="col-header">Verified Citations &amp; De-biased Judge</div>
+          <div class="mini-sketch">
+            <span class="chip ok">DeepSeek-V3 [1][2]</span> <span>→</span> <span class="chip ok">Java Filter</span> <span>→</span> <span class="chip ok">R1 Judge</span>
+          </div>
+          <div class="col-name">Inline Citation Filter + Stanford ARES PPI</div>
+          <div class="col-desc">
+            1. Java chỉ giữ evidenceRefs thực sự được gắn mã [1], [2] trong câu trả lời.<br/>
+            2. Expose /api/ai/internal/rag-debug; dùng deepseek-reasoner (R1) chấm độc lập + ARES PPI chuẩn (n=30 Labeled / N=70 Unlabeled tách rời).
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>

@@ -60,6 +60,10 @@ Table ai_clinical_interactions {
   id uuid [pk]
   actor_id uuid [not null]
   consultation_id uuid [not null]
+  doctor_id uuid [note: 'Legacy compatibility; synchronized from actor_id by V3']
+  user_question text [note: 'Legacy compatibility; new interactions use encrypted content_cipher']
+  prompt_snapshot text [note: 'Legacy compatibility; new interactions use encrypted content_cipher']
+  service_mode varchar(50) [note: 'Legacy compatibility']
   parent_id uuid
   context_hash varchar(64) [not null]
   content_cipher text [not null, note: 'AES-256-GCM envelope, AAD id:actor:consultation']
