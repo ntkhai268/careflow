@@ -1,6 +1,7 @@
 # IDE
 .idea/
 .vscode/
+.worktrees/
 *.iml
 *.ipr
 *.iws
@@ -11,15 +12,31 @@ target/
 *.jar
 *.war
 *.log
+logs/
 application-local.yml
+application-local.yaml
 application-local.properties
+application-remote.yml
+application-remote.yaml
+application-remote.properties
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
 
 # Node / React
 node_modules/
 dist/
 build/
 .env
+.env.*
 .env.local
+**/.env
+**/.env.*
+.jwt-keys/
 
 # Flutter / Dart
 .dart_tool/
@@ -27,6 +44,13 @@ build/
 .flutter-plugins
 .flutter-plugins-dependencies
 *.g.dart
+frontend/patient-mobile/android/app/google-services.json
+frontend/patient-mobile/ios/Runner/GoogleService-Info.plist
+**/AuthKey_*.p8
+
+# Firebase credentials (never commit service-account private keys)
+secrets/firebase-service-account*.json
+**/firebase-service-account*.json
 
 # Docker
 docker-compose.override.yml
@@ -38,3 +62,24 @@ desktop.ini
 
 # Word docs (báo cáo gốc)
 *.docx
+!docs/ai-service/04-reports-and-pdfs/*.docx
+
+# Heavy binary raw docs (Keep Markdown and CSV only)
+docs/rag-docs/**/*.pdf
+docs/rag-docs/**/*.xlsx
+scripts/.rag_embeddings_cache*.json
+scripts/rag_embeddings_cache*.json
+
+# Archify artifacts scratch
+.archify/
+
+
+# Temporary E2E / Gradle / OpenCV local caches
+.gradle-e2e/
+.gradle-mobile-cache/
+.cache-backup-gradle/
+.tmp-e2e/
+.opencv-runtime/
+
+# External reference repos
+ARES/

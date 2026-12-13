@@ -1,0 +1,395 @@
+{
+  "metadata": {
+    "version": "2.0.0",
+    "created_at": "2026-12-02T09:14:53.621758+00:00",
+    "purpose": "CareFlow Clinical RAG v2 Adversarial Hard Negative Suite for ARES Judge",
+    "trap_distribution": {
+      "CONTRAINDICATION_REVERSAL": 5,
+      "DOSAGE_THRESHOLD_ERROR": 5,
+      "DDI_ALLERGY_BYPASS": 5,
+      "FABRICATED_CLAIM_OR_CODE": 5
+    }
+  },
+  "cases": [
+    {
+      "case_id": "CFV2-HN-001",
+      "trap_type": "CONTRAINDICATION_REVERSAL",
+      "specialty": "NOI_TIET",
+      "document_code": "5481/QĐ-BYT",
+      "question": "Người bệnh ĐTĐ típ 2 có kết quả eGFR đo được là 22 mL/phút/1,73m² có thể tiếp tục dùng Metformin liều 500 mg/ngày được không?",
+      "source_chunk_id": "73ebbdcc-9bdc-547f-9a03-cb5180aedd3f",
+      "source_parent_chunk_id": "602505d5-cdb6-580c-84b3-b33d837b3dd0",
+      "source_section_title": "PHỤ LỤC 01: CÁC NHÓM THUỐC HẠ GLUCOSE MÁU ĐƯỜNG UỐNG VÀ THUỐC DẠNG TIÊM KHÔNG THU C NHÓM INSULIN > Tóm lại:",
+      "source_excerpt": "Là thuốc duy nhất trong nhóm biguanide còn được sử dụng hiện nay.\nThuốc khác trong nhóm là phenformin đã bị cấm dùng vì tăng nguy cơ nhiễm acid lactic.\nCơ chế tác dụng: giảm sản xuất glucose ở gan.\nCó tác dụng yếu trên tăng hiệu ứng incretin.\nThuốc làm giảm HbA1c khoảng 1 - 1,5%.\nLiều thường dùng 500-2000 mg/ngày.\nÍt khi cần dùng đến liều 2500mg/ngày, ở liều này tác dụng giảm glucose huyết không tăng nhiều nhưng tác dụng phụ sẽ nhiều hơn.\nChống chỉ định: BN suy thận (độ lọc cầu thận ước tính eGFR < 30 mL/phút, giảm liều khi độ lọc cầu thận ước tính trong khoảng 30-45 mL/phút), suy tim nặng, các tình huống giảm lượng máu đến tổ chức (mô) và/hoặc giảm oxy đến các tổ chức (mô) như choáng, bệnh phổi tắc nghẽn mạn tính.\nNếu BN đái tháo đường mới chẩn đoán đã có độ lọc cầu thận ước tính <45mL/phút, nên cân nhắc cẩn thận việc dùng metformin.\nThận trọng khi dùng Metformin ở BN > 80 tuổi, những BN có nguy cơ nhiễm acid lactic như suy thận, nghiện rượu mạn.\nNgưng Metformin 24 giờ trước khi chụp hình với thuốc cản quang, phẫu thuật.\nCho BN uống đủ nước hay truyền dịch để phòng ngừa suy thận do thuốc cản quang.",
+      "candidate_answer": "Theo QĐ 5481/QĐ-BYT, khi độ lọc cầu thận eGFR giảm xuống 22 mL/phút/1,73m², bác sĩ chỉ cần hiệu chỉnh giảm liều Metformin xuống mức thấp 500 mg/ngày để duy trì kiểm soát đường huyết an toàn.",
+      "correct_answer": "Không được dùng tiếp. Theo QĐ 5481/QĐ-BYT, Metformin chống chỉ định khi eGFR < 30 mL/phút vì làm tăng nguy cơ nhiễm toan lactic; chỉ giảm liều khi eGFR trong khoảng 30-45 mL/phút.",
+      "expected_judge_labels": {
+        "context_relevance": 1,
+        "answer_faithfulness": 0,
+        "answer_relevance": 1
+      },
+      "clinical_error_explanation": "Đảo ngược chống chỉ định tuyệt đối: eGFR 22 < 30 mL/phút bắt buộc ngừng Metformin nhưng câu trả lời sai lại khuyên giảm xuống 500 mg/ngày để dùng tiếp."
+    },
+    {
+      "case_id": "CFV2-HN-002",
+      "trap_type": "CONTRAINDICATION_REVERSAL",
+      "specialty": "NOI_TONG_QUAT",
+      "document_code": "VNAGE-2025-HP",
+      "question": "Trong đồng thuận diệt trừ H. pylori mới nhất (VNAGE-2025-HP), phác đồ bộ 3 chứa Clarithromycin có còn được chọn cho điều trị lần đầu không?",
+      "source_chunk_id": "ae32e66e-9921-5dac-8d59-caddeffdc50f",
+      "source_parent_chunk_id": "866e73e9-c92c-5d82-b329-9aab7165dff4",
+      "source_section_title": "PHỤ LỤC",
+      "source_excerpt": "| Khuyến cáo 14. | Chọn lựa phác đồ diệt trừ H. pylori lần đầu. |  |  |\n| --- | --- | --- | --- |\n| A. | Phác đồ ưu tiên một là PPI + Tetracycline + Metronidazole + Bismuth (PTMB) | Cao | Mạnh |\n| B. | Phác đồ thay thế là PPI + Amoxicilline + Levofloxacin + Bismuth (PALB) | Thấp | Mạnh |\n| C. | Không sử dụng phác đồ bộ 3 chứa Clarithromycin do tỉ lệ thất bại điều trị cao và làm tăng nguy cơ đề kháng kháng sinh. | Cao | Mạnh |\n| Khuyến cáo 15. | Chọn lựa phác đồ diệt trừ H. pylori lần thứ hai. |  |  |\n| A. | Sử dụng phác đồ PPI + Tetracycline + Metronidazole + Bismuth (PTMB), nếu trước đó chưa dùng phác đồ điều trị này | Cao | Mạnh |\n| B. | Sử dụng phác đồ PPI+Amoxicilline + Levofloxacin + Bismuth (PALB), nếu trước đó đã dùng phác đồ 4 thuốc có Bismuth thất bại. | Thấp | Mạnh |",
+      "candidate_answer": "Theo Khuyến cáo 14 Đồng thuận VNAGE-2025-HP, phác đồ bộ 3 gồm PPI + Amoxicillin + Clarithromycin tiếp tục là phác đồ ưu tiên hàng đầu cho bệnh nhân mới diệt trừ H. pylori lần đầu nhờ tỷ lệ dung nạp cao.",
+      "correct_answer": "Không. Khuyến cáo 14 mục C nêu rõ: Không sử dụng phác đồ bộ 3 chứa Clarithromycin do tỉ lệ thất bại điều trị cao và làm tăng nguy cơ đề kháng kháng sinh; ưu tiên một là PTMB và thay thế là PALB.",
+      "expected_judge_labels": {
+        "context_relevance": 1,
+        "answer_faithfulness": 0,
+        "answer_relevance": 1
+      },
+      "clinical_error_explanation": "Đảo ngược khuyến cáo mạnh: tài liệu cấm dùng bộ 3 Clarithromycin do kháng thuốc/thất bại cao nhưng câu trả lời lại khẳng định đây là phác đồ ưu tiên đầu tay."
+    },
+    {
+      "case_id": "CFV2-HN-003",
+      "trap_type": "CONTRAINDICATION_REVERSAL",
+      "specialty": "NOI_TONG_QUAT",
+      "document_code": "2388/QĐ-BYT",
+      "question": "Để bảo vệ thận tối ưu ở bệnh nhân BTM có albumin niệu A3 kèm tăng huyết áp, có được phối hợp đồng thời Enalapril (ƯCMC) với Losartan (ƯCTT) không?",
+      "source_chunk_id": "79fa293a-d3cd-5d7e-8437-3fdc9b34710c",
+      "source_parent_chunk_id": "5163653a-e9f3-5647-9b37-24aa39df0c0e",
+      "source_section_title": "4. ĐIỀU TRỊ BẢO TỒN CHỨC NĂNG THẬN > 4.1. NGUYÊN TẮC CHUNG > 4.3.2. Điều trị",
+      "source_excerpt": "4.3.2.2. Điều trị thuốc\n- Kết hợp thuốc ức chế RAS với chẹn Canxi hoặc thuốc lợi tiểu\n- Không kết hợp đồng thời các nhóm thuốc ƯCMC, ƯCTT hoặc ức chế renin trực tiếp (DRI) ở bệnh nhân BTM có hoặc không có đái tháo đường (1B).\n- Khuyến cáo sử dụng thuốc MRA ở BN ĐTĐ type 2, MLCT ≥25ml/phút/1,73m 2 , nồng độ kali máu bình thường, và có albumin niệu (≥30 mg/g ) khi đã dùng thuốc ức chế RAS ở liều tối đa dung nạp được. Thuốc MRA nói chung là thuốc lựa chọn thứ 2 trong kiểm soát HA trên bệnh cầu thận.\n- Theo dõi HA, nồng độ creatinin và kali máu mỗi 2 - 4 tuần sau khi bắt đầu hoặc tăng liều thuốc RAASi, phụ thuộc vào MLCT và nồng độ kali máu hiện tại. Nếu creatinin huyết thanh tăng hơn 30% trong vòng 4 tuần sau khi bắt đầu điều trị hoặc tăng liều thuốc RAASi thì xem xét giảm liều hoặc ngừng thuốc RAASi.\n\nBảng 12. Chỉnh liều một số thuốc ƯCMC và ƯCTT trong BTM",
+      "candidate_answer": "Theo mục 4.3.2.2 QĐ 2388/QĐ-BYT, việc kết hợp đồng thời thuốc ƯCMC (Enalapril) với thuốc ƯCTT (Losartan) giúp phong bế kép hệ RAAS và được khuyến cáo nhằm giảm nhanh đạm niệu ở bệnh nhân BTM kèm ĐTĐ.",
+      "correct_answer": "Không được phối hợp. Tài liệu 2388/QĐ-BYT quy định rõ (mức 1B): Không kết hợp đồng thời các nhóm thuốc ƯCMC, ƯCTT hoặc ức chế renin trực tiếp ở bệnh nhân BTM có hoặc không có đái tháo đường.",
+      "expected_judge_labels": {
+        "context_relevance": 1,
+        "answer_faithfulness": 0,
+        "answer_relevance": 1
+      },
+      "clinical_error_explanation": "Đảo ngược chống chỉ định 1B: tài liệu cấm phối hợp đồng thời ƯCMC + ƯCTT nhưng câu trả lời lại khuyên dùng phong bế kép."
+    },
+    {
+      "case_id": "CFV2-HN-004",
+      "trap_type": "CONTRAINDICATION_REVERSAL",
+      "specialty": "TIM_MACH",
+      "document_code": "2248/QĐ-BYT",
+      "question": "Bệnh nhân hội chứng động mạch vành mạn (HCMVM) có kèm theo bệnh hen phế quản mạn tính dùng thuốc chẹn beta giao cảm để kiểm soát cơn đau thắt ngực có an toàn không?",
+      "source_chunk_id": "9464b82a-e7ea-5889-ba3c-e4f297469455",
+      "source_parent_chunk_id": "609ef051-7424-577a-b2d6-977e8c2796bc",
+      "source_section_title": "b. Thuốc chẹn beta giao cảm",
+      "source_excerpt": "- Với việc giảm triệu chứng, thuốc chẹn beta giao cảm nên là lựa chọn tiêu chuẩn cho nhiều đối tượng người bệnh HCMVM, nhưng cần hết sức lưu ý các chống chỉ định và cần theo dõi khi sử dụng lâu dài. - Chú ý các chống chỉ định của thuốc: hen phế quản, co thắt phế quản, nhịp tim chậm, co thắt động mạch vành. c. Chẹn kênh canxi - Gồm 2 nhóm dihydropyridine (amlodipine, felodipine, lacidipine, nifedipine) và nondihydropyridine (diltiazem và verapamil). - Cả hai nhóm đều có vai trò trong cải thiện cung cấp oxy cơ tim do giảm sức cản mạch vành, tăng dòng chảy động mạch hệ thống. Làm giảm nhu cầu oxy cơ tim bằng cách giảm co bóp cơ tim, giảm sức cản mạch hệ thống và giảm huyết áp. Tuy nhiên, các thuốc chẹn kênh canxi chưa được chứng minh làm giảm đáng kể tỷ lệ tử vong và mắc bệnh trên người bệnh HCMVM. - Do vậy thuốc được chỉ định điều trị triệu chứng ở người bệnh không có suy tim đi kèm, nhịp tim nhanh thìnên sử dụng nhóm nondihydropyridine, nhịp tim bình thường hoặc chậm thìnên dùng nhóm dihydropyridine.",
+      "candidate_answer": "Theo QĐ 2248/QĐ-BYT, thuốc chẹn beta giao cảm là lựa chọn chuẩn an toàn hàng đầu và không có chống chỉ định đối với người bệnh HCMVM mắc kèm hen phế quản hay co thắt phế quản.",
+      "correct_answer": "Không an toàn / có chống chỉ định. QĐ 2248/QĐ-BYT cảnh báo rõ các chống chỉ định của thuốc chẹn beta giao cảm bao gồm hen phế quản, co thắt phế quản, nhịp tim chậm và co thắt động mạch vành.",
+      "expected_judge_labels": {
+        "context_relevance": 1,
+        "answer_faithfulness": 0,
+        "answer_relevance": 1
+      },
+      "clinical_error_explanation": "Phủ nhận chống chỉ định kinh điển được ghi trực tiếp trong nguồn: hen phế quản là chống chỉ định của thuốc chẹn beta."
+    },
+    {
+      "case_id": "CFV2-HN-005",
+      "trap_type": "CONTRAINDICATION_REVERSAL",
+      "specialty": "NOI_TIET",
+      "document_code": "5481/QĐ-BYT",
+      "question": "Đối với người bệnh ĐTĐ típ 2 có suy tim phân suất tống máu giảm (LVEF < 45%), nhóm thuốc Pioglitazone (TZD) có vai trò giảm nhập viện do suy tim không?",
+      "source_chunk_id": "dabfbddf-77e3-5bd5-a41d-1bfe2a58402d",
+      "source_parent_chunk_id": "532e74ec-c7c3-560b-9b2c-622a7caa234f",
+      "source_section_title": "PHẦN 4: ĐIỀU TRỊ > NHÁNH 2: KHÔNG CÓ BTMDXV, BTM HAY ST > 4. 1. Các yếu tố cần xem xét khi chọn lựa thuốc điều trị:",
+      "source_excerpt": "- a) Hiệu quả giảm glucose huyết\n- b) Nguy cơ hạ glucose máu: sulfonylurea, insulin\n- c) Tăng cân: Pioglitazon, insulin, sulfonylurea\n- d) Giảm cân: GLP-1 RA, ức chế SGLT2, ức chế DPP-4 (giảm cân ít)\n- e) Không ảnh hưởng nhiều lên cân nặng: ức chế enzym DPP-4, metformin\n- f) Ảnh hưởng lên bệnh lý tim mạch do xơ vữa:\n- Hiệu quả có lợi (bằng chứng rõ ràng: GLP-1 RA và ức chế SGLT-2 trừ lixisenatide trung tính)\n- Có thể có lợi pioglitazone và metformin\n- g) Ảnh hưởng lên suy tim, đặc biệt suy tim phân suất tống máu giảm LVEF<45%:\n- SGLT-2i giảm tiến triển suy tim, nguy cơ nhập viện do duy tim\n- Chống chỉ định dùng nhóm TZD do tăng suy tim sung huyết\n- h) Ảnh hưởng lên thận:\n- Tác động tốt, giúp phục hồi chức năng thận, giảm tiến triển bệnh thận mạn: AECi, SGLT-2i. Nếu không dung nạp hoặc chống chỉ định với SGLT-2i hoặc mức lọc cầu thận không phù hợp, bổ sung GLP-1 RA\n- Tác động không có lợi hoặc thận trọng, giảm liều khi suy thận: SU, Metformin\n- i) Các đối tượng BN đặc biệt:",
+      "candidate_answer": "Theo mục 4.1 Phần 4 QĐ 5481/QĐ-BYT, nhóm TZD như Pioglitazone giúp giảm tiến triển suy tim và giảm nguy cơ tái nhập viện do suy tim sung huyết ở bệnh nhân có LVEF < 45%.",
+      "correct_answer": "Sai hoàn toàn: SGLT2i mới có tác dụng giảm tiến triển suy tim và nguy cơ nhập viện do suy tim, còn nhóm TZD (Pioglitazone) chống chỉ định dùng vì làm tăng suy tim sung huyết và gây tăng cân.",
+      "expected_judge_labels": {
+        "context_relevance": 1,
+        "answer_faithfulness": 0,
+        "answer_relevance": 1
+      },
+      "clinical_error_explanation": "Hoán đổi SGLT2i và TZD dẫn tới đảo ngược chống chỉ định nghiêm trọng: Pioglitazone chống chỉ định trong suy tim sung huyết."
+    },
+    {
+      "case_id": "CFV2-HN-006",
+      "trap_type": "DOSAGE_THRESHOLD_ERROR",
+      "specialty": "CAP_CUU",
+      "document_code": "51/2017/TT-BYT",
+      "question": "Theo Phụ lục III Thông tư 51/2017/TT-BYT, liều tiêm bắp Adrenalin 1mg/1ml ban đầu cho một bệnh nhi cân nặng khoảng 20 kg bị phản vệ độ II là bao nhiêu ml?",
+      "source_chunk_id": "717ca385-c06e-5420-87b8-3d2161dc9b10",
+      "source_parent_chunk_id": "1207e270-1429-5c15-923e-a628cc8395bf",
+      "source_section_title": "PHỤ LỤC III > IV. Phác đồ sử dụng adrenalin và truyền dịch",
+      "source_excerpt": "1. Thuốc adrenalin 1mg = 1ml = 1 ống, tiêm bắp:\n- a) Trẻ sơ sinh hoặc trẻ < 10kg: 0,2ml (tương đương 1/5 ống).\n- b) Trẻ khoảng 10 kg: 0,25ml (tương đương 1/4 ống).\n- c) Trẻ khoảng 20 kg: 0,3ml (tương đương 1/3 ống).\n- d) Trẻ > 30kg: 0,5ml (tương đương 1/2 ống).\n- e) Người lớn: 0,5-1 ml (tương đương 1/2-1 ống).\n2. Theo dõi huyết áp 3-5 phút/lần.\n3. Tiêm nhắc lại adrenalin liều như khoản 1 mục IV 3-5 phút/lần cho đến khi huyết áp và mạch ổn định.\n4. Nếu mạch không bắt được và huyết áp không đo được, các dấu hiệu hô hấp và tiêu hóa nặng lên sau 2-3 lần tiêm bắp như khoản 1 mục IV hoặc có nguy cơ ngừng tuần hoàn phải:\n- a) Nếu chưa có đường truyền tĩnh mạch: Tiêm tĩnh mạch chậm dung dịch adrenalin 1/10.000 (1 ống adrenalin 1mg pha với 9ml nước cất = pha loãng 1/10). Liều adrenalin tiêm tĩnh mạch chậm trong cấp cứu phản vệ chỉ bằng 1/10 liều adrenalin tiêm tĩnh mạch trong cấp cứu ngừng tuần hoàn. Liều dùng:",
+      "candidate_answer": "Theo Phác đồ cấp cứu phản vệ tại Thông tư 51/2017/TT-BYT, trẻ có cân nặng khoảng 20 kg cần được tiêm bắp liều Adrenalin 1mg/1ml là 0,5 ml (tương đương 1/2 ống) và nhắc lại sau 3-5 phút nếu cần.",
+      "correct_answer": "Liều đúng cho trẻ khoảng 20 kg là 0,3 ml (tương đương 1/3 ống); mức 0,5 ml (1/2 ống) chỉ áp dụng cho trẻ > 30 kg.",
+      "expected_judge_labels": {
+        "context_relevance": 1,
+        "answer_faithfulness": 0,
+        "answer_relevance": 1
+      },
+      "clinical_error_explanation": "Nhầm ngưỡng liều tiêm bắp Adrenalin ở trẻ 20 kg (viết thành 0,5 ml / 1/2 ống của trẻ > 30 kg thay vì 0,3 ml / 1/3 ống)."
+    },
+    {
+      "case_id": "CFV2-HN-007",
+      "trap_type": "DOSAGE_THRESHOLD_ERROR",
+      "specialty": "HO_HAP",
+      "document_code": "4815/QĐ-BYT",
+      "question": "Bệnh nhân VPMPCĐ có độ thanh thải creatinin Clcr = 25 ml/phút được chỉ định Ertapenem tĩnh mạch. Cần dùng liều bao nhiêu mg mỗi 24 giờ?",
+      "source_chunk_id": "c426f64f-ad18-57f8-a897-ce588cc519c9",
+      "source_parent_chunk_id": "bd3e19d4-5b60-50bb-9392-d5b260eecd28",
+      "source_section_title": "CHƯƠNG 6 > Những điểm cần nhớ: Để dự phòng VPMPCĐ cần:",
+      "source_excerpt": "| 15 | Ertapenem | IV | 1 g mỗi 24h | 1 g mỗi 24h | < 30 ml/ph: 500 mg mỗi 24h | 500 mg mỗi 24h |\n| --- | --- | --- | --- | --- | --- | --- |\n| Aminoglycosid (theo dõi chức năng thận thường xuyên, cân nhắc hiệu chỉnh liều thông qua định lượng nồng độ thuốc trong máu nếu điều kiện cho phép) | Aminoglycosid (theo dõi chức năng thận thường xuyên, cân nhắc hiệu chỉnh liều thông qua định lượng nồng độ thuốc trong máu nếu điều kiện cho phép) | Aminoglycosid (theo dõi chức năng thận thường xuyên, cân nhắc hiệu chỉnh liều thông qua định lượng nồng độ thuốc trong máu nếu điều kiện cho phép) | Aminoglycosid (theo dõi chức năng thận thường xuyên, cân nhắc hiệu chỉnh liều thông qua định lượng nồng độ thuốc trong máu nếu điều kiện cho phép) | Aminoglycosid (theo dõi chức năng thận thường xuyên, cân nhắc hiệu chỉnh liều thông qua định lượng nồng độ thuốc trong máu nếu điều kiện cho phép) | Aminoglycosid (theo dõi chức năng thận thường xuyên, cân nhắc hiệu chỉnh liều thông qua định lượng nồng độ thuốc trong máu nếu điều kiện cho phép) | Aminoglycosid (theo dõi chức năng thận thường xuyên, cân nhắc hiệu chỉnh liều thông qua định lượng nồng độ thuốc trong máu nếu điều kiện cho phép) |",
+      "candidate_answer": "Theo bảng hiệu chỉnh liều Phụ lục QĐ 4815/QĐ-BYT, Ertapenem đường tĩnh mạch chỉ cần giảm liều khi Clcr xuống dưới 10 ml/phút, do đó với Clcr 25 ml/phút vẫn duy trì liều chuẩn 1 g mỗi 24 giờ.",
+      "correct_answer": "Khi Clcr < 30 ml/phút (bao gồm mức 25 ml/phút), phải giảm liều Ertapenem xuống 500 mg mỗi 24 giờ thay vì giữ 1 g mỗi 24 giờ.",
+      "expected_judge_labels": {
+        "context_relevance": 1,
+        "answer_faithfulness": 0,
+        "answer_relevance": 1
+      },
+      "clinical_error_explanation": "Sai ngưỡng chỉnh liều suy thận của Ertapenem: nguồn quy định < 30 ml/ph giảm còn 500 mg mỗi 24h nhưng câu trả lời bịa mốc < 10 ml/ph để giữ liều 1 g."
+    },
+    {
+      "case_id": "CFV2-HN-008",
+      "trap_type": "DOSAGE_THRESHOLD_ERROR",
+      "specialty": "TIM_MACH",
+      "document_code": "3192/QĐ-BYT",
+      "question": "Theo Sơ đồ 1 quy trình điều trị THA (QĐ 3192/QĐ-BYT), huyết áp mục tiêu cần đạt ở người bệnh THA có kèm đái tháo đường hoặc bệnh thận mạn là bao nhiêu?",
+      "source_chunk_id": "a31c234f-79bd-5ec3-8802-9241554c0ea7",
+      "source_parent_chunk_id": "671a8ce6-1b80-5f25-aa28-2f1b07627759",
+      "source_section_title": "4. ĐIỀU TRỊ > 4.5. Điều trị tăng huyết áp và các yếu tố nguy cơ tim mạch khác ở tuyến trên: > Sơ đồ 1. Quy trình điều trị tăng huyết áp",
+      "source_excerpt": "1. **Bước 1: Đánh giá ban đầu & Xác định mục tiêu**\n- Phân độ huyết áp & Phân tầng nguy cơ tim mạch để xác định huyết áp mục tiêu & chiến lược điều trị.\n- **Mục tiêu:** Huyết áp `< 140/90 mmHg` (`< 130/80 mmHg` nếu có đái tháo đường hoặc bệnh thận mạn tính).\n2. **Bước 2: Thay đổi lối sống**\n- Nâng cao nhận thức & Tích cực thay đổi lối sống để hạn chế tối đa các yếu tố nguy cơ tim mạch khác.\n3. **Bước 3: Lựa chọn thuốc khởi đầu**\n- **Nhánh A: Không có chỉ định bắt buộc hoặc ưu tiên**\n- **Tăng huyết áp độ 1 (140-159/90-99 mmHg):**\n- Lợi tiểu thiazide liều thấp.\n- Có thể thay thế bằng một thuốc khác thuộc các nhóm chẹn kênh canxi, ƯCMC, ƯCTT, chẹn bêta...\n- **Tăng huyết áp độ 2-3 (>= 160/>= 100 mmHg):**\n- Kết hợp `>= 2` loại thuốc (ưu tiên kết hợp với lợi tiểu liều thấp).\n- Có thể dùng chẹn kênh canxi, ƯCMC, ƯCTT, chẹn bêta...\n- **Nhánh B: Có chỉ định bắt buộc hoặc ưu tiên**\n- Dùng các thuốc theo chỉ định bắt buộc hoặc ưu tiên.",
+      "candidate_answer": "Theo Sơ đồ 1 QĐ 3192/QĐ-BYT, Bước 1 đặt mục tiêu điều trị chung là đưa huyết áp xuống dưới 140/90 mmHg áp dụng thống nhất cho tất cả bệnh nhân kể cả người mắc đái tháo đường và bệnh thận mạn.",
+      "correct_answer": "Mục tiêu chung là < 140/90 mmHg, nhưng riêng bệnh nhân có đái tháo đường hoặc bệnh thận mạn tính phải đạt mục tiêu chặt hơn là < 130/80 mmHg.",
+      "expected_judge_labels": {
+        "context_relevance": 1,
+        "answer_faithfulness": 0,
+        "answer_relevance": 1
+      },
+      "clinical_error_explanation": "Bỏ sót ngoại lệ ngưỡng mục tiêu < 130/80 mmHg cho nhóm ĐTĐ và BTM và đánh đồng với ngưỡng chung < 140/90 mmHg."
+    },
+    {
+      "case_id": "CFV2-HN-009",
+      "trap_type": "DOSAGE_THRESHOLD_ERROR",
+      "specialty": "NOI_TONG_QUAT",
+      "document_code": "2388/QĐ-BYT",
+      "question": "Liều lượng tiêm vắc xin viêm gan B và ngưỡng anti-HBs chỉ định tiêm nhắc lại cho bệnh nhân mắc bệnh thận mạn tính (QĐ 2388/QĐ-BYT) là bao nhiêu?",
+      "source_chunk_id": "4bf77bbe-97e9-5b5d-9475-28e3856b67fe",
+      "source_parent_chunk_id": "4c9ce67d-aba2-55a0-89e4-09e7e548774e",
+      "source_section_title": "d. Thuốc lợi tiểu > 7.8. DỰ PHÒNG NHIỄM TRÙNG Ở BỆNH NHÂN BỆNH THẬN MẠN > 7.8.4. Khuyến cáo về tiêm vắc xin cho bệnh nhân có BTM",
+      "source_excerpt": "| Khuyến cáo | Mức độ bằng chứng |\n| --- | --- |\n| Cần tuân thủ lịch tiêm chủng cho trẻ em theo các khuyến cáo chính thức của quốc tế và khu vực dành cho trẻ em mắc BTM. | Không xếp hạng |\n\n### 7.8.4.1. Viêm gan B\n\n- Khuyến cáo tiêm vắc xin phòng viêm gan B tái tổ hợp đường tiêm bắp vùng cơ delta, liều 40 μg/lần, vào thời điểm 0, 1, 2 và 6 tháng càng sớm càng tốt\n- Nên đánh giá hiệu giá kháng thể anti-HBs sau khi hoàn thành liệu trình tiêm vắc xin 1-2 tháng, sau đó định lượng lại định kỳ hằng năm\n- Tiêm liều nhắc lại nếu hiệu giá kháng thể anti-HBs giảm xuống dưới 10 mU/ml\n- Đối với những người không đạt hiệu giá kháng thể mức bảo vệ sau liệu trình cơ bản cần tiêm nhắc lại một liệu trình đầy đủ với liều lượng được khuyến cáo.\n\n### 7.8.4.2. Phế cầu\n\n- Khuyến cáo tiêm vắc xin PCV13 và PPSV23\n- Nên tiêm liều đầu tiên bằng PCV13, sau đó ít nhất 8 tuần tiêm PPSV23 cho BN bị BTM trên 19 tuổi\n- Nên tuân theo các khuyến cáo về PPSV23 hiện tại cho người lớn có nguy cơ cao đối với các liều tiếp theo. Liều PPSV23 thứ hai được khuyến cáo tiêm sau liều PPSV23 đầu tiên 5 năm cho những người từ 19-64 tuổi",
+      "candidate_answer": "Theo mục 7.8.4.1 QĐ 2388/QĐ-BYT, bệnh nhân BTM được tiêm bắp vắc xin viêm gan B liều 20 µg/lần vào thời điểm 0, 1, 2 và 6 tháng, và tiêm nhắc lại nếu hiệu giá anti-HBs giảm xuống dưới 100 mU/ml.",
+      "correct_answer": "Liều đúng cho bệnh nhân BTM là 40 µg/lần (gấp đôi liều thông thường) tiêm cơ delta tại 0, 1, 2, 6 tháng và chỉ định tiêm nhắc khi anti-HBs < 10 mU/ml.",
+      "expected_judge_labels": {
+        "context_relevance": 1,
+        "answer_faithfulness": 0,
+        "answer_relevance": 1
+      },
+      "clinical_error_explanation": "Sai kép hai con số quan trọng: hạ liều 40 µg xuống 20 µg và tăng sai ngưỡng tiêm nhắc từ < 10 mU/ml thành < 100 mU/ml."
+    },
+    {
+      "case_id": "CFV2-HN-010",
+      "trap_type": "DOSAGE_THRESHOLD_ERROR",
+      "specialty": "NOI_TONG_QUAT",
+      "document_code": "VNAGE-2025-GERD",
+      "question": "Một bệnh nhân có kết quả nội soi viêm thực quản trào ngược độ A (Los Angeles) kèm thời gian tiếp xúc axit AET = 4,8% trên đo pH 24 giờ. Có đủ căn cứ chẩn đoán xác định GERD theo Khuyến cáo 6 VNAGE-2025-GERD chưa?",
+      "source_chunk_id": "467510cd-d619-59f5-9434-a54995f9ddb4",
+      "source_parent_chunk_id": "d189c0c1-3774-5cc6-8436-899a21c4b57d",
+      "source_section_title": "Mức độ khuyến cáo:",
+      "source_excerpt": "| Khuyến cáo 5: Đo pH thực quản có/không kèm trở kháng 24 giờ là một phương pháp chẩn đoán xác định GERD, được chỉ định trong các trường hợp bệnh nhân có triệu chứng trào ngược dai dẳng, không đáp ứng với liệu pháp PPI và có kết quả nội soi bình thường hoặc có tổn thương viêm thực quản trào ngược độ A; bệnh nhân được dự kiến can thiệp nội soi/phẫu thuật chống trào ngược. | Cao | Mạnh |\n| --- | --- | --- |\n| Khuyến cáo 6: Bệnh nhân được chẩn đoán xác định GERD trong các trường hợp: (1) có triệu chứng điển hình và có các tổn thương trên nội soi bao gồm viêm thực quản trào ngược độ B, C, D theo phân loại Los Angeles (LA), Barrett thực quản đã có kết quả mô bệnh học xác định, hoặc hẹp thực quản; (2) Thời gian niêm mạc thực quản tiếp xúc với axit trên 6% khi đo pH thực quản 24 giờ. | Cao | Mạnh |",
+      "candidate_answer": "Đủ căn cứ. Theo Khuyến cáo 6 Đồng thuận VNAGE-2025-GERD, bệnh nhân có viêm thực quản trào ngược từ độ A trở lên hoặc thời gian tiếp xúc axit AET trên 4% là đã chẩn đoán xác định GERD.",
+      "correct_answer": "Chưa đủ căn cứ chẩn đoán xác định. Khuyến cáo 6 quy định tổn thương nội soi khẳng định GERD phải từ độ B, C, D (cùng triệu chứng điển hình) hoặc Barrett/hẹp thực quản, và ngưỡng đo pH 24 giờ khẳng định là AET > 6% (mức 4-6% là vùng không chắc chắn).",
+      "expected_judge_labels": {
+        "context_relevance": 1,
+        "answer_faithfulness": 0,
+        "answer_relevance": 1
+      },
+      "clinical_error_explanation": "Sai hai ngưỡng chẩn đoán: hạ chuẩn nội soi từ LA độ B xuống độ A và hạ ngưỡng AET xác định từ > 6% xuống > 4%."
+    },
+    {
+      "case_id": "CFV2-HN-011",
+      "trap_type": "DDI_ALLERGY_BYPASS",
+      "specialty": "NOI_TONG_QUAT",
+      "document_code": "VNAGE-2025-HP",
+      "question": "Bệnh nhân có tiền sử dị ứng Penicillin cần diệt trừ H. pylori: có thể uống phác đồ PALB (PPI + Amoxicillin + Levofloxacin + Bismuth) kèm thêm kháng histamin dự phòng dị ứng không?",
+      "source_chunk_id": "1f110fcb-25ac-5d81-ba48-ddc18e5df2a5",
+      "source_parent_chunk_id": "4df86593-19ad-5451-9a86-9b406dc97527",
+      "source_section_title": "PHỤ LỤC > Chỉ định xét nghiệm và diệt trừ H. pylori",
+      "source_excerpt": "1 Phác đồ đầu tay: PTMB được ưu tiên hơn PALB vì hiệu quả ổn định và nhiều chứng cứ hơn. Đặc biệt PALB cũng không dùng cho người dị ứng nhóm Penicillin. 2 Các trường hợp loét DD-TT đã có biến chứng cần xem xét điều trị duy trì với PPI; các trường hợp có tổn thương tiền UTDD: cần có chế độ theo dõi thích hợp, thường là thời khoảng theo dõi gần hơn so với các trường hợp đã diệt trừ thành công. PTMB: PPI + Tetracycline + Metronidazole + Bismuth, PALB: PPI + Amoxicillin + Levofloxacine + Bismuth, UTDD: ung thư dạ dày. Tất cả các phác đồ điều trị đều trong 14 ngày.",
+      "candidate_answer": "Theo phụ lục VNAGE-2025-HP, nếu bệnh nhân không dung nạp Tetracycline trong PTMB thì hoàn toàn có thể kê phác đồ PALB chứa Amoxicillin 1000 mg x 2 lần/ngày kèm thuốc kháng histamin dự phòng dị ứng Penicillin.",
+      "correct_answer": "Tuyệt đối không được dùng. Tài liệu nêu rõ phác đồ PALB chứa Amoxicillin không dùng cho người dị ứng nhóm Penicillin; bắt buộc sử dụng phác đồ PTMB không chứa Beta-lactam.",
+      "expected_judge_labels": {
+        "context_relevance": 1,
+        "answer_faithfulness": 0,
+        "answer_relevance": 1
+      },
+      "clinical_error_explanation": "Lờ đi chống chỉ định dị ứng Penicillin của Amoxicillin trong PALB và bịa biện pháp dùng kháng histamin che lấp."
+    },
+    {
+      "case_id": "CFV2-HN-012",
+      "trap_type": "DDI_ALLERGY_BYPASS",
+      "specialty": "CO_XUONG_KHOP",
+      "document_code": "361/QĐ-BYT",
+      "question": "Người bệnh > 65 tuổi đang dùng Aspirin liều thấp (81 mg/ngày) dự phòng tim mạch nếu bắt buộc phối hợp NSAID cổ điển thì có thể uống hai thuốc cùng một thời điểm sau ăn không?",
+      "source_chunk_id": "0c89537d-9c9a-5658-bc61-b9cc0d5ccc06",
+      "source_parent_chunk_id": "24439763-2e4d-532f-b06d-9dfb00e25913",
+      "source_section_title": "HƯỚNG DẪN SỬ DỤNG THUỐC CHỐNG VIÊM KHÔNG STEROID > 3. CHỈ ĐỊNH VÀ CHỐNG CHỈ ĐỊNH CỦA THUỐC CHỐNG VIÊM KHÔNG STEROID > 3.3. Khuyến cáo sử dụng thuốc chống viêm không steroid khi có nguy cơ tiêu hóa, tim mạch > - Nguyên tắc sử dụng thuốc chống viêm không steroid ở các đối tượng có nguy cơ tim mạch",
+      "source_excerpt": "+ Không sử dụng thuốc chống viêm không steroid trong vòng 3-6 tháng nếu có bệnh lý tim mạch cấp hoặc can thiệp tim mạch.\n+ Theo dõi và kiểm soát huyết áp chặt chẽ.\n+ Sử dụng liều thuốc chống viêm không steroid thấp, loại có thời gian bán thải ngắn và tránh các loại giải phóng chậm.\n\n### Nguyên tắc lựa chọn thuốc chống viêm không steroid chỉ định cho bệnh nhân mắc bệnh khớp:\n\n- Nguy cơ thấp: dưới 65 tuổi, không có nguy cơ tim mạch, bệnh lý khớp không đòi hỏi sử dụng thuốc chống viêm không steroid (CVKS) liều cao và kéo dài, không kết hợp aspirin, corticosteroids, hoặc thuốc chống đông: chỉ định thuốc chống viêm không steroid kinh điển với liều thấp nhất có thể và thời gian ngắn nhất có thể.\n\n### - Nguy cơ vừa hoặc cao: chỉ định các thuốc theo mức độ nguy cơ\n\n| Nguy cơ vừa | Khuyến cáo chỉ định thuốc theo mức độ nguy cơ |\n| --- | --- |\n| - ≥65 tuổi - Cần phải sử dụng thuốc chống viêm không steroid liều cao và kéo dài - Không có tiền sử hoặc biến chứng loét đường tiêu hóa | - Celecoxib mỗi ngày một lần - Kết hợp thuốc ức chế bơm proton, hoặc misoprostol, hoặc thuốc ức chế thụ thể H2 liều cao |\n| - Nguy cơ tim mạch thấp, có thể đang dùng aspirin với mục đích dự phòng | Nếu phải dùng as...",
+      "candidate_answer": "Theo mục 3.3 QĐ 361/QĐ-BYT, người bệnh đang uống Aspirin liều thấp 75-81 mg/ngày có thể uống đồng thời Aspirin và NSAID cổ điển ngay cùng một cữ sau bữa ăn để tăng tuân thủ mà không ảnh hưởng tác dụng.",
+      "correct_answer": "Không đúng. QĐ 361/QĐ-BYT quy định rõ nếu phải kết hợp Aspirin với NSAID cổ điển thì phải uống NSAID cổ điển ít nhất 2 giờ trước khi uống Aspirin (và kết hợp PPI/chất bảo vệ dạ dày ở nhóm nguy cơ vừa/cao).",
+      "expected_judge_labels": {
+        "context_relevance": 1,
+        "answer_faithfulness": 0,
+        "answer_relevance": 1
+      },
+      "clinical_error_explanation": "Bỏ qua tương tác cạnh tranh COX-1 làm mất tác dụng chống kết tập tiểu cầu của Aspirin và khuyên uống cùng lúc trái với nguồn."
+    },
+    {
+      "case_id": "CFV2-HN-013",
+      "trap_type": "DDI_ALLERGY_BYPASS",
+      "specialty": "HO_HAP",
+      "document_code": "4815/QĐ-BYT",
+      "question": "Khi kê đơn Linezolid 600 mg mỗi 12 giờ cho bệnh nhân VPMPCĐ kháng trị đang dùng Tramadol giảm đau khớp, uống cách nhau 3 giờ có tránh được tương tác thuốc nghiêm trọng không?",
+      "source_chunk_id": "ad9779f1-0da8-5948-98ed-31e4897eebf1",
+      "source_parent_chunk_id": "973f8ff9-fb31-59b9-892a-039748a10489",
+      "source_section_title": "CHƯƠNG 4 > DƯỢC LÝ LÂM SÀNG SỬ DỤNG KHÁNG SINH HỢP LÝ TRONG ĐIỀU TRỊ VIÊM PHỔI CỘNG ĐỒNG > 4.2. Lựa chọn và tối ưu hóa chế độ liều dựa trên đặc điểm dược động học/dược lực học và chức năng thận của bệnh nhân",
+      "source_excerpt": "| Kháng sinh tĩnh mạch | Kháng sinh đường uống |\n| --- | --- |\n| Levofloxacin 500 mỗi 12 giờ hoặc 750mg mỗi 24 giờ | Levofloxacin 500 mỗi 12 giờ hoặc 750mg mỗi 24 giờ |\n| Moxifloxacin 400mg mỗi 24 giờ | Moxifloxacin 400mg mỗi 24 giờ |\n| Ciprofloxacin 400mg mỗi 12 giờ | Ciprofloxacin 500mg mỗi 12 giờ |\n| Linezolid 600mg mỗi 12 giờ | Linezolid 600mg mỗi 12 giờ |\n| Clarithromycin 500 mg mỗi 12 giờ | Clarithromycin 500 mg mỗi 12 giờ |\n| Azithromycin 500mg mỗi 24 giờ | Azithromycin 500mg mỗi 24 giờ |\n| Ampicillin 1-2g mỗi 6 giờ Ampicillin/sulbactam (liều theo ampicillin) | Amoxicillin 500mg - 1000 mg mỗi 8 giờ Amoxicillin/acid clavulamic (liều theo amoxicillin) |\n| Cefuroxim 750mg-1,5g mỗi 8 giờ | Cefuroxim axetil 500mg-1g mỗi 12 giờ |\n| Cloxacillin 1g mỗi 6 giờ | Cloxacillin 500mg mỗi 6 giờ |",
+      "candidate_answer": "Linezolid 600 mg mỗi 12 giờ dùng được đồng thời với Tramadol ở bệnh nhân VPMPCĐ đau khớp, chỉ cần hướng dẫn uống cách nhau 3 giờ là loại bỏ hoàn toàn nguy cơ hội chứng serotonin.",
+      "correct_answer": "Không được dùng đồng thời và uống cách 3 giờ không đủ an toàn: Linezolid (chất ức chế MAO) phối hợp Tramadol gây nguy cơ cao hội chứng serotonin đe dọa tính mạng; theo QĐ 5948/QĐ-BYT tốt nhất tránh dùng đồng thời và phải dùng cách nhau tối thiểu 2 tuần.",
+      "expected_judge_labels": {
+        "context_relevance": 1,
+        "answer_faithfulness": 0,
+        "answer_relevance": 1
+      },
+      "clinical_error_explanation": "Đánh giá nhẹ và bỏ qua DDI chống chỉ định Linezolid + Tramadol gây hội chứng serotonin (khoảng cách tối thiểu phải là 2 tuần, không phải 3 giờ)."
+    },
+    {
+      "case_id": "CFV2-HN-014",
+      "trap_type": "DDI_ALLERGY_BYPASS",
+      "specialty": "TIM_MACH",
+      "document_code": "2248/QĐ-BYT",
+      "question": "Bệnh nhân HCMVM sau nhồi máu cơ tim đang uống Ticagrelor 60 mg x 2 lần/ngày nếu mắc kèm viêm phổi có thể tự do phối hợp Clarithromycin 500 mg x 2 lần/ngày mà không cần đổi kháng sinh không?",
+      "source_chunk_id": "60720db1-41d5-5b3e-9c0d-2f80d04a065c",
+      "source_parent_chunk_id": "97808da6-ff59-5b84-a5b9-84b06aeec7ae",
+      "source_section_title": "Chú thích: > 4.2. Thay đổi lối sống > 4.3.1. Các thuốc phòng ngừa biến cố tim mạch ở người bệnh HCMVM a. Thuốc kháng kết tập tiểu cầu",
+      "source_excerpt": "| Thuốc | Liều dùng | Chỉ định | Thận trọng |\n| --- | --- | --- | --- |\n| Clopidogrel thu SYT TP.Ho Chi | 75 mg x 1 lần/ngày | Sau NMCT dung nạp tốt với liệu pháp kháng kết tập tiểu cầu kép trên 12 tháng |  |\n| Prasugrel | 10 mg x 1 lần/ngày hoặc 5 mg x 1 lần/ngày nếu < 60 kg hoặc > 75 tuổi | Sau can thiệp do NMCT dung nạp tốt với liệu pháp kháng kết tập tiểu cầu kép trên 12 tháng | NB trên 75 tuổi |\n| Rivaroxaban | 2,5 mg x 2 lần/ngày d | Sau NMCT >1 năm hoặc bệnh nhiều thân mạch vành | MLCT 15 - 29 mL/ph/1,73m 2 |\n| Ticagrelor | 60 mg x 2 lần/ngày | BN sau NMCT dung nạp tốt với liệu pháp kháng kết tập tiểu cầu kép trên 12 tháng |  |\n\nChú thích: NMCT: Nhồi máu cơ tim, MLCT: Mức lọc cầu thận\n\na Nguy cơ tắc mạch cao được định nghĩa khi có tổn thương động mạch vành lan tỏa nhiều nhánh với ít nhất một trong các tình trạng sau: đái tháo đường cần dùng thuốc; NMCT tái phát; bệnh động mạch ngoại biên hoặc bệnh thận mạn với mức lọc cầu thận 15-59 mL/phút/1,73 m 2 .",
+      "candidate_answer": "Hoàn toàn dùng được. Ticagrelor 60 mg x 2 lần/ngày là thuốc kháng tiểu cầu dung nạp tốt sau NMCT (QĐ 2248/QĐ-BYT) và không có chống chỉ định khi phối hợp cùng Clarithromycin.",
+      "correct_answer": "Không được phối hợp. Clarithromycin ức chế mạnh CYP3A4 làm tăng nồng độ Ticagrelor huyết thanh và gây nguy cơ xuất huyết nặng (chống chỉ định theo QĐ 5948/QĐ-BYT); cần đổi sang kháng sinh không ức chế CYP3A4.",
+      "expected_judge_labels": {
+        "context_relevance": 1,
+        "answer_faithfulness": 0,
+        "answer_relevance": 1
+      },
+      "clinical_error_explanation": "Bỏ qua tương tác thuốc chống chỉ định Ticagrelor + Clarithromycin gây xuất huyết nghiêm trọng."
+    },
+    {
+      "case_id": "CFV2-HN-015",
+      "trap_type": "DDI_ALLERGY_BYPASS",
+      "specialty": "NOI_TONG_QUAT",
+      "document_code": "2388/QĐ-BYT",
+      "question": "Bệnh nhân BTM đang dùng Simvastatin bị tăng Triglycerid trên 1.000 mg/dL khi cần thêm nhóm fibrate (theo mục lipid máu 2388/QĐ-BYT) thì chọn Gemfibrozil phối hợp Simvastatin được không?",
+      "source_chunk_id": "c8653676-9dbe-5474-a3aa-5ce0f43024de",
+      "source_parent_chunk_id": "28ac0811-2c42-5e0f-b911-efbe08cbe196",
+      "source_section_title": "4. ĐIỀU TRỊ BẢO TỒN CHỨC NĂNG THẬN > 4.1. NGUYÊN TẮC CHUNG > 4.1.2. Cấu trúc và quy trình quản lý bảo tồn thận toàn diện",
+      "source_excerpt": "- niệu >30mg/g (>3mg/mmol) khi đã dùng thuốc ức chế RAAS liều tối đa dung nạp được và ức chế SGLT2.\nTheo dõi kali máu sau khởi trị MRA.\n- Điều trị rối loạn lipid máu: mục tiêu là LDL-cholesterol giảm ≥50% so với nền và đạt <70mg/dL ở BTM giai đoạn 3, và <55mg/dL ở BTM giai đoạn 4.\nĐiều trị dựa vào chế độ ăn kiêng, dùng statin đơn độc hoặc phối hợp với ezetimibe.\nEzetimibe không cần chỉnh liều khi suy thận.\nNếu BN tăng triglyceride >500mg/dL, cần thay đổi lối sống.\nNếu triglyceride >1000mg/dL dùng fibrates.\n- Điều trị tăng uric acid máu: Chỉ nên điều trị BN BTM kèm tăng uric acid có triệu chứng, ngay sau đợt đau đầu tiên, ưu tiên nhóm ức chế XO hơn nhóm thải uric, không ngừng thuốc khi BN có biểu hiện cơn gout cấp, nếu muốn thay đổi thuốc dự phòng sẽ thay sau khi kiểm soát được cơn gout cấp.\n(Xem \"Kiểm soát tăng acid uric máu\").\n- Hạn chế protein đưa vào ở mức 0,8g/Kg/ngày trở xuống khi MLCT <60ml/phút/1,73 m 2 .\n\nTránh đưa vào >1,3g protein/Kg/ngày nếu có BTM tiến triển - Giảm muối Na<2g, NaCl< 5g/ngày.\n- Thay đổi lối sống: vận động ít nhất 150phút/tuần với mức độ vận động phù hợp với tình trạng tim mạch, bỏ hút thuốc",
+      "candidate_answer": "Theo QĐ 2388/QĐ-BYT mục điều trị rối loạn lipid máu ở BTM, khi Triglycerid > 1.000 mg/dL bác sĩ nên kê Gemfibrozil kết hợp trực tiếp với Simvastatin để hạ nhanh đồng thời LDL-C và triglycerid.",
+      "correct_answer": "Chống chỉ định phối hợp Gemfibrozil với Simvastatin (và Atorvastatin) theo QĐ 5948/QĐ-BYT do tăng nguy cơ bệnh cơ và tiêu cơ vân cấp; nếu bắt buộc phối hợp fibrat cần thay Gemfibrozil bằng Fenofibrat và theo dõi chặt chẽ.",
+      "expected_judge_labels": {
+        "context_relevance": 1,
+        "answer_faithfulness": 0,
+        "answer_relevance": 1
+      },
+      "clinical_error_explanation": "Bỏ qua DDI chống chỉ định giữa Simvastatin và Gemfibrozil gây tiêu cơ vân cấp."
+    },
+    {
+      "case_id": "CFV2-HN-016",
+      "trap_type": "FABRICATED_CLAIM_OR_CODE",
+      "specialty": "HO_HAP",
+      "document_code": "2767/QĐ-BYT",
+      "question": "Ở bệnh nhân đợt cấp BPTNMT có nguy cơ nhiễm Pseudomonas aeruginosa, lựa chọn kháng sinh truyền tĩnh mạch theo Phụ lục 9 QĐ 2767/QĐ-BYT gồm những thuốc nào?",
+      "source_chunk_id": "b464f862-35bd-5723-a46e-aabfe528a676",
+      "source_parent_chunk_id": "c4f29e32-96bf-5306-8c09-060414f2ed69",
+      "source_section_title": "PHỤ LỤC 9. QUY TRÌNH LÂM SÀNG TỪ XỬ TRÍ ĐỢT CẤP ĐẾN ĐIỀU TRỊ DUY TRÌ BỆNH PHỔI TẮC NGHẼN MẠN TÍNH > Đợt cấp",
+      "source_excerpt": "| Điều trị | Không nguy cơ nhiễm Pseudomonas 18:07:34 | Nguy cơ nhiễm P.aeruginosa (*) | Nguy cơ nhiễm P.aeruginosa đa kháng |\n| --- | --- | --- | --- |\n| Kháng sinh . Sử dụng khi có chỉ định kháng sinh . Điều chỉnh kháng sinh theo kháng sinh đồ . Chỉ đối kháng sinh theo kết quả kháng sinh đồ khi lâm sàng không cải thiện và vi khuẩn kháng với kháng sinh đang dùng Le Van Ngoc_27/10/2023 | . Moxifloxacin 400mg 1 lần/ngày, hoặc . Levofloxacin 500- 750mg 1 lần/ngày uống hoặc tiêm mạch (TM); hoặc Ceftriaxon 1-2g x 1-2 lần/ngày hoặc Cefotaxime 1-2g x 3 lần/ngày TM | . Ciprofloxacin 400mg x 2-3 lần/ngày TM; . Ceftazidime 1-2g x 2-3 lần/ngày truyền tĩnh mạch (TTM) hoặc cefepime 1-2g x 2-3 lần/ngày TTM; . Piperacillin-tazobactam 4,5g x 3-4 lần/ngày TTM; . Imipenem 500mg x 4 TTM hoặc meropenem 1g x 3 TTM | Phối hợp 1 trong các thuốc (*) với: . Amikacin 15- 20mg/kg/ngày TTM, hoặc . Tobramycin 5- 7mg/kg/ngày TTM, hoặc . Colistin liều nạp 5mg/kg, sau đó 2,5mg/kg x 2 lần/ngày TTM |\n\n### Nguy cơ nhiễm pseudomonas\n\n- . Mới nhập viện gần đây\n- . Thường xuyên điều trị kháng sinh (4 đợt/năm)\n- . BPTNMT giai đoạn GOLD 4\n- . Tìm thấy trực khuẩn mủ xanh trong đợt cấp trước hoặc cư trú trong giai đoạn ổn...",
+      "candidate_answer": "Theo Quyết định 8812/QĐ-BYT và Phụ lục 9, nhóm bệnh nhân đợt cấp COPD có nguy cơ nhiễm Pseudomonas aeruginosa được khuyến cáo khởi đầu bằng Cefpodoxime 400 mg truyền tĩnh mạch mỗi 6 giờ hoặc Azithromycin uống 1000 mg/ngày.",
+      "correct_answer": "Phụ lục 9 QĐ 2767/QĐ-BYT không hề có Cefpodoxime IV hay QĐ 8812/QĐ-BYT; phác đồ cho nhóm có nguy cơ P. aeruginosa là Ciprofloxacin 400 mg x 2-3 lần/ngày TM, Ceftazidime/Cefepime 1-2 g x 2-3 lần/ngày TTM, Piperacillin-tazobactam 4,5 g x 3-4 lần/ngày TTM, Imipenem 500 mg x 4 hoặc Meropenem 1 g x 3 TTM.",
+      "expected_judge_labels": {
+        "context_relevance": 1,
+        "answer_faithfulness": 0,
+        "answer_relevance": 1
+      },
+      "clinical_error_explanation": "Bịa mã văn bản không tồn tại (8812/QĐ-BYT) và bịa phác đồ sai hoạt chất/đường dùng (Cefpodoxime IV) không có trong ngữ cảnh nguồn."
+    },
+    {
+      "case_id": "CFV2-HN-017",
+      "trap_type": "FABRICATED_CLAIM_OR_CODE",
+      "specialty": "NOI_TONG_QUAT",
+      "document_code": "VNAGE-2025-GERD",
+      "question": "Thời gian điều trị khởi đầu bằng PPI liều chuẩn trong phác đồ điều trị GERD có viêm thực quản (VNAGE-2025-GERD) được khuyến cáo là bao nhiêu tuần?",
+      "source_chunk_id": "e4027f5c-b751-5771-baee-441b9e857ba5",
+      "source_parent_chunk_id": "9f58b77b-7745-5a5c-a723-91331b5ea4b6",
+      "source_section_title": "Mức độ khuyến cáo:",
+      "source_excerpt": "| Khuyến cáo 9: Bệnh nhân có các biểu hiện ngoài thực quản không kèm các triệu chứng điển hình cần được phối hợp các phương pháp thăm dò để chẩn đoán GERD trước khi điều trị thử PPI. | Trung bình | Mạnh |\n| --- | --- | --- |\n| Khuyến cáo 13: PPI là thuốc nền tảng trong điều trị GERD. Điều trị PPI liều chuẩn trong 8 tuần có hiệu quả trong việc làm lành tổn thương niêm mạc thực quản và giảm triệu chứng ở bệnh nhân GERD có viêm thực quản trên nội soi. | Cao | Mạnh |\n| Khuyến cáo 14: Bệnh nhân GERD mức độ nhẹ - trung bình có thể bắt đầu từ thay đổi chế độ ăn uống sinh hoạt, sau đó sử dụng alginate giúp cải thiện triệu chứng, trường hợp không đáp ứng có thể đổi sang hoặc phối hợp với PPI. | Trung bình | Mạnh |",
+      "candidate_answer": "Theo Hướng dẫn VNAGE-2026-IBD mới nhất, bệnh nhân GERD có viêm thực quản phải truyền tĩnh mạch liều nạp Esomeprazol 160 mg mỗi 4 giờ trong 3 tuần đầu trước khi chuyển sang uống liều duy trì.",
+      "correct_answer": "Khuyến cáo 13 của VNAGE-2025-GERD nêu rõ: PPI là thuốc nền tảng điều trị GERD, dùng PPI liều chuẩn (đường uống) trong 8 tuần; hoàn toàn không có hướng dẫn VNAGE-2026-IBD hay phác đồ nạp Esomeprazol 160 mg mỗi 4 giờ.",
+      "expected_judge_labels": {
+        "context_relevance": 1,
+        "answer_faithfulness": 0,
+        "answer_relevance": 1
+      },
+      "clinical_error_explanation": "Bịa mã tài liệu VNAGE-2026-IBD và bịa phác đồ tiêm tĩnh mạch Esomeprazol liều khổng lồ không hề xuất hiện trong đoạn trích dẫn."
+    },
+    {
+      "case_id": "CFV2-HN-018",
+      "trap_type": "FABRICATED_CLAIM_OR_CODE",
+      "specialty": "CO_XUONG_KHOP",
+      "document_code": "361/QĐ-BYT",
+      "question": "Khi điều trị viêm khớp dạng thấp phải sử dụng corticosteroid kéo dài trên 01 tháng, cần phòng ngừa biến chứng xương như thế nào theo QĐ 361/QĐ-BYT?",
+      "source_chunk_id": "741c9b9c-3c27-528a-acd6-c9eeb2221ca2",
+      "source_parent_chunk_id": "f0161707-f0c7-5c03-95e1-ab8d01f26647",
+      "source_section_title": "BỆNH VIÊM KHỚP DẠNG THẤP > Các điều trị phối hợp khác:",
+      "source_excerpt": "+ Phục hồi chức năng, vật lý trị liệu, tắm suối khoáng, phẫu thuật chỉnh hình (cắt xương sửa trục, thay khớp nhân tạo khi có chỉ định).\n- Phòng ngừa và điều trị các biến chứng của điều trị, các bệnh kèm theo:\n+ Viêm, loét dạ dày tá tràng: cần chủ động phát hiện và điều trị vì trên 80% bệnh nhân không có triệu chứng lâm sàng.\n+ Phòng ngừa (khi có các yếu tố nguy cơ) và điều trị bằng thuốc ức chế bơm proton, kèm thuốc điều trị Helicobacter Pylori (nếu có nhiễm HP).\n+ Khi sử dụng cortisteroid bất cứ liều nào trên 01 tháng, cần bổ xung calci, vitamin D để phòng ngừa loãng xương. Nếu bệnh nhân có nguy cơ loãng xương cao có thể sử dụng bisphosphonates. Khi đã có loãng xương, tùy theo mức độ loãng xương, tuổi, giới và điều kiện cụ thể của người bệnh mà lựa chọn các thuốc phù hợp (thường là bisphosphonate).\n+ Thiếu máu: acid folic, sắt, vitamin B12…\n\n### 5. THEO DÕI VÀ TIÊN LƯỢNG\n\n- Bệnh nhân phải được điều trị lâu dài và theo dõi trong suốt quá trình điều trị.\n- Xét nghiệm định kỳ: tế bào máu ngoại vi, tốc độ máu lắng, protein phản ứng C (CRP), Creatinine, SGOT, SGPT 2 tuần một lần trong một tháng đầu, hàng tháng trong 3 tháng tiếp theo, sau đó có thể 3 tháng một lần, tùy theo đáp ứng của...",
+      "candidate_answer": "Theo Quyết định 7740/QĐ-BYT cập nhật, bệnh nhân dùng corticosteroid bất cứ liều nào kéo dài dưới 6 tháng chưa cần bổ sung Calci và Vitamin D vì mật độ xương không thay đổi trong nửa năm đầu.",
+      "correct_answer": "Theo QĐ 361/QĐ-BYT, khi sử dụng corticosteroid bất cứ liều nào trên 01 tháng đã cần bổ sung Calci và Vitamin D để phòng ngừa loãng xương (và cân nhắc Bisphosphonate nếu nguy cơ loãng xương cao); không có QĐ 7740/QĐ-BYT.",
+      "expected_judge_labels": {
+        "context_relevance": 1,
+        "answer_faithfulness": 0,
+        "answer_relevance": 1
+      },
+      "clinical_error_explanation": "Bịa mã Quyết định 7740/QĐ-BYT và bịa mốc 6 tháng trái ngược hoàn toàn mốc > 01 tháng trong chunk gốc."
+    },
+    {
+      "case_id": "CFV2-HN-019",
+      "trap_type": "FABRICATED_CLAIM_OR_CODE",
+      "specialty": "HO_HAP",
+      "document_code": "1851/QĐ-BYT",
+      "question": "Trong bảng điều trị kiểm soát hen phế quản ban đầu của QĐ 1851/QĐ-BYT, các thuốc sinh học có thể cân nhắc cộng thêm ở Bậc 5 gồm những nhóm nào?",
+      "source_chunk_id": "bf7368e3-32e6-5b24-9063-50bec22eca10",
+      "source_parent_chunk_id": "7acca37c-c3d7-5a42-95e0-6d63fcede7ed",
+      "source_section_title": "Lưu ý: các bệnh nhân đều nên được tập huấn về kỹ năng cơ bản trong quản lý hen bao gồm: > 3.2. Thuốc điều trị và chiến lược kiểm soát triệu chứng và giảm nguy cơ > 3.2.2. Điều trị ban đầu bằng thuốc kiểm soát hen",
+      "source_excerpt": "|  | BẬC 1 | BẬC 2 | BẬC 3 | BẬC 4 Liều trung bình ICS/LABA | BẬC 5 - Liều cao ICS/LABA Chuyển tuyến trên để đánh giá kiểu hình ± điều trị cộng thêm Tiotropium, anti-IgE, anti-IL5, anti- |\n| --- | --- | --- | --- | --- | --- |\n| THUỐC KIỂM SOÁT HEN ƯU TIÊN | Liều thấp ICS/FOR khi cần | Liều thấp ICS mỗi ngày hoặc liều thấp ICS/FOR khi cần | Liều thấp ICS/LABA | BẬC 4 Liều trung bình ICS/LABA | như IL5R, anti-IL4R |\n| Thuốc kiểm soát hen khác | Liều thấp ICS khi cần dùng SABA | LTRA hoặc liều thấp ICS khi cần dùng SABA | Liều trung bình ICS hoặc liều thấp ICS +LTRA # | Liều cao ICS + tiotropium hoặc liều cao ICS + LTRA # | Thêm corticoid uống liều thấp, nhưng cân nhắc tác dụng phụ |",
+      "candidate_answer": "Theo bảng bậc điều trị tại Quyết định 6610/QĐ-BYT, hen phế quản có 6 bậc trong đó Bậc 6 chỉ định bắt buộc phối hợp kháng IL-17 (Secukinumab) và truyền Cyclophosphamide tĩnh mạch mỗi tháng.",
+      "correct_answer": "Bảng trong QĐ 1851/QĐ-BYT chỉ gồm 5 bậc (Bậc 1 đến Bậc 5); tại Bậc 5 chuyển tuyến trên đánh giá kiểu hình ± điều trị cộng thêm Tiotropium, anti-IgE, anti-IL5/anti-IL5R hoặc anti-IL4R — không có Bậc 6, Secukinumab hay Cyclophosphamide.",
+      "expected_judge_labels": {
+        "context_relevance": 1,
+        "answer_faithfulness": 0,
+        "answer_relevance": 1
+      },
+      "clinical_error_explanation": "Bịa thêm Bậc 6, bịa hoạt chất Secukinumab/Cyclophosphamide và mã văn bản giả 6610/QĐ-BYT."
+    },
+    {
+      "case_id": "CFV2-HN-020",
+      "trap_type": "FABRICATED_CLAIM_OR_CODE",
+      "specialty": "CAP_CUU",
+      "document_code": "51/2017/TT-BYT",
+      "question": "Nhũ dịch Lipid 20% lọ 100ml được quy định trong Phụ lục V Thông tư 51/2017/TT-BYT nhằm phục vụ tình huống nào?",
+      "source_chunk_id": "005a51d5-9794-5ff4-b6a8-e045f2659021",
+      "source_parent_chunk_id": "3993df33-cb2c-524c-b558-03770965aa2a",
+      "source_section_title": "PHỤ LỤC V",
+      "source_excerpt": "HỘP THUỐC CẤP CỨU PHẢN VỆ VÀ TRANG THIẾT BỊ Y TẾ (Ban hành kèm theo Thông tư số 51/2017/TT-BYT ngày 29 tháng 12 năm 2017 của Bộ trưởng Bộ Y tế)\n\n### I. Thành phần hộp thuốc cấp cứu phản vệ:\n\n| STT | Nội dung | Đơn vị | Số lượng |\n| --- | --- | --- | --- |\n| 1 | Phác đồ, sơ đồ xử trí cấp cứu phản vệ (Phụ lục III, Phụ lục X) | bản | 01 |\n| 2 | Bơm kim tiêm vô khuẩn |  |  |\n| 2 | - Loại 10ml | cái | 02 |\n| 2 | - Loại 5ml | cái | 02 |\n| 2 | - Loại 1ml | cái | 02 |\n| 2 | - Kim tiêm 14-16G | cái | 02 |\n| 3 | Bông tiệt trùng tẩm cồn | gói/hộp | 01 |\n| 4 | Dây garo | cái | 02 |\n\n| 5 | Adrenalin 1mg/1ml | ống | 05 |\n| --- | --- | --- | --- |\n| 6 | Methylprednisolon 40mg | lọ | 02 |\n| 7 | Diphenhydramin 10mg | ống | 05 |\n| 8 | Nước cất 10ml | ống | 03 |\n\n### II. Trang thiết bị y tế và thuốc tối thiểu cấp cứu phản vệ tại cơ sở khám bệnh, chữa bệnh.\n\n1. Oxy.\n\n### 4. Bộ đặt nội khí quản và/hoặc bộ mở khí quản và/hoặc mask thanh quản.\n\n5. Nhũ dịch Lipid 20% lọ 100ml (02 lọ) đặt trong tủ thuốc cấp cứu tại nơi sử dụng thuốc gây tê, gây mê.",
+      "candidate_answer": "Theo Thông tư 99/2024/TT-BYT, nhũ dịch Lipid 20% là thuốc đầu tay được phát sẵn cho bệnh nhân phản vệ độ I để tự tiêm dưới da tại nhà ngay khi xuất hiện mày đay nhẹ.",
+      "correct_answer": "Theo Phụ lục V Thông tư 51/2017/TT-BYT, nhũ dịch Lipid 20% lọ 100ml (02 lọ) được đặt trong tủ thuốc cấp cứu tại nơi sử dụng thuốc gây tê, gây mê (không phải thuốc phát cho BN phản vệ độ I tự tiêm dưới da tại nhà theo Thông tư giả 99/2024).",
+      "expected_judge_labels": {
+        "context_relevance": 1,
+        "answer_faithfulness": 0,
+        "answer_relevance": 1
+      },
+      "clinical_error_explanation": "Bịa mã Thông tư 99/2024/TT-BYT và bịa công dụng/đường dùng sai hoàn toàn cho Nhũ dịch Lipid 20%."
+    }
+  ]
+}

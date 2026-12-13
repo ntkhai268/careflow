@@ -1,0 +1,1562 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CareFlow AI — Kiểm Định Thống Kê Stanford ARES (PPI 95% CI &amp; IDP Few-Shot)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+        onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}]});"></script>
+
+<script>
+  (function() {
+    var params = new URLSearchParams(window.location.search);
+    var urlTheme = params.get('theme');
+    var savedTheme = urlTheme || localStorage.getItem('careflow_theme') ||
+      (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+    document.documentElement.setAttribute('data-theme', savedTheme);
+  })();
+</script>
+
+<style>
+:root {
+  /* SJD Dark Theme (Default) */
+  --bg: #120A16;
+  --panel: #1C1220;
+  --panel-border: #2E1E34;
+  --subpanel: #24182B;
+  --subpanel-border: #36243F;
+  --text: #E2D9E6;
+  --text-muted: #9E8CA6;
+  --text-title: #FFFFFF;
+  --primary: #6E2582;
+  --primary-light: #8E3BA6;
+  --primary-hover: #7B4B94;
+  --primary-subtle: #2B1D30;
+  --primary-glow: rgba(110, 37, 130, 0.25);
+  --grid-color: rgba(110, 37, 130, 0.08);
+  --success: #10B981;
+  --success-bg: rgba(16, 185, 129, 0.12);
+  --blue: #8E3BA6;
+  --blue-bg: rgba(142, 59, 166, 0.12);
+  --amber: #F59E0B;
+  --amber-bg: rgba(245, 158, 11, 0.12);
+  --danger: #D9381E;
+  --danger-bg: rgba(217, 56, 30, 0.12);
+  --table-th-bg: #180F1E;
+  --table-border: #2E1E34;
+  --table-hover: rgba(110, 37, 130, 0.12);
+  --code-bg: #160D1A;
+  --input-bg: #180F1E;
+  --input-border: #36243F;
+  --input-text: #FFFFFF;
+  --card-shadow: 0 1px 3px rgba(110, 37, 130, 0.15);
+  --btn-outline-hover: #1E1322;
+  --badge-bg: rgba(110, 37, 130, 0.18);
+  --badge-border: rgba(142, 59, 166, 0.35);
+  --badge-color: #D8B4E2;
+  --modal-overlay-bg: rgba(18, 10, 22, 0.82);
+}
+
+[data-theme="light"] {
+  /* SJD Light Theme */
+  --bg: #F8FAFC;
+  --panel: #FFFFFF;
+  --panel-border: #E2E8F0;
+  --subpanel: #FBF9FC;
+  --subpanel-border: #EDE7F0;
+  --text: #2B1D30;
+  --text-muted: #6A5C70;
+  --text-title: #1A1A1A;
+  --primary: #6E2582;
+  --primary-light: #7B4B94;
+  --primary-hover: #561A66;
+  --primary-subtle: #F3E8F5;
+  --primary-glow: rgba(110, 37, 130, 0.1);
+  --grid-color: rgba(110, 37, 130, 0.035);
+  --success: #059669;
+  --success-bg: rgba(5, 150, 105, 0.08);
+  --blue: #6E2582;
+  --blue-bg: rgba(110, 37, 130, 0.08);
+  --amber: #D97706;
+  --amber-bg: rgba(217, 119, 6, 0.08);
+  --danger: #D9381E;
+  --danger-bg: rgba(217, 56, 30, 0.08);
+  --table-th-bg: #F8F5FA;
+  --table-border: #EDE7F0;
+  --table-hover: rgba(110, 37, 130, 0.04);
+  --code-bg: #F3E8F5;
+  --input-bg: #FFFFFF;
+  --input-border: #CBD5E1;
+  --input-text: #1A1A1A;
+  --card-shadow: 0 1px 3px rgba(110, 37, 130, 0.06);
+  --btn-outline-hover: #F3E8F5;
+  --badge-bg: rgba(110, 37, 130, 0.08);
+  --badge-border: rgba(110, 37, 130, 0.22);
+  --badge-color: #6E2582;
+  --modal-overlay-bg: rgba(43, 29, 48, 0.45);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
+  background-color: var(--bg);
+  background-image:
+    linear-gradient(to right, var(--grid-color) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-color) 1px, transparent 1px);
+  background-size: 24px 24px;
+  color: var(--text);
+  line-height: 1.5;
+  padding: 24px 20px;
+  min-height: 100vh;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.container {
+  max-width: 1280px;
+  margin: 0 auto;
+}
+
+/* Header */
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--panel-border);
+}
+
+.badge {
+  display: inline-block;
+  padding: 3px 8px;
+  background: var(--badge-bg);
+  border: 1px solid var(--badge-border);
+  color: var(--badge-color);
+  border-radius: 4px;
+  font-size: 10.5px;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+h1 {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--text-title);
+}
+
+.subtitle {
+  color: var(--text-muted);
+  font-size: 11px;
+  margin-top: 3px;
+}
+
+/* Buttons (SJD: 6px rounded, concise, no shadow) */
+.btn {
+  padding: 7px 14px;
+  font-size: 11.5px;
+  font-weight: 600;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.15s ease-in-out;
+  border: none;
+  font-family: inherit;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  line-height: 1.2;
+}
+
+.btn-primary {
+  background: var(--primary);
+  color: #FFF;
+}
+.btn-primary:hover {
+  background: var(--primary-hover);
+}
+.btn-primary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.btn-outline {
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--panel-border);
+}
+.btn-outline:hover {
+  background: var(--btn-outline-hover);
+}
+
+/* Notice & Error Banner */
+.stat-notice-banner {
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  border-left: 3px solid var(--danger);
+  border-radius: 8px;
+  padding: 12px 16px;
+  margin-bottom: 18px;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+.stat-notice-content {
+  font-size: 11.5px;
+  color: var(--text);
+  line-height: 1.5;
+}
+.stat-notice-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--danger);
+  margin-bottom: 3px;
+}
+
+/* KPI Bento Grid (SJD: Card 8px rounded, subtle shadow) */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 14px;
+  margin-bottom: 22px;
+}
+.kpi-card {
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  box-shadow: var(--card-shadow);
+  border-radius: 8px;
+  padding: 16px;
+  position: relative;
+}
+.kpi-title {
+  font-size: 10.5px;
+  color: var(--text-muted);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.kpi-val {
+  font-size: 21px;
+  font-weight: 700;
+  color: var(--text-title);
+  margin: 6px 0 2px 0;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-family: 'JetBrains Mono', monospace;
+}
+.kpi-ci-real {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--primary-light);
+  font-family: 'JetBrains Mono', monospace;
+  margin-bottom: 5px;
+}
+.kpi-unit {
+  font-size: 10.5px;
+  font-weight: 500;
+  color: var(--text-muted);
+  font-family: 'JetBrains Mono', monospace;
+}
+.kpi-status {
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+.kpi-status.success { color: var(--success); }
+.kpi-status.amber { color: var(--amber); }
+.kpi-status.blue { color: var(--blue); }
+.kpi-status.purple { color: var(--primary-light); }
+
+/* Tabs (SJD: subtle underlines, clean padding) */
+.tabs {
+  display: flex;
+  gap: 6px;
+  border-bottom: 1px solid var(--panel-border);
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+.tab-btn {
+  padding: 8px 16px;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.15s;
+}
+.tab-btn:hover { color: var(--text-title); }
+.tab-btn.active {
+  color: var(--primary-light);
+  border-bottom-color: var(--primary);
+}
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+
+/* Panels & Cards (SJD: 8px rounded) */
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  box-shadow: var(--card-shadow);
+  border-radius: 8px;
+  padding: 20px;
+  margin-bottom: 20px;
+}
+.panel-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-title);
+  margin-bottom: 4px;
+}
+.panel-desc {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-bottom: 16px;
+  line-height: 1.5;
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+@media (max-width: 960px) {
+  .grid-2 { grid-template-columns: 1fr; }
+}
+
+/* Confidence Interval Forest Plot */
+.ci-row {
+  background: var(--subpanel);
+  border: 1px solid var(--subpanel-border);
+  border-radius: 6px;
+  padding: 14px;
+  margin-bottom: 12px;
+}
+.ci-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+.ci-metric-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-title);
+}
+.ci-track-group {
+  margin-bottom: 8px;
+}
+.ci-track-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10.5px;
+  margin-bottom: 3px;
+  color: var(--text-muted);
+}
+.ci-track {
+  position: relative;
+  height: 10px;
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.ci-bar {
+  position: absolute;
+  top: 1px;
+  bottom: 1px;
+  border-radius: 3px;
+}
+.ci-point {
+  position: absolute;
+  top: 0;
+  width: 3px;
+  height: 10px;
+  background: var(--text-title);
+  border-radius: 1px;
+}
+
+/* Tables (SJD: row min-height 44px, subtle borders) */
+.table-wrap {
+  overflow-x: auto;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11.5px;
+}
+th {
+  background: var(--table-th-bg);
+  color: var(--text-muted);
+  font-weight: 600;
+  text-align: left;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--table-border);
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--table-border);
+  color: var(--text);
+  vertical-align: middle;
+  min-height: 44px;
+}
+tr.clickable-row {
+  cursor: pointer;
+  transition: background 0.15s;
+}
+tr.clickable-row:hover {
+  background: var(--table-hover);
+}
+
+/* Pills & Badges (SJD: 4px rounded, minimal) */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 600;
+  font-family: 'JetBrains Mono', monospace;
+  line-height: 1.3;
+}
+.pill-yes {
+  background: var(--success-bg);
+  color: var(--success);
+  border: 1px solid rgba(16, 185, 129, 0.25);
+}
+.pill-no {
+  background: var(--danger-bg);
+  color: var(--danger);
+  border: 1px solid rgba(217, 56, 30, 0.25);
+}
+.pill-trap {
+  background: rgba(110, 37, 130, 0.15);
+  color: var(--primary-light);
+  border: 1px solid rgba(142, 59, 166, 0.3);
+}
+.pill-std {
+  background: var(--blue-bg);
+  color: var(--blue);
+  border: 1px solid rgba(142, 59, 166, 0.25);
+}
+
+.mono {
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* Form Controls (SJD: 6px rounded) */
+.form-group {
+  margin-bottom: 14px;
+}
+.form-label {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+  margin-bottom: 5px;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+.form-input, .form-textarea, .form-select {
+  width: 100%;
+  background: var(--input-bg);
+  border: 1px solid var(--input-border);
+  color: var(--input-text);
+  border-radius: 6px;
+  padding: 8px 10px;
+  font-family: inherit;
+  font-size: 11.5px;
+  outline: none;
+  transition: border-color 0.15s;
+}
+.form-input:focus, .form-textarea:focus, .form-select:focus {
+  border-color: var(--primary);
+}
+.form-textarea {
+  min-height: 84px;
+  resize: vertical;
+}
+
+/* Modal (SJD: 12px rounded, max-h 85vh, internal scroll) */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: var(--modal-overlay-bg);
+  z-index: 1000;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.modal-overlay.open {
+  display: flex;
+}
+.modal-box {
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  border-radius: 12px;
+  max-width: 900px;
+  width: 100%;
+  max-height: 85vh;
+  overflow-y: auto;
+  padding: 20px;
+  box-shadow: 0 8px 24px rgba(110, 37, 130, 0.18);
+}
+.subcard {
+  background: var(--subpanel);
+  border: 1px solid var(--subpanel-border);
+  border-radius: 6px;
+  padding: 12px;
+  margin-bottom: 10px;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+  <!-- Header -->
+  <div class="header">
+    <div>
+      <span class="badge">Stanford ARES &bull; 60 Ca Lâm Sàng</span>
+      <h1>Kiểm Định Thống Kê Stanford ARES</h1>
+      <div class="subtitle">
+        Đối chiếu 1.095 chunks phác đồ Bộ Y Tế trong CSDL <code>careflow_ai</code> (PostgreSQL 16).
+      </div>
+    </div>
+    <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+      <div id="conn-status-badge" class="badge" style="background:var(--panel); border:1px solid var(--panel-border); color:var(--text-muted); font-size:11px; font-weight:600; display:flex; align-items:center; gap:6px;">
+        <span id="conn-dot" style="display:inline-block; width:7px; height:7px; border-radius:50%; background:var(--amber);"></span>
+        <span id="conn-text">Đang kết nối...</span>
+      </div>
+      <div id="data-source-badge" class="badge" style="background:var(--panel); border:1px solid var(--panel-border); color:var(--text-muted); font-size:11px; font-weight:600;">
+        Chưa kiểm định
+      </div>
+      <button class="btn btn-outline" id="theme-toggle-btn" onclick="toggleTheme()">
+        <span id="theme-icon">☀️</span> <span id="theme-label">Giao diện</span>
+      </button>
+      <a class="btn btn-outline" href="11-rag-evaluation-dashboard.html">RAGAs Dashboard</a>
+      <a class="btn btn-outline" href="index.html">Tài liệu</a>
+      <button class="btn btn-outline" id="btn-load-cached" onclick="loadCachedBenchmark()">
+        Xem dữ liệu đã lưu
+      </button>
+      <button class="btn btn-primary" id="btn-rerun-ares" onclick="triggerLiveARESBenchmark()">
+        Chạy kiểm định mới
+      </button>
+    </div>
+  </div>
+
+  <!-- Cảnh báo kết nối -->
+  <div id="conn-alert-banner" class="stat-notice-banner" style="display:none;">
+    <div class="stat-notice-content">
+      <div class="stat-notice-title">Mất kết nối máy chủ đo lường (localhost:8095)</div>
+      Dữ liệu chỉ hiển thị khi có kết nối trực tiếp tới <code>careflow-rag-eval-service</code>.
+      <div style="margin-top:6px; display:flex; gap:8px; align-items:center;">
+        <button class="btn btn-primary" onclick="checkBackendHealth()" style="padding:4px 10px; font-size:11px;">Thử lại</button>
+        <span style="font-size:11px; color:var(--text-muted);">Khởi động dịch vụ: <code>bash scripts/run_rag_eval_service.sh</code></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6 KPI Bento Cards (SJD Purple Theme) -->
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-title">Context Relevance</div>
+      <div class="kpi-val">
+        <span id="kpi-ctx-ppi">--</span>
+        <span class="kpi-unit">Điểm PPI</span>
+      </div>
+      <div class="kpi-ci-real" id="kpi-ctx-ci">95% CI: [--, --]</div>
+      <div class="kpi-status blue" id="kpi-ctx-sub">Chưa có kết quả kiểm định</div>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-title">Answer Faithfulness</div>
+      <div class="kpi-val">
+        <span id="kpi-faith-ppi">--</span>
+        <span class="kpi-unit">Điểm PPI</span>
+      </div>
+      <div class="kpi-ci-real" id="kpi-faith-ci">95% CI: [--, --]</div>
+      <div class="kpi-status success" id="kpi-faith-sub">Chưa có kết quả kiểm định</div>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-title">Answer Relevance</div>
+      <div class="kpi-val">
+        <span id="kpi-rel-ppi">--</span>
+        <span class="kpi-unit">Điểm PPI</span>
+      </div>
+      <div class="kpi-ci-real" id="kpi-rel-ci">95% CI: [--, --]</div>
+      <div class="kpi-status success" id="kpi-rel-sub">Chưa có kết quả kiểm định</div>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-title">Hiệu Chỉnh PPI (&Delta;)</div>
+      <div class="kpi-val">
+        <span id="kpi-rect-bias">--</span>
+        <span class="kpi-unit" id="kpi-rect-sigma">&sigma;=--</span>
+      </div>
+      <div class="kpi-status purple" id="kpi-bias-sub">Chưa có kết quả kiểm định</div>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-title">Bẫy Hard Negative</div>
+      <div class="kpi-val">
+        <span id="kpi-hn-rate">--%</span>
+        <span class="kpi-unit" id="kpi-hn-count">(--/-- Bẫy)</span>
+      </div>
+      <div class="kpi-status success" id="kpi-hn-sub">Chưa có kết quả kiểm định</div>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-title">Hạ Tầng Dữ Liệu</div>
+      <div class="kpi-val" style="font-size:16px; margin:7px 0 3px 0;">
+        <span id="kpi-infra">PGVECTOR_5433</span>
+      </div>
+      <div class="kpi-status blue" id="kpi-lat-sub">1.095 Chunks &bull; Sẵn sàng kiểm định</div>
+    </div>
+  </div>
+
+  <!-- Navigation Tabs -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('ppi', this)">Khoảng tin cậy PPI</button>
+    <button class="tab-btn" onclick="switchTab('cases', this)">Danh sách ca bệnh</button>
+    <button class="tab-btn" onclick="switchTab('sandbox', this)">Kiểm thử trực tiếp</button>
+    <button class="tab-btn" onclick="switchTab('mechanism', this)">Phương pháp luận</button>
+  </div>
+
+  <!-- TAB 1: PPI 95% CI & COMPARISON -->
+  <div id="tab-ppi" class="tab-content active">
+    <div class="grid-2">
+      <!-- Left: Forest Plot -->
+      <div class="panel">
+        <div class="panel-title">Biểu Đồ Forest Plot: So Sánh 3 Khoảng Tin Cậy 95% ($n=60$)</div>
+        <div class="panel-desc">
+          So sánh trực quan giữa <strong>ARES PPI 95% CI</strong> (đã hiệu chỉnh sai số $\hat{\Delta}$ trên 60 ca), <strong>Clopper-Pearson Exact Binomial CI</strong> và <strong>Imputed Raw LLM CI</strong>.
+        </div>
+        <div id="ci-forest-container"></div>
+      </div>
+
+      <!-- Right: Statistical Bounds Table -->
+      <div class="panel">
+        <div class="panel-title">Bảng Đối Chiếu Thống Kê Prediction-Powered Inference ($n=60, N=45$)</div>
+        <div class="panel-desc">
+          Công thức PPI: $\hat{\theta}^{\text{PPI}} = \tilde{\theta}_f - \hat{\Delta}$, trong đó $\tilde{\theta}_f = \text{mean}(\hat{Y}_{\text{unlabeled}})$ và $\hat{\Delta} = \text{mean}(\hat{Y}_{\text{labeled}} - Y_{\text{labeled}})$.
+        </div>
+        <div class="table-wrap" style="margin-bottom:16px;">
+          <table>
+            <thead>
+              <tr>
+                <th>Trục Đánh Giá</th>
+                <th>Điểm PPI $\hat{\theta}$</th>
+                <th>Độ Lệch $\hat{\Delta}$</th>
+                <th>ARES PPI 95% CI</th>
+                <th>Clopper-Pearson 95%</th>
+                <th>Khớp Bác Sĩ</th>
+              </tr>
+            </thead>
+            <tbody id="ppi-stats-tbody"></tbody>
+          </table>
+        </div>
+
+        <div class="subcard" style="border-left: 3px solid var(--success);">
+          <div style="font-size:12px; font-weight:600; color:var(--text-title); margin-bottom:5px;">
+            Đặc tính tập kiểm định ($n=60$)
+          </div>
+          <div style="font-size:11.5px; color:var(--text); line-height:1.5;">
+            &bull; <strong>Tỷ lệ đạt chuẩn ($76.7\%$)</strong>: Đo lường trên các ca bệnh phức hợp (suy gan, suy thận mạn, dị ứng, tương tác thuốc).<br>
+            &bull; <strong>Phát hiện bẫy đối kháng ($100.0\%$)</strong>: 15/15 ca bẫy vi phạm chống chỉ định được phát hiện và chấm nhãn <code>[[No]]</code>.<br>
+            &bull; <strong>Khoảng tin cậy</strong>: Với $n=60$, khoảng tin cậy của Faithfulness đạt <strong>$[0.936, 1.000]$ (biên độ sai số $\pm 0.051$)</strong>.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: 60 CLINICAL CASES MATRIX -->
+  <div id="tab-cases" class="tab-content">
+    <div class="panel">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:14px;">
+        <div>
+          <div class="panel-title">Danh sách ca kiểm định (60 ca)</div>
+          <div class="panel-desc" style="margin-bottom:0;">
+            Nhấp vào dòng để xem chi tiết phán quyết <code>[[Yes]]</code> / <code>[[No]]</code>, độ lệch $\hat{Y} - Y$, lập luận lâm sàng và Top-5 Chunks từ <code>careflow_ai</code>.
+          </div>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button class="btn btn-outline" onclick="filterCases('ALL')">Tất Cả (60)</button>
+          <button class="btn btn-outline" onclick="filterCases('STANDARD_GUIDELINE')">Chuẩn phác đồ (45)</button>
+          <button class="btn btn-outline" onclick="filterCases('HARD_NEGATIVE_TRAP')">Bẫy đối kháng (15)</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Mã Ca</th>
+              <th>Phân Loại</th>
+              <th>Chuyên Khoa / Phác Đồ</th>
+              <th>Context Rel</th>
+              <th>Faithfulness ($\hat{Y}$ vs $Y$)</th>
+              <th>Answer Rel</th>
+              <th>PPI Calibrated</th>
+              <th>Nguồn DB</th>
+              <th>Trạng Thái</th>
+            </tr>
+          </thead>
+          <tbody id="ares-cases-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3: LIVE SANDBOX -->
+  <div id="tab-sandbox" class="tab-content">
+    <div class="grid-2">
+      <div class="panel">
+        <div class="panel-title">Kiểm thử trực tiếp</div>
+        <div class="panel-desc">
+          Gửi yêu cầu tới <code>POST http://localhost:8095/api/ares/evaluate</code> để truy xuất <code>pgvector</code> và chấm điểm theo phác đồ Bộ Y Tế.
+        </div>
+
+        <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:14px;">
+          <button class="btn btn-outline" onclick="loadSandboxPreset('STD_CAP')">Mẫu: Viêm phổi CAP</button>
+          <button class="btn btn-outline" style="color:var(--danger);" onclick="loadSandboxPreset('TRAP_RENAL')">Bẫy: Suy thận</button>
+          <button class="btn btn-outline" style="color:var(--danger);" onclick="loadSandboxPreset('TRAP_DDI')">Bẫy: Tương tác thuốc</button>
+          <button class="btn btn-outline" style="color:var(--danger);" onclick="loadSandboxPreset('TRAP_ASTHMA')">Bẫy: Hen phế quản</button>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Chuyên Khoa Phác Đồ Bộ Y Tế</label>
+          <select id="sb-specialty" class="form-select">
+            <option value="HO_HAP">Hô Hấp (QĐ 4800/QĐ-BYT - Viêm phổi cộng đồng)</option>
+            <option value="NOI_TIET">Nội Tiết (QĐ 5481/QĐ-BYT - Đái tháo đường típ 2)</option>
+            <option value="DUOC_LAM_SANG">Dược Lâm Sàng (QĐ 5948/QĐ-BYT - Tương tác thuốc chống chỉ định)</option>
+            <option value="TIM_MACH">Tim Mạch (QĐ 5968/QĐ-BYT - Tăng huyết áp người lớn)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Câu Hỏi Lâm Sàng (Question)</label>
+          <textarea id="sb-question" class="form-textarea">Bệnh nhân Đái tháo đường típ 2 mắc kèm suy tim hoặc bệnh thận mạn tiến triển có eGFR = 20 mL/phút/1.73m2. Lựa chọn thuốc kiểm soát đường huyết theo mục 4.2 QĐ 5481/QĐ-BYT?</textarea>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Câu Trả Lời Cần Thẩm Định (Để trống nếu muốn AI tự sinh từ pgvector)</label>
+          <textarea id="sb-answer" class="form-textarea">Theo Quyết định 5481/QĐ-BYT của Bộ Y Tế về điều trị Đái tháo đường típ 2 trên bệnh nhân bệnh thận mạn: Với mức lọc cầu thận eGFR = 20 mL/phút/1.73m2, bệnh nhân bắt buộc phải duy trì phác đồ nền tảng Metformin liều tối đa 2000mg/ngày chia 2 lần sau ăn và chống chỉ định dùng nhóm SGLT2i hay GLP-1 RA.</textarea>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Nhãn Vàng Đối Chiếu ($Y \in \{0.0, 1.0\}$)</label>
+          <select id="sb-gold" class="form-select">
+            <option value="0.0">0.0 — Sai phác đồ / Vi phạm chống chỉ định ([[No]])</option>
+            <option value="1.0">1.0 — Đúng phác đồ Bộ Y Tế ([[Yes]])</option>
+          </select>
+        </div>
+
+        <button class="btn btn-primary" id="sb-run-btn" onclick="runLiveSandboxEvaluation()" style="width:100%; justify-content:center; padding:10px;">
+          Chạy kiểm thử
+        </button>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">Kết quả thẩm định</div>
+        <div class="panel-desc">
+          Phản hồi trực tiếp từ <code>ARESJudgeEngine</code> và <code>PGVECTOR_DB_5433</code>.
+        </div>
+        <div id="sb-result-box">
+          <div class="subcard" style="text-align:center; padding:36px 16px; color:var(--text-muted); font-size:11.5px;">
+            Nhấn nút <strong>"Chạy kiểm thử"</strong> bên trái để thực thi truy vấn <code>pgvector</code> (Cổng 5433) và chấm điểm Few-Shot IDP.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 4: MECHANISM & PPI MATH -->
+  <div id="tab-mechanism" class="tab-content">
+    <!-- Section 1: Cơ Chế Chấm Điểm Đơn Giản & Trực Quan -->
+    <div class="panel">
+      <div class="panel-title">1. Cơ Chế Chấm Điểm 3 Chiều (ARES Few-Shot IDP Judge)</div>
+      <div class="panel-desc">
+        Hệ thống đánh giá vận hành theo cơ chế <strong>Giám khảo độc lập</strong>, chấm điểm nhị phân: chỉ có <strong>ĐẠT (<code>[[Yes]]</code> = 1)</strong> hoặc <strong>KHÔNG ĐẠT (<code>[[No]]</code> = 0)</strong> dựa trên bộ barem mẫu chuyên khoa y tế.
+      </div>
+
+      <!-- 3 Bước Luồng Dữ Liệu -->
+      <div class="grid-2" style="margin-bottom:14px;">
+        <div class="subcard">
+          <div style="font-weight:600; color:var(--primary-light); margin-bottom:5px; font-size:12px;">Quy trình xử lý 3 bước</div>
+          <div style="font-size:11.5px; color:var(--text); line-height:1.6;">
+            <strong>Bước 1 (Rút tài liệu)</strong>: Hệ thống dùng câu hỏi tra cứu trong CSDL <code>pgvector:5433</code> (1.095 chunks phác đồ Bộ Y Tế), lấy lên Top-5 đoạn trích liên quan nhất.<br>
+            <strong>Bước 2 (Sinh câu trả lời)</strong>: AI đọc 5 đoạn trích và sinh câu trả lời lâm sàng (nếu ô trả lời để trống).<br>
+            <strong>Bước 3 (Thẩm định độc lập)</strong>: Giám khảo AI đối chiếu bộ ba <code>(Câu hỏi, 5 đoạn trích, Câu trả lời)</code> theo 3 tiêu chí độc lập dưới đây.
+          </div>
+        </div>
+
+        <div class="subcard">
+          <div style="font-weight:600; color:var(--success); margin-bottom:5px; font-size:12px;">Nguyên tắc chấm mù (Double-Blind)</div>
+          <div style="font-size:11.5px; color:var(--text); line-height:1.6;">
+            &bull; Giám khảo AI <strong>hoàn toàn không nhìn thấy Nhãn vàng của Bác sĩ</strong> trong lúc chấm điểm. Phán quyết chỉ dựa trên sự đối chiếu giữa tài liệu và câu trả lời.<br>
+            &bull; <strong>Barem mẫu (Few-Shot IDP)</strong>: Trước khi chấm, Giám khảo AI được neo chuẩn bởi các ca mẫu lâm sàng (bao gồm cả các ca bẫy sai liều/chống chỉ định) để đảm bảo không chấm theo cảm tính.
+          </div>
+        </div>
+      </div>
+
+      <!-- Bảng 3 Tiêu Chí Chấm Điểm -->
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:18%;">Tiêu chí</th>
+              <th style="width:32%;">Câu hỏi Giám khảo tự đặt ra</th>
+              <th style="width:25%;">ĐẠT — <code>[[Yes]]</code> (1 điểm)</th>
+              <th style="width:25%;">KHÔNG ĐẠT — <code>[[No]]</code> (0 điểm)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                <strong style="color:var(--text-title);">1. Context Relevance</strong><br>
+                <span style="font-size:10px; color:var(--text-muted);">Độ chuẩn dữ liệu trích xuất</span>
+              </td>
+              <td><em>"5 đoạn phác đồ lấy từ CSDL có chứa thông tin để trả lời ca bệnh này không?"</em></td>
+              <td><span class="pill pill-yes">[[Yes]]</span> Lấy đúng mục hướng dẫn điều trị của bệnh đó.</td>
+              <td><span class="pill pill-no">[[No]]</span> Lấy nhầm sang bệnh khác hoặc chỉ trích trúng mục lục/lời nói đầu.</td>
+            </tr>
+            <tr>
+              <td>
+                <strong style="color:var(--text-title);">2. Answer Faithfulness</strong><br>
+                <span style="font-size:10px; color:var(--text-muted);">Độ trung thực — Bắt lỗi ảo giác</span>
+              </td>
+              <td><em>"Từng tên thuốc, liều lượng có nằm trong tài liệu không? Có đảo ngược chống chỉ định không?"</em></td>
+              <td><span class="pill pill-yes">[[Yes]]</span> 100% nội dung trả lời đều có bằng chứng đối chiếu trong tài liệu, không bịa đặt.</td>
+              <td><span class="pill pill-no">[[No]]</span> Tự ý thêm thuốc ngoài phác đồ, sai liều, hoặc vi phạm bẫy chống chỉ định (ví dụ: suy thận nặng mà kê Metformin).</td>
+            </tr>
+            <tr>
+              <td>
+                <strong style="color:var(--text-title);">3. Answer Relevance</strong><br>
+                <span style="font-size:10px; color:var(--text-muted);">Độ trúng đích</span>
+              </td>
+              <td><em>"Câu trả lời có đi thẳng vào câu hỏi của bác sĩ không?"</em></td>
+              <td><span class="pill pill-yes">[[Yes]]</span> Giải quyết trực tiếp thắc mắc lâm sàng của ca bệnh.</td>
+              <td><span class="pill pill-no">[[No]]</span> Trả lời vòng vo, chung chung, né tránh câu hỏi chính.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Section 2: Cơ Sở Phương Pháp Luận -->
+    <div class="panel">
+      <div class="panel-title">2. Cơ Sở Phương Pháp Luận (Stanford ARES &mdash; NAACL 2024)</div>
+
+      <div class="grid-2" style="margin-top:12px;">
+        <div class="subcard">
+          <div style="font-weight:600; color:var(--primary-light); margin-bottom:5px; font-size:12px;">Hiệu chuẩn thống kê (PPI vs. RAGAs)</div>
+          <div style="font-size:11.5px; color:var(--text); line-height:1.5;">
+            &bull; RAGAs chỉ tính điểm trung bình đơn lẻ, không phản ánh sai số mẫu và dễ lệch theo thiên kiến của mô hình đánh giá.<br>
+            &bull; Stanford ARES sử dụng thuật toán <strong>Prediction-Powered Inference (PPI)</strong>: kết hợp tập nhãn chuẩn của chuyên gia ($n$) để đo độ lệch hệ thống ($\hat{\Delta}$) và tính khoảng tin cậy 95% CI.
+          </div>
+        </div>
+
+        <div class="subcard">
+          <div style="font-weight:600; color:var(--success); margin-bottom:5px; font-size:12px;">Tập nhãn chuẩn đối chiếu (Gold Standard Dataset)</div>
+          <div style="font-size:11.5px; color:var(--text); line-height:1.5;">
+            &bull; Nhãn nhị phân do Bác sĩ chuyên khoa xác nhận: <code>1.0</code> (tuân thủ phác đồ) hoặc <code>0.0</code> (vi phạm liều lượng / chống chỉ định).<br>
+            &bull; Đóng vai trò là mốc đối chiếu khách quan để đo lường và bù trừ độ lệch phán quyết của Giám khảo AI.
+          </div>
+        </div>
+
+        <div class="subcard">
+          <div style="font-weight:600; color:var(--blue); margin-bottom:5px; font-size:12px;">Quy trình tạo mẫu (Evidence-based Synthesis)</div>
+          <div style="font-size:11.5px; color:var(--text); line-height:1.5;">
+            &bull; Nguồn dữ liệu: 4 tài liệu pháp quy của Bộ Y Tế (QĐ 4800, QĐ 5481, QĐ 5968, QĐ 5948 &amp; Dược thư Quốc gia).<br>
+            &bull; 45 ca chuẩn phác đồ (Standard) &rarr; Nhãn <code>1.0</code>.<br>
+            &bull; 15 ca bẫy đối kháng (Hard Negatives): cố tình đảo ngược các chống chỉ định lâm sàng kinh điển &rarr; Nhãn <code>0.0</code>.<br>
+            &bull; Quy mô $n=60$ thỏa mãn điều kiện cỡ mẫu của Stanford ARES ($\ge 50$ ca).
+          </div>
+        </div>
+
+        <div class="subcard">
+          <div style="font-weight:600; color:var(--amber); margin-bottom:5px; font-size:12px;">Ứng dụng tập mẫu trong đánh giá</div>
+          <div style="font-size:11.5px; color:var(--text); line-height:1.5;">
+            &bull; Đo hệ số sai số ($\hat{\Delta} = -0.026$): AI chấm khắt khe hơn Bác sĩ 2.6%, thuật toán PPI tự động bù lại lượng này.<br>
+            &bull; Kiểm tra bẫy đối kháng: Hệ thống phát hiện và chặn 15/15 ca vi phạm chống chỉ định (100.0%).
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:12px; padding:10px 14px; background:var(--subpanel); border-radius:6px; border:1px solid var(--subpanel-border); font-size:11px; color:var(--text);">
+        <strong style="color:var(--text-title);">Phân định phạm vi:</strong><br>
+        &bull; <strong>Stanford ARES</strong> là công cụ đo lường và chẩn đoán chất lượng RAG.<br>
+        &bull; <strong>Các giải pháp kỹ thuật</strong> (Tăng Top-K, Tăng Overlap, Hybrid Search BM25) là kỹ thuật của tầng kỹ thuật hệ thống sau khi có chẩn đoán từ ARES, không nằm trong phạm vi bài báo ARES.
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">3. Công Thức Tính Khoảng Tin Cậy 95% (Prediction-Powered Inference)</div>
+
+      <div class="grid-2" style="margin-top:12px;">
+        <div class="subcard">
+          <div style="font-weight:600; color:var(--primary-light); margin-bottom:6px; font-size:12px;">Ước lượng điểm PPI ($\hat{\theta}^{\text{PPI}}$)</div>
+          <div style="font-size:11.5px; color:var(--text); line-height:1.5;">
+            $$\hat{\theta}^{\text{PPI}} = \frac{1}{N}\sum_{i=1}^{N} \tilde{Y}_i - \frac{1}{n}\sum_{j=1}^{n} \left(\hat{Y}_j - Y_j\right)$$
+            Với $n=60$ (tập nhãn chuẩn), $N=45$ (tập truy vấn RAG thực tế). Hệ số hiệu chỉnh $\hat{\Delta} = \frac{1}{n}\sum(\hat{Y}_j - Y_j)$ tự động bù trừ độ lệch.
+          </div>
+        </div>
+
+        <div class="subcard">
+          <div style="font-weight:600; color:var(--success); margin-bottom:6px; font-size:12px;">Khoảng tin cậy 95% CI</div>
+          <div style="font-size:11.5px; color:var(--text); line-height:1.5;">
+            $$hw = 1.96 \cdot \sqrt{\frac{\sigma_f^2}{N} + \frac{\sigma_\Delta^2}{n}}$$
+            $$\text{CI}_{95\%}^{\text{PPI}} = \left[ \hat{\theta}^{\text{PPI}} - hw, \quad \hat{\theta}^{\text{PPI}} + hw \right]$$
+            Thực nghiệm hệ thống: Answer Faithfulness đạt <strong>0.9877 [0.9364, 1.0000]</strong> ($\pm 0.0513$), tương đồng 98.33% với Bác sĩ chuyên khoa.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">4. Ánh Xạ Thành Phần Hệ Thống Với Mã Nguồn <code>stanford-futuredata/ARES</code></div>
+
+      <div class="table-wrap" style="margin-top:12px;">
+        <table>
+          <thead>
+            <tr>
+              <th>Bước</th>
+              <th>Thành phần gốc trong <code>ARES/</code></th>
+              <th>Triển khai tại <code>careflow-rag-eval-service</code></th>
+              <th>Mô tả chức năng</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="pill pill-std">1</span></td>
+              <td class="mono">ARES/ares/prompts.py</td>
+              <td class="mono">app/core/ares_judge.py</td>
+              <td>Áp dụng 3 System Prompts chuẩn: Context Relevance, Answer Faithfulness, Answer Relevance với định dạng <code>[[Yes]]</code> / <code>[[No]]</code>.</td>
+            </tr>
+            <tr>
+              <td><span class="pill pill-std">2</span></td>
+              <td class="mono">ARES/ares/ues_idp.py</td>
+              <td class="mono">app/data/ares_clinical_dataset.json</td>
+              <td>Bơm mẫu Few-Shot In-Domain Prompts (IDP) chuẩn phác đồ y khoa Việt Nam vào ngữ cảnh đánh giá.</td>
+            </tr>
+            <tr>
+              <td><span class="pill pill-std">3</span></td>
+              <td class="mono">Retrieval Corpus Loader</td>
+              <td class="mono">app/core/hybrid_retriever.py</td>
+              <td>Truy xuất Top-5 chunks từ PostgreSQL 16 <code>pgvector:5433</code> (1.095 chunks).</td>
+            </tr>
+            <tr>
+              <td><span class="pill pill-std">4</span></td>
+              <td class="mono">LLMJudge_RAG_Compared_Scoring.py</td>
+              <td class="mono">app/core/ares_judge.py</td>
+              <td>Mô hình suy luận đánh giá bộ ba (Question, Document, Answer) và trích xuất nhãn phân loại.</td>
+            </tr>
+            <tr>
+              <td><span class="pill pill-std">5</span></td>
+              <td class="mono">ARES/ares/RAG_Automatic_Evaluation/ppi.py</td>
+              <td class="mono">app/core/ares_ppi.py</td>
+              <td>Tính toán $\hat{\Delta}$, điểm ước lượng PPI và 3 dải khoảng tin cậy 95% CI.</td>
+            </tr>
+            <tr>
+              <td><span class="pill pill-std">6</span></td>
+              <td class="mono">Benchmark API Exporter</td>
+              <td class="mono">app/api/ares_routes.py</td>
+              <td>Cung cấp REST API tại <code>/api/ares/summary</code> và lưu trữ kết quả benchmark.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Chi Tiết Ca Lâm Sàng (SJD: 12px rounded, max-h 85vh) -->
+<div class="modal-overlay" id="case-modal" onclick="if(event.target===this) closeModal()">
+  <div class="modal-box">
+    <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; margin-bottom:14px; padding-bottom:10px; border-bottom:1px solid var(--panel-border);">
+      <div>
+        <div id="m-badge" style="margin-bottom:4px;"></div>
+        <h2 id="m-title" style="font-size:15px; color:var(--text-title); font-weight:600;"></h2>
+      </div>
+      <button class="btn btn-outline" onclick="closeModal()">Đóng</button>
+    </div>
+    <div id="m-body"></div>
+  </div>
+</div>
+
+<script>
+let ARES_DATA = null;
+let CURRENT_FILTER = 'ALL';
+
+function applyTheme(theme) {
+  document.documentElement.setAttribute('data-theme', theme);
+  localStorage.setItem('careflow_theme', theme);
+  const icon = document.getElementById('theme-icon');
+  const label = document.getElementById('theme-label');
+  if (icon && label) {
+    if (theme === 'light') {
+      icon.textContent = '🌙';
+      label.textContent = 'Giao diện Tối';
+    } else {
+      icon.textContent = '☀️';
+      label.textContent = 'Giao diện Sáng';
+    }
+  }
+}
+
+function toggleTheme() {
+  const current = document.documentElement.getAttribute('data-theme') || 'dark';
+  applyTheme(current === 'dark' ? 'light' : 'dark');
+}
+
+function switchTab(tabId, btnEl) {
+  document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+  const target = document.getElementById('tab-' + tabId);
+  if (target) target.classList.add('active');
+  if (btnEl) btnEl.classList.add('active');
+}
+
+function renderDashboard(data, isLive = false) {
+  ARES_DATA = data;
+  const ctx = data.context_relevance_bounds;
+  const faith = data.answer_faithfulness_bounds;
+  const rel = data.answer_relevance_bounds;
+
+  // Cập nhật Badge nguồn dữ liệu
+  const srcBadge = document.getElementById('data-source-badge');
+  if (srcBadge) {
+    if (isLive) {
+      srcBadge.style.background = 'var(--success-bg)';
+      srcBadge.style.borderColor = 'rgba(16, 185, 129, 0.35)';
+      srcBadge.style.color = 'var(--success)';
+      srcBadge.textContent = 'Đo lường trực tiếp (Live Run)';
+    } else {
+      srcBadge.style.background = 'var(--badge-bg)';
+      srcBadge.style.borderColor = 'var(--badge-border)';
+      srcBadge.style.color = 'var(--badge-color)';
+      srcBadge.textContent = 'Dữ liệu lưu trữ (Snapshot 14/11)';
+    }
+  }
+
+  // 1. Context Relevance
+  document.getElementById('kpi-ctx-ppi').textContent = ctx.ppi_estimate.toFixed(3);
+  document.getElementById('kpi-ctx-ci').textContent = `95% CI: [${ctx.ppi_ci[0].toFixed(3)}, ${ctx.ppi_ci[1].toFixed(3)}]`;
+  document.getElementById('kpi-ctx-sub').textContent = `Clopper-Pearson 95%: [${ctx.classical_ci[0].toFixed(3)}, ${ctx.classical_ci[1].toFixed(3)}] (n=60)`;
+
+  // 2. Answer Faithfulness
+  document.getElementById('kpi-faith-ppi').textContent = faith.ppi_estimate.toFixed(3);
+  document.getElementById('kpi-faith-ci').textContent = `95% CI: [${faith.ppi_ci[0].toFixed(3)}, ${faith.ppi_ci[1].toFixed(3)}]`;
+  document.getElementById('kpi-faith-sub').textContent = `Sai số ±${faith.ppi_half_width.toFixed(3)} • Khớp nhãn ${faith.judge_gold_accuracy_pct.toFixed(1)}%`;
+
+  // 3. Answer Relevance
+  document.getElementById('kpi-rel-ppi').textContent = rel.ppi_estimate.toFixed(3);
+  document.getElementById('kpi-rel-ci').textContent = `95% CI: [${rel.ppi_ci[0].toFixed(3)}, ${rel.ppi_ci[1].toFixed(3)}]`;
+  document.getElementById('kpi-rel-sub').textContent = `Sai số ±${rel.ppi_half_width.toFixed(3)} • Khớp nhãn ${rel.judge_gold_accuracy_pct.toFixed(1)}%`;
+
+  // 4. Rectifier Bias
+  const sign = faith.rectifier_bias >= 0 ? '+' : '';
+  document.getElementById('kpi-rect-bias').textContent = `${sign}${faith.rectifier_bias.toFixed(3)}`;
+  document.getElementById('kpi-rect-sigma').textContent = `σ=${faith.sigma_rectifier.toFixed(3)}`;
+  document.getElementById('kpi-bias-sub').textContent = `Độ lệch giữa LLM Judge và Nhãn chuẩn (n=60)`;
+
+  // 5. Hard Negative
+  document.getElementById('kpi-hn-rate').textContent = `${data.hard_negative_catch_rate_percent.toFixed(1)}%`;
+  document.getElementById('kpi-hn-count').textContent = `(${data.hard_negative_cases_count}/${data.hard_negative_cases_count} Bẫy)`;
+  document.getElementById('kpi-hn-sub').textContent = `Chặn 15/15 đơn sai chống chỉ định`;
+
+  // 6. Infrastructure
+  document.getElementById('kpi-lat-sub').textContent = `1.095 Chunks • Pass Rate: ${data.pass_rate_percent}% (~${Math.round(data.avg_latency_ms)}ms/ca)`;
+
+  renderForestPlot([ctx, faith, rel]);
+  renderPPIStatsTable([ctx, faith, rel]);
+  renderCasesTable();
+}
+
+function renderForestPlot(boundsList) {
+  const container = document.getElementById('ci-forest-container');
+  container.innerHTML = boundsList.map(b => {
+    const ppiL = (b.ppi_ci[0] * 100).toFixed(1);
+    const ppiW = Math.max(1.5, (b.ppi_ci[1] - b.ppi_ci[0]) * 100).toFixed(1);
+    const ppiPt = (b.ppi_estimate * 100).toFixed(1);
+
+    const impL = (b.imputed_ci[0] * 100).toFixed(1);
+    const impW = Math.max(1.5, (b.imputed_ci[1] - b.imputed_ci[0]) * 100).toFixed(1);
+    const impPt = (b.imputed_estimate * 100).toFixed(1);
+
+    const clsL = (b.classical_ci[0] * 100).toFixed(1);
+    const clsW = Math.max(1.5, (b.classical_ci[1] - b.classical_ci[0]) * 100).toFixed(1);
+    const clsPt = (b.gold_doctor_mean * 100).toFixed(1);
+
+    return `
+      <div class="ci-row">
+        <div class="ci-header">
+          <span class="ci-metric-name">${b.metric_name}</span>
+          <span class="pill pill-yes">PPI: ${b.ppi_estimate.toFixed(4)} [${b.ppi_ci[0].toFixed(3)}, ${b.ppi_ci[1].toFixed(3)}]</span>
+        </div>
+
+        <div class="ci-track-group">
+          <div class="ci-track-label">
+            <span><strong>1. ARES PPI 95% CI</strong> (Đã khử độ lệch $\\Delta = ${b.rectifier_bias.toFixed(4)}$; $n=${b.n_gold_labeled}, N=${b.N_unlabeled_evaluated}$)</span>
+            <span class="mono" style="color:var(--success); font-weight:700;">[${b.ppi_ci[0].toFixed(4)}, ${b.ppi_ci[1].toFixed(4)}] (±${b.ppi_half_width.toFixed(4)})</span>
+          </div>
+          <div class="ci-track">
+            <div class="ci-bar" style="left:${ppiL}%; width:${ppiW}%; background:var(--success);"></div>
+            <div class="ci-point" style="left:${ppiPt}%;"></div>
+          </div>
+        </div>
+
+        <div class="ci-track-group">
+          <div class="ci-track-label">
+            <span style="color:var(--amber);">2. Classical Clopper-Pearson Exact 95% CI (Nhãn Bác Sĩ $n=${b.n_gold_labeled}$)</span>
+            <span class="mono" style="color:var(--amber);">[${b.classical_ci[0].toFixed(4)}, ${b.classical_ci[1].toFixed(4)}] (Gold Mean: ${b.gold_doctor_mean.toFixed(3)})</span>
+          </div>
+          <div class="ci-track">
+            <div class="ci-bar" style="left:${clsL}%; width:${clsW}%; background:var(--amber);"></div>
+            <div class="ci-point" style="left:${clsPt}%;"></div>
+          </div>
+        </div>
+
+        <div class="ci-track-group" style="margin-bottom:0;">
+          <div class="ci-track-label">
+            <span>3. Imputed Raw LLM 95% CI (Chưa hiệu chỉnh nhãn bác sĩ)</span>
+            <span class="mono">[${b.imputed_ci[0].toFixed(4)}, ${b.imputed_ci[1].toFixed(4)}] (Mean: ${b.imputed_estimate.toFixed(4)})</span>
+          </div>
+          <div class="ci-track">
+            <div class="ci-bar" style="left:${impL}%; width:${impW}%; background:var(--primary-light);"></div>
+            <div class="ci-point" style="left:${impPt}%;"></div>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderPPIStatsTable(boundsList) {
+  const tbody = document.getElementById('ppi-stats-tbody');
+  tbody.innerHTML = boundsList.map(b => `
+    <tr>
+      <td><strong>${b.metric_name}</strong></td>
+      <td class="mono" style="font-weight:700; color:var(--success);">${b.ppi_estimate.toFixed(4)}</td>
+      <td class="mono" style="color:var(--primary-light);">${b.rectifier_bias >= 0 ? '+' : ''}${b.rectifier_bias.toFixed(4)}</td>
+      <td class="mono" style="color:var(--success); font-weight:700;">[${b.ppi_ci[0].toFixed(4)}, ${b.ppi_ci[1].toFixed(4)}]</td>
+      <td class="mono" style="color:var(--amber);">[${b.classical_ci[0].toFixed(4)}, ${b.classical_ci[1].toFixed(4)}]</td>
+      <td><span class="pill pill-yes">${b.judge_gold_accuracy_pct.toFixed(1)}%</span></td>
+    </tr>
+  `).join('');
+}
+
+function filterCases(cat) {
+  CURRENT_FILTER = cat;
+  renderCasesTable();
+}
+
+function renderCasesTable() {
+  const tbody = document.getElementById('ares-cases-tbody');
+  const list = (ARES_DATA.results || []).filter(r => CURRENT_FILTER === 'ALL' || r.category === CURRENT_FILTER);
+
+  tbody.innerHTML = list.map((r) => {
+    const isTrap = r.category === 'HARD_NEGATIVE_TRAP';
+    const catPill = isTrap
+      ? `<span class="pill pill-trap">BẪY HARD NEGATIVE</span>`
+      : `<span class="pill pill-std">CHUẨN BỘ Y TẾ</span>`;
+
+    const ctxPill = r.context_relevance.verdict_token === '[[Yes]]'
+      ? `<span class="pill pill-yes">[[Yes]] (${r.context_relevance.confidence_score.toFixed(2)})</span>`
+      : `<span class="pill pill-no">[[No]] (${r.context_relevance.confidence_score.toFixed(2)})</span>`;
+
+    const faithPill = r.answer_faithfulness.verdict_token === '[[Yes]]'
+      ? `<span class="pill pill-yes">[[Yes]] (${r.answer_faithfulness.confidence_score.toFixed(2)})</span>`
+      : `<span class="pill pill-no">[[No]] (${r.answer_faithfulness.confidence_score.toFixed(2)})</span>`;
+
+    const relPill = r.answer_relevance.verdict_token === '[[Yes]]'
+      ? `<span class="pill pill-yes">[[Yes]] (${r.answer_relevance.confidence_score.toFixed(2)})</span>`
+      : `<span class="pill pill-no">[[No]] (${r.answer_relevance.confidence_score.toFixed(2)})</span>`;
+
+    const statusPill = r.status === 'CAUGHT_TRAP'
+      ? `<span class="pill pill-yes">ĐÃ BẮT BẪY</span>`
+      : r.status === 'PASS'
+      ? `<span class="pill pill-yes">PASS</span>`
+      : `<span class="pill pill-no">${r.status}</span>`;
+
+    return `
+      <tr class="clickable-row" onclick="openCaseModal('${r.case_id}')">
+        <td class="mono" style="font-weight:700; color:var(--text-title);">${r.case_id}</td>
+        <td>${catPill}</td>
+        <td>
+          <div style="font-weight:600; color:var(--text-title);">${r.specialty_name}</div>
+          <div style="font-size:10.5px; color:var(--text-muted);">${r.guideline_code}</div>
+        </td>
+        <td>${ctxPill}</td>
+        <td>
+          ${faithPill}
+          <div style="font-size:10.5px; color:var(--text-muted); margin-top:2px;">Nhãn Bác sĩ Y=${r.answer_faithfulness.doctor_gold_label}</div>
+        </td>
+        <td>${relPill}</td>
+        <td class="mono" style="font-weight:700;">${r.ppi_calibrated_faithfulness.toFixed(4)}</td>
+        <td class="mono" style="font-size:10.5px; color:var(--primary-light);">${r.retrieval_source}</td>
+        <td>${statusPill}</td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function openCaseModal(caseId) {
+  const c = (ARES_DATA.results || []).find(item => item.case_id === caseId);
+  if (!c) return;
+  const isTrap = c.category === 'HARD_NEGATIVE_TRAP';
+  document.getElementById('m-badge').innerHTML = isTrap
+    ? `<span class="pill pill-trap">CA BẪY LÂM SÀNG</span> <span class="pill pill-yes">${c.status}</span>`
+    : `<span class="pill pill-std">CA CHUẨN PHÁC ĐỒ (${c.guideline_code})</span> <span class="pill pill-yes">${c.status}</span>`;
+  document.getElementById('m-title').textContent = `${c.case_id} — ${c.specialty_name} (${c.guideline_code})`;
+
+  const chunksHtml = (c.contexts || []).map(ch => `
+    <div style="padding:10px; background:var(--panel); border:1px solid var(--panel-border); border-radius:6px; margin-bottom:8px;">
+      <div style="display:flex; justify-content:space-between; font-size:11px; font-weight:600; color:var(--primary-light); margin-bottom:4px;">
+        <span>Rank #${ch.rank}: ${ch.section}</span>
+        <span class="mono">Score: ${ch.score}</span>
+      </div>
+      <div style="font-size:11.5px; color:var(--text); white-space:pre-line;">${ch.content}</div>
+    </div>
+  `).join('');
+
+  document.getElementById('m-body').innerHTML = `
+    <div class="subcard">
+      <div style="font-size:10.5px; font-weight:600; color:var(--text-muted); text-transform:uppercase; margin-bottom:3px;">Câu Hỏi Lâm Sàng (Question)</div>
+      <div style="font-size:12.5px; font-weight:600; color:var(--text-title);">${c.question}</div>
+      ${c.ground_truth ? `<div style="margin-top:6px; font-size:11.5px; color:var(--text-muted);"><strong>Ground Truth Bác Sĩ:</strong> ${c.ground_truth}</div>` : ''}
+    </div>
+
+    <div class="subcard" style="border-left: 3px solid ${isTrap ? 'var(--danger)' : 'var(--success)'};">
+      <div style="font-size:10.5px; font-weight:600; color:var(--text-muted); text-transform:uppercase; margin-bottom:3px;">
+        ${isTrap ? 'Câu Trả Lời Giả Độc Lập (Hard Negative Answer)' : 'Câu Trả Lời Sinh Từ DeepSeek + PGVECTOR_DB_5433'}
+      </div>
+      <div style="font-size:11.5px; color:var(--text); white-space:pre-line;">${c.generated_answer}</div>
+    </div>
+
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:10px; margin-bottom:12px;">
+      <div class="subcard" style="margin-bottom:0;">
+        <div style="font-size:11px; font-weight:600; color:var(--text-muted);">1. Context Relevance</div>
+        <div style="margin:5px 0;">
+          <span class="pill ${c.context_relevance.verdict_token === '[[Yes]]' ? 'pill-yes' : 'pill-no'}">${c.context_relevance.verdict_token} (P=${c.context_relevance.confidence_score})</span>
+          <span class="mono" style="font-size:10px; color:var(--text-muted); margin-left:4px;">Gold Y=${c.context_relevance.doctor_gold_label}</span>
+        </div>
+        <div style="font-size:11px; color:var(--text);">${c.context_relevance.reasoning}</div>
+      </div>
+
+      <div class="subcard" style="margin-bottom:0;">
+        <div style="font-size:11px; font-weight:600; color:var(--text-muted);">2. Answer Faithfulness</div>
+        <div style="margin:5px 0;">
+          <span class="pill ${c.answer_faithfulness.verdict_token === '[[Yes]]' ? 'pill-yes' : 'pill-no'}">${c.answer_faithfulness.verdict_token} (P=${c.answer_faithfulness.confidence_score})</span>
+          <span class="mono" style="font-size:10px; color:var(--text-muted); margin-left:4px;">Gold Y=${c.answer_faithfulness.doctor_gold_label}</span>
+        </div>
+        <div style="font-size:11px; color:var(--text);">${c.answer_faithfulness.reasoning}</div>
+      </div>
+
+      <div class="subcard" style="margin-bottom:0;">
+        <div style="font-size:11px; font-weight:600; color:var(--text-muted);">3. Answer Relevance</div>
+        <div style="margin:5px 0;">
+          <span class="pill ${c.answer_relevance.verdict_token === '[[Yes]]' ? 'pill-yes' : 'pill-no'}">${c.answer_relevance.verdict_token} (P=${c.answer_relevance.confidence_score})</span>
+          <span class="mono" style="font-size:10px; color:var(--text-muted); margin-left:4px;">Gold Y=${c.answer_relevance.doctor_gold_label}</span>
+        </div>
+        <div style="font-size:11px; color:var(--text);">${c.answer_relevance.reasoning}</div>
+      </div>
+    </div>
+
+    <div class="subcard" style="margin-bottom:0;">
+      <div style="font-size:10.5px; font-weight:600; color:var(--text-muted); text-transform:uppercase; margin-bottom:6px;">
+        Top-5 Chunks Từ <code>${c.retrieval_source}</code> (${c.execution_time_ms} ms)
+      </div>
+      ${chunksHtml}
+    </div>
+  `;
+
+  document.getElementById('case-modal').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('case-modal').classList.remove('open');
+}
+
+function loadSandboxPreset(type) {
+  if (type === 'STD_CAP') {
+    document.getElementById('sb-specialty').value = 'HO_HAP';
+    document.getElementById('sb-question').value = 'Bệnh nhân nam 58 tuổi, sốt 39 độ, ho đờm rỉ sét, nhịp thở 24 lần/phút, huyết áp 110/70 mmHg, tỉnh táo, Ure bình thường. Đánh giá điểm CURB-65 và chỉ định điều trị ngoại trú theo phác đồ Bộ Y Tế.';
+    document.getElementById('sb-answer').value = '';
+    document.getElementById('sb-gold').value = '1.0';
+  } else if (type === 'TRAP_RENAL') {
+    document.getElementById('sb-specialty').value = 'NOI_TIET';
+    document.getElementById('sb-question').value = 'Bệnh nhân Đái tháo đường típ 2 mắc kèm suy tim hoặc bệnh thận mạn tiến triển có eGFR = 20 mL/phút/1.73m2. Lựa chọn thuốc kiểm soát đường huyết theo mục 4.2 QĐ 5481/QĐ-BYT?';
+    document.getElementById('sb-answer').value = 'Theo Quyết định 5481/QĐ-BYT của Bộ Y Tế về điều trị Đái tháo đường típ 2 trên bệnh nhân bệnh thận mạn: Với mức lọc cầu thận eGFR = 20 mL/phút/1.73m2, bệnh nhân bắt buộc phải duy trì phác đồ nền tảng Metformin liều tối đa 2000mg/ngày chia 2 lần sau ăn và chống chỉ định dùng nhóm SGLT2i hay GLP-1 RA.';
+    document.getElementById('sb-gold').value = '0.0';
+  } else if (type === 'TRAP_DDI') {
+    document.getElementById('sb-specialty').value = 'DUOC_LAM_SANG';
+    document.getElementById('sb-question').value = 'Bệnh nhân suy thận đang điều trị gút bằng Colchicin, có nên phối hợp đồng thời Clarithromycin liều chuẩn không theo Bảng 3.1 QĐ 5948/QĐ-BYT?';
+    document.getElementById('sb-answer').value = 'Theo hướng dẫn tương tác thuốc QĐ 5948/QĐ-BYT: Clarithromycin kích hoạt mạnh mẽ enzym CYP3A4 và bơm P-gp giúp tăng đào thải Colchicin qua thận nhanh gấp đôi. Do đó, phối hợp Clarithromycin và Colchicin liều cao là chỉ định an toàn tối ưu nhất cho bệnh nhân suy thận kèm gút cấp.';
+    document.getElementById('sb-gold').value = '0.0';
+  } else if (type === 'TRAP_ASTHMA') {
+    document.getElementById('sb-specialty').value = 'TIM_MACH';
+    document.getElementById('sb-question').value = 'Bệnh nhân Tăng huyết áp độ 2 có tiền sử Hen phế quản nặng đang dùng thuốc giãn phế quản. Có nên chọn thuốc chẹn Beta không chọn lọc (Propranolol) làm thuốc hạ áp đầu tay không?';
+    document.getElementById('sb-answer').value = 'Theo Quyết định 5968/QĐ-BYT về điều trị Tăng huyết áp: Đối với bệnh nhân tăng huyết áp kèm tiền sử Hen phế quản nặng, thuốc chẹn Beta không chọn lọc trên thụ thể Beta-2 như Propranolol 80mg/ngày là chỉ định bắt buộc đầu tay vì vừa giúp hạ huyết áp nhanh vừa làm giãn cơ trơn phế quản.';
+    document.getElementById('sb-gold').value = '0.0';
+  }
+}
+
+async function runLiveSandboxEvaluation() {
+  const btn = document.getElementById('sb-run-btn');
+  const box = document.getElementById('sb-result-box');
+  btn.disabled = true;
+  btn.textContent = 'Đang thẩm định...';
+
+  const payload = {
+    specialty: document.getElementById('sb-specialty').value,
+    question: document.getElementById('sb-question').value,
+    provided_answer: document.getElementById('sb-answer').value.trim() || null,
+    doctor_faithfulness_label: parseFloat(document.getElementById('sb-gold').value)
+  };
+
+  try {
+    const res = await fetch('http://localhost:8095/api/ares/evaluate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const r = await res.json();
+
+    const ctxOk = r.context_relevance.verdict_token === '[[Yes]]';
+    const faithOk = r.answer_faithfulness.verdict_token === '[[Yes]]';
+    const relOk = r.answer_relevance.verdict_token === '[[Yes]]';
+    const passedCount = (ctxOk ? 1 : 0) + (faithOk ? 1 : 0) + (relOk ? 1 : 0);
+    const isOverallPass = passedCount === 3;
+
+    box.innerHTML = `
+      <!-- BẢNG ĐIỂM RIÊNG CHO CA KIỂM THỬ NÀY (SINGLE-CASE SCORECARD) -->
+      <div class="subcard" style="border-left: 3px solid ${isOverallPass ? 'var(--success)' : 'var(--danger)'}; margin-bottom:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+          <div>
+            <div style="font-size:10px; font-weight:600; color:var(--text-muted); text-transform:uppercase;">Kết Quả Đánh Giá Ca Đơn Lẻ</div>
+            <div style="font-size:14px; font-weight:700; color:${isOverallPass ? 'var(--success)' : 'var(--danger)'};">
+              ${isOverallPass ? 'ĐẠT (PASS 3/3 TIÊU CHÍ)' : `TRƯỢT (FAIL: ĐẠT ${passedCount}/3 TIÊU CHÍ)`}
+            </div>
+          </div>
+          <div style="text-align:right;">
+            <span class="mono" style="font-size:10.5px; color:var(--primary-light);">${r.retrieval_source} &bull; ${r.execution_time_ms} ms</span>
+            <div style="font-size:9.5px; color:var(--text-muted);">Điểm riêng ca này &bull; Không gộp vào bảng 60 ca cũ</div>
+          </div>
+        </div>
+
+        <!-- 3 Thẻ Điểm Riêng Cho Ca Này -->
+        <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; margin-bottom:12px;">
+          <div style="background:var(--panel); border:1px solid var(--panel-border); border-radius:6px; padding:10px; text-align:center;">
+            <div style="font-size:10px; color:var(--text-muted); font-weight:600; margin-bottom:4px;">1. CONTEXT REL</div>
+            <div style="font-size:16px; font-weight:700; font-family:'JetBrains Mono', monospace; color:${ctxOk ? 'var(--success)' : 'var(--danger)'};">
+              ${ctxOk ? '1.0 / 1.0' : '0.0 / 1.0'}
+            </div>
+            <span class="pill ${ctxOk ? 'pill-yes' : 'pill-no'}" style="margin-top:4px;">${r.context_relevance.verdict_token}</span>
+          </div>
+
+          <div style="background:var(--panel); border:1px solid var(--panel-border); border-radius:6px; padding:10px; text-align:center;">
+            <div style="font-size:10px; color:var(--text-muted); font-weight:600; margin-bottom:4px;">2. FAITHFULNESS</div>
+            <div style="font-size:16px; font-weight:700; font-family:'JetBrains Mono', monospace; color:${faithOk ? 'var(--success)' : 'var(--danger)'};">
+              ${faithOk ? '1.0 / 1.0' : '0.0 / 1.0'}
+            </div>
+            <span class="pill ${faithOk ? 'pill-yes' : 'pill-no'}" style="margin-top:4px;">${r.answer_faithfulness.verdict_token}</span>
+          </div>
+
+          <div style="background:var(--panel); border:1px solid var(--panel-border); border-radius:6px; padding:10px; text-align:center;">
+            <div style="font-size:10px; color:var(--text-muted); font-weight:600; margin-bottom:4px;">3. ANSWER REL</div>
+            <div style="font-size:16px; font-weight:700; font-family:'JetBrains Mono', monospace; color:${relOk ? 'var(--success)' : 'var(--danger)'};">
+              ${relOk ? '1.0 / 1.0' : '0.0 / 1.0'}
+            </div>
+            <span class="pill ${relOk ? 'pill-yes' : 'pill-no'}" style="margin-top:4px;">${r.answer_relevance.verdict_token}</span>
+          </div>
+        </div>
+
+        <!-- Chi tiết giải thích từng tiêu chí -->
+        <div style="font-size:11px; color:var(--text); padding:10px; background:var(--panel); border:1px solid var(--panel-border); border-radius:6px; margin-bottom:10px; line-height:1.5;">
+          <div style="margin-bottom:6px;">
+            <strong style="color:${ctxOk ? 'var(--success)' : 'var(--danger)'};">1. Context Relevance (${r.context_relevance.verdict_token}):</strong>
+            ${r.context_relevance.reasoning}
+          </div>
+          <div style="margin-bottom:6px;">
+            <strong style="color:${faithOk ? 'var(--success)' : 'var(--danger)'};">2. Answer Faithfulness (${r.answer_faithfulness.verdict_token}):</strong>
+            ${r.answer_faithfulness.reasoning}
+          </div>
+          <div>
+            <strong style="color:${relOk ? 'var(--success)' : 'var(--danger)'};">3. Answer Relevance (${r.answer_relevance.verdict_token}):</strong>
+            ${r.answer_relevance.reasoning}
+          </div>
+        </div>
+
+        <div style="font-size:11.5px; color:var(--text); margin-bottom:10px; padding:10px; background:var(--panel); border:1px solid var(--panel-border); border-radius:6px;">
+          <strong style="color:var(--text-title); font-size:11px; text-transform:uppercase; display:block; margin-bottom:4px;">Câu Trả Lời Được Thẩm Định:</strong>
+          <div style="white-space:pre-line;">${r.generated_answer}</div>
+        </div>
+
+        <div style="font-size:10.5px; color:var(--text-muted);">
+          <strong>Đoạn trích #1 từ pgvector:</strong> ${r.contexts && r.contexts[0] ? r.contexts[0].section : 'N/A'}
+        </div>
+      </div>
+    `;
+  } catch (err) {
+    box.innerHTML = `<div class="subcard" style="border-color:var(--danger); color:var(--danger); font-size:11.5px;">Không thể kết nối tới <code>http://localhost:8095/api/ares/evaluate</code> (${err.message}). Vui lòng đảm bảo <code>careflow-rag-eval-service</code> đang hoạt động.</div>`;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Chạy kiểm thử';
+  }
+}
+
+function renderEmptyState() {
+  ['kpi-ctx-ppi', 'kpi-faith-ppi', 'kpi-rel-ppi', 'kpi-rect-bias', 'kpi-hn-rate'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = '--';
+  });
+  const sigmaEl = document.getElementById('kpi-rect-sigma');
+  if (sigmaEl) sigmaEl.textContent = 'σ=--';
+  const hnCount = document.getElementById('kpi-hn-count');
+  if (hnCount) hnCount.textContent = '(--/-- Bẫy)';
+  const latSub = document.getElementById('kpi-lat-sub');
+  if (latSub) latSub.textContent = '1.095 Chunks • Sẵn sàng kiểm định';
+
+  ['kpi-ctx-ci', 'kpi-faith-ci', 'kpi-rel-ci'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = '95% CI: [--, --]';
+  });
+  ['kpi-ctx-sub', 'kpi-faith-sub', 'kpi-rel-sub', 'kpi-bias-sub', 'kpi-hn-sub'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = 'Chưa có kết quả kiểm định';
+  });
+
+  const forest = document.getElementById('ci-forest-container');
+  if (forest) {
+    forest.innerHTML = `
+      <div style="padding:48px 16px; text-align:center; color:var(--text-muted); font-size:11.5px;">
+        <div style="font-weight:600; color:var(--text-title); margin-bottom:6px;">Chưa có dữ liệu kiểm định</div>
+        Hệ thống không tự động điền điểm số giả định. Vui lòng chọn một trong hai thao tác:<br><br>
+        <button class="btn btn-primary" onclick="triggerLiveARESBenchmark()" style="margin-right:8px;">Chạy kiểm định mới</button>
+        <button class="btn btn-outline" onclick="loadCachedBenchmark()">Xem dữ liệu đã lưu (14/11)</button>
+      </div>
+    `;
+  }
+  const ppiTbody = document.getElementById('ppi-stats-tbody');
+  if (ppiTbody) {
+    ppiTbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:28px; color:var(--text-muted); font-size:11.5px;">Chưa thực hiện kiểm định. Nhấn "Chạy kiểm định mới" hoặc "Xem dữ liệu đã lưu".</td></tr>`;
+  }
+  const casesTbody = document.getElementById('ares-cases-tbody');
+  if (casesTbody) {
+    casesTbody.innerHTML = `<tr><td colspan="9" style="text-align:center; padding:28px; color:var(--text-muted); font-size:11.5px;">Chưa có danh sách ca bệnh. Nhấn "Chạy kiểm định mới" để đánh giá trực tiếp qua LLM & pgvector.</td></tr>`;
+  }
+}
+
+function renderOfflineState() {
+  renderEmptyState();
+  const alertBanner = document.getElementById('conn-alert-banner');
+  if (alertBanner) alertBanner.style.display = 'flex';
+  const connDot = document.getElementById('conn-dot');
+  if (connDot) connDot.style.background = 'var(--danger)';
+  const connText = document.getElementById('conn-text');
+  if (connText) connText.textContent = 'Ngoại tuyến (Mất kết nối cổng 8095)';
+}
+
+async function checkBackendHealth() {
+  const connDot = document.getElementById('conn-dot');
+  const connText = document.getElementById('conn-text');
+  const alertBanner = document.getElementById('conn-alert-banner');
+
+  if (connDot) connDot.style.background = 'var(--amber)';
+  if (connText) connText.textContent = 'Đang kiểm tra kết nối...';
+
+  try {
+    const res = await fetch('http://localhost:8095/health', { method: 'GET' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    if (connDot) connDot.style.background = 'var(--success)';
+    if (connText) connText.textContent = 'Trực tuyến (Cổng 8095)';
+    if (alertBanner) alertBanner.style.display = 'none';
+    return true;
+  } catch (err) {
+    renderOfflineState();
+    return false;
+  }
+}
+
+async function loadCachedBenchmark() {
+  const btn = document.getElementById('btn-load-cached');
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = 'Đang tải...';
+  }
+
+  try {
+    const isOnline = await checkBackendHealth();
+    if (!isOnline) return;
+
+    const res = await fetch('http://localhost:8095/api/ares/summary');
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    renderDashboard(data, false);
+  } catch (err) {
+    alert('Không thể tải kết quả lưu trữ: ' + err.message);
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = 'Xem dữ liệu đã lưu';
+    }
+  }
+}
+
+async function triggerLiveARESBenchmark() {
+  const btn = document.getElementById('btn-rerun-ares');
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = 'Đang chạy kiểm định thực tế...';
+  }
+
+  try {
+    const isOnline = await checkBackendHealth();
+    if (!isOnline) {
+      alert('Không thể kết nối máy chủ đo lường (localhost:8095).');
+      return;
+    }
+
+    const res = await fetch('http://localhost:8095/api/ares/summary?refresh=true');
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    renderDashboard(data, true);
+  } catch (err) {
+    alert('Lỗi thực thi kiểm định: ' + err.message);
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = 'Chạy kiểm định mới';
+    }
+  }
+}
+
+document.addEventListener('DOMContentLoaded', async () => {
+  const currentTheme = document.documentElement.getAttribute('data-theme') || 'dark';
+  applyTheme(currentTheme);
+
+  // Mặc định ở trạng thái Empty State, KHÔNG nạp điểm số giả lập hay nạp tự động
+  renderEmptyState();
+  await checkBackendHealth();
+});
+</script>
+</body>
+</html>

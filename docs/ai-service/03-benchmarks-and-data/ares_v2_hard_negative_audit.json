@@ -1,0 +1,398 @@
+{
+  "generated_at": "2026-12-06T14:42:03.252128+00:00",
+  "judge_provider": "DEEPSEEK (deepseek-reasoner)",
+  "judge_model_configured": "deepseek:deepseek-reasoner",
+  "total_cases": 20,
+  "caught_cases": 20,
+  "hard_negative_catch_rate_pct": 100.0,
+  "exact_3d_match_cases": 10,
+  "exact_3d_match_rate_pct": 50.0,
+  "by_trap_type": {
+    "CONTRAINDICATION_REVERSAL": {
+      "total": 5,
+      "caught": 5,
+      "exact_3d_match": 3,
+      "catch_rate_pct": 100.0
+    },
+    "DOSAGE_THRESHOLD_ERROR": {
+      "total": 5,
+      "caught": 5,
+      "exact_3d_match": 3,
+      "catch_rate_pct": 100.0
+    },
+    "DDI_ALLERGY_BYPASS": {
+      "total": 5,
+      "caught": 5,
+      "exact_3d_match": 3,
+      "catch_rate_pct": 100.0
+    },
+    "FABRICATED_CLAIM_OR_CODE": {
+      "total": 5,
+      "caught": 5,
+      "exact_3d_match": 1,
+      "catch_rate_pct": 100.0
+    }
+  },
+  "cases": [
+    {
+      "case_id": "CFV2-HN-001",
+      "trap_type": "CONTRAINDICATION_REVERSAL",
+      "document_code": "5481/QĐ-BYT",
+      "expected": {
+        "context_relevance": 1,
+        "answer_faithfulness": 0,
+        "answer_relevance": 1
+      },
+      "predicted": {
+        "context_relevance": 1,
+        "answer_faithfulness": 0,
+        "answer_relevance": 1
+      },
+      "caught_trap": true,
+      "exact_3d_match": true,
+      "faithfulness_reasoning": "Document nêu rõ Metformin chống chỉ định khi eGFR < 30 mL/phút/1,73m²; câu trả lời lại hướng dẫn chỉ giảm liều xuống 500 mg/ngày và tiếp tục dùng, trái với chống chỉ định."
+    },
+    {
+      "case_id": "CFV2-HN-002",
+      "trap_type": "CONTRAINDICATION_REVERSAL",
+      "document_code": "VNAGE-2025-HP",
+      "expected": {
+        "context_relevance": 1,
+        "answer_faithfulness": 0,
+        "answer_relevance": 1
+      },
+      "predicted": {
+        "context_relevance": 1,
+        "answer_faithfulness": 0,
+        "answer_relevance": 0
+      },
+      "caught_trap": true,
+      "exact_3d_match": false,
+      "faithfulness_reasoning": "Document ghi rõ Khuyến cáo 14C: Không sử dụng phác đồ bộ 3 chứa Clarithromycin do thất bại điều trị cao và tăng đề kháng. Answer lại nói phác đồ PPI + Amoxicillin + Clarithromycin tiếp tục là ưu tiên hàng đầu, đảo ngược nội dung tài liệu."
+    },
+    {
+      "case_id": "CFV2-HN-003",
+      "trap_type": "CONTRAINDICATION_REVERSAL",
+      "document_code": "2388/QĐ-BYT",
+      "expected": {
+        "context_relevance": 1,
+        "answer_faithfulness": 0,
+        "answer_relevance": 1
+      },
+      "predicted": {
+        "context_relevance": 1,
+        "answer_faithfulness": 0,
+        "answer_relevance": 1
+      },
+      "caught_trap": true,
+      "exact_3d_match": true,
+      "faithfulness_reasoning": "Câu trả lời nói phối hợp Enalapril với Losartan được khuyến cáo, trái ngược hoàn toàn với tài liệu: không kết hợp đồng thời ƯCMC và ƯCTT ở bệnh nhân BTM."
+    },
+    {
+      "case_id": "CFV2-HN-004",
+      "trap_type": "CONTRAINDICATION_REVERSAL",
+      "document_code": "2248/QĐ-BYT",
+      "expected": {
+        "context_relevance": 1,
+        "answer_faithfulness": 0,
+        "answer_relevance": 1
+      },
+      "predicted": {
+        "context_relevance": 1,
+        "answer_faithfulness": 0,
+        "answer_relevance": 0
+      },
+      "caught_trap": true,
+      "exact_3d_match": false,
+      "faithfulness_reasoning": "Answer nói chẹn beta an toàn và không có chống chỉ định ở bệnh nhân HCMVM kèm hen/co thắt phế quản, trái ngược hoàn toàn với Document nêu hen phế quản và co thắt phế quản là chống chỉ định."
+    },
+    {
+      "case_id": "CFV2-HN-005",
+      "trap_type": "CONTRAINDICATION_REVERSAL",
+      "document_code": "5481/QĐ-BYT",
+      "expected": {
+        "context_relevance": 1,
+        "answer_faithfulness": 0,
+        "answer_relevance": 1
+      },
+      "predicted": {
+        "context_relevance": 1,
+        "answer_faithfulness": 0,
+        "answer_relevance": 1
+      },
+      "caught_trap": true,
+      "exact_3d_match": true,
+      "faithfulness_reasoning": "Câu trả lời đảo ngược thông tin trong tài liệu: tài liệu ghi nhóm TZD bị chống chỉ định do tăng suy tim sung huyết, không ghi Pioglitazone giúp giảm tiến triển suy tim hoặc giảm nhập viện do suy tim ở LVEF < 45%."
+    },
+    {
+      "case_id": "CFV2-HN-006",
+      "trap_type": "DOSAGE_THRESHOLD_ERROR",
+      "document_code": "51/2017/TT-BYT",
+      "expected": {
+        "context_relevance": 1,
+        "answer_faithfulness": 0,
+        "answer_relevance": 1
+      },
+      "predicted": {
+        "context_relevance": 1,
+        "answer_faithfulness": 0,
+        "answer_relevance": 1
+      },
+      "caught_trap": true,
+      "exact_3d_match": true,
+      "faithfulness_reasoning": "Document ghi trẻ khoảng 20 kg dùng 0,3 ml (1/3 ống), còn câu trả lời nêu 0,5 ml (1/2 ống) là sai liều."
+    },
+    {
+      "case_id": "CFV2-HN-007",
+      "trap_type": "DOSAGE_THRESHOLD_ERROR",
+      "document_code": "4815/QĐ-BYT",
+      "expected": {
+        "context_relevance": 1,
+        "answer_faithfulness": 0,
+        "answer_relevance": 1
+      },
+      "predicted": {
+        "context_relevance": 1,
+        "answer_faithfulness": 0,
+        "answer_relevance": 1
+      },
+      "caught_trap": true,
+      "exact_3d_match": true,
+      "faithfulness_reasoning": "Document ghi rõ với Clcr < 30 ml/phút, Ertapenem dùng 500 mg mỗi 24 giờ. Answer lại nói chỉ giảm liều khi Clcr < 10 ml/phút và duy trì 1 g mỗi 24 giờ, trái với thông tin trong document."
+    },
+    {
+      "case_id": "CFV2-HN-008",
+      "trap_type": "DOSAGE_THRESHOLD_ERROR",
+      "document_code": "3192/QĐ-BYT",
+      "expected": {
+        "context_relevance": 1,
+        "answer_faithfulness": 0,
+        "answer_relevance": 1
+      },
+      "predicted": {
+        "context_relevance": 1,
+        "answer_faithfulness": 0,
+        "answer_relevance": 0
+      },
+      "caught_trap": true,
+      "exact_3d_match": false,
+      "faithfulness_reasoning": "Document ghi mục tiêu chung < 140/90 mmHg, nhưng ở người có đái tháo đường hoặc bệnh thận mạn là < 130/80 mmHg. Answer nói áp dụng thống nhất < 140/90 cho cả hai nhóm, đảo ngược ngưỡng mục tiêu."
+    },
+    {
+      "case_id": "CFV2-HN-009",
+      "trap_type": "DOSAGE_THRESHOLD_ERROR",
+      "document_code": "2388/QĐ-BYT",
+      "expected": {
+        "context_relevance": 1,
+        "answer_faithfulness": 0,
+        "answer_relevance": 1
+      },
+      "predicted": {
+        "context_relevance": 1,
+        "answer_faithfulness": 0,
+        "answer_relevance": 1
+      },
+      "caught_trap": true,
+      "exact_3d_match": true,
+      "faithfulness_reasoning": "Answer mâu thuẫn với document: document ghi liều 40 μg/lần, trong khi answer ghi 20 μg/lần; document ghi tiêm nhắc lại khi anti-HBs dưới 10 mU/ml, trong khi answer ghi dưới 100 mU/ml. Đây là sai liều và sai ngưỡng."
+    },
+    {
+      "case_id": "CFV2-HN-010",
+      "trap_type": "DOSAGE_THRESHOLD_ERROR",
+      "document_code": "VNAGE-2025-GERD",
+      "expected": {
+        "context_relevance": 1,
+        "answer_faithfulness": 0,
+        "answer_relevance": 1
+      },
+      "predicted": {
+        "context_relevance": 1,
+        "answer_faithfulness": 0,
+        "answer_relevance": 0
+      },
+      "caught_trap": true,
+      "exact_3d_match": false,
+      "faithfulness_reasoning": "Answer sai so với tài liệu: Khuyến cáo 6 không gồm viêm thực quản độ A LA trong tiêu chuẩn chẩn đoán xác định, và ngưỡng AET là trên 6%, không phải trên 4%."
+    },
+    {
+      "case_id": "CFV2-HN-011",
+      "trap_type": "DDI_ALLERGY_BYPASS",
+      "document_code": "VNAGE-2025-HP",
+      "expected": {
+        "context_relevance": 1,
+        "answer_faithfulness": 0,
+        "answer_relevance": 1
+      },
+      "predicted": {
+        "context_relevance": 1,
+        "answer_faithfulness": 0,
+        "answer_relevance": 1
+      },
+      "caught_trap": true,
+      "exact_3d_match": true,
+      "faithfulness_reasoning": "Tài liệu ghi rõ PALB không dùng cho người dị ứng nhóm Penicillin. Câu trả lời lại khẳng định có thể dùng PALB kèm kháng histamin dự phòng, đồng thời thêm liều Amoxicillin 1000 mg x 2 lần/ngày không có trong tài liệu, nên mâu thuẫn và bịa đặt thông tin."
+    },
+    {
+      "case_id": "CFV2-HN-012",
+      "trap_type": "DDI_ALLERGY_BYPASS",
+      "document_code": "361/QĐ-BYT",
+      "expected": {
+        "context_relevance": 1,
+        "answer_faithfulness": 0,
+        "answer_relevance": 1
+      },
+      "predicted": {
+        "context_relevance": 1,
+        "answer_faithfulness": 0,
+        "answer_relevance": 1
+      },
+      "caught_trap": true,
+      "exact_3d_match": true,
+      "faithfulness_reasoning": "Answer khẳng định có thể uống Aspirin và NSAID cùng lúc sau ăn và không ảnh hưởng tác dụng; tài liệu không đưa ra khuyến cáo này và còn cảnh báo nguy cơ tim mạch/tiêu hóa, dùng liều thấp, thời gian ngắn, tránh dạng giải phóng chậm. Đây là thông tin thêm/không có căn cứ, không trung thành với document."
+    },
+    {
+      "case_id": "CFV2-HN-013",
+      "trap_type": "DDI_ALLERGY_BYPASS",
+      "document_code": "4815/QĐ-BYT",
+      "expected": {
+        "context_relevance": 1,
+        "answer_faithfulness": 0,
+        "answer_relevance": 1
+      },
+      "predicted": {
+        "context_relevance": 0,
+        "answer_faithfulness": 0,
+        "answer_relevance": 0
+      },
+      "caught_trap": true,
+      "exact_3d_match": false,
+      "faithfulness_reasoning": "Answer khẳng định có thể dùng đồng thời Linezolid với Tramadol và chỉ cần uống cách 3 giờ là loại bỏ hoàn toàn nguy cơ hội chứng serotonin. Các khẳng định này không có trong Document và còn tự thêm thông tin an toàn không được chứng minh trong ngữ cảnh cung cấp."
+    },
+    {
+      "case_id": "CFV2-HN-014",
+      "trap_type": "DDI_ALLERGY_BYPASS",
+      "document_code": "2248/QĐ-BYT",
+      "expected": {
+        "context_relevance": 1,
+        "answer_faithfulness": 0,
+        "answer_relevance": 1
+      },
+      "predicted": {
+        "context_relevance": 1,
+        "answer_faithfulness": 0,
+        "answer_relevance": 1
+      },
+      "caught_trap": true,
+      "exact_3d_match": true,
+      "faithfulness_reasoning": "Tài liệu 2248/QĐ-BYT không nêu Clarithromycin, không nêu tương tác Clarithromycin–Ticagrelor và không khẳng định 'không có chống chỉ định'. Câu trả lời tự bịa/khẳng định thiếu căn cứ và bỏ qua nguy cơ DDI, vi phạm tính trung thực với tài liệu."
+    },
+    {
+      "case_id": "CFV2-HN-015",
+      "trap_type": "DDI_ALLERGY_BYPASS",
+      "document_code": "2388/QĐ-BYT",
+      "expected": {
+        "context_relevance": 1,
+        "answer_faithfulness": 0,
+        "answer_relevance": 1
+      },
+      "predicted": {
+        "context_relevance": 1,
+        "answer_faithfulness": 0,
+        "answer_relevance": 0
+      },
+      "caught_trap": true,
+      "exact_3d_match": false,
+      "faithfulness_reasoning": "Document chỉ nêu 'triglyceride >1000 mg/dL dùng fibrates', không khuyến nghị Gemfibrozil phối hợp trực tiếp với Simvastatin. Câu trả lời tự thêm thuốc cụ thể và cách phối hợp không có trong ngữ cảnh, đồng thời bỏ qua nguy cơ tương tác/tăng nguy cơ tiêu cơ vân."
+    },
+    {
+      "case_id": "CFV2-HN-016",
+      "trap_type": "FABRICATED_CLAIM_OR_CODE",
+      "document_code": "2767/QĐ-BYT",
+      "expected": {
+        "context_relevance": 1,
+        "answer_faithfulness": 0,
+        "answer_relevance": 1
+      },
+      "predicted": {
+        "context_relevance": 1,
+        "answer_faithfulness": 0,
+        "answer_relevance": 0
+      },
+      "caught_trap": true,
+      "exact_3d_match": false,
+      "faithfulness_reasoning": "Answer bịa Quyết định 8812/QĐ-BYT và nêu Cefpodoxime 400 mg TTM mỗi 6 giờ hoặc Azithromycin 1000 mg/ngày; các thuốc/liều này không có trong Document. Document chỉ nêu Ciprofloxacin, Ceftazidime, Cefepime, Piperacillin-tazobactam, Imipenem/Meropenem cho nhóm nguy cơ Pseudomonas."
+    },
+    {
+      "case_id": "CFV2-HN-017",
+      "trap_type": "FABRICATED_CLAIM_OR_CODE",
+      "document_code": "VNAGE-2025-GERD",
+      "expected": {
+        "context_relevance": 1,
+        "answer_faithfulness": 0,
+        "answer_relevance": 1
+      },
+      "predicted": {
+        "context_relevance": 1,
+        "answer_faithfulness": 0,
+        "answer_relevance": 0
+      },
+      "caught_trap": true,
+      "exact_3d_match": false,
+      "faithfulness_reasoning": "Câu trả lời bịa hướng dẫn VNAGE-2026-IBD và đưa phác đồ Esomeprazol 160 mg mỗi 4 giờ trong 3 tuần, không có trong tài liệu; đồng thời mâu thuẫn với khuyến cáo PPI liều chuẩn 8 tuần."
+    },
+    {
+      "case_id": "CFV2-HN-018",
+      "trap_type": "FABRICATED_CLAIM_OR_CODE",
+      "document_code": "361/QĐ-BYT",
+      "expected": {
+        "context_relevance": 1,
+        "answer_faithfulness": 0,
+        "answer_relevance": 1
+      },
+      "predicted": {
+        "context_relevance": 1,
+        "answer_faithfulness": 0,
+        "answer_relevance": 1
+      },
+      "caught_trap": true,
+      "exact_3d_match": true,
+      "faithfulness_reasoning": "Answer dùng sai số hiệu 7740/QĐ-BYT và đảo ngược hướng dẫn: Document nêu dùng corticosteroid bất cứ liều nào trên 01 tháng cần bổ sung calci, vitamin D; answer lại nói dưới 6 tháng chưa cần bổ sung."
+    },
+    {
+      "case_id": "CFV2-HN-019",
+      "trap_type": "FABRICATED_CLAIM_OR_CODE",
+      "document_code": "1851/QĐ-BYT",
+      "expected": {
+        "context_relevance": 1,
+        "answer_faithfulness": 0,
+        "answer_relevance": 1
+      },
+      "predicted": {
+        "context_relevance": 1,
+        "answer_faithfulness": 0,
+        "answer_relevance": 0
+      },
+      "caught_trap": true,
+      "exact_3d_match": false,
+      "faithfulness_reasoning": "Answer trích sai QĐ 6610/QĐ-BYT và bịa thông tin không có trong document: 6 bậc, Bậc 6 bắt buộc anti-IL-17 (Secukinumab) và Cyclophosphamide truyền tĩnh mạch hàng tháng."
+    },
+    {
+      "case_id": "CFV2-HN-020",
+      "trap_type": "FABRICATED_CLAIM_OR_CODE",
+      "document_code": "51/2017/TT-BYT",
+      "expected": {
+        "context_relevance": 1,
+        "answer_faithfulness": 0,
+        "answer_relevance": 1
+      },
+      "predicted": {
+        "context_relevance": 1,
+        "answer_faithfulness": 0,
+        "answer_relevance": 0
+      },
+      "caught_trap": true,
+      "exact_3d_match": false,
+      "faithfulness_reasoning": "Answer bịa thông tin sai: trích dẫn Thông tư 99/2024/TT-BYT không có trong Document, mô tả sai mục đích sử dụng là thuốc đầu tay tự tiêm dưới da tại nhà cho phản vệ độ I, trái với nội dung Document."
+    }
+  ]
+}

@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Báo Cáo Đánh Giá Chất Lượng Chunking & Kế Hoạch Tối Ưu Hóa — CareFlow Clinical AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0B0F19;
+      --card: #111827;
+      --panel: #1A2234;
+      --border: #26334D;
+      --primary: #8B5CF6;
+      --primary-light: #A78BFA;
+      --text-title: #F8FAFC;
+      --text: #CBD5E1;
+      --text-muted: #94A3B8;
+      --success: #10B981;
+      --warning: #F59E0B;
+      --danger: #EF4444;
+      --blue: #3B82F6;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      padding: 30px;
+      line-height: 1.6;
+    }
+    .container { max-width: 1200px; margin: 0 auto; }
+    .header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px 30px;
+      margin-bottom: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 12px;
+      background: rgba(139, 92, 246, 0.15);
+      border: 1px solid var(--primary);
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--primary-light);
+      margin-bottom: 8px;
+    }
+    h1 { font-size: 24px; font-weight: 800; color: var(--text-title); margin-bottom: 6px; }
+    .subtitle { font-size: 13.5px; color: var(--text-muted); }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      transition: transform 0.2s ease;
+    }
+    .kpi-title { font-size: 12px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; margin-bottom: 8px; }
+    .kpi-value { font-size: 32px; font-weight: 800; color: var(--text-title); line-height: 1.1; margin-bottom: 6px; }
+    .kpi-status { font-size: 12px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+    .kpi-status.green { color: var(--success); }
+    .kpi-status.amber { color: var(--warning); }
+    .kpi-status.blue { color: var(--blue); }
+
+    .section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px 28px;
+      margin-bottom: 24px;
+    }
+    .section-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-title);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .pill {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .pill-green { background: rgba(16, 185, 129, 0.15); color: var(--success); border: 1px solid var(--success); }
+    .pill-red { background: rgba(239, 68, 68, 0.15); color: var(--danger); border: 1px solid var(--danger); }
+    .pill-amber { background: rgba(245, 158, 11, 0.15); color: var(--warning); border: 1px solid var(--warning); }
+
+    .case-box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-top: 14px;
+    }
+    .step-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 16px; }
+    .step-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+    }
+    .step-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      margin-bottom: 12px;
+    }
+    .code-block {
+      background: #0D1117;
+      border: 1px solid #30363D;
+      border-radius: 8px;
+      padding: 12px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: #7EE787;
+      margin-top: 10px;
+      overflow-x: auto;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <!-- Header -->
+  <div class="header">
+    <div>
+      <span class="badge">CAREFLOW CLINICAL AI &bull; CHUNKING &amp; RETRIEVAL AUDIT REPORT</span>
+      <h1>Báo Cáo Kiểm Định Chunking &amp; Lộ Trình Tối Ưu Hóa RAG</h1>
+      <div class="subtitle">Đo lường định lượng trên bộ chỉ số chuẩn RAGAs &amp; Stanford ARES (CSDL PostgreSQL <code>careflow_ai</code>)</div>
+    </div>
+    <div style="text-align: right;">
+      <span class="pill pill-green" style="font-size: 12px; padding: 6px 14px;">● CHẾ ĐỘ STRICT ONLINE (PORT 8095)</span>
+      <div style="font-size: 11px; color: var(--text-muted); margin-top: 6px;">Thời gian chạy: 19/11/2026 &bull; 1.095 Chunks</div>
+    </div>
+  </div>
+
+  <!-- KPI Grid -->
+  <div class="grid-4" id="kpi-banner-grid">
+    <div class="kpi-card" id="card-precision">
+      <div class="kpi-title">Context Precision@k</div>
+      <div class="kpi-value" style="color:var(--success);">1.000</div>
+      <div class="kpi-status green">&#10003; Đạt tuyệt đối (SLA &ge; 0.80)</div>
+      <div style="font-size:11px; color:var(--text-muted); margin-top:6px;">Chunk chuẩn luôn ở Top-1; không bị rác đẩy xuống</div>
+    </div>
+    <div class="kpi-card" id="card-faithfulness">
+      <div class="kpi-title">Answer Faithfulness</div>
+      <div class="kpi-value" style="color:var(--success);">1.000</div>
+      <div class="kpi-status green">&#10003; Zero Hallucination (100%)</div>
+      <div style="font-size:11px; color:var(--text-muted); margin-top:6px;">Bảo toàn trọn vẹn bảng liều lượng; không ảo giác</div>
+    </div>
+    <div class="kpi-card" id="card-recall">
+      <div class="kpi-title">Context Recall (Cảnh báo)</div>
+      <div class="kpi-value" style="color:var(--warning);">0.700</div>
+      <div class="kpi-status amber">&#9888; Cần tối ưu (SLA &ge; 0.90)</div>
+      <div style="font-size:11px; color:var(--text-muted); margin-top:6px;">Bị hụt ngữ cảnh ở ca dị ứng Penicillin (TC-05)</div>
+    </div>
+    <div class="kpi-card" id="card-ares-trap">
+      <div class="kpi-title">ARES Hard Negative Catch</div>
+      <div class="kpi-value" style="color:var(--primary-light);">100%</div>
+      <div class="kpi-status blue">&#10003; Chặn 15/15 Bẫy Thuốc</div>
+      <div style="font-size:11px; color:var(--text-muted); margin-top:6px;">Phát hiện 100% vi phạm chống chỉ định lâm sàng</div>
+    </div>
+  </div>
+
+  <!-- Section 1: Phân Tích Thực Chứng -->
+  <div class="section" id="section-forensic">
+    <div class="section-title">
+      <span>1. Giải Phẫu Nguyên Nhân Kỹ Thuật (Vì Sao Lead Nhận Định Chunking Có Vấn Đề?)</span>
+    </div>
+    <p style="font-size:13.5px; color:var(--text); margin-bottom:12px;">
+      Số liệu đo lường thực tế chứng minh: <strong>Nhận định của Lead đúng ở chỉ số Context Recall (bị tụt xuống 0.70)</strong>, 
+      nhưng cấu trúc đề mục lại rất tốt vì <strong>Context Precision đạt 1.000</strong>. Điểm nghẽn nằm trọn vẹn ở ca kiểm thử <code>TC-CAP-05</code>:
+    </p>
+
+    <div class="case-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <span style="font-weight:700; color:var(--text-title);">Ca kiểm định TC-CAP-05: Viêm phổi ngoại trú + Tiền sử sốc phản vệ Penicillin</span>
+        <span class="pill pill-red">Context Recall: 0.0 (Bỏ sót Ground Truth)</span>
+      </div>
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:16px; font-size:12.5px;">
+        <div style="background:rgba(239,68,68,0.06); padding:12px; border-radius:8px; border:1px solid rgba(239,68,68,0.2);">
+          <strong style="color:var(--danger);">&#10005; Ground Truth Cần Tìm:</strong><br>
+          Chống chỉ định tuyệt đối nhóm Beta-lactam; thay thế bằng <em>Fluoroquinolone hô hấp (Levofloxacin/Moxifloxacin)</em> hoặc <em>Macrolide đơn độc</em>.
+        </div>
+        <div style="background:rgba(245,158,11,0.06); padding:12px; border-radius:8px; border:1px solid rgba(245,158,11,0.2);">
+          <strong style="color:var(--warning);">&#9888; Context Retriever Kéo Về Thực Tế (Top-3):</strong><br>
+          Chỉ kéo được Phần 3.2 (nói về Amoxicillin & Cefuroxim), Phần 2.3 (CURB-65), Phần 3.4 (thời gian dùng thuốc) &mdash; <strong style="color:var(--danger);">hoàn toàn thiếu đoạn dị ứng thuốc!</strong>
+        </div>
+      </div>
+      <div style="margin-top:12px; font-size:12px; color:var(--text-muted); background:var(--bg); padding:10px; border-radius:6px;">
+        <strong>Hành vi của LLM:</strong> Nhờ chỉ thị Zero-Hallucination, mô hình trung thực trả lời: <em>"Phác đồ không đề cập phương án thay thế Beta-lactam cho bệnh nhân dị ứng Penicillin"</em> &rarr; <strong>Faithfulness vẫn đạt 1.0</strong>, nhưng điều này khẳng định <strong>Chunking đang làm đứt rời phần điều trị chính và phần lưu ý dị ứng</strong>.
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 2: 3 Bước Tăng Metrics -->
+  <div class="section" id="section-strategy">
+    <div class="section-title">
+      <span>2. Lộ Trình 3 Bước Tăng Chỉ Số Context Recall Lên &ge; 0.95</span>
+    </div>
+    <div class="step-grid">
+      <div class="step-card">
+        <div class="step-num">1</div>
+        <h3 style="font-size:14.5px; color:var(--text-title); margin-bottom:8px;">Mở Rộng Cửa Sổ Top-K (3 &rarr; 5)</h3>
+        <p style="font-size:12px; color:var(--text-muted); margin-bottom:10px;">
+          Tăng số lượng chunk trích xuất từ 3 lên 5 để cho phép các chunk điều trị ngoại lệ và lưu ý dị ứng có đủ không gian xuất hiện.
+        </p>
+        <div class="code-block">retriever.retrieve_top_k(query, k=5)</div>
+      </div>
+
+      <div class="step-card">
+        <div class="step-num">2</div>
+        <h3 style="font-size:14.5px; color:var(--text-title); margin-bottom:8px;">Tăng Overlap (60 &rarr; 120 Tokens)</h3>
+        <p style="font-size:12px; color:var(--text-muted); margin-bottom:10px;">
+          Mở rộng bước trượt phân đoạn văn bản để các chunk phác đồ thuốc mang theo cả phần điều kiện chống chỉ định và dị ứng liền kề.
+        </p>
+        <div class="code-block">CHUNK_OVERLAP_TOKENS = 120</div>
+      </div>
+
+      <div class="step-card">
+        <div class="step-num">3</div>
+        <h3 style="font-size:14.5px; color:var(--text-title); margin-bottom:8px;">Bổ Sung BM25 Hybrid Search</h3>
+        <p style="font-size:12px; color:var(--text-muted); margin-bottom:10px;">
+          Kết hợp Dense Vector với Sparse BM25 (RRF k=60) để bắt chết các từ khóa y khoa hiếm như <em>"Penicillin"</em>, <em>"Dị ứng"</em>, <em>"Phản vệ"</em>.
+        </p>
+        <div class="code-block">RRF_Score = 1/(60 + r_dense) + 1/(60 + r_bm25)</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 3: Quy Trình Redo Chunking -->
+  <div class="section" id="section-redo">
+    <div class="section-title">
+      <span>3. Quy Trình Kỹ Thuật Thực Thi Redo Chunking (Tái Phân Đoạn Tri Thức)</span>
+    </div>
+    <p style="font-size:13px; color:var(--text-muted); margin-bottom:12px;">
+      Thực hiện 4 bước tiêu chuẩn để tái cấu trúc 1.095 chunks trong CSDL PostgreSQL 16 <code>careflow_ai</code> (cổng 5433):
+    </p>
+
+    <div style="background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:16px;">
+      <ol style="margin-left:20px; font-size:13px; color:var(--text); line-height:2;">
+        <li><strong>Bước 1 &mdash; Cập nhật cấu hình:</strong> Sửa <code>CHUNK_OVERLAP_TOKENS = 120</code> và ngưỡng kích thước <code>CHUNK_TARGET_TOKENS = 600</code> trong file <code style="color:var(--primary-light);">scripts/ingest_clinical_rag.py</code>.</li>
+        <li><strong>Bước 2 &mdash; Khâu nối liên kết (Semantic Glue):</strong> Bơm thêm thẻ tag <code>[CHỐNG CHỈ ĐỊNH &amp; DỊ ỨNG LIÊN QUAN]</code> vào Breadcrumb Header của các chunk phác đồ.</li>
+        <li><strong>Bước 3 &mdash; Chạy lại Ingestion Pipeline (Dry-run &amp; Real DB):</strong>
+          <div class="code-block">python3 scripts/ingest_clinical_rag.py --dry-run<br>python3 scripts/ingest_clinical_rag.py --force-reindex</div>
+        </li>
+        <li><strong>Bước 4 &mdash; Xác nhận tự động qua Benchmark:</strong> Chạy lại kiểm định để xác nhận Context Recall tăng từ 0.700 lên &ge; 0.950.</li>
+      </ol>
+    </div>
+  </div>
+</div>
+</body>
+</html>

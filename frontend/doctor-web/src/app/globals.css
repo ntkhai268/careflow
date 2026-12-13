@@ -1,26 +1,199 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* === Base Colors (Synchronized with Patient Mobile theme.dart & MASTER.md) === */
+  --background: #F5F8FA;
+  --foreground: #17242D;
+
+  /* === Primary — CareFlow Ocean Medical Blue (#0277A8 / #00577E) === */
+  --primary-50: #EBF8FE;
+  --primary-100: #DDF3FC;
+  --primary-200: #B6E4F7;
+  --primary-300: #8BD2EE;
+  --primary-400: #4BB6E2;
+  --primary-500: #0288BF;
+  --primary-600: #0277A8;
+  --primary-700: #00577E;
+  --primary-800: #004463;
+  --primary-900: #0B2534;
+
+  /* === Secondary / Accent — CareFlow Medical Teal (#087F6A / #D9F3EC) === */
+  --accent-50: #D9F3EC;
+  --accent-100: #B5E6D9;
+  --accent-500: #0A9980;
+  --accent-600: #087F6A;
+  --accent-700: #066352;
+
+  /* === Sidebar — Deep Ocean Slate === */
+  --sidebar-bg: #0B2534;
+  --sidebar-hover: #12354A;
+  --sidebar-active: rgba(2, 119, 168, 0.24);
+  --sidebar-text: #94B4C7;
+  --sidebar-text-active: #8BD2EE;
+  --sidebar-border: #163A50;
+
+  /* === Topbar === */
+  --topbar-bg: #FFFFFF;
+  --topbar-border: #D5E0E6;
+
+  /* === Cards & Surfaces === */
+  --card-bg: #FFFFFF;
+  --card-border: #D5E0E6;
+  --card-hover-border: #8BD2EE;
+
+  /* === Inputs === */
+  --input-bg: #FFFFFF;
+  --input-border: #D5E0E6;
+  --input-focus: #0277A8;
+
+  /* === Semantic Colors (Patient Mobile AppColors) === */
+  --success: #1B7F4B;
+  --success-light: #DDF4E7;
+  --warning: #A86100;
+  --warning-light: #FFEBCB;
+  --danger: #BA1A1A;
+  --danger-light: #FFDAD6;
+  --info: #1D5FA7;
+  --info-light: #DCEBFF;
+
+  /* === Neutral Gray Scale (Clinical Slate) === */
+  --gray-50: #F5F8FA;
+  --gray-100: #EDF2F5;
+  --gray-200: #D5E0E6;
+  --gray-300: #B8C7D0;
+  --gray-400: #8FA3B0;
+  --gray-500: #667985;
+  --gray-600: #4D626E;
+  --gray-700: #364954;
+  --gray-800: #23333D;
+  --gray-900: #17242D;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+
+  --color-primary-50: var(--primary-50);
+  --color-primary-100: var(--primary-100);
+  --color-primary-200: var(--primary-200);
+  --color-primary-300: var(--primary-300);
+  --color-primary-400: var(--primary-400);
+  --color-primary-500: var(--primary-500);
+  --color-primary-600: var(--primary-600);
+  --color-primary-700: var(--primary-700);
+  --color-primary-800: var(--primary-800);
+  --color-primary-900: var(--primary-900);
+
+  --color-accent-50: var(--accent-50);
+  --color-accent-100: var(--accent-100);
+  --color-accent-500: var(--accent-500);
+  --color-accent-600: var(--accent-600);
+  --color-accent-700: var(--accent-700);
+
+  /* Unify legacy purple / indigo / violet utilities with CareFlow Ocean Medical Blue & Teal */
+  --color-purple-50: #EBF8FE;
+  --color-purple-100: #DDF3FC;
+  --color-purple-200: #B6E4F7;
+  --color-purple-300: #8BD2EE;
+  --color-purple-400: #4BB6E2;
+  --color-purple-500: #0288BF;
+  --color-purple-600: #0277A8;
+  --color-purple-700: #00577E;
+  --color-purple-800: #004463;
+  --color-purple-900: #0B2534;
+  --color-purple-950: #17242D;
+
+  --color-indigo-50: #EBF8FE;
+  --color-indigo-100: #DDF3FC;
+  --color-indigo-200: #B6E4F7;
+  --color-indigo-300: #8BD2EE;
+  --color-indigo-400: #4BB6E2;
+  --color-indigo-500: #0288BF;
+  --color-indigo-600: #0277A8;
+  --color-indigo-700: #00577E;
+  --color-indigo-800: #004463;
+  --color-indigo-900: #0B2534;
+  --color-indigo-950: #17242D;
+
+  --color-violet-50: #D9F3EC;
+  --color-violet-100: #B5E6D9;
+  --color-violet-200: #8BD6C2;
+  --color-violet-500: #0A9980;
+  --color-violet-600: #087F6A;
+  --color-violet-700: #066352;
+
+  --color-sidebar-bg: var(--sidebar-bg);
+  --color-sidebar-hover: var(--sidebar-hover);
+  --color-sidebar-active: var(--sidebar-active);
+  --color-sidebar-text: var(--sidebar-text);
+  --color-sidebar-text-active: var(--sidebar-text-active);
+  --color-sidebar-border: var(--sidebar-border);
+
+  --color-topbar-bg: var(--topbar-bg);
+  --color-topbar-border: var(--topbar-border);
+
+  --color-card-bg: var(--card-bg);
+  --color-card-border: var(--card-border);
+  --color-card-hover-border: var(--card-hover-border);
+
+  --color-input-bg: var(--input-bg);
+  --color-input-border: var(--input-border);
+  --color-input-focus: var(--input-focus);
+
+  --color-success: var(--success);
+  --color-success-light: var(--success-light);
+  --color-warning: var(--warning);
+  --color-warning-light: var(--warning-light);
+  --color-danger: var(--danger);
+  --color-danger-light: var(--danger-light);
+  --color-info: var(--info);
+  --color-info-light: var(--info-light);
+
+  --color-gray-50: var(--gray-50);
+  --color-gray-100: var(--gray-100);
+  --color-gray-200: var(--gray-200);
+  --color-gray-300: var(--gray-300);
+  --color-gray-400: var(--gray-400);
+  --color-gray-500: var(--gray-500);
+  --color-gray-600: var(--gray-600);
+  --color-gray-700: var(--gray-700);
+  --color-gray-800: var(--gray-800);
+  --color-gray-900: var(--gray-900);
+
+  --font-sans: var(--font-geist-sans), "Be Vietnam Pro", system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-geist-mono), "Roboto Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
+/* === Base Styles === */
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* === Scrollbar Styling === */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--gray-300);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--gray-400);
+}
+
+/* === Focus Ring Default === */
+*:focus-visible {
+  outline: 2px solid var(--primary-600);
+  outline-offset: 1px;
 }

@@ -3,6 +3,15 @@
 ## Language & Communication Rule
 - **Always Answer in Vietnamese**: **LUÔN LUÔN trả lời người dùng bằng TIẾNG VIỆT** trong mọi phản hồi, giải thích và trao đổi (trừ commit message bằng tiếng Anh).
 
+## Tone of Voice & Technical Communication Rule
+- **No AI Voice / No Meta-Text**: Tuyệt đối không dùng văn phong AI mang tính thuyết giáo, cảm thán, giải thích thừa thãi hoặc phóng đại (tránh: "rất tuyệt vời", "bằng chứng thép", "tâm phục khẩu phục", "bấm vào nút này để..."). Để cấu trúc thiết kế, giao diện và dữ liệu tự nói lên bản chất.
+- **Strict Neutrality & Academic Tone**: Luôn giữ giọng điệu trung lập, khách quan, gãy gọn và chuẩn mực kỹ thuật/học thuật. Đi thẳng vào số liệu thực nghiệm, nguyên nhân gốc rễ và giải pháp can thiệp.
+- **Concise Headings & Buttons**: Tên đề mục, thẻ tab và nút bấm phải ngắn gọn, súc tích (1-4 từ), phản ánh đúng chức năng, không nhồi nhét câu văn diễn giải vào nhãn nút hay tiêu đề.
+
+## Session Handover & Memory Continuity Rule
+- **BẮT BUỘC ĐỌC ĐẦU MỖI PHIÊN (Mandatory First Read)**: Ở đầu mỗi phiên chat mới hoặc khi bắt đầu tiếp tục công việc, agent BẮT BUỘC phải đọc tệp `docs/SESSION_HANDOVER.md` trước tiên để nắm toàn bộ tiến độ, các quyết định kiến trúc, kinh nghiệm xử lý lỗi và danh sách nhiệm vụ tiếp theo.
+- **CẬP NHẬT TRƯỚC KHI KẾT THÚC (Session End Update)**: Trước khi kết thúc phiên hoặc khi hoàn thành một milestone lớn, agent BẮT BUỘC phải tóm tắt và cập nhật trạng thái mới nhất vào `docs/SESSION_HANDOVER.md`.
+
 ## Git & Work Branch Strategy
 - **Prescription Feat Scope:** Only code and edit features related to Prescription on the `feature/vi/prescription-service` branch. 
 - **Isolation of Features:** Keep consultation-service and prescription-service cleanly implemented. Do not implement Lab Orders or EMR logic directly on this branch. Mock external dependencies when necessary, and document them clearly.
@@ -11,6 +20,7 @@
   - Nhánh sửa giao diện (`feature/vi/ui-workbench` hoặc các nhánh `feature/.../ui-...`) **CHỈ ĐƯỢC PHÉP** chỉnh sửa và commit các file liên quan thuần túy đến UI/UX, Presentation Layer, Styling (CSS, Tailwind, layout TSX/JSX, icons, animations, visual states, dev mock fixtures/toolbars).
   - **TUYỆT ĐỐI KHÔNG** thay đổi logic nghiệp vụ (business domain logic), state machine, database schemas, API contracts, backend microservices, hoặc production authentication/authorization logic trên nhánh này.
   - Mọi công cụ dev/mock UI phải được bọc trong cờ môi trường dev (`process.env.NODE_ENV !== 'production'` hoặc `NEXT_PUBLIC_UI_DEV_MODE`) để không ảnh hưởng đến production build.
+- **Mandatory Pre-Merge Deploy Checklist**: Trước khi tạo PR hoặc merge vào `develop`/`main`, agent **BẮT BUỘC** phải rà soát và thực thi toàn bộ danh sách kiểm định tại [`docs/DEPLOY_CHECKLIST.md`](docs/DEPLOY_CHECKLIST.md) (bao gồm Backend `mvn test`, Frontend `npm run build`, và GitNexus `detect-changes`).
 
 ## UI/UX & Design System Constraints
 - **Subtle Rounding Rule:** Components use modern subtle rounded corners (`rounded-md` / `rounded-lg` / `rounded-xl` for cards, buttons, inputs, badges, and modals). Maintain visual harmony across all pages.
@@ -136,3 +146,10 @@ Nút action như "Gọi bệnh nhân tiếp theo" phải disabled khi đang load
 disabled={isCalling || isLoading || (data ?? []).length === 0}
 ```
 
+## Hướng dẫn sử dụng — nguồn duy nhất
+
+- Mọi hướng dẫn thao tác người dùng và các luồng end-to-end phải đặt trong `huong-dan-su-dung/` ở gốc repo; mục lục là `huong-dan-su-dung/README.md`.
+- Khi sửa chức năng/UI/API/quyền/trạng thái/dữ liệu demo, bắt buộc rà soát và cập nhật các bước, điều kiện, kết quả mong đợi và cách lặp lại liên quan trong cùng commit/PR; ghi mốc thay đổi ở `huong-dan-su-dung/CHANGELOG.md`. Không để code và hướng dẫn lệch nhau.
+- Tài khoản/mật khẩu demo công khai chỉ quản lý tại `huong-dan-su-dung/01-tai-khoan-va-du-lieu.md`; không đưa token, secret MFA, recovery code, cấu hình private hoặc thông tin người thật lên Git.
+- Không tạo/copy thêm hướng dẫn sử dụng trong service, `docs/` hoặc `.planning/`; README/đường dẫn cũ chỉ dẫn tới trang chuẩn. Contract thiết kế và báo cáo kiểm thử vẫn giữ đúng thư mục chuyên môn, không coi chúng là bản hướng dẫn thay thế.
+- Khi chưa kiểm tra đầy đủ một nhánh E2E hoặc code runtime chưa được phát hành cùng tài liệu, phải ghi rõ phạm vi, phiên bản và phần còn chưa nghiệm thu.

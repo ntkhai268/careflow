@@ -1,0 +1,26 @@
+services:
+  careflow-rag-inference:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: careflow-rag-inference
+    ports:
+      - "8096:8096"
+    environment:
+      - EMBED_MODEL_NAME=BAAI/bge-m3
+      - RERANK_MODEL_NAME=BAAI/bge-reranker-v2-m3
+      - RAG_LAZY_LOAD=false
+      - RAG_INFERENCE_API_KEY=${RAG_INFERENCE_API_KEY:-}
+    volumes:
+      - hf_cache:/root/.cache/huggingface
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    restart: unless-stopped
+
+volumes:
+  hf_cache:

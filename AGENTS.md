@@ -1,29 +1,30 @@
 <!-- gitnexus:start -->
 # GitNexus — Code Intelligence
 
-This project is indexed by GitNexus as **careflow** (7522 symbols, 18035 relationships, 300 execution flows). Use the GitNexus MCP tools to understand code, assess impact, and navigate safely.
+This project is indexed by GitNexus as **careflow** (23803 symbols, 52888 relationships, 850 execution flows).
 
-> If any GitNexus tool warns the index is stale, run `npx gitnexus analyze` in terminal first.
+> Index stale? Run `node .gitnexus/run.cjs analyze --index-only` from the project root — it auto-selects an available runner. No `.gitnexus/run.cjs` yet? Bootstrap with `npx`, `bunx`, or `pnpm dlx` — e.g. `bunx gitnexus@latest analyze` (npm 11 npx crash; #1939).
 
 ## Always Do
 
-- **MUST run impact analysis before editing any symbol.** Before modifying a function, class, or method, run `gitnexus_impact({target: "symbolName", direction: "upstream"})` and report the blast radius (direct callers, affected processes, risk level) to the user.
-- **MUST run `gitnexus_detect_changes()` before committing** to verify your changes only affect expected symbols and execution flows.
-- **MUST warn the user** if impact analysis returns HIGH or CRITICAL risk before proceeding with edits.
-- When exploring unfamiliar code, use `gitnexus_query({query: "concept"})` to find execution flows instead of grepping. It returns process-grouped results ranked by relevance.
-- When you need full context on a specific symbol — callers, callees, which execution flows it participates in — use `gitnexus_context({name: "symbolName"})`.
+- **MUST run impact before editing.** Use `impact({target: "symbolName", direction: "upstream"})` or `node .gitnexus/run.cjs impact "symbolName" --direction upstream --repo .`; report callers, processes, and risk. Never substitute grep for graph analysis.
+- **MUST analyze graph changes before committing.** Use `detect_changes({scope: "all"})` (MCP) or `node .gitnexus/run.cjs detect-changes --scope all --repo .` (CLI fallback). `partial: true` or `truncated: true` is not a clean check — a zero means unseen, not unaffected; re-run it. For regression review: `detect_changes({scope: "compare", base_ref: "main"})` or `node .gitnexus/run.cjs detect-changes --scope compare --base-ref "main" --repo .`.
+- MUST warn on HIGH/CRITICAL `risk` pre-edit; never use `riskSharedAxes` to waive a HIGH/CRITICAL `risk` warning. Compare File/symbol: MCP File omits axes; Graph-RAG expands File.
+- **MUST treat `risk: UNKNOWN` as unresolved, not as low.** An empty caller set is not evidence the symbol is unused — it can also mean the callers are not resolvable by the index (plain-object property access, dynamic dispatch, cross-language calls). `impact` pairs `UNKNOWN` with a `riskNote` saying so. Confirm with a text search before treating the symbol as safe to change or delete; do not proceed on the strength of a zero.
+- **MUST use `query({search_query: "concept"})` for concepts/flows, `context({name: "symbolName"})` for a named symbol, or `impact` for blast radius, on read-only callers, dependencies, imports, or execution flow.** Graph first; text search only for empty/`UNKNOWN`/literals.
+- For security review, `explain({target: "fileOrSymbol"})` lists taint findings (source→sink flows; needs `analyze --pdg`).
 
 ## Never Do
 
-- NEVER edit a function, class, or method without first running `gitnexus_impact` on it.
-- NEVER ignore HIGH or CRITICAL risk warnings from impact analysis.
-- NEVER rename symbols with find-and-replace — use `gitnexus_rename` which understands the call graph.
-- NEVER commit changes without running `gitnexus_detect_changes()` to check affected scope.
+- NEVER edit a function, class, or method before MCP/CLI impact analysis.
+- NEVER ignore HIGH or CRITICAL risk warnings from impact analysis, and never read `UNKNOWN` as an all-clear — it means the walk could not answer, which is the one verdict that requires confirming by other means.
+- NEVER rename symbols with find-and-replace — use `rename` which understands the call graph.
+- NEVER commit before MCP/CLI graph change analysis.
 
 ## Resources
 
 | Resource | Use for |
-|----------|---------|
+| --- | --- |
 | `gitnexus://repo/careflow/context` | Codebase overview, check index freshness |
 | `gitnexus://repo/careflow/clusters` | All functional areas |
 | `gitnexus://repo/careflow/processes` | All execution flows |
@@ -32,13 +33,13 @@ This project is indexed by GitNexus as **careflow** (7522 symbols, 18035 relatio
 ## CLI
 
 | Task | Read this skill file |
-|------|---------------------|
-| Understand architecture / "How does X work?" | `.claude/skills/gitnexus/gitnexus-exploring/SKILL.md` |
-| Blast radius / "What breaks if I change X?" | `.claude/skills/gitnexus/gitnexus-impact-analysis/SKILL.md` |
-| Trace bugs / "Why is X failing?" | `.claude/skills/gitnexus/gitnexus-debugging/SKILL.md` |
-| Rename / extract / split / refactor | `.claude/skills/gitnexus/gitnexus-refactoring/SKILL.md` |
-| Tools, resources, schema reference | `.claude/skills/gitnexus/gitnexus-guide/SKILL.md` |
-| Index, status, clean, wiki CLI commands | `.claude/skills/gitnexus/gitnexus-cli/SKILL.md` |
+| --- | --- |
+| Understand architecture / "How does X work?" | `.claude/skills/gitnexus-exploring/SKILL.md` |
+| Blast radius / "What breaks if I change X?" | `.claude/skills/gitnexus-impact-analysis/SKILL.md` |
+| Trace bugs / "Why is X failing?" | `.claude/skills/gitnexus-debugging/SKILL.md` |
+| Rename / extract / split / refactor | `.claude/skills/gitnexus-refactoring/SKILL.md` |
+| Tools, resources, schema reference | `.claude/skills/gitnexus-guide/SKILL.md` |
+| Index, status, clean, wiki CLI commands | `.claude/skills/gitnexus-cli/SKILL.md` |
 
 <!-- gitnexus:end -->
 
@@ -46,6 +47,15 @@ This project is indexed by GitNexus as **careflow** (7522 symbols, 18035 relatio
 
 ## Language & Communication Rule
 - **Always Answer in Vietnamese**: **LUÔN LUÔN trả lời người dùng bằng TIẾNG VIỆT** trong mọi phản hồi, giải thích và giao tiếp (trừ commit message bằng tiếng Anh theo quy tắc Git).
+
+## Tone of Voice & Technical Communication Rule
+- **No AI Voice / No Meta-Text**: Tuyệt đối không dùng văn phong AI mang tính thuyết giáo, cảm thán, giải thích thừa thãi hoặc phóng đại (tránh: "rất tuyệt vời", "bằng chứng thép", "tâm phục khẩu phục", "bấm vào nút này để..."). Để cấu trúc thiết kế, giao diện và dữ liệu tự nói lên bản chất.
+- **Strict Neutrality & Academic Tone**: Luôn giữ giọng điệu trung lập, khách quan, gãy gọn và chuẩn mực kỹ thuật/học thuật. Đi thẳng vào số liệu thực nghiệm, nguyên nhân gốc rễ và giải pháp can thiệp.
+- **Concise Headings & Buttons**: Tên đề mục, thẻ tab và nút bấm phải ngắn gọn, súc tích (1-4 từ), phản ánh đúng chức năng, không nhồi nhét câu văn diễn giải vào nhãn nút hay tiêu đề.
+
+## Session Handover & Memory Continuity Rule
+- **BẮT BUỘC ĐỌC ĐẦU MỖI PHIÊN (Mandatory First Read)**: Ở đầu mỗi phiên chat mới hoặc khi bắt đầu tiếp tục công việc, agent BẮT BUỘC phải đọc tệp `docs/SESSION_HANDOVER.md` trước tiên để nắm toàn bộ tiến độ, các quyết định kiến trúc, kinh nghiệm xử lý lỗi và danh sách nhiệm vụ tiếp theo.
+- **CẬP NHẬT TRƯỚC KHI KẾT THÚC (Session End Update)**: Trước khi kết thúc phiên hoặc khi hoàn thành một milestone lớn, agent BẮT BUỘC phải tóm tắt và cập nhật trạng thái mới nhất vào `docs/SESSION_HANDOVER.md`.
 
 ## Git & Work Branch Strategy
 - **Prescription Feat Scope:** Only code and edit features related to Prescription on the `feature/vi/prescription-service` branch. 
@@ -59,6 +69,7 @@ This project is indexed by GitNexus as **careflow** (7522 symbols, 18035 relatio
 - **Pull Main Before Coding**: Trước khi lập trình bất kỳ tính năng mới nào, **BẮT BUỘC** phải pull code mới nhất từ `main` về (`git pull origin main`) để tránh xung đột và code bị outdated.
 - **English Commit Messages**: All git commit messages **MUST be written in English** (e.g. `feat: ...`, `fix: ...`).
 - **No Unrequested Commits**: KHÔNG tự động thực hiện `git add` hay `git commit` trừ khi được người dùng chỉ định rõ ràng.
+- **Mandatory Pre-Merge Deploy Checklist**: Trước khi tạo PR hoặc merge vào `develop`/`main`, agent **BẮT BUỘC** phải rà soát và thực thi toàn bộ danh sách kiểm định tại [`docs/DEPLOY_CHECKLIST.md`](docs/DEPLOY_CHECKLIST.md) (bao gồm Backend `mvn test`, Frontend `npm run build`, và GitNexus `detect-changes`).
 
 ## DB Schema & Planning Rules
 - **Đồng bộ DBML**: Mỗi khi lập trình xong một tính năng có bổ sung/chỉnh sửa DB Schema (JPA Entity, Flyway Migration, bảng/cột mới), **BẮT BUỘC** phải cập nhật lại sơ đồ DBML tương ứng tại thư mục `.planning/<service_name>/<service_name>-db.dbml`.
@@ -156,3 +167,11 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 ---
 
 **These guidelines are working if:** fewer unnecessary changes in diffs, fewer rewrites due to overcomplication, and clarifying questions come before implementation rather than after mistakes.
+
+## Hướng dẫn sử dụng — nguồn duy nhất
+
+- Mọi hướng dẫn thao tác người dùng và các luồng end-to-end phải đặt trong `huong-dan-su-dung/` ở gốc repo; mục lục là `huong-dan-su-dung/README.md`.
+- Khi sửa chức năng/UI/API/quyền/trạng thái/dữ liệu demo, bắt buộc rà soát và cập nhật các bước, điều kiện, kết quả mong đợi và cách lặp lại liên quan trong cùng commit/PR; ghi mốc thay đổi ở `huong-dan-su-dung/CHANGELOG.md`. Không để code và hướng dẫn lệch nhau.
+- Tài khoản/mật khẩu demo công khai chỉ quản lý tại `huong-dan-su-dung/01-tai-khoan-va-du-lieu.md`; không đưa token, secret MFA, recovery code, cấu hình private hoặc thông tin người thật lên Git.
+- Không tạo/copy thêm hướng dẫn sử dụng trong service, `docs/` hoặc `.planning/`; README/đường dẫn cũ chỉ dẫn tới trang chuẩn. Contract thiết kế và báo cáo kiểm thử vẫn giữ đúng thư mục chuyên môn, không coi chúng là bản hướng dẫn thay thế.
+- Khi chưa kiểm tra đầy đủ một nhánh E2E hoặc code runtime chưa được phát hành cùng tài liệu, phải ghi rõ phạm vi, phiên bản và phần còn chưa nghiệm thu.

@@ -1,0 +1,965 @@
+{
+  "experiment": "HNSW Parameter Tuning & Filtered Search (pgvector 0.8.7)",
+  "generated_at": "2026-12-03T04:45:13.399809+00:00",
+  "postgres_version": "16.15 (Debian 16.15-1.pgdg12+2)",
+  "pgvector_version": "0.8.7",
+  "vector_dimension": 1024,
+  "in_scope_queries": 85,
+  "scale_up_method": "exact_1882_real_plus_23118_gaussian_perturbed_l2_normalized(seed=42,sigma=0.25)",
+  "scales": {
+    "real_1882": {
+      "scale_label": "real_1882",
+      "vector_count": 1882,
+      "specialty_distribution": {
+        "HO_HAP": 353,
+        "CAP_CUU": 34,
+        "NOI_TONG_QUAT": 480,
+        "CO_XUONG_KHOP": 362,
+        "TAI_MUI_HONG": 418,
+        "NOI_TIET": 149,
+        "TIM_MACH": 86
+      },
+      "exact_scan_baseline": {
+        "unfiltered": {
+          "mean_ms": 10.909,
+          "p50_ms": 8.789,
+          "p95_ms": 23.292
+        },
+        "filtered": {
+          "mean_ms": 4.635,
+          "p50_ms": 4.334,
+          "p95_ms": 6.839
+        }
+      },
+      "build_grid": [
+        {
+          "m": 8,
+          "ef_construction": 64,
+          "build_time_ms": 569.45,
+          "index_size_bytes": 15425536,
+          "index_size_mb": 14.711,
+          "recall@5_at_ef100": 0.9976,
+          "recall@10_at_ef100": 0.9976,
+          "query_p50_ms": 5.786,
+          "query_p95_ms": 18.361
+        },
+        {
+          "m": 16,
+          "ef_construction": 64,
+          "build_time_ms": 442.86,
+          "index_size_bytes": 15425536,
+          "index_size_mb": 14.711,
+          "recall@5_at_ef100": 1.0,
+          "recall@10_at_ef100": 0.9988,
+          "query_p50_ms": 3.862,
+          "query_p95_ms": 8.796
+        },
+        {
+          "m": 16,
+          "ef_construction": 128,
+          "build_time_ms": 583.51,
+          "index_size_bytes": 15425536,
+          "index_size_mb": 14.711,
+          "recall@5_at_ef100": 1.0,
+          "recall@10_at_ef100": 1.0,
+          "query_p50_ms": 3.83,
+          "query_p95_ms": 8.289
+        },
+        {
+          "m": 32,
+          "ef_construction": 200,
+          "build_time_ms": 1523.62,
+          "index_size_bytes": 15425536,
+          "index_size_mb": 14.711,
+          "recall@5_at_ef100": 1.0,
+          "recall@10_at_ef100": 1.0,
+          "query_p50_ms": 8.856,
+          "query_p95_ms": 27.217
+        }
+      ],
+      "query_grid_m16_ef128": [
+        {
+          "ef_search": 10,
+          "iterative_scan": "off",
+          "recall@5": 0.9624,
+          "recall@10": 0.9435,
+          "underfilled_top5_count": 0,
+          "underfilled_top5_rate": 0.0,
+          "latency_mean_ms": 3.311,
+          "latency_p50_ms": 3.006,
+          "latency_p95_ms": 5.525,
+          "by_specialty": null
+        },
+        {
+          "ef_search": 20,
+          "iterative_scan": "off",
+          "recall@5": 0.9859,
+          "recall@10": 0.9847,
+          "underfilled_top5_count": 0,
+          "underfilled_top5_rate": 0.0,
+          "latency_mean_ms": 11.929,
+          "latency_p50_ms": 4.932,
+          "latency_p95_ms": 44.646,
+          "by_specialty": null
+        },
+        {
+          "ef_search": 40,
+          "iterative_scan": "off",
+          "recall@5": 1.0,
+          "recall@10": 0.9976,
+          "underfilled_top5_count": 0,
+          "underfilled_top5_rate": 0.0,
+          "latency_mean_ms": 5.406,
+          "latency_p50_ms": 5.029,
+          "latency_p95_ms": 8.388,
+          "by_specialty": null
+        },
+        {
+          "ef_search": 64,
+          "iterative_scan": "off",
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "underfilled_top5_count": 0,
+          "underfilled_top5_rate": 0.0,
+          "latency_mean_ms": 4.271,
+          "latency_p50_ms": 3.858,
+          "latency_p95_ms": 6.722,
+          "by_specialty": null
+        },
+        {
+          "ef_search": 100,
+          "iterative_scan": "off",
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "underfilled_top5_count": 0,
+          "underfilled_top5_rate": 0.0,
+          "latency_mean_ms": 4.123,
+          "latency_p50_ms": 3.781,
+          "latency_p95_ms": 6.404,
+          "by_specialty": null
+        },
+        {
+          "ef_search": 200,
+          "iterative_scan": "off",
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "underfilled_top5_count": 0,
+          "underfilled_top5_rate": 0.0,
+          "latency_mean_ms": 10.728,
+          "latency_p50_ms": 9.094,
+          "latency_p95_ms": 20.145,
+          "by_specialty": null
+        }
+      ],
+      "filtered_search_m16_ef128": [
+        {
+          "ef_search": 40,
+          "iterative_scan": "off",
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "underfilled_top5_count": 0,
+          "underfilled_top5_rate": 0.0,
+          "latency_mean_ms": 5.114,
+          "latency_p50_ms": 4.678,
+          "latency_p95_ms": 8.111,
+          "by_specialty": {
+            "CAP_CUU": {
+              "queries": 4,
+              "recall@5": 1.0,
+              "underfilled_top5_count": 0,
+              "underfilled_top5_rate": 0.0
+            },
+            "CO_XUONG_KHOP": {
+              "queries": 14,
+              "recall@5": 1.0,
+              "underfilled_top5_count": 0,
+              "underfilled_top5_rate": 0.0
+            },
+            "HO_HAP": {
+              "queries": 25,
+              "recall@5": 1.0,
+              "underfilled_top5_count": 0,
+              "underfilled_top5_rate": 0.0
+            },
+            "NOI_TIET": {
+              "queries": 9,
+              "recall@5": 1.0,
+              "underfilled_top5_count": 0,
+              "underfilled_top5_rate": 0.0
+            },
+            "NOI_TONG_QUAT": {
+              "queries": 16,
+              "recall@5": 1.0,
+              "underfilled_top5_count": 0,
+              "underfilled_top5_rate": 0.0
+            },
+            "TAI_MUI_HONG": {
+              "queries": 6,
+              "recall@5": 1.0,
+              "underfilled_top5_count": 0,
+              "underfilled_top5_rate": 0.0
+            },
+            "TIM_MACH": {
+              "queries": 11,
+              "recall@5": 1.0,
+              "underfilled_top5_count": 0,
+              "underfilled_top5_rate": 0.0
+            }
+          }
+        },
+        {
+          "ef_search": 40,
+          "iterative_scan": "relaxed_order",
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "underfilled_top5_count": 0,
+          "underfilled_top5_rate": 0.0,
+          "latency_mean_ms": 5.606,
+          "latency_p50_ms": 4.04,
+          "latency_p95_ms": 9.908,
+          "by_specialty": {
+            "CAP_CUU": {
+              "queries": 4,
+              "recall@5": 1.0,
+              "underfilled_top5_count": 0,
+              "underfilled_top5_rate": 0.0
+            },
+            "CO_XUONG_KHOP": {
+              "queries": 14,
+              "recall@5": 1.0,
+              "underfilled_top5_count": 0,
+              "underfilled_top5_rate": 0.0
+            },
+            "HO_HAP": {
+              "queries": 25,
+              "recall@5": 1.0,
+              "underfilled_top5_count": 0,
+              "underfilled_top5_rate": 0.0
+            },
+            "NOI_TIET": {
+              "queries": 9,
+              "recall@5": 1.0,
+              "underfilled_top5_count": 0,
+              "underfilled_top5_rate": 0.0
+            },
+            "NOI_TONG_QUAT": {
+              "queries": 16,
+              "recall@5": 1.0,
+              "underfilled_top5_count": 0,
+              "underfilled_top5_rate": 0.0
+            },
+            "TAI_MUI_HONG": {
+              "queries": 6,
+              "recall@5": 1.0,
+              "underfilled_top5_count": 0,
+              "underfilled_top5_rate": 0.0
+            },
+            "TIM_MACH": {
+              "queries": 11,
+              "recall@5": 1.0,
+              "underfilled_top5_count": 0,
+              "underfilled_top5_rate": 0.0
+            }
+          }
+        },
+        {
+          "ef_search": 40,
+          "iterative_scan": "strict_order",
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "underfilled_top5_count": 0,
+          "underfilled_top5_rate": 0.0,
+          "latency_mean_ms": 4.878,
+          "latency_p50_ms": 4.307,
+          "latency_p95_ms": 8.522,
+          "by_specialty": {
+            "CAP_CUU": {
+              "queries": 4,
+              "recall@5": 1.0,
+              "underfilled_top5_count": 0,
+              "underfilled_top5_rate": 0.0
+            },
+            "CO_XUONG_KHOP": {
+              "queries": 14,
+              "recall@5": 1.0,
+              "underfilled_top5_count": 0,
+              "underfilled_top5_rate": 0.0
+            },
+            "HO_HAP": {
+              "queries": 25,
+              "recall@5": 1.0,
+              "underfilled_top5_count": 0,
+              "underfilled_top5_rate": 0.0
+            },
+            "NOI_TIET": {
+              "queries": 9,
+              "recall@5": 1.0,
+              "underfilled_top5_count": 0,
+              "underfilled_top5_rate": 0.0
+            },
+            "NOI_TONG_QUAT": {
+              "queries": 16,
+              "recall@5": 1.0,
+              "underfilled_top5_count": 0,
+              "underfilled_top5_rate": 0.0
+            },
+            "TAI_MUI_HONG": {
+              "queries": 6,
+              "recall@5": 1.0,
+              "underfilled_top5_count": 0,
+              "underfilled_top5_rate": 0.0
+            },
+            "TIM_MACH": {
+              "queries": 11,
+              "recall@5": 1.0,
+              "underfilled_top5_count": 0,
+              "underfilled_top5_rate": 0.0
+            }
+          }
+        },
+        {
+          "ef_search": 100,
+          "iterative_scan": "off",
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "underfilled_top5_count": 0,
+          "underfilled_top5_rate": 0.0,
+          "latency_mean_ms": 4.53,
+          "latency_p50_ms": 3.976,
+          "latency_p95_ms": 7.07,
+          "by_specialty": {
+            "CAP_CUU": {
+              "queries": 4,
+              "recall@5": 1.0,
+              "underfilled_top5_count": 0,
+              "underfilled_top5_rate": 0.0
+            },
+            "CO_XUONG_KHOP": {
+              "queries": 14,
+              "recall@5": 1.0,
+              "underfilled_top5_count": 0,
+              "underfilled_top5_rate": 0.0
+            },
+            "HO_HAP": {
+              "queries": 25,
+              "recall@5": 1.0,
+              "underfilled_top5_count": 0,
+              "underfilled_top5_rate": 0.0
+            },
+            "NOI_TIET": {
+              "queries": 9,
+              "recall@5": 1.0,
+              "underfilled_top5_count": 0,
+              "underfilled_top5_rate": 0.0
+            },
+            "NOI_TONG_QUAT": {
+              "queries": 16,
+              "recall@5": 1.0,
+              "underfilled_top5_count": 0,
+              "underfilled_top5_rate": 0.0
+            },
+            "TAI_MUI_HONG": {
+              "queries": 6,
+              "recall@5": 1.0,
+              "underfilled_top5_count": 0,
+              "underfilled_top5_rate": 0.0
+            },
+            "TIM_MACH": {
+              "queries": 11,
+              "recall@5": 1.0,
+              "underfilled_top5_count": 0,
+              "underfilled_top5_rate": 0.0
+            }
+          }
+        },
+        {
+          "ef_search": 100,
+          "iterative_scan": "relaxed_order",
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "underfilled_top5_count": 0,
+          "underfilled_top5_rate": 0.0,
+          "latency_mean_ms": 4.359,
+          "latency_p50_ms": 3.896,
+          "latency_p95_ms": 7.587,
+          "by_specialty": {
+            "CAP_CUU": {
+              "queries": 4,
+              "recall@5": 1.0,
+              "underfilled_top5_count": 0,
+              "underfilled_top5_rate": 0.0
+            },
+            "CO_XUONG_KHOP": {
+              "queries": 14,
+              "recall@5": 1.0,
+              "underfilled_top5_count": 0,
+              "underfilled_top5_rate": 0.0
+            },
+            "HO_HAP": {
+              "queries": 25,
+              "recall@5": 1.0,
+              "underfilled_top5_count": 0,
+              "underfilled_top5_rate": 0.0
+            },
+            "NOI_TIET": {
+              "queries": 9,
+              "recall@5": 1.0,
+              "underfilled_top5_count": 0,
+              "underfilled_top5_rate": 0.0
+            },
+            "NOI_TONG_QUAT": {
+              "queries": 16,
+              "recall@5": 1.0,
+              "underfilled_top5_count": 0,
+              "underfilled_top5_rate": 0.0
+            },
+            "TAI_MUI_HONG": {
+              "queries": 6,
+              "recall@5": 1.0,
+              "underfilled_top5_count": 0,
+              "underfilled_top5_rate": 0.0
+            },
+            "TIM_MACH": {
+              "queries": 11,
+              "recall@5": 1.0,
+              "underfilled_top5_count": 0,
+              "underfilled_top5_rate": 0.0
+            }
+          }
+        },
+        {
+          "ef_search": 100,
+          "iterative_scan": "strict_order",
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "underfilled_top5_count": 0,
+          "underfilled_top5_rate": 0.0,
+          "latency_mean_ms": 4.43,
+          "latency_p50_ms": 3.882,
+          "latency_p95_ms": 8.145,
+          "by_specialty": {
+            "CAP_CUU": {
+              "queries": 4,
+              "recall@5": 1.0,
+              "underfilled_top5_count": 0,
+              "underfilled_top5_rate": 0.0
+            },
+            "CO_XUONG_KHOP": {
+              "queries": 14,
+              "recall@5": 1.0,
+              "underfilled_top5_count": 0,
+              "underfilled_top5_rate": 0.0
+            },
+            "HO_HAP": {
+              "queries": 25,
+              "recall@5": 1.0,
+              "underfilled_top5_count": 0,
+              "underfilled_top5_rate": 0.0
+            },
+            "NOI_TIET": {
+              "queries": 9,
+              "recall@5": 1.0,
+              "underfilled_top5_count": 0,
+              "underfilled_top5_rate": 0.0
+            },
+            "NOI_TONG_QUAT": {
+              "queries": 16,
+              "recall@5": 1.0,
+              "underfilled_top5_count": 0,
+              "underfilled_top5_rate": 0.0
+            },
+            "TAI_MUI_HONG": {
+              "queries": 6,
+              "recall@5": 1.0,
+              "underfilled_top5_count": 0,
+              "underfilled_top5_rate": 0.0
+            },
+            "TIM_MACH": {
+              "queries": 11,
+              "recall@5": 1.0,
+              "underfilled_top5_count": 0,
+              "underfilled_top5_rate": 0.0
+            }
+          }
+        }
+      ]
+    },
+    "scale_25k": {
+      "scale_label": "scale_25k",
+      "vector_count": 25000,
+      "specialty_distribution": {
+        "HO_HAP": 4681,
+        "CAP_CUU": 447,
+        "NOI_TONG_QUAT": 6251,
+        "CO_XUONG_KHOP": 4852,
+        "TAI_MUI_HONG": 5588,
+        "NOI_TIET": 2026,
+        "TIM_MACH": 1155
+      },
+      "exact_scan_baseline": {
+        "unfiltered": {
+          "mean_ms": 97.281,
+          "p50_ms": 89.431,
+          "p95_ms": 140.263
+        },
+        "filtered": {
+          "mean_ms": 17.835,
+          "p50_ms": 18.807,
+          "p95_ms": 26.186
+        }
+      },
+      "build_grid": [
+        {
+          "m": 8,
+          "ef_construction": 64,
+          "build_time_ms": 17320.26,
+          "index_size_bytes": 204808192,
+          "index_size_mb": 195.32,
+          "recall@5_at_ef100": 0.9976,
+          "recall@10_at_ef100": 0.9988,
+          "query_p50_ms": 5.284,
+          "query_p95_ms": 7.825
+        },
+        {
+          "m": 16,
+          "ef_construction": 64,
+          "build_time_ms": 52668.78,
+          "index_size_bytes": 204808192,
+          "index_size_mb": 195.32,
+          "recall@5_at_ef100": 0.9976,
+          "recall@10_at_ef100": 0.9965,
+          "query_p50_ms": 5.359,
+          "query_p95_ms": 8.102
+        },
+        {
+          "m": 16,
+          "ef_construction": 128,
+          "build_time_ms": 75291.7,
+          "index_size_bytes": 204808192,
+          "index_size_mb": 195.32,
+          "recall@5_at_ef100": 0.9976,
+          "recall@10_at_ef100": 0.9976,
+          "query_p50_ms": 3.537,
+          "query_p95_ms": 4.797
+        },
+        {
+          "m": 32,
+          "ef_construction": 200,
+          "build_time_ms": 278260.4,
+          "index_size_bytes": 204808192,
+          "index_size_mb": 195.32,
+          "recall@5_at_ef100": 0.9976,
+          "recall@10_at_ef100": 0.9988,
+          "query_p50_ms": 5.562,
+          "query_p95_ms": 7.675
+        }
+      ],
+      "query_grid_m16_ef128": [
+        {
+          "ef_search": 10,
+          "iterative_scan": "off",
+          "recall@5": 0.9153,
+          "recall@10": 0.8518,
+          "underfilled_top5_count": 0,
+          "underfilled_top5_rate": 0.0,
+          "latency_mean_ms": 2.276,
+          "latency_p50_ms": 2.207,
+          "latency_p95_ms": 2.72,
+          "by_specialty": null
+        },
+        {
+          "ef_search": 20,
+          "iterative_scan": "off",
+          "recall@5": 0.9671,
+          "recall@10": 0.9471,
+          "underfilled_top5_count": 0,
+          "underfilled_top5_rate": 0.0,
+          "latency_mean_ms": 2.321,
+          "latency_p50_ms": 2.265,
+          "latency_p95_ms": 2.696,
+          "by_specialty": null
+        },
+        {
+          "ef_search": 40,
+          "iterative_scan": "off",
+          "recall@5": 0.9835,
+          "recall@10": 0.9812,
+          "underfilled_top5_count": 0,
+          "underfilled_top5_rate": 0.0,
+          "latency_mean_ms": 2.838,
+          "latency_p50_ms": 2.727,
+          "latency_p95_ms": 3.777,
+          "by_specialty": null
+        },
+        {
+          "ef_search": 64,
+          "iterative_scan": "off",
+          "recall@5": 0.9953,
+          "recall@10": 0.9953,
+          "underfilled_top5_count": 0,
+          "underfilled_top5_rate": 0.0,
+          "latency_mean_ms": 3.038,
+          "latency_p50_ms": 2.946,
+          "latency_p95_ms": 3.799,
+          "by_specialty": null
+        },
+        {
+          "ef_search": 100,
+          "iterative_scan": "off",
+          "recall@5": 0.9976,
+          "recall@10": 0.9976,
+          "underfilled_top5_count": 0,
+          "underfilled_top5_rate": 0.0,
+          "latency_mean_ms": 3.432,
+          "latency_p50_ms": 3.272,
+          "latency_p95_ms": 4.378,
+          "by_specialty": null
+        },
+        {
+          "ef_search": 200,
+          "iterative_scan": "off",
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "underfilled_top5_count": 0,
+          "underfilled_top5_rate": 0.0,
+          "latency_mean_ms": 4.648,
+          "latency_p50_ms": 4.441,
+          "latency_p95_ms": 6.077,
+          "by_specialty": null
+        }
+      ],
+      "filtered_search_m16_ef128": [
+        {
+          "ef_search": 40,
+          "iterative_scan": "off",
+          "recall@5": 0.9671,
+          "recall@10": 0.9565,
+          "underfilled_top5_count": 1,
+          "underfilled_top5_rate": 0.0118,
+          "latency_mean_ms": 3.656,
+          "latency_p50_ms": 2.838,
+          "latency_p95_ms": 7.659,
+          "by_specialty": {
+            "CAP_CUU": {
+              "queries": 4,
+              "recall@5": 1.0,
+              "underfilled_top5_count": 0,
+              "underfilled_top5_rate": 0.0
+            },
+            "CO_XUONG_KHOP": {
+              "queries": 14,
+              "recall@5": 0.9,
+              "underfilled_top5_count": 1,
+              "underfilled_top5_rate": 0.0714
+            },
+            "HO_HAP": {
+              "queries": 25,
+              "recall@5": 0.976,
+              "underfilled_top5_count": 0,
+              "underfilled_top5_rate": 0.0
+            },
+            "NOI_TIET": {
+              "queries": 9,
+              "recall@5": 1.0,
+              "underfilled_top5_count": 0,
+              "underfilled_top5_rate": 0.0
+            },
+            "NOI_TONG_QUAT": {
+              "queries": 16,
+              "recall@5": 0.9625,
+              "underfilled_top5_count": 0,
+              "underfilled_top5_rate": 0.0
+            },
+            "TAI_MUI_HONG": {
+              "queries": 6,
+              "recall@5": 0.9667,
+              "underfilled_top5_count": 0,
+              "underfilled_top5_rate": 0.0
+            },
+            "TIM_MACH": {
+              "queries": 11,
+              "recall@5": 1.0,
+              "underfilled_top5_count": 0,
+              "underfilled_top5_rate": 0.0
+            }
+          }
+        },
+        {
+          "ef_search": 40,
+          "iterative_scan": "relaxed_order",
+          "recall@5": 0.9765,
+          "recall@10": 0.9859,
+          "underfilled_top5_count": 0,
+          "underfilled_top5_rate": 0.0,
+          "latency_mean_ms": 3.649,
+          "latency_p50_ms": 2.803,
+          "latency_p95_ms": 7.522,
+          "by_specialty": {
+            "CAP_CUU": {
+              "queries": 4,
+              "recall@5": 1.0,
+              "underfilled_top5_count": 0,
+              "underfilled_top5_rate": 0.0
+            },
+            "CO_XUONG_KHOP": {
+              "queries": 14,
+              "recall@5": 0.9571,
+              "underfilled_top5_count": 0,
+              "underfilled_top5_rate": 0.0
+            },
+            "HO_HAP": {
+              "queries": 25,
+              "recall@5": 0.976,
+              "underfilled_top5_count": 0,
+              "underfilled_top5_rate": 0.0
+            },
+            "NOI_TIET": {
+              "queries": 9,
+              "recall@5": 1.0,
+              "underfilled_top5_count": 0,
+              "underfilled_top5_rate": 0.0
+            },
+            "NOI_TONG_QUAT": {
+              "queries": 16,
+              "recall@5": 0.9625,
+              "underfilled_top5_count": 0,
+              "underfilled_top5_rate": 0.0
+            },
+            "TAI_MUI_HONG": {
+              "queries": 6,
+              "recall@5": 0.9667,
+              "underfilled_top5_count": 0,
+              "underfilled_top5_rate": 0.0
+            },
+            "TIM_MACH": {
+              "queries": 11,
+              "recall@5": 1.0,
+              "underfilled_top5_count": 0,
+              "underfilled_top5_rate": 0.0
+            }
+          }
+        },
+        {
+          "ef_search": 40,
+          "iterative_scan": "strict_order",
+          "recall@5": 0.9741,
+          "recall@10": 0.9776,
+          "underfilled_top5_count": 0,
+          "underfilled_top5_rate": 0.0,
+          "latency_mean_ms": 4.679,
+          "latency_p50_ms": 4.038,
+          "latency_p95_ms": 9.048,
+          "by_specialty": {
+            "CAP_CUU": {
+              "queries": 4,
+              "recall@5": 1.0,
+              "underfilled_top5_count": 0,
+              "underfilled_top5_rate": 0.0
+            },
+            "CO_XUONG_KHOP": {
+              "queries": 14,
+              "recall@5": 0.9429,
+              "underfilled_top5_count": 0,
+              "underfilled_top5_rate": 0.0
+            },
+            "HO_HAP": {
+              "queries": 25,
+              "recall@5": 0.976,
+              "underfilled_top5_count": 0,
+              "underfilled_top5_rate": 0.0
+            },
+            "NOI_TIET": {
+              "queries": 9,
+              "recall@5": 1.0,
+              "underfilled_top5_count": 0,
+              "underfilled_top5_rate": 0.0
+            },
+            "NOI_TONG_QUAT": {
+              "queries": 16,
+              "recall@5": 0.9625,
+              "underfilled_top5_count": 0,
+              "underfilled_top5_rate": 0.0
+            },
+            "TAI_MUI_HONG": {
+              "queries": 6,
+              "recall@5": 0.9667,
+              "underfilled_top5_count": 0,
+              "underfilled_top5_rate": 0.0
+            },
+            "TIM_MACH": {
+              "queries": 11,
+              "recall@5": 1.0,
+              "underfilled_top5_count": 0,
+              "underfilled_top5_rate": 0.0
+            }
+          }
+        },
+        {
+          "ef_search": 100,
+          "iterative_scan": "off",
+          "recall@5": 0.9882,
+          "recall@10": 0.9847,
+          "underfilled_top5_count": 1,
+          "underfilled_top5_rate": 0.0118,
+          "latency_mean_ms": 4.364,
+          "latency_p50_ms": 3.677,
+          "latency_p95_ms": 8.24,
+          "by_specialty": {
+            "CAP_CUU": {
+              "queries": 4,
+              "recall@5": 1.0,
+              "underfilled_top5_count": 0,
+              "underfilled_top5_rate": 0.0
+            },
+            "CO_XUONG_KHOP": {
+              "queries": 14,
+              "recall@5": 0.9286,
+              "underfilled_top5_count": 1,
+              "underfilled_top5_rate": 0.0714
+            },
+            "HO_HAP": {
+              "queries": 25,
+              "recall@5": 1.0,
+              "underfilled_top5_count": 0,
+              "underfilled_top5_rate": 0.0
+            },
+            "NOI_TIET": {
+              "queries": 9,
+              "recall@5": 1.0,
+              "underfilled_top5_count": 0,
+              "underfilled_top5_rate": 0.0
+            },
+            "NOI_TONG_QUAT": {
+              "queries": 16,
+              "recall@5": 1.0,
+              "underfilled_top5_count": 0,
+              "underfilled_top5_rate": 0.0
+            },
+            "TAI_MUI_HONG": {
+              "queries": 6,
+              "recall@5": 1.0,
+              "underfilled_top5_count": 0,
+              "underfilled_top5_rate": 0.0
+            },
+            "TIM_MACH": {
+              "queries": 11,
+              "recall@5": 1.0,
+              "underfilled_top5_count": 0,
+              "underfilled_top5_rate": 0.0
+            }
+          }
+        },
+        {
+          "ef_search": 100,
+          "iterative_scan": "relaxed_order",
+          "recall@5": 0.9976,
+          "recall@10": 0.9988,
+          "underfilled_top5_count": 0,
+          "underfilled_top5_rate": 0.0,
+          "latency_mean_ms": 4.408,
+          "latency_p50_ms": 3.824,
+          "latency_p95_ms": 7.94,
+          "by_specialty": {
+            "CAP_CUU": {
+              "queries": 4,
+              "recall@5": 1.0,
+              "underfilled_top5_count": 0,
+              "underfilled_top5_rate": 0.0
+            },
+            "CO_XUONG_KHOP": {
+              "queries": 14,
+              "recall@5": 0.9857,
+              "underfilled_top5_count": 0,
+              "underfilled_top5_rate": 0.0
+            },
+            "HO_HAP": {
+              "queries": 25,
+              "recall@5": 1.0,
+              "underfilled_top5_count": 0,
+              "underfilled_top5_rate": 0.0
+            },
+            "NOI_TIET": {
+              "queries": 9,
+              "recall@5": 1.0,
+              "underfilled_top5_count": 0,
+              "underfilled_top5_rate": 0.0
+            },
+            "NOI_TONG_QUAT": {
+              "queries": 16,
+              "recall@5": 1.0,
+              "underfilled_top5_count": 0,
+              "underfilled_top5_rate": 0.0
+            },
+            "TAI_MUI_HONG": {
+              "queries": 6,
+              "recall@5": 1.0,
+              "underfilled_top5_count": 0,
+              "underfilled_top5_rate": 0.0
+            },
+            "TIM_MACH": {
+              "queries": 11,
+              "recall@5": 1.0,
+              "underfilled_top5_count": 0,
+              "underfilled_top5_rate": 0.0
+            }
+          }
+        },
+        {
+          "ef_search": 100,
+          "iterative_scan": "strict_order",
+          "recall@5": 0.9953,
+          "recall@10": 0.9976,
+          "underfilled_top5_count": 0,
+          "underfilled_top5_rate": 0.0,
+          "latency_mean_ms": 4.506,
+          "latency_p50_ms": 3.75,
+          "latency_p95_ms": 8.201,
+          "by_specialty": {
+            "CAP_CUU": {
+              "queries": 4,
+              "recall@5": 1.0,
+              "underfilled_top5_count": 0,
+              "underfilled_top5_rate": 0.0
+            },
+            "CO_XUONG_KHOP": {
+              "queries": 14,
+              "recall@5": 0.9714,
+              "underfilled_top5_count": 0,
+              "underfilled_top5_rate": 0.0
+            },
+            "HO_HAP": {
+              "queries": 25,
+              "recall@5": 1.0,
+              "underfilled_top5_count": 0,
+              "underfilled_top5_rate": 0.0
+            },
+            "NOI_TIET": {
+              "queries": 9,
+              "recall@5": 1.0,
+              "underfilled_top5_count": 0,
+              "underfilled_top5_rate": 0.0
+            },
+            "NOI_TONG_QUAT": {
+              "queries": 16,
+              "recall@5": 1.0,
+              "underfilled_top5_count": 0,
+              "underfilled_top5_rate": 0.0
+            },
+            "TAI_MUI_HONG": {
+              "queries": 6,
+              "recall@5": 1.0,
+              "underfilled_top5_count": 0,
+              "underfilled_top5_rate": 0.0
+            },
+            "TIM_MACH": {
+              "queries": 11,
+              "recall@5": 1.0,
+              "underfilled_top5_count": 0,
+              "underfilled_top5_rate": 0.0
+            }
+          }
+        }
+      ]
+    }
+  }
+}

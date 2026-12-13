@@ -55,6 +55,25 @@ class JwtAuthenticationFilterTest {
     }
 
     @Test
+    void staffRoleIsForwardedForQueueCheckIn() {
+        UUID userId = UUID.randomUUID();
+        JwtAuthenticationFilter filter = filter();
+        MockServerWebExchange exchange = MockServerWebExchange.from(
+                MockServerHttpRequest.post("/api/queues/check-in")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token(userId, "STAFF"))
+                        .build());
+        AtomicReference<ServerWebExchange> forwarded = new AtomicReference<>();
+
+        filter.filter(exchange, forwardedExchange -> {
+            forwarded.set(forwardedExchange);
+            return forwardedExchange.getResponse().setComplete();
+        }).block();
+
+        assertThat(forwarded.get().getRequest().getHeaders().getFirst("X-User-Role"))
+                .isEqualTo("STAFF");
+    }
+
+    @Test
     void refreshEndpointIsPublicAndSpoofedHeadersAreRemoved() {
         JwtAuthenticationFilter filter = filter();
         MockServerWebExchange exchange = MockServerWebExchange.from(MockServerHttpRequest
@@ -72,11 +91,11 @@ class JwtAuthenticationFilterTest {
     }
 
     private JwtAuthenticationFilter filter() {
-        return new JwtAuthenticationFilter(SECRET, "careflow-identity", new ObjectMapper());
+        return new JwtAuthenticationFilter(new ObjectMapper(), GatewaySessionTestSupport.activeSession(SECRET));
     }
 
     private String token(UUID userId, String role) {
-        return Jwts.builder().subject(userId.toString()).issuer("careflow-identity")
+        return Jwts.builder().id(UUID.randomUUID().toString()).subject(userId.toString()).issuer("careflow-identity")
                 .claim("role", role).issuedAt(Date.from(Instant.now()))
                 .expiration(Date.from(Instant.now().plusSeconds(60)))
                 .signWith(Keys.hmacShaKeyFor(SECRET.getBytes(StandardCharsets.UTF_8))).compact();

@@ -1,0 +1,79 @@
+{
+  "snapshot_version": "V0_BASELINE",
+  "captured_at_utc": "2026-11-24T04:18:03.803285+00:00",
+  "db_state": {
+    "host": "127.0.0.1",
+    "port": 5433,
+    "database": "careflow_ai",
+    "documents": 4,
+    "chunks": 1095
+  },
+  "ai_service_online": false,
+  "fallback_disabled": true,
+  "total_cases": 5,
+  "metrics": {
+    "hit_rate_at_5": 0.0,
+    "mrr_at_5": 0.0,
+    "empty_retrieval_count": 0,
+    "empty_retrieval_rate": 0.0,
+    "avg_latency_ms": 32.95,
+    "p95_latency_ms": 64.98
+  },
+  "cases": [
+    {
+      "case_id": "TC-CAP-01",
+      "specialty": "HO_HAP",
+      "guideline_code": "4800/QĐ-BYT",
+      "retrieval_source": "PGVECTOR_DB_5433",
+      "retrieved_count": 5,
+      "hit_at_5": false,
+      "first_hit_rank": null,
+      "latency_ms": 30.7,
+      "top1_section": "[BYT-QD-4800-HOHAP] 3.2.1. Thang điểm CURB-65 của BTS (Phần 2/2)"
+    },
+    {
+      "case_id": "TC-HTN-01",
+      "specialty": "TIM_MACH",
+      "guideline_code": "5968/QĐ-BYT",
+      "retrieval_source": "PGVECTOR_DB_5433",
+      "retrieved_count": 5,
+      "hit_at_5": false,
+      "first_hit_rank": null,
+      "latency_ms": 13.15,
+      "top1_section": "[BYT-QD-5968-TIMMACH] 4.3. Điều trị tăng huyết áp bằng thuốc tại tuyến cơ sở"
+    },
+    {
+      "case_id": "TC-T2DM-01",
+      "specialty": "NOI_TIET",
+      "guideline_code": "5481/QĐ-BYT",
+      "retrieval_source": "PGVECTOR_DB_5433",
+      "retrieved_count": 5,
+      "hit_at_5": false,
+      "first_hit_rank": null,
+      "latency_ms": 32.94,
+      "top1_section": "[BYT-QD-5481-NOITIET] 4.1. Các yếu tố cần xem xét khi chọn lựa thuốc điều trị (Phần 1/2)"
+    },
+    {
+      "case_id": "TC-DDI-01",
+      "specialty": "DUOC_LAM_SANG",
+      "guideline_code": "5948/QĐ-BYT",
+      "retrieval_source": "PGVECTOR_DB_5433",
+      "retrieved_count": 5,
+      "hit_at_5": false,
+      "first_hit_rank": null,
+      "latency_ms": 64.98,
+      "top1_section": "[BYT-QD-5948-DDI] Tương tác chống chỉ định: Dung dịch chứa calci (calci glubionat, calci clorid, calci gluconat) sử dụng đường tĩnh mạch và dịch truyền chứa calci (dung dịch Ringer lactat, dung dịch nuôi dưỡng đường tĩnh mạch...) + Ceftriaxon"
+    },
+    {
+      "case_id": "TC-CAP-02",
+      "specialty": "HO_HAP",
+      "guideline_code": "4800/QĐ-BYT",
+      "retrieval_source": "PGVECTOR_DB_5433",
+      "retrieved_count": 5,
+      "hit_at_5": false,
+      "first_hit_rank": null,
+      "latency_ms": 22.97,
+      "top1_section": "[BYT-QD-4800-HOHAP] 5.3.1. Người bệnh VPMPCĐ mức độ nhẹ, điều trị ngoại trú (Phần 2/2)"
+    }
+  ]
+}

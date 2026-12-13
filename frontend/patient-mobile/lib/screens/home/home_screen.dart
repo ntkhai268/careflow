@@ -1,451 +1,453 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
 import '../../config/theme.dart';
+import '../../features/journey/application/journey_providers.dart';
+import '../../features/journey/domain/journey_models.dart';
+import '../../features/journey/presentation/widgets/journey_status_card.dart';
 import '../../providers/auth_provider.dart';
 import '../../widgets/quick_action_card.dart';
 
-/// Home screen — main landing page after login.
-/// Shows greeting header, search bar, quick actions grid, and upcoming appointments.
+/// Task-first landing page for the patient journey.
 class HomeScreen extends ConsumerWidget {
-  const HomeScreen({super.key});
+  const HomeScreen({
+    super.key,
+    this.onAppointmentsTap,
+    this.onRecordsTap,
+    this.onNotificationTap,
+    this.onResultsTap,
+  });
+
+  final VoidCallback? onAppointmentsTap;
+  final VoidCallback? onRecordsTap;
+  final VoidCallback? onNotificationTap;
+  final VoidCallback? onResultsTap;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final authState = ref.watch(authProvider);
-    final userName = authState.fullName ?? 'Bạn';
+    final activeJourney = ref.watch(activeJourneyProvider);
+    final activeJourneyRestore = ref.watch(activeJourneyBootstrapProvider);
+    final unreadCount = ref.watch(unreadJourneyNotificationCountProvider);
 
     return Scaffold(
-      backgroundColor: AppColors.background,
-      body: CustomScrollView(
-        slivers: [
-          // Header with gradient
-          SliverToBoxAdapter(
-            child: _buildHeader(context, userName),
-          ),
-
-          // Quick Actions
-          SliverToBoxAdapter(
-            child: _buildQuickActions(context),
-          ),
-
-          // Upcoming Appointments
-          SliverToBoxAdapter(
-            child: _buildUpcomingAppointments(context),
-          ),
-
-          // Health Tips
-          SliverToBoxAdapter(
-            child: _buildHealthTips(context),
-          ),
-
-          // Bottom spacing
-          const SliverToBoxAdapter(
-            child: SizedBox(height: 24),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildHeader(BuildContext context, String userName) {
-    return Container(
-      decoration: const BoxDecoration(
-        gradient: AppColors.headerGradient,
-        borderRadius: BorderRadius.only(
-          bottomLeft: Radius.circular(24),
-          bottomRight: Radius.circular(24),
-        ),
-      ),
-      child: SafeArea(
+      body: SafeArea(
         bottom: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Top bar
-              Row(
+        child: CustomScrollView(
+          slivers: [
+            SliverToBoxAdapter(
+              child: _Header(
+                userName: authState.fullName ?? 'Bạn',
+                unreadCount: unreadCount,
+                onNotificationTap: onNotificationTap,
+              ),
+            ),
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+              sliver: SliverList.list(
                 children: [
-                  // Logo
-                  Container(
-                    width: 44,
-                    height: 44,
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(AppRadius.md),
-                    ),
-                    child: const Icon(
-                      Icons.local_hospital_rounded,
-                      color: AppColors.primary,
-                      size: 24,
+                  _JourneySection(
+                    journey: activeJourney,
+                    isRestoring: activeJourneyRestore.isLoading,
+                    hasRestoreError: activeJourneyRestore.hasError,
+                    onRetryRestore: activeJourneyRestore.hasError
+                        ? () => ref.invalidate(activeJourneyBootstrapProvider)
+                        : null,
+                  ),
+                  const SizedBox(height: AppSpacing.xl),
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton.icon(
+                      key: const Key('home-quick-action-0'),
+                      onPressed: () => context.push('/booking/step1'),
+                      icon: const Icon(Icons.add_circle_outline_rounded),
+                      label: const Text('Đặt lịch khám'),
                     ),
                   ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'CareFlow xin chào,',
-                          style: TextStyle(
-                            fontSize: 13,
-                            color: Colors.white.withValues(alpha: 0.85),
-                          ),
-                        ),
-                        Text(
-                          userName,
-                          style: const TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.w700,
-                            color: Colors.white,
-                          ),
-                        ),
-                      ],
-                    ),
+                  const SizedBox(height: AppSpacing.xl),
+                  Text(
+                    'Truy cập nhanh',
+                    style: Theme.of(context).textTheme.titleLarge,
                   ),
-                  // Notification bell
-                  IconButton(
-                    onPressed: () {},
-                    icon: Stack(
-                      clipBehavior: Clip.none,
-                      children: [
-                        const Icon(Icons.notifications_outlined,
-                            color: Colors.white, size: 26),
-                        Positioned(
-                          right: -2,
-                          top: -2,
-                          child: Container(
-                            width: 16,
-                            height: 16,
-                            decoration: BoxDecoration(
-                              color: AppColors.error,
-                              shape: BoxShape.circle,
-                              border:
-                                  Border.all(color: Colors.white, width: 1.5),
-                            ),
-                            child: const Center(
-                              child: Text(
-                                '3',
-                                style: TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 9,
-                                    fontWeight: FontWeight.w600),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
+                  const SizedBox(height: AppSpacing.md),
+                  QuickActionCard(
+                    key: const Key('home-quick-action-1'),
+                    icon: Icons.event_note_rounded,
+                    label: 'Lịch khám và phiếu khám',
+                    onTap: onAppointmentsTap,
                   ),
+                  const SizedBox(height: AppSpacing.sm),
+                  QuickActionCard(
+                    key: const Key('home-quick-action-2'),
+                    icon: Icons.folder_shared_rounded,
+                    label: 'Hồ sơ sức khỏe',
+                    iconColor: AppColors.accent,
+                    backgroundColor: AppColors.accentLight,
+                    onTap: onRecordsTap,
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  QuickActionCard(
+                    key: const Key('home-quick-action-3'),
+                    icon: Icons.notifications_rounded,
+                    label: unreadCount == 0
+                        ? 'Thông báo'
+                        : 'Thông báo · $unreadCount chưa đọc',
+                    showBadge: unreadCount > 0,
+                    badgeText: unreadCount > 99 ? '99+' : '$unreadCount',
+                    onTap: onNotificationTap,
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  QuickActionCard(
+                    key: const Key('home-quick-action-4'),
+                    icon: Icons.assignment_turned_in_rounded,
+                    label: 'Kết quả khám và toa thuốc',
+                    iconColor: AppColors.success,
+                    backgroundColor: AppColors.successLight,
+                    onTap: onResultsTap,
+                  ),
+                  const SizedBox(height: AppSpacing.xl),
+                  const _PreparationGuide(),
                 ],
               ),
-              const SizedBox(height: 20),
-
-              // Search bar
-              Container(
-                height: 48,
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(AppRadius.md),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.08),
-                      blurRadius: 8,
-                      offset: const Offset(0, 2),
-                    ),
-                  ],
-                ),
-                child: Row(
-                  children: [
-                    const SizedBox(width: 16),
-                    Icon(Icons.search,
-                        color: AppColors.textHint, size: 20),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Text(
-                        'Tìm CSYT/bác sĩ/chuyên khoa/dịch vụ',
-                        style: TextStyle(
-                          color: AppColors.textHint,
-                          fontSize: 13,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
-      ),
-    );
-  }
-
-  Widget _buildQuickActions(BuildContext context) {
-    final actions = [
-      _QuickAction(Icons.local_hospital_rounded, 'Đặt khám\ntại cơ sở'),
-      _QuickAction(Icons.medical_services_rounded, 'Đặt khám\nchuyên khoa'),
-      _QuickAction(Icons.access_time_rounded, 'Đặt khám\nngoài giờ'),
-      _QuickAction(Icons.science_rounded, 'Đặt lịch\nxét nghiệm'),
-      _QuickAction(Icons.person_search_rounded, 'Giúp việc\ncá nhân',
-          badgeText: 'Mới'),
-      _QuickAction(Icons.video_call_rounded, 'Gọi video\nvới bác sĩ',
-          badgeText: 'Mới'),
-      _QuickAction(Icons.health_and_safety_rounded, 'Gói sức khỏe\ntoàn diện'),
-      _QuickAction(Icons.groups_rounded, 'Khám doanh\nnghiệp',
-          badgeText: 'Mới'),
-    ];
-
-    return Container(
-      margin: const EdgeInsets.fromLTRB(16, 20, 16, 0),
-      padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppRadius.lg),
-        boxShadow: AppShadows.card,
-      ),
-      child: GridView.builder(
-        shrinkWrap: true,
-        physics: const NeverScrollableScrollPhysics(),
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 4,
-          childAspectRatio: 0.72,
-        ),
-        itemCount: actions.length,
-        itemBuilder: (context, index) {
-          final action = actions[index];
-          return QuickActionCard(
-            icon: action.icon,
-            label: action.label,
-            showBadge: action.badgeText != null,
-            badgeText: action.badgeText,
-            onTap: () {
-              // TODO: Navigate to respective screens
-            },
-          );
-        },
-      ),
-    );
-  }
-
-  Widget _buildUpcomingAppointments(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 24, 16, 0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              const Text(
-                'Lịch hẹn sắp tới',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.textPrimary,
-                ),
-              ),
-              TextButton(
-                onPressed: () {},
-                child: const Text('Xem tất cả'),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-
-          // Mock appointment card
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: AppColors.surface,
-              borderRadius: BorderRadius.circular(AppRadius.lg),
-              boxShadow: AppShadows.card,
-              border: Border(
-                left: BorderSide(color: AppColors.primary, width: 4),
-              ),
-            ),
-            child: Row(
-              children: [
-                // Date column
-                Container(
-                  width: 56,
-                  padding: const EdgeInsets.symmetric(vertical: 8),
-                  decoration: BoxDecoration(
-                    color: AppColors.primarySurface,
-                    borderRadius: BorderRadius.circular(AppRadius.sm),
-                  ),
-                  child: const Column(
-                    children: [
-                      Text(
-                        '20',
-                        style: TextStyle(
-                          fontSize: 22,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.primary,
-                        ),
-                      ),
-                      Text(
-                        'Th7',
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w500,
-                          color: AppColors.primary,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 16),
-                // Info
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        'Khám Nội khoa',
-                        style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.textPrimary,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Row(
-                        children: [
-                          Icon(Icons.access_time,
-                              size: 14, color: AppColors.textSecondary),
-                          const SizedBox(width: 4),
-                          Text(
-                            '08:00 - 08:30',
-                            style: TextStyle(
-                              fontSize: 13,
-                              color: AppColors.textSecondary,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 2),
-                      Row(
-                        children: [
-                          Icon(Icons.confirmation_number_outlined,
-                              size: 14, color: AppColors.textSecondary),
-                          const SizedBox(width: 4),
-                          Text(
-                            'STT: A-042',
-                            style: TextStyle(
-                              fontSize: 13,
-                              color: AppColors.textSecondary,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-                // Status badge
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: AppColors.warningLight,
-                    borderRadius: BorderRadius.circular(AppRadius.full),
-                  ),
-                  child: const Text(
-                    'Chờ khám',
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.warning,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildHealthTips(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 24, 16, 0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            'Mẹo sức khỏe',
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w700,
-              color: AppColors.textPrimary,
-            ),
-          ),
-          const SizedBox(height: 12),
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [
-                  AppColors.accent.withValues(alpha: 0.08),
-                  AppColors.primary.withValues(alpha: 0.05),
-                ],
-              ),
-              borderRadius: BorderRadius.circular(AppRadius.lg),
-              border: Border.all(
-                  color: AppColors.accent.withValues(alpha: 0.2)),
-            ),
-            child: Row(
-              children: [
-                Container(
-                  width: 48,
-                  height: 48,
-                  decoration: BoxDecoration(
-                    color: AppColors.accentLight,
-                    borderRadius: BorderRadius.circular(AppRadius.md),
-                  ),
-                  child: const Icon(
-                    Icons.tips_and_updates_rounded,
-                    color: AppColors.accent,
-                    size: 24,
-                  ),
-                ),
-                const SizedBox(width: 16),
-                const Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Uống đủ nước mỗi ngày',
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.textPrimary,
-                        ),
-                      ),
-                      SizedBox(height: 4),
-                      Text(
-                        'Nên uống 2-3 lít nước mỗi ngày để duy trì sức khỏe tốt nhất.',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
       ),
     );
   }
 }
 
-class _QuickAction {
-  final IconData icon;
-  final String label;
-  final String? badgeText;
+class _Header extends StatelessWidget {
+  const _Header({
+    required this.userName,
+    required this.unreadCount,
+    required this.onNotificationTap,
+  });
 
-  _QuickAction(this.icon, this.label, {this.badgeText});
+  final String userName;
+  final int unreadCount;
+  final VoidCallback? onNotificationTap;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(16, 12, 8, 16),
+    child: Row(
+      children: [
+        Container(
+          width: 48,
+          height: 48,
+          decoration: BoxDecoration(
+            color: AppColors.primarySurface,
+            borderRadius: BorderRadius.circular(AppRadius.md),
+          ),
+          child: const Icon(
+            Icons.local_hospital_rounded,
+            color: AppColors.primary,
+          ),
+        ),
+        const SizedBox(width: AppSpacing.md),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('Xin chào,', style: Theme.of(context).textTheme.bodyMedium),
+              Text(
+                userName,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+            ],
+          ),
+        ),
+        Semantics(
+          label: unreadCount == 0
+              ? 'Thông báo, không có thông báo chưa đọc'
+              : 'Thông báo, $unreadCount thông báo chưa đọc',
+          button: true,
+          child: IconButton(
+            key: const Key('home-notification-button'),
+            tooltip: 'Thông báo',
+            onPressed: onNotificationTap,
+            icon: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                const Icon(Icons.notifications_outlined),
+                if (unreadCount > 0)
+                  Positioned(
+                    right: -8,
+                    top: -8,
+                    child: Container(
+                      constraints: const BoxConstraints(
+                        minWidth: 18,
+                        minHeight: 18,
+                      ),
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                      decoration: BoxDecoration(
+                        color: AppColors.error,
+                        borderRadius: BorderRadius.circular(AppRadius.full),
+                        border: Border.all(color: AppColors.surface),
+                      ),
+                      alignment: Alignment.center,
+                      child: Text(
+                        unreadCount > 99 ? '99+' : '$unreadCount',
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 9,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+class _JourneySection extends StatelessWidget {
+  const _JourneySection({
+    required this.journey,
+    this.isRestoring = false,
+    this.hasRestoreError = false,
+    this.onRetryRestore,
+  });
+
+  final PatientJourney? journey;
+  final bool isRestoring;
+  final bool hasRestoreError;
+  final VoidCallback? onRetryRestore;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(
+        journey == null ? 'Hôm nay của bạn' : 'Hành trình đang diễn ra',
+        style: Theme.of(context).textTheme.titleLarge,
+      ),
+      const SizedBox(height: AppSpacing.md),
+      if (journey == null)
+        isRestoring
+            ? const _RestoringJourney()
+            : hasRestoreError
+            ? _JourneyRestoreError(onRetry: onRetryRestore)
+            : const _NoActiveJourney()
+      else
+        Semantics(
+          button: true,
+          label: 'Mở bước hiện tại của hành trình khám',
+          child: InkWell(
+            key: const Key('active-journey-card'),
+            borderRadius: BorderRadius.circular(AppRadius.lg),
+            onTap: () => context.push(_destinationFor(journey!)),
+            child: JourneyStatusCard(journey: journey!),
+          ),
+        ),
+    ],
+  );
+}
+
+class _JourneyRestoreError extends StatelessWidget {
+  const _JourneyRestoreError({required this.onRetry});
+
+  final VoidCallback? onRetry;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: double.infinity,
+    padding: const EdgeInsets.all(AppSpacing.lg),
+    decoration: BoxDecoration(
+      color: AppColors.errorLight,
+      borderRadius: BorderRadius.circular(AppRadius.lg),
+      border: Border.all(color: AppColors.error.withValues(alpha: 0.25)),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            const Icon(Icons.cloud_off_rounded, color: AppColors.error),
+            const SizedBox(width: AppSpacing.sm),
+            Expanded(
+              child: Text(
+                'Không thể tải hành trình khám.',
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        const Text('Kiểm tra kết nối rồi thử tải lại.'),
+        const SizedBox(height: AppSpacing.md),
+        OutlinedButton.icon(
+          onPressed: onRetry,
+          icon: const Icon(Icons.refresh_rounded),
+          label: const Text('Thử lại'),
+        ),
+      ],
+    ),
+  );
+}
+
+class _RestoringJourney extends StatelessWidget {
+  const _RestoringJourney();
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: double.infinity,
+    padding: const EdgeInsets.all(AppSpacing.lg),
+    decoration: BoxDecoration(
+      color: AppColors.primarySurface,
+      borderRadius: BorderRadius.circular(AppRadius.lg),
+      border: Border.all(color: AppColors.primaryLight),
+    ),
+    child: const Row(
+      children: [
+        SizedBox(
+          width: 22,
+          height: 22,
+          child: CircularProgressIndicator(strokeWidth: 2),
+        ),
+        SizedBox(width: AppSpacing.md),
+        Expanded(child: Text('Đang tải hành trình và phiếu khám...')),
+      ],
+    ),
+  );
+}
+
+class _NoActiveJourney extends StatelessWidget {
+  const _NoActiveJourney();
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: double.infinity,
+    padding: const EdgeInsets.all(AppSpacing.lg),
+    decoration: BoxDecoration(
+      color: AppColors.primarySurface,
+      borderRadius: BorderRadius.circular(AppRadius.lg),
+      border: Border.all(color: AppColors.primaryLight),
+    ),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Icon(
+          Icons.event_available_rounded,
+          color: AppColors.primaryDark,
+          size: 28,
+        ),
+        const SizedBox(width: AppSpacing.md),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Chưa có hành trình đang hoạt động',
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              const SizedBox(height: AppSpacing.xs),
+              Text(
+                'Lịch khám sắp tới và việc cần làm sẽ xuất hiện tại đây.',
+                style: Theme.of(context).textTheme.bodyMedium,
+              ),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+class _PreparationGuide extends StatelessWidget {
+  const _PreparationGuide();
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.all(AppSpacing.base),
+    decoration: BoxDecoration(
+      color: AppColors.surface,
+      borderRadius: BorderRadius.circular(AppRadius.lg),
+      border: Border.all(color: AppColors.cardBorder),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            const Icon(Icons.checklist_rounded, color: AppColors.info),
+            const SizedBox(width: AppSpacing.sm),
+            Expanded(
+              child: Text(
+                'Chuẩn bị trước khi đi khám',
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.md),
+        const _GuideItem('Mang theo giấy tờ tùy thân và hồ sơ liên quan.'),
+        const _GuideItem('Đến đúng cơ sở, khoa và khung giờ trên phiếu khám.'),
+        const _GuideItem('Theo dõi thông báo và lượt khám trên ứng dụng.'),
+      ],
+    ),
+  );
+}
+
+class _GuideItem extends StatelessWidget {
+  const _GuideItem(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Padding(
+          padding: EdgeInsets.only(top: 5),
+          child: Icon(
+            Icons.check_circle_outline_rounded,
+            size: 18,
+            color: AppColors.success,
+          ),
+        ),
+        const SizedBox(width: AppSpacing.sm),
+        Expanded(
+          child: Text(text, style: Theme.of(context).textTheme.bodyMedium),
+        ),
+      ],
+    ),
+  );
+}
+
+String _destinationFor(PatientJourney journey) {
+  final base = '/journey/${journey.appointmentId}';
+  return switch (journey.status) {
+    JourneyStatus.booked => base,
+    JourneyStatus.ticketIssued || JourneyStatus.checkedIn => '$base/ticket',
+    JourneyStatus.waiting || JourneyStatus.called => '$base/queue',
+    JourneyStatus.inConsultation => '$base/consultation',
+    JourneyStatus.labOrdered ||
+    JourneyStatus.paymentPending ||
+    JourneyStatus.waitingLab ||
+    JourneyStatus.labInProgress ||
+    JourneyStatus.labResultReady => '$base/laboratory',
+    JourneyStatus.waitingResultReview ||
+    JourneyStatus.resultReview => '$base/result-review',
+    JourneyStatus.prescribed ||
+    JourneyStatus.settlementPending ||
+    JourneyStatus.paymentDue ||
+    JourneyStatus.settled ||
+    JourneyStatus.refundPending ||
+    JourneyStatus.refunded ||
+    JourneyStatus.prescriptionPaymentPending ||
+    JourneyStatus.prescriptionPaid ||
+    JourneyStatus.medicationReady => '$base/settlement',
+    JourneyStatus.completed => '$base/outcome',
+  };
 }

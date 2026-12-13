@@ -6,8 +6,8 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.time.Instant;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.util.UUID;
 
 @Data
@@ -26,6 +26,10 @@ public class PatientResponse {
     private String occupation;
     private String address;
     private String avatarUrl;
-    private LocalDateTime createdAt;
-    private LocalDateTime updatedAt;
+    private String allergyNotes;
+    private String medicalHistory;
+    private java.util.List<PatientAllergyResponse> allergies;
+    private Instant createdAt;
+    private Instant updatedAt;
 }
+

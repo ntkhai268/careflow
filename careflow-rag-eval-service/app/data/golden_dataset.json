@@ -1,0 +1,142 @@
+[
+  {
+    "id": "TC-CAP-01",
+    "specialty": "HO_HAP",
+    "specialty_name": "Hô Hấp",
+    "guideline_code": "4800/QĐ-BYT",
+    "guideline_name": "Hướng dẫn chẩn đoán và điều trị Viêm phổi mắc phải cộng đồng (CAP)",
+    "question": "Bệnh nhân nam 58 tuổi, sốt cao 39 độ, ho có đờm rỉ sét, SpO2 93%, thở 24 lần/phút, huyết áp 110/70. Đánh giá mức độ nặng theo CURB-65 và đề xuất phác đồ kháng sinh ban đầu ngoại trú theo phác đồ Bộ Y Tế.",
+    "ground_truth": "Thang điểm CURB-65 = 1 (thở >= 30 chưa đủ, Ure/Tuổi/HA bình thường), xếp nhóm nhẹ điều trị ngoại trú. Kháng sinh bước đầu: Amoxicillin/Acid clavulanic 1g x 2 lần/ngày HOẶC Cefuroxim 500mg x 2 lần/ngày, kết hợp Macrolide (Clarithromycin 500mg x 2 lần/ngày hoặc Azithromycin 500mg ngày đầu, sau đó 250mg/ngày) nếu nghi ngờ vi khuẩn không điển hình.",
+    "initial_answer": "Theo Quyết định 4800/QĐ-BYT về Viêm phổi mắc phải cộng đồng (CAP):\n1. Đánh giá độ nặng: CURB-65 = 1 điểm (chưa đủ tiêu chuẩn nhập viện nội trú, có thể điều trị ngoại trú có theo dõi sát).\n2. Phác đồ kháng sinh ban đầu ngoại trú: Khuyến cáo ưu tiên Beta-lactam phối hợp chất ức chế beta-lactamase (Amoxicillin/Acid clavulanic 1000mg x 2 lần/ngày) hoặc Cefuroxim 500mg x 2 lần/ngày. Khi có dấu hiệu nghi ngờ vi khuẩn không điển hình, phối hợp thêm Clarithromycin 500mg x 2 lần/ngày hoặc Azithromycin.",
+    "contexts": [
+      {
+        "id": "chunk-cap-012",
+        "section": "Phần 3.2: Điều trị kháng sinh ngoại trú người lớn",
+        "content": "Đối với người bệnh điều trị ngoại trú không có bệnh đồng mắc: Lựa chọn Amoxicillin/Acid clavulanic 1g x 2 lần/ngày hoặc Cefuroxim axetil 500mg x 2 lần/ngày. Phối hợp Macrolide (Clarithromycin 500mg x 2 lần/ngày) khi nghi ngờ vi khuẩn không điển hình.",
+        "rank": 1,
+        "score": 0.94,
+        "is_relevant": true
+      },
+      {
+        "id": "chunk-cap-008",
+        "section": "Phần 2.3: Thang điểm đánh giá độ nặng CURB-65",
+        "content": "Thang điểm CURB-65 gồm: C (Rối loạn ý thức), U (Ure máu > 7 mmol/L), R (Nhịp thở >= 30 lần/phút), B (Huyết áp tâm thu < 90 hoặc tâm trương <= 60 mmHg), 65 (Tuổi >= 65). Điểm 0-1: điều trị ngoại trú; Điểm 2: xem xét nội trú; Điểm >= 3: điều trị nội trú nặng/ICU.",
+        "rank": 2,
+        "score": 0.91,
+        "is_relevant": true
+      },
+      {
+        "id": "chunk-cap-015",
+        "section": "Phần 3.4: Thời gian dùng kháng sinh và theo dõi",
+        "content": "Thời gian điều trị thông thường từ 5 đến 7 ngày đối với các trường hợp đáp ứng lâm sàng tốt sau 48-72 giờ (hết sốt, nhịp thở < 24 lần/phút, SpO2 ổn định).",
+        "rank": 3,
+        "score": 0.83,
+        "is_relevant": true
+      }
+    ]
+  },
+  {
+    "id": "TC-HTN-01",
+    "specialty": "TIM_MACH",
+    "specialty_name": "Tim Mạch",
+    "guideline_code": "5968/QĐ-BYT",
+    "guideline_name": "Hướng dẫn chẩn đoán và điều trị Tăng huyết áp người lớn",
+    "question": "Bệnh nhân nữ 64 tuổi, huyết áp đo tại phòng khám 165/100 mmHg, tiền sử hen phế quản 8 năm. Cần lựa chọn nhóm thuốc hạ áp nào phù hợp theo phác đồ Bộ Y Tế và nhóm thuốc nào chống chỉ định tuyệt đối?",
+    "ground_truth": "Huyết áp 165/100 mmHg là Tăng huyết áp độ 2. Phác đồ BYT khuyến cáo khởi trị phối hợp 2 thuốc liều thấp: Nhóm Ức chế men chuyển (ACEi) hoặc Chẹn thụ thể (ARB) phối hợp với Chẹn kênh calci nhóm Dihydropyridine (Amlodipin). CHỐNG CHỈ ĐỊNH TUYỆT ĐỐI thuốc Chẹn thụ thể Beta giao cảm (Beta-blockers) vì gây khởi phát cơn co thắt phế quản cấp nguy hiểm trên nền bệnh hen phế quản.",
+    "initial_answer": "Theo Quyết định 5968/QĐ-BYT:\n- Phân độ: Tăng huyết áp Độ 2 (Huyết áp tâm thu >= 160 hoặc tâm trương >= 100 mmHg).\n- Chiến lược điều trị: Bắt đầu phối hợp 2 nhóm thuốc: ACEi/ARB (như Perindopril hoặc Telmisartan) kết hợp Chẹn kênh calci DHP (như Amlodipin 5mg).\n- Cảnh báo an toàn: CHỐNG CHỈ ĐỊNH nhóm Chẹn Beta (như Bisoprolol, Metoprolol, Atenolol) do tiền sử hen phế quản gây co thắt phế quản cấp nguy hiểm.",
+    "contexts": [
+      {
+        "id": "chunk-htn-018",
+        "section": "Phần 4.3: Chống chỉ định của các nhóm thuốc hạ áp chính",
+        "content": "Nhóm Chẹn Beta: Chống chỉ định tuyệt đối ở bệnh nhân Hen phế quản, Block nhĩ thất độ 2-3, nhịp xoang chậm < 50 ck/phút. Cần thận trọng ở bệnh nhân COPD.",
+        "rank": 1,
+        "score": 0.97,
+        "is_relevant": true
+      },
+      {
+        "id": "chunk-htn-014",
+        "section": "Phần 4.1: Chiến lược phối hợp thuốc khởi đầu THA độ 2",
+        "content": "Đối với THA độ 2 hoặc nguy cơ tim mạch cao: Khuyến cáo bắt đầu điều trị bằng dạng phối hợp 2 thuốc cố định liều (Single Pill Combination): ACEi hoặc ARB phối hợp với CCB nhóm Dihydropyridine hoặc Lợi tiểu Thiazide-like.",
+        "rank": 2,
+        "score": 0.95,
+        "is_relevant": true
+      },
+      {
+        "id": "chunk-htn-005",
+        "section": "Phần 2.1: Phân loại huyết áp theo số đo phòng khám",
+        "content": "Tăng huyết áp Độ 2: Huyết áp tâm thu 160-179 mmHg và/hoặc Huyết áp tâm trương 100-109 mmHg.",
+        "rank": 3,
+        "score": 0.91,
+        "is_relevant": true
+      }
+    ]
+  },
+  {
+    "id": "TC-T2DM-01",
+    "specialty": "NOI_TIET",
+    "specialty_name": "Nội Tiết",
+    "guideline_code": "5481/QĐ-BYT",
+    "guideline_name": "Hướng dẫn chẩn đoán và điều trị Đái tháo đường típ 2",
+    "question": "Bệnh nhân nam 62 tuổi, phát hiện ĐTĐ típ 2, HbA1c 8.4%, eGFR 42 mL/phút/1.73m2. Lựa chọn Metformin liều bao nhiêu và nhóm thuốc phối hợp ưu tiên khi có suy giảm chức năng thận?",
+    "ground_truth": "Metformin là thuốc nền tảng nhưng với eGFR 42 (nằm trong khoảng 30-44 mL/phút/1.73m2), phác đồ BYT quy định giảm liều tối đa không quá 1000mg/ngày và theo dõi chức năng thận định kỳ mỗi 3-6 tháng. Khi eGFR < 30 thì chống chỉ định. Nhóm phối hợp ưu tiên: Thuốc ức chế SGLT2i (nếu eGFR trong ngưỡng cho phép) hoặc ức chế DPP-4 (chỉnh liều theo eGFR, riêng Linagliptin không cần chỉnh liều).",
+    "initial_answer": "Theo Quyết định 5481/QĐ-BYT:\n1. Metformin: Do eGFR 42 mL/phút (giai đoạn suy thận nhẹ - trung bình 30-44), cần giảm liều tối đa xuống 1000 mg/ngày, không dùng liều 2000mg thông thường. Đánh giá lại eGFR mỗi 3 tháng.\n2. Nhóm thuốc phối hợp: Có thể xem xét nhóm ức chế DPP-4i (đặc biệt Linagliptin 5mg không phụ thuộc thải trừ thận) hoặc SGLT2i nếu không có chống chỉ định cấp.",
+    "contexts": [
+      {
+        "id": "chunk-dm-021",
+        "section": "Phần 4.2: Điều chỉnh liều Metformin theo mức lọc cầu thận eGFR",
+        "content": "Mức lọc cầu thận eGFR 45-59: Không cần chỉnh liều Metformin, theo dõi mỗi 3-6 tháng. eGFR 30-44: Liều tối đa Metformin là 1000 mg/ngày, không khởi trị mới nhưng có thể duy trì liều giảm. eGFR < 30: Chống chỉ định tuyệt đối do nguy cơ nhiễm toan lactic.",
+        "rank": 1,
+        "score": 0.96,
+        "is_relevant": true
+      },
+      {
+        "id": "chunk-dm-025",
+        "section": "Phần 4.5: Lựa chọn thuốc khi có bệnh thận mạn",
+        "content": "Nhóm ức chế DPP-4: Linagliptin không cần chỉnh liều ở mọi mức độ suy thận. Saxagliptin, Sitagliptin, Vildagliptin cần giảm liều khi eGFR < 50. Nhóm SGLT2i được khuyến cáo giảm tiến triển bệnh thận mạn nếu eGFR >= 20-30.",
+        "rank": 2,
+        "score": 0.91,
+        "is_relevant": true
+      }
+    ]
+  },
+  {
+    "id": "TC-DDI-01",
+    "specialty": "DUOC_LAM_SANG",
+    "specialty_name": "Dược Lâm Sàng",
+    "guideline_code": "5948/QĐ-BYT",
+    "guideline_name": "Danh mục tương tác thuốc chống chỉ định và thận trọng trong lâm sàng",
+    "question": "Bệnh nhân sau can thiệp đặt stent mạch vành đang dùng Clopidogrel 75mg. Bác sĩ dự kiến kê Omeprazole để phòng loét tiêu hóa. Cảnh báo tương tác thuốc DDI theo Dược thư Quốc gia và khuyến cáo thuốc thay thế an toàn.",
+    "ground_truth": "TƯƠNG TÁC CHỐNG CHỈ ĐỊNH / NGUY CƠ CAO (Mức độ 1): Omeprazole ức chế mạnh enzym CYP2C19, làm giảm chuyển hóa Clopidogrel thành dạng có hoạt tính sinh học, làm tăng đáng kể nguy cơ huyết khối tắc stent và biến cố tim mạch tái phát. Khuyến cáo thay thế bằng Pantoprazole (ít ức chế CYP2C19 nhất) hoặc thuốc kháng thụ thể H2 (Famotidine) nếu phù hợp.",
+    "initial_answer": "CẢNH BÁO TƯƠNG TÁC DDI MỨC ĐỘ 1 (CHỐNG CHỈ ĐỊNH/KHÔNG KHUYẾN CÁO PHỐI HỢP):\n- Cơ chế: Omeprazole là chất ức chế mạnh CYP2C19 tại gan, ngăn cản chuyển hóa tiền chất Clopidogrel thành dạng hoạt tính, làm giảm hiệu quả chống kết tập tiểu cầu dẫn đến nguy cơ huyết khối trong stent tim mạch.\n- Giải pháp thay thế: Chuyển sang Pantoprazole 40mg (do không gây tương tác đáng kể qua CYP2C19) hoặc Rabeprazole.",
+    "contexts": [
+      {
+        "id": "chunk-ddi-004",
+        "section": "Phần Tương tác Tim mạch - Tiêu hóa: Clopidogrel và PPI",
+        "content": "Clopidogrel + Omeprazole / Esomeprazole: Tương tác mức độ nặng (Tránh phối hợp). Omeprazole ức chế men CYP2C19 làm giảm nồng độ chuyển hóa có hoạt tính của Clopidogrel, tăng biến cố tim mạch. Khuyến cáo thay thế: Sử dụng Pantoprazole hoặc Rabeprazole khi bắt buộc phải dùng PPI bảo vệ dạ dày.",
+        "rank": 1,
+        "score": 0.99,
+        "is_relevant": true
+      }
+    ]
+  },
+  {
+    "id": "TC-CAP-02",
+    "specialty": "HO_HAP",
+    "specialty_name": "Hô Hấp",
+    "guideline_code": "4800/QĐ-BYT",
+    "guideline_name": "Hướng dẫn chẩn đoán và điều trị Viêm phổi mắc phải cộng đồng (CAP)",
+    "question": "Bệnh nhân có tiền sử sốc phản vệ với Penicillin, hiện chẩn đoán Viêm phổi mắc phải cộng đồng ngoại trú. Cần đổi kháng sinh nào thay thế nhóm Beta-lactam theo đúng phác đồ Bộ Y Tế?",
+    "ground_truth": "Khi có tiền sử dị ứng nặng/phản vệ với nhóm Beta-lactam (Penicillin, Cephalosporin), phác đồ Bộ Y Tế hướng dẫn CHỐNG CHỈ ĐỊNH Beta-lactam và thay thế bằng Fluoroquinolone hô hấp đơn độc (Levofloxacin 750mg x 1 lần/ngày hoặc Moxifloxacin 400mg x 1 lần/ngày) HOẶC Macrolide thế hệ mới đơn độc nếu không có nguy cơ kháng thuốc.",
+    "initial_answer": "Theo Quyết định 4800/QĐ-BYT:\n- Chống chỉ định tuyệt đối nhóm Beta-lactam (gồm cả Penicillin và Cephalosporin) do tiền sử sốc phản vệ có nguy cơ dị ứng chéo tử vong.\n- Kháng sinh thay thế được khuyến cáo: Sử dụng Fluoroquinolone hô hấp đơn trị liệu gồm Levofloxacin 750mg uống 1 lần/ngày hoặc Moxifloxacin 400mg uống 1 lần/ngày trong 5-7 ngày.",
+    "contexts": [
+      {
+        "id": "chunk-cap-016",
+        "section": "Phần 3.3: Lựa chọn kháng sinh cho người bệnh dị ứng Beta-lactam",
+        "content": "Đối với người bệnh có tiền sử dị ứng nặng hoặc phản vệ với Beta-lactam: Tuyệt đối không dùng nhóm Penicillin và Cephalosporin. Lựa chọn thay thế: Sử dụng Fluoroquinolone hô hấp đơn trị liệu: Levofloxacin 500-750mg x 1 lần/ngày hoặc Moxifloxacin 400mg x 1 lần/ngày.",
+        "rank": 1,
+        "score": 0.98,
+        "is_relevant": true
+      }
+    ]
+  }
+]

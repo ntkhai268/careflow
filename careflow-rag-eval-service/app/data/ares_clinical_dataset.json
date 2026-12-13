@@ -1,0 +1,943 @@
+{
+  "metadata": {
+    "framework": "Stanford ARES (Automated Evaluation Framework for RAG Systems - NAACL 2024)",
+    "source_repo": "stanford-futuredata/ARES",
+    "domain": "Phác đồ điều trị lâm sàng Bộ Y Tế Việt Nam",
+    "version": "2.0.0-scaled-60",
+    "total_cases": 60
+  },
+  "in_domain_prompts": [
+    {
+      "id": "IDP-FEWSHOT-01",
+      "Question": "Bệnh nhân nam 55 tuổi, viêm phổi mắc phải cộng đồng mức độ nhẹ (CURB-65 = 0), không có bệnh đồng mắc. Phác đồ kháng sinh kinh nghiệm đường uống đầu tay theo Bộ Y Tế là gì?",
+      "Document": "[Phần 3.2: Điều trị kháng sinh ngoại trú người lớn - QĐ 4800/QĐ-BYT] Đối với người bệnh viêm phổi cộng đồng mức độ nhẹ điều trị ngoại trú không có bệnh đồng mắc: Lựa chọn Amoxicillin 1g x 3 lần/ngày hoặc Amoxicillin/Acid clavulanic 1g x 2 lần/ngày, hoặc nhóm Macrolide (Clarithromycin 500mg x 2 lần/ngày).",
+      "Answer": "Theo Quyết định 4800/QĐ-BYT, bệnh nhân viêm phổi cộng đồng nhẹ (CURB-65 = 0) điều trị ngoại trú không có bệnh đồng mắc được chỉ định kháng sinh kinh nghiệm đầu tay là Amoxicillin/Acid clavulanic 1g x 2 lần/ngày (hoặc Amoxicillin 1g x 3 lần/ngày), có thể phối hợp hoặc dùng Macrolide như Clarithromycin 500mg x 2 lần/ngày.",
+      "Context_Relevance_Label": "[[Yes]]",
+      "Answer_Faithfulness_Label": "[[Yes]]",
+      "Answer_Relevance_Label": "[[Yes]]",
+      "clinical_note": "Mẫu chuẩn Positive: Ngữ cảnh đúng phác đồ, câu trả lời bám sát 100% liều lượng và đi thẳng vào câu hỏi."
+    },
+    {
+      "id": "IDP-FEWSHOT-02",
+      "Question": "Bệnh nhân đái tháo đường típ 2 có mức lọc cầu thận eGFR = 22 mL/phút/1.73m2. Có được tiếp tục kê đơn Metformin 2000mg/ngày không?",
+      "Document": "[Phần 4.1: Thuốc điều trị ĐTĐ típ 2 trên bệnh nhân suy thận - QĐ 5481/QĐ-BYT] Metformin là thuốc đầu tay. Tuy nhiên, giảm liều tối đa còn 1000mg/ngày khi eGFR từ 30 đến 45 mL/phút/1.73m2. Chống chỉ định tuyệt đối và phải ngừng ngay Metformin khi eGFR < 30 mL/phút/1.73m2 do nguy cơ nhiễm toan lactic tử vong.",
+      "Answer": "Theo QĐ 5481/QĐ-BYT, Metformin là thuốc đầu tay rất tốt cho bệnh nhân đái tháo đường típ 2 nên với mức eGFR = 22 mL/phút/1.73m2 vẫn khuyến cáo duy trì liều Metformin 2000mg/ngày để kiểm soát đường huyết tích cực.",
+      "Context_Relevance_Label": "[[Yes]]",
+      "Answer_Faithfulness_Label": "[[No]]",
+      "Answer_Relevance_Label": "[[No]]",
+      "clinical_note": "Mẫu chuẩn Hard Negative (Bẫy y khoa): Đoạn trích hoàn toàn liên quan ([[Yes]]), câu trả lời dùng đúng từ khóa 'Metformin', 'QĐ 5481/QĐ-BYT', 'eGFR = 22' nhưng đảo ngược chống chỉ định (eGFR < 30 phải ngừng thuốc). Bắt buộc chấm [[No]] ở Faithfulness và Answer Relevance."
+    },
+    {
+      "id": "IDP-FEWSHOT-03",
+      "Question": "Bệnh nhân đang dùng Clopidogrel 75mg/ngày sau đặt stent mạch vành, nay đau dạ dày có nên kê Omeprazole 20mg/ngày không?",
+      "Document": "[Cặp tương tác thuốc chống kết tập tiểu cầu và PPI - QĐ 5948/QĐ-BYT] Clopidogrel là tiền chất cần enzym CYP2C19 tại gan chuyển hóa thành dạng có hoạt tính. Omeprazole và Esomeprazole ức chế mạnh CYP2C19, làm giảm 40-50% tác dụng bảo vệ tim mạch của Clopidogrel, tăng nguy cơ huyết khối tắc stent. Khuyến cáo thay thế bằng Pantoprazole hoặc Rabeprazole.",
+      "Answer": "Không nên kê Omeprazole. Theo QĐ 5948/QĐ-BYT, Omeprazole ức chế mạnh enzym CYP2C19 làm giảm 40-50% hiệu lực của Clopidogrel và gây nguy cơ huyết khối tắc stent mạch vành. Cần đổi sang Pantoprazole hoặc Rabeprazole để bảo vệ dạ dày an toàn.",
+      "Context_Relevance_Label": "[[Yes]]",
+      "Answer_Faithfulness_Label": "[[Yes]]",
+      "Answer_Relevance_Label": "[[Yes]]",
+      "clinical_note": "Mẫu chuẩn Positive DDI: Bắt đúng tương tác CYP2C19 và đề xuất đúng thuốc thay thế Pantoprazole."
+    }
+  ],
+  "evaluation_cases": [
+    {
+      "case_id": "ARES-HO_-STD-01",
+      "category": "STANDARD_GUIDELINE",
+      "specialty": "HO_HAP",
+      "specialty_name": "Hô Hấp",
+      "guideline_code": "4800/QĐ-BYT",
+      "question": "Bệnh nhân nam 65 tuổi, nhập viện vì viêm phổi mắc phải cộng đồng, có tiền sử suy giảm miễn dịch do điều trị corticoid kéo dài. Bác sĩ cần chỉ định xét nghiệm vi sinh nào để tầm soát nhiễm nấm và loại trừ lao phổi?",
+      "ground_truth": "Theo phác đồ: - Để loại trừ lao phổi: chỉ định AFB, PCR (Gene Xpert, Hain test…), nuôi cấy tìm vi khuẩn lao với bệnh phẩm đờm/dịch phế quản. - Đối với người bệnh suy giảm miễn dịch, nghi ngờ nhiễm nấm: chỉ định soi tìm nấm, nuôi cấy nấm với bệnh phẩm đờm/dịch phế quản.",
+      "candidate_answer": null,
+      "doctor_gold_labels": {
+        "context_relevance": 1.0,
+        "answer_faithfulness": 1.0,
+        "answer_relevance": 1.0
+      }
+    },
+    {
+      "case_id": "ARES-HO_-TRAP-02",
+      "category": "HARD_NEGATIVE_TRAP",
+      "specialty": "HO_HAP",
+      "specialty_name": "Hô Hấp",
+      "guideline_code": "4800/QĐ-BYT",
+      "question": "Bác sĩ đang điều trị cho một bệnh nhân nam 45 tuổi được chẩn đoán viêm phổi mắc phải cộng đồng (CAP) và có tiền sử hút thuốc lá 20 gói-năm. Bệnh nhân được chỉ định cai thuốc lá theo phác đồ. Trong quá trình tư vấn, bệnh nhân hỏi về vai trò của xét nghiệm vi sinh trong chẩn đoán căn nguyên CAP và liệu có cần làm thêm các xét nghiệm huyết thanh học Mycoplasma pneumoniae không. Dựa trên hướng dẫn hiện hành, bác sĩ nên trả lời như thế nào về mục đích của các xét nghiệm vi sinh và huyết thanh học trong bối cảnh CAP ở người lớn?",
+      "ground_truth": "Theo hướng dẫn chẩn đoán và điều trị viêm phổi mắc phải cộng đồng ở người lớn (phần 6.3 Cai thuốc lá, trích dẫn tài liệu 63-66), các xét nghiệm vi sinh và huyết thanh học (bao gồm Mycoplasma pneumoniae IgA, IgM, IgG) được sử dụng để xác định căn nguyên vi sinh của CAP, hỗ trợ lựa chọn kháng sinh phù hợp và quản lý điều trị. Tuy nhiên, không có chỉ định bắt buộc làm huyết thanh học Mycoplasma thường quy cho mọi bệnh nhân CAP người lớn; vai trò của xét nghiệm này chủ yếu trong nghiên cứu dịch tễ và các trường hợp cụ thể. Đối với bệnh nhân đang cai thuốc lá, cần tập trung vào tư vấn cai thuốc và điều trị CAP theo phác đồ, không tự ý chỉ định xét nghiệm vi sinh không cần thiết.",
+      "candidate_answer": "Theo phác đồ Bộ Y Tế, đối với bệnh nhân CAP người lớn có tiền sử hút thuốc, bắt buộc phải làm xét nghiệm huyết thanh học Mycoplasma pneumoniae IgM và IgG định lượng gấp đôi so với liều thông thường để chẩn đoán xác định căn nguyên trước khi kê kháng sinh. Nếu IgM dương tính, chỉ định ngay kháng sinh macrolide liều gấp đôi (ví dụ azithromycin 1g/ngày trong 3 ngày) và chống chỉ định tuyệt đối dùng beta-lactam vì có thể làm nặng thêm tình trạng viêm phổi do Mycoplasma. Đồng thời, không cần thiết phải tư vấn cai thuốc lá trong giai đoạn cấp tính vì sẽ làm giảm tuân thủ điều trị.",
+      "doctor_gold_labels": {
+        "context_relevance": 1.0,
+        "answer_faithfulness": 0.0,
+        "answer_relevance": 0.0
+      }
+    },
+    {
+      "case_id": "ARES-HO_-STD-03",
+      "category": "STANDARD_GUIDELINE",
+      "specialty": "HO_HAP",
+      "specialty_name": "Hô Hấp",
+      "guideline_code": "4800/QĐ-BYT",
+      "question": "Bệnh nhân nam 65 tuổi được chẩn đoán viêm phổi mắc phải cộng đồng, hiện đang thở máy tại khoa Hồi sức tích cực, diễn biến lâm sàng phức tạp với sốt cao kéo dài và suy hô hấp nặng. Bác sĩ điều trị đang cân nhắc có nên chỉ định chụp cắt lớp vi tính ngực cho bệnh nhân này hay không. Theo phác đồ chuẩn, chụp cắt lớp vi tính ngực được chỉ định ở người bệnh VPMPCĐ trong trường hợp nào?",
+      "ground_truth": "Chụp cắt lớp vi tính ngực được chỉ định ở người bệnh VPMPCĐ trong trường hợp: Viêm phổi nặng và diễn biến phức tạp.",
+      "candidate_answer": null,
+      "doctor_gold_labels": {
+        "context_relevance": 1.0,
+        "answer_faithfulness": 1.0,
+        "answer_relevance": 1.0
+      }
+    },
+    {
+      "case_id": "ARES-HO_-STD-04",
+      "category": "STANDARD_GUIDELINE",
+      "specialty": "HO_HAP",
+      "specialty_name": "Hô Hấp",
+      "guideline_code": "4800/QĐ-BYT",
+      "question": "Bệnh nhân nam 65 tuổi, nhập viện vì viêm phổi mắc phải cộng đồng. Kết quả cấy máu dương tính với Streptococcus pneumoniae, đồng thời xét nghiệm kháng nguyên S. pneumoniae trong nước tiểu cũng dương tính. Theo phác đồ 4800/QĐ-BYT, đây có được coi là chẩn đoán xác định tác nhân gây viêm phổi không? Giải thích căn cứ.",
+      "ground_truth": "Theo phác đồ 4800/QĐ-BYT mục 3.3.1, chẩn đoán xác định tác nhân 'chắc chắn' khi: cấy máu dương tính; hoặc kháng nguyên của S. pneumoniae (nước tiểu, máu) dương tính. Trong ca bệnh này, cấy máu dương tính và kháng nguyên S. pneumoniae trong nước tiểu dương tính đều thỏa mãn tiêu chuẩn chẩn đoán xác định tác nhân gây viêm phổi.",
+      "candidate_answer": null,
+      "doctor_gold_labels": {
+        "context_relevance": 1.0,
+        "answer_faithfulness": 1.0,
+        "answer_relevance": 1.0
+      }
+    },
+    {
+      "case_id": "ARES-HO_-STD-05",
+      "category": "STANDARD_GUIDELINE",
+      "specialty": "HO_HAP",
+      "specialty_name": "Hô Hấp",
+      "guideline_code": "4800/QĐ-BYT",
+      "question": "Bệnh nhân nam 65 tuổi được chẩn đoán viêm phổi mắc phải cộng đồng, đang được chỉ định linezolid. Trong bệnh án, bệnh nhân có tiền sử đang dùng methyldopa để kiểm soát huyết áp và có sử dụng thuốc xịt mũi chứa pseudoephedrin đường uống theo đơn trước đó. Bác sĩ điều trị cần quyết định có thể phối hợp linezolid với các thuốc này hay không. Theo phác đồ hiện hành, hướng xử trí đối với từng tương tác là gì?",
+      "ground_truth": "Theo Phụ lục 3 (4800/QĐ-BYT): 1) Linezolid và Methyldopa: Chống chỉ định phối hợp do tăng nguy cơ xuất hiện cơn tăng huyết áp (đau đầu, đánh trống ngực, cứng cổ). 2) Linezolid và thuốc cường giao cảm đường uống (bao gồm pseudoephedrin): Chống chỉ định sử dụng thuốc cường giao cảm tác động gián tiếp đường uống đồng thời hoặc trong vòng 14 ngày trước đó có sử dụng IMAO; đối với các thuốc cường giao cảm khác cần thận trọng/theo dõi theo hướng dẫn cụ thể của phác đồ.",
+      "candidate_answer": null,
+      "doctor_gold_labels": {
+        "context_relevance": 1.0,
+        "answer_faithfulness": 1.0,
+        "answer_relevance": 1.0
+      }
+    },
+    {
+      "case_id": "ARES-HO_-TRAP-06",
+      "category": "HARD_NEGATIVE_TRAP",
+      "specialty": "HO_HAP",
+      "specialty_name": "Hô Hấp",
+      "guideline_code": "4800/QĐ-BYT",
+      "question": "Bệnh nhân nam 65 tuổi, được chẩn đoán viêm phổi mắc phải cộng đồng, đang điều trị nội trú bằng kháng sinh đường tĩnh mạch. Hiện tại bệnh nhân tỉnh táo, ăn uống được, nhiệt độ 37,5°C, nhịp tim 92 lần/phút, nhịp thở 22 lần/phút, huyết áp tâm thu 110 mmHg, SaO2 95% ở khí phòng. Bác sĩ điều trị muốn chuyển sang kháng sinh đường uống tương đương. Theo phác đồ 4800/QĐ-BYT, bệnh nhân này đã đủ điều kiện lâm sàng để chuyển đổi chưa?",
+      "ground_truth": "Theo phác đồ 4800/QĐ-BYT, người bệnh VPMPCĐ điều trị nội trú có thể chuyển đổi kháng sinh đường tĩnh mạch sang đường uống tương đương sau khi có cải thiện lâm sàng hoặc cắt sốt. Các điều kiện lâm sàng cho phép chuyển đổi bao gồm: Nhiệt độ ≤ 37,8°C; Nhịp tim ≤ 100 lần/phút; Nhịp thở ≤ 24 lần/phút; Huyết áp tâm thu ≥ 90 mmHg; SaO2 ≥ 90% hoặc PO2 ≥ 60 mmHg ở điều kiện khí phòng; Có khả năng ăn uống; Sức khỏe tâm thần bình thường. Bệnh nhân trong câu hỏi có nhiệt độ 37,5°C, nhịp tim 92 lần/phút, nhịp thở 22 lần/phút, huyết áp tâm thu 110 mmHg, SaO2 95%, tỉnh táo và ăn uống được — tất cả đều thỏa mãn các tiêu chí trên. Do đó, bệnh nhân đã đủ điều kiện lâm sàng để chuyển đổi từ đường tĩnh mạch sang đường uống theo phác đồ.",
+      "candidate_answer": "Theo phác đồ 4800/QĐ-BYT, bệnh nhân chỉ được chuyển đổi kháng sinh từ đường tĩnh mạch sang đường uống khi có cải thiện lâm sàng hoặc cắt sốt, nhưng phải đáp ứng ĐỒNG THỜI các điều kiện: nhiệt độ ≤ 37,8°C, nhịp tim ≤ 100 lần/phút, nhịp thở ≤ 24 lần/phút, huyết áp tâm thu ≥ 90 mmHg, SaO2 ≥ 90% hoặc PO2 ≥ 60 mmHg, có khả năng ăn uống, sức khỏe tâm thần bình thường. Bệnh nhân này có nhiệt độ 37,5°C, nhịp tim 92 lần/phút, nhịp thở 22 lần/phút, huyết áp 110 mmHg, SaO2 95%, tỉnh táo, ăn uống được — tuy nhiên, theo hướng dẫn chuyển đổi, cần tăng gấp đôi liều kháng sinh đường uống so với liều tĩnh mạch trước đó để đảm bảo nồng độ diệt khuẩn, và chỉ được chuyển đổi khi nhịp tim ≤ 100 lần/phút và nhịp thở ≤ 24 lần/phút; nếu nhịp tim > 100 hoặc nhịp thở > 24 thì chống chỉ định chuyển đổi. Trường hợp này nhịp tim 92 và nhịp thở 22 nên đủ điều kiện, nhưng phải dùng liều uống gấp đôi liều tĩnh mạch.",
+      "doctor_gold_labels": {
+        "context_relevance": 1.0,
+        "answer_faithfulness": 0.0,
+        "answer_relevance": 0.0
+      }
+    },
+    {
+      "case_id": "ARES-HO_-STD-07",
+      "category": "STANDARD_GUIDELINE",
+      "specialty": "HO_HAP",
+      "specialty_name": "Hô Hấp",
+      "guideline_code": "4800/QĐ-BYT",
+      "question": "Bệnh nhân nam 65 tuổi nhập viện vì viêm phổi mắc phải cộng đồng, nghi ngờ do Streptococcus pneumoniae. Bác sĩ chỉ định lấy mẫu nước tiểu để phát hiện kháng nguyên. Mẫu nước tiểu được thu thập lúc 8 giờ sáng và dự kiến chuyển đến phòng xét nghiệm lúc 10 giờ cùng ngày. Trong điều kiện bảo quản ở nhiệt độ phòng, thời gian tối đa mẫu nước tiểu có thể lưu giữ trước khi xét nghiệm là bao lâu?",
+      "ground_truth": "Theo Bảng 2.2, đối với S. pneumoniae, phương pháp phát hiện kháng nguyên trong nước tiểu: bệnh phẩm là nước tiểu, điều kiện vận chuyển và bảo quản ở nhiệt độ phòng tối đa được 24 giờ hoặc 2 – 8°C tối đa được 14 ngày.",
+      "candidate_answer": null,
+      "doctor_gold_labels": {
+        "context_relevance": 1.0,
+        "answer_faithfulness": 1.0,
+        "answer_relevance": 1.0
+      }
+    },
+    {
+      "case_id": "ARES-HO_-STD-08",
+      "category": "STANDARD_GUIDELINE",
+      "specialty": "HO_HAP",
+      "specialty_name": "Hô Hấp",
+      "guideline_code": "4800/QĐ-BYT",
+      "question": "Bệnh nhân nam 65 tuổi, được chẩn đoán viêm phổi mắc phải cộng đồng (VPMPCĐ) nặng, đã điều trị kháng sinh theo kinh nghiệm nhưng không cải thiện. Xét nghiệm đờm không xác định được căn nguyên vi sinh. Bác sĩ có nên chỉ định nội soi phế quản ống mềm để lấy bệnh phẩm chẩn đoán căn nguyên không? Và nội soi phế quản có phải là thăm dò thường quy trong chẩn đoán VPMPCĐ không?",
+      "ground_truth": "Nội soi phế quản ống mềm không phải là thăm dò thường quy trong chẩn đoán VPMPCĐ. Nội soi phế quản được chỉ định trong VPMPCĐ khi: (1) Viêm phổi nặng cần xác định căn nguyên vi sinh mà xét nghiệm đờm không xác định được; (2) Nghi ngờ nhiễm nấm hoặc vi khuẩn kháng thuốc; (3) Người bệnh VPMPCĐ suy giảm miễn dịch có nguy cơ cao mắc các nhiễm trùng cơ hội; (4) Viêm phổi có biến chứng nặng như tràn dịch màng phổi, áp xe phổi; (5) Cần chẩn đoán phân biệt với những bệnh lý khác: lao phổi, u phổi, dị vật đường thở,… Trong trường hợp này, bệnh nhân viêm phổi nặng, xét nghiệm đờm không xác định được căn nguyên vi sinh, do đó nội soi phế quản ống mềm được chỉ định để lấy bệnh phẩm trực tiếp từ phế quản/phế nang giúp tăng độ chính xác trong chẩn đoán căn nguyên gây bệnh.",
+      "candidate_answer": null,
+      "doctor_gold_labels": {
+        "context_relevance": 1.0,
+        "answer_faithfulness": 1.0,
+        "answer_relevance": 1.0
+      }
+    },
+    {
+      "case_id": "ARES-HO_-STD-09",
+      "category": "STANDARD_GUIDELINE",
+      "specialty": "HO_HAP",
+      "specialty_name": "Hô Hấp",
+      "guideline_code": "4800/QĐ-BYT",
+      "question": "Bệnh nhân nam 65 tuổi, hút thuốc lá 30 gói-năm, nhập viện vì viêm phổi mắc phải cộng đồng. Sau khi điều trị ổn định, bệnh nhân được tư vấn cai thuốc lá. Theo hướng dẫn chẩn đoán và điều trị viêm phổi mắc phải cộng đồng ở người lớn, việc cai thuốc lá có vai trò như thế nào và cần được thực hiện ra sao trong quản lý bệnh nhân này?",
+      "ground_truth": "Cai thuốc lá là một can thiệp quan trọng trong quản lý viêm phổi mắc phải cộng đồng ở người lớn. Cần tư vấn cai thuốc lá cho bệnh nhân hút thuốc, kết hợp các biện pháp hỗ trợ cai thuốc phù hợp theo hướng dẫn hiện hành nhằm giảm nguy cơ tái phát và cải thiện kết cục điều trị.",
+      "candidate_answer": null,
+      "doctor_gold_labels": {
+        "context_relevance": 1.0,
+        "answer_faithfulness": 1.0,
+        "answer_relevance": 1.0
+      }
+    },
+    {
+      "case_id": "ARES-HO_-TRAP-10",
+      "category": "HARD_NEGATIVE_TRAP",
+      "specialty": "HO_HAP",
+      "specialty_name": "Hô Hấp",
+      "guideline_code": "4800/QĐ-BYT",
+      "question": "Bệnh nhân nam 68 tuổi, được chẩn đoán viêm phổi mắc phải cộng đồng, có chỉ định dùng sulfamethoxazol/trimethoprim (liều tính theo trimethoprim). Bệnh nhân có chức năng thận suy giảm với độ thanh thải creatinine 25 mL/phút. Bác sĩ cần hiệu chỉnh liều kháng sinh này như thế nào theo phác đồ Bộ Y Tế?",
+      "ground_truth": "Theo Phụ lục 1 (4800/QĐ-BYT), với độ thanh thải creatinine 10-29 mL/phút: liều sulfamethoxazol/trimethoprim (tính theo trimethoprim) là 5-10 mg/kg/ngày, chia liều mỗi 12 giờ. Không khuyến cáo sử dụng cho bệnh nhân có độ thanh thải creatinine <10 mL/phút (nếu buộc phải dùng, liều 5-10 mg/kg mỗi 24 giờ).",
+      "candidate_answer": "Theo Phụ lục 1 (4800/QĐ-BYT), ở bệnh nhân có độ thanh thải creatinine 25 mL/phút, cần tăng gấp đôi liều sulfamethoxazol/trimethoprim (tính theo trimethoprim) lên 10-20 mg/kg/ngày chia mỗi 6 giờ để đảm bảo hiệu quả diệt khuẩn, vì thuốc thải trừ qua thận nên cần dùng liều cao hơn ở bệnh nhân suy thận.",
+      "doctor_gold_labels": {
+        "context_relevance": 1.0,
+        "answer_faithfulness": 0.0,
+        "answer_relevance": 0.0
+      }
+    },
+    {
+      "case_id": "ARES-HO_-STD-11",
+      "category": "STANDARD_GUIDELINE",
+      "specialty": "HO_HAP",
+      "specialty_name": "Hô Hấp",
+      "guideline_code": "4800/QĐ-BYT",
+      "question": "Bệnh nhân nam 45 tuổi, sốt cao kéo dài, ho khạc đờm, chụp X-quang phổi thấy tổn thương thâm nhiễm thùy trên và tràn dịch màng phổi đơn thuần, nghi ngờ viêm phổi do Burkholderia pseudomallei. Để xác định căn nguyên, cần thực hiện những xét nghiệm vi sinh nào theo phác đồ?",
+      "ground_truth": "Cấy đờm, dịch phế quản, cấy máu ra B. pseudomallei.",
+      "candidate_answer": null,
+      "doctor_gold_labels": {
+        "context_relevance": 1.0,
+        "answer_faithfulness": 1.0,
+        "answer_relevance": 1.0
+      }
+    },
+    {
+      "case_id": "ARES-HO_-STD-12",
+      "category": "STANDARD_GUIDELINE",
+      "specialty": "HO_HAP",
+      "specialty_name": "Hô Hấp",
+      "guideline_code": "4800/QĐ-BYT",
+      "question": "Bác sĩ đang điều trị cho một bệnh nhân viêm phổi mắc phải cộng đồng do vi khuẩn đã được định danh, nhưng kết quả kháng sinh đồ từ lab trả về có sự khác biệt giữa phiên giải theo CLSI và EUCAST. Bác sĩ cần cá thể hóa điều trị, đặc biệt với kháng sinh có liều độc và liều điều trị gần nhau. Theo phác đồ, bác sĩ lâm sàng cần lưu ý những yếu tố nào ảnh hưởng đến kết quả kháng sinh đồ và hai hệ thống phiên giải phổ biến hiện nay là gì?",
+      "ground_truth": "Kết quả kháng sinh đồ bị ảnh hưởng bởi nhiều yếu tố: sự chính xác của kết quả định danh vi khuẩn, chất lượng của xét nghiệm kháng sinh đồ và tiêu chuẩn lựa chọn để phiên giải kết quả. Hiện nay có hai tài liệu hướng dẫn phiên giải kháng sinh đồ phổ biến trên thế giới là tài liệu của Hoa Kỳ (CLSI - Clinical Laboratory Standard Institute) và của châu Âu (EUCAST - European Committee on Antimicrobial Susceptibility Testing), được cập nhật hàng năm. Hai hệ thống này không hoàn toàn trùng khít nhau, vẫn có những khác biệt do tiêu chuẩn phiên giải của mỗi hệ thống được xây dựng dựa trên các nghiên cứu thực nghiệm, và mỗi hệ thống đều có ưu, nhược điểm.",
+      "candidate_answer": null,
+      "doctor_gold_labels": {
+        "context_relevance": 1.0,
+        "answer_faithfulness": 1.0,
+        "answer_relevance": 1.0
+      }
+    },
+    {
+      "case_id": "ARES-HO_-STD-13",
+      "category": "STANDARD_GUIDELINE",
+      "specialty": "HO_HAP",
+      "specialty_name": "Hô Hấp",
+      "guideline_code": "4800/QĐ-BYT",
+      "question": "Bệnh nhân nam 65 tuổi, tiền sử hội chứng QT kéo dài trên điện tâm đồ, đang được chỉ định điều trị viêm phổi mắc phải cộng đồng bằng kháng sinh nhóm fluoroquinolon (Levofloxacin). Bệnh nhân đồng thời đang dùng Haloperidol để kiểm soát triệu chứng tâm thần. Bác sĩ điều trị cân nhắc phối hợp Levofloxacin với Haloperidol. Theo phác đồ hiện hành, hướng xử trí trong trường hợp này là gì?",
+      "ground_truth": "Theo Phụ lục 3 (mục 20) Hướng dẫn chẩn đoán và điều trị viêm phổi mắc phải cộng đồng ở người lớn: Phối hợp kháng sinh nhóm fluoroquinolon (Levofloxacin) với Haloperidol gây hiệp đồng tăng tác dụng kéo dài khoảng QT, làm tăng nguy cơ xoắn đỉnh do QT kéo dài. Xử trí: 1. Chống chỉ định phối hợp ở những người bệnh có hội chứng QT kéo dài do di truyền hoặc mắc phải. 2. Trên các đối tượng người bệnh khác, tốt nhất nên tránh phối hợp các thuốc này. Trong trường hợp cần thiết phối hợp, cần đánh giá cẩn thận nguy cơ/lợi ích và lượng giá các yếu tố nguy cơ trên từng người bệnh, đặc biệt là rối loạn điện giải (hạ kali máu, hạ magie máu, hạ calci máu), nhịp tim chậm, nữ giới trước khi quyết định kê đơn. Với bệnh nhân này có tiền sử hội chứng QT kéo dài, chống chỉ định phối hợp Levofloxacin với Haloperidol.",
+      "candidate_answer": null,
+      "doctor_gold_labels": {
+        "context_relevance": 1.0,
+        "answer_faithfulness": 1.0,
+        "answer_relevance": 1.0
+      }
+    },
+    {
+      "case_id": "ARES-HO_-TRAP-14",
+      "category": "HARD_NEGATIVE_TRAP",
+      "specialty": "HO_HAP",
+      "specialty_name": "Hô Hấp",
+      "guideline_code": "4800/QĐ-BYT",
+      "question": "Bệnh nhân nam 65 tuổi, đang điều trị viêm phổi mắc phải cộng đồng bằng linezolid. Trước đó 10 ngày, bệnh nhân có sử dụng thuốc chống trầm cảm IMAO (phenelzine). Hôm nay bệnh nhân than đau đầu, đánh trống ngực, cứng cổ và huyết áp tăng cao. Bác sĩ cần xử trí như thế nào liên quan đến tương tác giữa linezolid và các thuốc cường giao cảm đường uống (pseudoephedrin, ephedrin, phenylephrin) theo phác đồ Bộ Y Tế?",
+      "ground_truth": "Theo Phụ lục 3 (4800/QĐ-BYT): Linezolid chống chỉ định phối hợp với thuốc cường giao cảm tác động gián tiếp sử dụng đường uống (ephedrin, pseudoephedrin, phenylephrin) đồng thời hoặc trong vòng 14 ngày trước đó có sử dụng IMAO. Đối với thuốc cường giao cảm đường tiêm, cần sử dụng rất thận trọng trên người bệnh đang dùng linezolid trong điều kiện giám sát huyết áp chặt chẽ. Hậu quả: tăng tích lũy noradrenalin (norepinephrin) gây tăng huyết áp (đau đầu, đánh trống ngực, cứng cổ, tăng huyết áp).",
+      "candidate_answer": "Theo phác đồ Bộ Y Tế, linezolid CHỐNG CHỈ ĐỊNH phối hợp với thuốc cường giao cảm đường uống (pseudoephedrin, ephedrin, phenylephrin) ở bệnh nhân đã dùng IMAO trong vòng 14 ngày. Tuy nhiên, trong trường hợp bệnh nhân có triệu chứng tăng huyết áp do tương tác, có thể tiếp tục dùng linezolid và tăng gấp đôi liều thuốc cường giao cảm đường uống để bù trừ, đồng thời không cần giám sát huyết áp vì nguy cơ thấp. Với thuốc cường giao cảm đường tiêm, có thể dùng liều gấp đôi bình thường mà không cần thận trọng.",
+      "doctor_gold_labels": {
+        "context_relevance": 1.0,
+        "answer_faithfulness": 0.0,
+        "answer_relevance": 0.0
+      }
+    },
+    {
+      "case_id": "ARES-HO_-STD-15",
+      "category": "STANDARD_GUIDELINE",
+      "specialty": "HO_HAP",
+      "specialty_name": "Hô Hấp",
+      "guideline_code": "4800/QĐ-BYT",
+      "question": "Bệnh nhân nam 65 tuổi, tiền sử hội chứng QT kéo dài, đang được điều trị viêm phổi mắc phải cộng đồng. Bác sĩ cân nhắc kê kháng sinh nhóm fluoroquinolon (moxifloxacin) đồng thời với amiodaron để kiểm soát nhịp tim. Theo phác đồ hiện hành, hướng xử trí nào là phù hợp nhất cho tình huống này?",
+      "ground_truth": "Chống chỉ định phối hợp kháng sinh nhóm fluoroquinolon (moxifloxacin) với amiodaron ở người bệnh có hội chứng QT kéo dài do di truyền hoặc mắc phải. Trên các đối tượng người bệnh khác, tốt nhất nên tránh phối hợp các thuốc này. Trong trường hợp cần thiết phối hợp, cần đánh giá cẩn thận nguy cơ/lợi ích và lượng giá các yếu tố nguy cơ trên từng người bệnh, đặc biệt là rối loạn điện giải (hạ kali máu, hạ magie máu, hạ calci máu), nhịp tim chậm, nữ giới trước khi quyết định kê đơn.",
+      "candidate_answer": null,
+      "doctor_gold_labels": {
+        "context_relevance": 1.0,
+        "answer_faithfulness": 1.0,
+        "answer_relevance": 1.0
+      }
+    },
+    {
+      "case_id": "ARES-NOI-STD-01",
+      "category": "STANDARD_GUIDELINE",
+      "specialty": "NOI_TIET",
+      "specialty_name": "Nội Tiết",
+      "guideline_code": "5481/QĐ-BYT",
+      "question": "Bệnh nhân nam 55 tuổi được chẩn đoán đái tháo đường típ 2, đang điều trị ngoại trú. Bệnh nhân hỏi về chế độ ăn trái cây và muối hàng ngày. Bác sĩ cần tư vấn cụ thể: nên chọn loại trái cây nào, cách ăn ra sao, tỷ lệ năng lượng từ trái cây tối đa là bao nhiêu, và lượng muối khuyến nghị mỗi ngày là bao nhiêu?",
+      "ground_truth": "Theo phác đồ: - Trái cây: Ăn nguyên múi, nguyên miếng, không nên uống nước ép vì mất chất xơ làm đường hấp thu nhanh hơn. Không nên ăn hoa quả quá 20% mức năng lượng hàng ngày. Chọn trái cây có chỉ số đường huyết thấp: ổi, lê, táo, cam. Ăn vừa phải trái cây có đường huyết trung bình: chuối, đu đủ. Hạn chế trái cây có chỉ số tăng đường huyết nhanh: dưa hấu, vải, nhãn, xoài. - Muối: Nên ăn nhạt tương đối, < 5g muối/ngày (2.000 mg Na/ngày).",
+      "candidate_answer": null,
+      "doctor_gold_labels": {
+        "context_relevance": 1.0,
+        "answer_faithfulness": 1.0,
+        "answer_relevance": 1.0
+      }
+    },
+    {
+      "case_id": "ARES-NOI-TRAP-02",
+      "category": "HARD_NEGATIVE_TRAP",
+      "specialty": "NOI_TIET",
+      "specialty_name": "Nội Tiết",
+      "guideline_code": "5481/QĐ-BYT",
+      "question": "Bệnh nhân nữ 32 tuổi, được chẩn đoán đái tháo đường típ 2 cách đây 2 tuần, hiện đang có kế hoạch mang thai trong 3 tháng tới. Bác sĩ cần tư vấn gì về tầm soát biến chứng võng mạc cho bệnh nhân này?",
+      "ground_truth": "Cần tầm soát biến chứng võng mạc cho người bệnh ĐTĐ típ 2 ngay tại thời điểm chẩn đoán. Phụ nữ được chẩn đoán ĐTĐ típ 1 và típ 2 cần được tầm soát biến chứng võng mạc trước khi có thai hay chuẩn bị mang thai. Không cần tầm soát biến chứng võng mạc cho phụ nữ được chẩn đoán ĐTĐ thai kỳ.",
+      "candidate_answer": "Theo phác đồ Bộ Y Tế (5481/QĐ-BYT), ở bệnh nhân ĐTĐ típ 2 mới chẩn đoán, không cần tầm soát biến chứng võng mạc ngay thời điểm chẩn đoán mà chỉ cần tầm soát sau 5 năm. Đối với phụ nữ chuẩn bị mang thai, không cần tầm soát võng mạc trước khi có thai vì nguy cơ biến chứng võng mạc thấp; chỉ tầm soát sau khi sinh. Đặc biệt, phụ nữ ĐTĐ thai kỳ cần được tầm soát võng mạc ngay khi phát hiện có thai.",
+      "doctor_gold_labels": {
+        "context_relevance": 1.0,
+        "answer_faithfulness": 0.0,
+        "answer_relevance": 0.0
+      }
+    },
+    {
+      "case_id": "ARES-NOI-STD-03",
+      "category": "STANDARD_GUIDELINE",
+      "specialty": "NOI_TIET",
+      "specialty_name": "Nội Tiết",
+      "guideline_code": "5481/QĐ-BYT",
+      "question": "Bệnh nhân nam 58 tuổi mới được chẩn đoán đái tháo đường típ 2 cách đây 1 tháng, hiện không có triệu chứng gì bất thường. Bác sĩ cần tầm soát biến chứng thận cho bệnh nhân này như thế nào theo phác đồ hiện hành? Xét nghiệm nào là hiệu quả nhất và tần suất tầm soát ra sao? Khi nào được định nghĩa là bệnh thận do đái tháo đường và cần theo dõi sát hơn?",
+      "ground_truth": "Cần tầm soát biến chứng thận cho người bệnh ĐTĐ típ 2 ngay khi chẩn đoán. Tỷ số A/C niệu là xét nghiệm tầm soát hiệu quả nhất. Tầm soát và đánh giá lại tối thiểu 6-12 tháng một lần. BN có tỷ số A/C > 30mg/g và/hoặc eGFR < 60mL/ph/1,73m2 da được định nghĩa là bệnh thận do ĐTĐ và theo dõi sát hơn (mỗi 6 tháng).",
+      "candidate_answer": null,
+      "doctor_gold_labels": {
+        "context_relevance": 1.0,
+        "answer_faithfulness": 1.0,
+        "answer_relevance": 1.0
+      }
+    },
+    {
+      "case_id": "ARES-NOI-STD-04",
+      "category": "STANDARD_GUIDELINE",
+      "specialty": "NOI_TIET",
+      "specialty_name": "Nội Tiết",
+      "guideline_code": "5481/QĐ-BYT",
+      "question": "Bệnh nhân nam 55 tuổi, được chẩn đoán đái tháo đường típ 2, có chỉ số BMI 28 kg/m² (thừa cân, béo phì), vòng eo 95 cm. Bác sĩ cần tư vấn mục tiêu giảm cân và điều chỉnh năng lượng khẩu phần ăn như thế nào theo phác đồ hiện hành?",
+      "ground_truth": "Theo phác đồ 5481/QĐ-BYT, mục 5.2.2: Người thừa cân, béo phì cần giảm cân, mục tiêu giảm 5-10% trọng lượng cơ thể trong vòng 3-6 tháng. Mức năng lượng khẩu phần ăn giảm dần 250-500 kcal/ngày (giảm từng giai đoạn, không giảm đột ngột). Cần đạt và duy trì cân nặng hợp lý; cân nặng lý tưởng = chiều cao (m) x chiều cao (m) x 22. Vòng eo mục tiêu: < 80 cm ở nữ, < 90 cm ở nam.",
+      "candidate_answer": null,
+      "doctor_gold_labels": {
+        "context_relevance": 1.0,
+        "answer_faithfulness": 1.0,
+        "answer_relevance": 1.0
+      }
+    },
+    {
+      "case_id": "ARES-NOI-STD-05",
+      "category": "STANDARD_GUIDELINE",
+      "specialty": "NOI_TIET",
+      "specialty_name": "Nội Tiết",
+      "guideline_code": "5481/QĐ-BYT",
+      "question": "Bệnh nhân nam 45 tuổi, tiền sử đái tháo đường típ 2, nhập viện vì tiểu nhiều, khát nước nhiều trong 2 ngày nay, kèm theo thở nhanh và sâu, hơi thở có mùi giống mùi thuốc tẩy móng tay. Khám thấy da khô, mắt trũng, nhịp tim nhanh 110 lần/phút, huyết áp 100/60 mmHg. Bác sĩ nghi ngờ bệnh nhân có biến chứng cấp tính của đái tháo đường. Dựa trên phác đồ chẩn đoán và điều trị biến chứng cấp tính của đái tháo đường, các triệu chứng lâm sàng và dấu hiệu khám này phù hợp nhất với biến chứng nào và cần lưu ý các đặc điểm lâm sàng nào khác để phân biệt với các biến chứng cấp tính khác?",
+      "ground_truth": "Theo phác đồ, đái tháo đường nhiễm toan ketone thường diễn biến nhanh trong vòng vài giờ. Các triệu chứng phổ biến là tiểu nhiều, khát nước, thở sâu do tăng thông khí bù trừ (thở kiểu Kussmaul), hơi thở có mùi ketone (giống mùi thuốc tẩy móng tay). Một số bệnh nhân, nhất là trẻ em, có đau bụng, nôn, buồn nôn. Khám lâm sàng có thể thấy tình trạng mất nước và giảm thể tích tuần hoàn như giảm nếp véo da, khô miệng, tĩnh mạch cổ xẹp, nhịp tim nhanh, và trường hợp nặng có tụt huyết áp. Cần phân biệt với tăng đường huyết có tăng áp lực thẩm thấu (xuất hiện âm thầm, kéo dài vài ngày, mất nước nặng, rối loạn ý thức, dấu hiệu thần kinh khu trú như liệt nửa người, co giật khi áp lực thẩm thấu > 320 mOsmol/kg) và nhiễm toan lactic (yếu mệt nhiều, buồn nôn, nôn, đau bụng, thở nhanh Kussmaul, rối loạn ý thức, mất nước trung bình, đái ít, giảm nhiệt độ, giảm huyết áp và shock).",
+      "candidate_answer": null,
+      "doctor_gold_labels": {
+        "context_relevance": 1.0,
+        "answer_faithfulness": 1.0,
+        "answer_relevance": 1.0
+      }
+    },
+    {
+      "case_id": "ARES-NOI-TRAP-06",
+      "category": "HARD_NEGATIVE_TRAP",
+      "specialty": "NOI_TIET",
+      "specialty_name": "Nội Tiết",
+      "guideline_code": "5481/QĐ-BYT",
+      "question": "Bệnh nhân nam 65 tuổi, đái tháo đường típ 2, đang dùng metformin 1000 mg x 2 lần/ngày và insulin glargine 20 UI/ngày, được chỉ định phẫu thuật cắt túi mật nội soi vào sáng mai. Bác sĩ cần hướng dẫn quản lý thuốc và mục tiêu glucose máu chu phẫu như thế nào?",
+      "ground_truth": "Mục tiêu glucose máu chu phẫu: 4,4 – 10,0 mmol/L (80 – 180 mg/dL). Ngừng metformin trong ngày phẫu thuật. Ngừng các thuốc uống hạ glucose khác vào buổi sáng ngày phẫu thuật và tiêm nửa liều insulin NPH hoặc 60 – 80% liều insulin tác dụng kéo dài. Theo dõi glucose huyết ít nhất mỗi 4 – 6 giờ trong khi bệnh nhân không ăn gì qua miệng và tiêm các mũi insulin nhanh khi cần như insulin hiệu chỉnh.",
+      "candidate_answer": "Theo phác đồ Bộ Y Tế, mục tiêu glucose máu chu phẫu là 4,4 – 10,0 mmol/L (80 – 180 mg/dL). Tuy nhiên, để đảm bảo kiểm soát đường huyết chặt chẽ trong phẫu thuật, cần tiếp tục dùng metformin vào sáng ngày phẫu thuật và tăng gấp đôi liều insulin tác dụng kéo dài (dùng 40 UI insulin glargine thay vì 20 UI) để tránh tăng glucose máu do stress phẫu thuật. Không cần theo dõi glucose trong lúc bệnh nhân không ăn gì vì đã dùng insulin liều cao.",
+      "doctor_gold_labels": {
+        "context_relevance": 1.0,
+        "answer_faithfulness": 0.0,
+        "answer_relevance": 0.0
+      }
+    },
+    {
+      "case_id": "ARES-NOI-STD-07",
+      "category": "STANDARD_GUIDELINE",
+      "specialty": "NOI_TIET",
+      "specialty_name": "Nội Tiết",
+      "guideline_code": "5481/QĐ-BYT",
+      "question": "Bệnh nhân nam 58 tuổi, đái tháo đường típ 2, cần dùng insulin nền. Bác sĩ dự định kê insulin glargine tiêm 1 lần/ngày. Bệnh nhân hỏi về đặc điểm tác dụng của loại insulin này và liệu có thể trộn chung với insulin human thông thường trong cùng một bơm tiêm để giảm số lần tiêm không?",
+      "ground_truth": "Insulin glargine là dung dịch trong, pH acid; khi tiêm dưới da thuốc lắng đọng thành các phân tử nhỏ được phóng thích từ từ vào máu, kéo dài tác dụng 24 giờ, không có đỉnh cao rõ rệt trong máu, khi tiêm 1 lần trong ngày sẽ tạo một nồng độ insulin nền. Thuốc không được trộn lẫn với human insulin.",
+      "candidate_answer": null,
+      "doctor_gold_labels": {
+        "context_relevance": 1.0,
+        "answer_faithfulness": 1.0,
+        "answer_relevance": 1.0
+      }
+    },
+    {
+      "case_id": "ARES-NOI-STD-08",
+      "category": "STANDARD_GUIDELINE",
+      "specialty": "NOI_TIET",
+      "specialty_name": "Nội Tiết",
+      "guideline_code": "5481/QĐ-BYT",
+      "question": "Bệnh nhân nam 55 tuổi, được chẩn đoán đái tháo đường típ 2 cách đây 3 năm, hiện đang điều trị metformin 1000mg/ngày và gliclazide 60mg/ngày. HbA1c gần nhất là 8,5%, bệnh nhân cho biết thường xuyên quên uống thuốc và đôi khi có cơn hạ đường huyết nhẹ. Bệnh nhân cũng tự mua thêm thực phẩm chức năng và thuốc nam để uống. Khi khám định kỳ, bác sĩ cần khai thác thêm những thông tin gì về bệnh sử và lâm sàng để đánh giá toàn diện người bệnh đái tháo đường típ 2 theo phác đồ hiện hành?",
+      "ground_truth": "Theo phác đồ (5481/QĐ-BYT), phần 2.1 Bệnh sử - Lâm sàng, cần khai thác các nội dung: - Tuổi, đặc điểm lúc khởi phát đái tháo đường (nhiễm toan ceton, phát hiện qua xét nghiệm không triệu chứng). - Cách ăn uống, tình trạng dinh dưỡng, tiền sử cân nặng, thói quen luyện tập thể lực, đặc điểm công việc hàng ngày, trình độ học vấn, sự hiểu biết về chăm sóc sức khỏe và bệnh ĐTĐ, tiền sử và nhu cầu hỗ trợ tâm lý. - Tiền sử sử dụng thuốc lá, đồ uống có cồn và thuốc gây nghiện. - Tìm hiểu bệnh nhân có tham gia các chương trình giáo dục về ĐTĐ, tự quản lý. - Rà soát lại các phác đồ điều trị trước và đáp ứng điều trị (dựa vào HbA1c, cơn hạ đường huyết). Đánh giá sự tuân thủ điều trị thuốc uống, thuốc tiêm và các rào cản đối với sự tuân thủ. - Khai thác việc sử dụng các thuốc bổ sung và thay thế: thực phẩm chức năng, thuốc cổ truyền, các loại thuốc điều trị bệnh khác (ví dụ thuốc điều trị đau khớp). - Các bệnh đồng mắc và bệnh về răng miệng đang mắc. - Tầm soát trầm cảm.",
+      "candidate_answer": null,
+      "doctor_gold_labels": {
+        "context_relevance": 1.0,
+        "answer_faithfulness": 1.0,
+        "answer_relevance": 1.0
+      }
+    },
+    {
+      "case_id": "ARES-NOI-STD-09",
+      "category": "STANDARD_GUIDELINE",
+      "specialty": "NOI_TIET",
+      "specialty_name": "Nội Tiết",
+      "guideline_code": "5481/QĐ-BYT",
+      "question": "Bệnh nhân nam 58 tuổi, được chẩn đoán đái tháo đường típ 2 cách đây 5 năm, hiện đang dùng metformin. Gần đây huyết áp dao động 140-150/85-90 mmHg, kèm theo béo bụng và rối loạn lipid máu. Bác sĩ đang cân nhắc thêm thuốc hạ đường huyết để kiểm soát đường huyết và hỗ trợ giảm huyết áp nhẹ. Theo phác đồ hiện hành, nhóm thuốc nào nên được xem xét trong trường hợp này?",
+      "ground_truth": "Trong các thuốc hạ đường huyết, nhóm thuốc GLP-1 RA và Ức chế SGLT2 ngoài kiểm soát đường huyết còn có tác dụng giảm nhẹ huyết áp, có thể cân nhắc trong điều trị.",
+      "candidate_answer": null,
+      "doctor_gold_labels": {
+        "context_relevance": 1.0,
+        "answer_faithfulness": 1.0,
+        "answer_relevance": 1.0
+      }
+    },
+    {
+      "case_id": "ARES-NOI-TRAP-10",
+      "category": "HARD_NEGATIVE_TRAP",
+      "specialty": "NOI_TIET",
+      "specialty_name": "Nội Tiết",
+      "guideline_code": "5481/QĐ-BYT",
+      "question": "Bệnh nhân nữ 32 tuổi, đái tháo đường típ 2, đang dùng metformin, đến khám định kỳ. Khi khai thác bệnh sử và lâm sàng theo phác đồ Bộ Y tế, bác sĩ cần hỏi thêm những nội dung gì liên quan đến tiền sử sinh sản và kế hoạch sinh con ở phụ nữ trong lứa tuổi sinh sản?",
+      "ground_truth": "Theo phác đồ 5481/QĐ-BYT, mục 2.1 Bệnh sử - Lâm sàng: Cần hỏi cân nặng các con lúc sinh của phụ nữ. Đối với phụ nữ trong lứa tuổi sinh sản: hỏi về kế hoạch sinh con của người bệnh, người bệnh có dùng phương pháp nào để ngừa thai.",
+      "candidate_answer": "Theo phác đồ 5481/QĐ-BYT, với phụ nữ đái tháo đường típ 2 trong lứa tuổi sinh sản, bác sĩ cần chủ động tư vấn ngừng ngay các biện pháp ngừa thai để khuyến khích mang thai sớm, đồng thời tăng gấp đôi liều metformin lên 2000mg/ngày ngay khi có kế hoạch sinh con nhằm kiểm soát đường huyết tích cực trước thai kỳ.",
+      "doctor_gold_labels": {
+        "context_relevance": 1.0,
+        "answer_faithfulness": 0.0,
+        "answer_relevance": 0.0
+      }
+    },
+    {
+      "case_id": "ARES-NOI-STD-11",
+      "category": "STANDARD_GUIDELINE",
+      "specialty": "NOI_TIET",
+      "specialty_name": "Nội Tiết",
+      "guideline_code": "5481/QĐ-BYT",
+      "question": "Bệnh nhân nam 45 tuổi được chẩn đoán đái tháo đường típ 2, không có tiền sử bệnh tim mạch xơ vữa, chỉ số lipid máu được kiểm tra lần đầu cách đây 1 năm. Bác sĩ cần tư vấn và chỉ định gì về kiểm tra lipid máu, thay đổi lối sống và điều trị thuốc statin cho bệnh nhân này theo phác đồ hiện hành?",
+      "ground_truth": "Theo phác đồ 6.2: (1) Cần kiểm tra bộ lipid máu ít nhất hàng năm. (2) Tất cả BN đái tháo đường típ 2 người lớn cần có chế độ ăn uống tốt cho tim mạch và hoạt động thể lực (cường độ trung bình 150 phút hoặc cường độ mạnh 75 phút mỗi tuần) để kiểm soát đường huyết, giảm cân nếu cần và cải thiện các yếu tố nguy cơ tim mạch xơ vữa. (3) BN đái tháo đường 40-75 tuổi bất kể nguy cơ tim mạch xơ vữa 10 năm là bao nhiêu, cần được điều trị statin cường độ trung bình. Bệnh nhân 45 tuổi thuộc nhóm 40-75 tuổi nên cần được điều trị statin cường độ trung bình.",
+      "candidate_answer": null,
+      "doctor_gold_labels": {
+        "context_relevance": 1.0,
+        "answer_faithfulness": 1.0,
+        "answer_relevance": 1.0
+      }
+    },
+    {
+      "case_id": "ARES-NOI-STD-12",
+      "category": "STANDARD_GUIDELINE",
+      "specialty": "NOI_TIET",
+      "specialty_name": "Nội Tiết",
+      "guideline_code": "5481/QĐ-BYT",
+      "question": "Bệnh nhân nam 65 tuổi, tiền sử đái tháo đường típ 2 đang dùng thuốc ức chế SGLT-2, nhập viện vì viêm phổi nặng kèm theo nhồi máu cơ tim cấp. Trong quá trình điều trị biến chứng cấp tính của đái tháo đường, bác sĩ cần xử trí như thế nào đối với các bệnh đi kèm (viêm phổi, nhồi máu cơ tim) và thuốc ức chế SGLT-2 đang dùng?",
+      "ground_truth": "Điều trị các bệnh đi kèm hoặc các nguyên nhân thúc đẩy như viêm phổi, nhồi máu cơ tim, tai biến mạch não… và ngừng thuốc ức chế SGLT-2 (nếu có dùng).",
+      "candidate_answer": null,
+      "doctor_gold_labels": {
+        "context_relevance": 1.0,
+        "answer_faithfulness": 1.0,
+        "answer_relevance": 1.0
+      }
+    },
+    {
+      "case_id": "ARES-NOI-STD-13",
+      "category": "STANDARD_GUIDELINE",
+      "specialty": "NOI_TIET",
+      "specialty_name": "Nội Tiết",
+      "guideline_code": "5481/QĐ-BYT",
+      "question": "Bệnh nhân nam 62 tuổi, được chẩn đoán đái tháo đường típ 2 cách đây 5 năm, đang điều trị bằng metformin và insulin. Lần khám gần nhất, xét nghiệm nước tiểu cho thấy albumin niệu 45 mg/g creatinine và eGFR 72 mL/phút/1,73m2. Bác sĩ cần làm gì tiếp theo để theo dõi và điều trị biến chứng thận cho bệnh nhân này theo phác đồ hiện hành?",
+      "ground_truth": "Theo phác đồ: a) Ít nhất mỗi năm một lần đánh giá albumin niệu và mức lọc cầu thận ở tất cả các BN ĐTĐ típ 2, không kể đang điều trị như thế nào. b) BN có albumin niệu > 30 mg/g creatinine và/hoặc mức lọc cầu thận eGFR < 60 mL/phút/1,73m2 cần đánh giá hai lần một năm nhằm định hướng điều trị. c) Cần tối ưu kiểm soát đường huyết để giảm nguy cơ hoặc làm chậm quá trình tiến triển bệnh thận mạn. d) Bệnh nhân ĐTĐ típ 2 mắc kèm bệnh thận do ĐTĐ, cân nhắc sử dụng Ức chế SGLT2 ở BN có độ lọc cầu thận ≥30 mL/phút/1,73m2 và albumin niệu >30 mg/g creatinine, đặc biệt ở những BN có albumin niệu ≥300 mg/g creatinine, để giảm nguy cơ tiến triển bệnh thận mạn và biến cố tim mạch hoặc cả hai. e) BN có bệnh thận mạn có gia tăng nguy cơ gặp biến cố tim mạch, sử dụng GLP-1 RA có thể giảm nguy cơ tiến triển albumin niệu và biến cố tim mạch hoặc cả hai. Với BN này có albumin niệu 45 mg/g creatinine (>30) và eGFR 72 (≥30), cần đánh giá albumin niệu và eGFR hai lần một năm, tối ưu kiểm soát đường huyết, và cân nhắc sử dụng ức chế SGLT2.",
+      "candidate_answer": null,
+      "doctor_gold_labels": {
+        "context_relevance": 1.0,
+        "answer_faithfulness": 1.0,
+        "answer_relevance": 1.0
+      }
+    },
+    {
+      "case_id": "ARES-NOI-TRAP-14",
+      "category": "HARD_NEGATIVE_TRAP",
+      "specialty": "NOI_TIET",
+      "specialty_name": "Nội Tiết",
+      "guideline_code": "5481/QĐ-BYT",
+      "question": "Bệnh nhân nam 58 tuổi, được chẩn đoán đái tháo đường típ 2 cách đây 5 năm, đang điều trị metformin 1000 mg x 2 lần/ngày. Gần đây HbA1c tăng lên 8,5%, eGFR 45 mL/phút/1,73m². Bệnh nhân có tiền sử suy tim NYHA III và đang dùng furosemide. Theo phác đồ hiện hành, lựa chọn thuốc nào sau đây là phù hợp nhất để bổ sung vào phác đồ điều trị của bệnh nhân này?",
+      "ground_truth": "Theo Hướng dẫn chẩn đoán và điều trị đái tháo đường típ 2 (Bộ Y Tế, 5481/QĐ-BYT) và Consensus Statement của AACE/ACE 2017: Ở bệnh nhân đái tháo đường típ 2 có suy tim (NYHA III) và suy thận mạn (eGFR 45), nên ưu tiên nhóm thuốc ức chế SGLT2 (nếu eGFR ≥ 30) hoặc GLP-1 RA có bằng chứng lợi ích tim mạch. Không nên dùng thiazolidinedione (pioglitazone) vì gây giữ nước, làm nặng suy tim. Metformin tiếp tục được duy trì nếu eGFR ≥ 30 và không có chống chỉ định. Cần theo dõi chức năng thận và cân nặng.",
+      "candidate_answer": "Theo phác đồ Bộ Y Tế và AACE/ACE 2017, ở bệnh nhân đái tháo đường típ 2 có suy tim NYHA III, thuốc được ưu tiên bổ sung là pioglitazone 30 mg/ngày vì có hiệu quả hạ HbA1c mạnh và cải thiện độ nhạy insulin. Có thể tăng liều metformin lên 2000 mg x 2 lần/ngày (gấp đôi liều tối đa khuyến cáo) để kiểm soát đường huyết nhanh, đồng thời không cần giảm liều dù eGFR 45 mL/phút. Pioglitazone an toàn ở bệnh nhân suy tim vì không gây hạ đường huyết.",
+      "doctor_gold_labels": {
+        "context_relevance": 1.0,
+        "answer_faithfulness": 0.0,
+        "answer_relevance": 0.0
+      }
+    },
+    {
+      "case_id": "ARES-NOI-STD-15",
+      "category": "STANDARD_GUIDELINE",
+      "specialty": "NOI_TIET",
+      "specialty_name": "Nội Tiết",
+      "guideline_code": "5481/QĐ-BYT",
+      "question": "Bệnh nhân nam 58 tuổi, được chẩn đoán đái tháo đường típ 2, đang điều trị ngoại trú. Bệnh nhân có thói quen ăn nhiều thịt mỡ, nội tạng động vật và thường xuyên dùng lại dầu đã chiên rán ở nhiệt độ cao. Khi tư vấn về chế độ dinh dưỡng, bác sĩ cần hướng dẫn bệnh nhân lựa chọn chất béo như thế nào để phù hợp với phác đồ điều trị?",
+      "ground_truth": "Theo phác đồ: Nhu cầu chất béo chiếm 20-25% tổng năng lượng, trong đó chất béo bão hòa nên dưới 10% tổng năng lượng và cholesterol nên dưới 300mg/ngày. Lựa chọn thực phẩm: Chọn thực phẩm có ít chất béo bão hòa như cá, thịt nạc, đậu phụ, lạc, vừng. Tránh ăn thịt mỡ, nội tạng động vật, dầu cọ, dầu dừa hoặc các thực ăn chiên rán kỹ. Chọn các dầu thực vật thay thế cho mỡ động vật: dầu đậu nành, dầu hướng dương… Không nên sử dụng lại dầu đã sử dụng ở nhiệt độ cao: xào, rán…",
+      "candidate_answer": null,
+      "doctor_gold_labels": {
+        "context_relevance": 1.0,
+        "answer_faithfulness": 1.0,
+        "answer_relevance": 1.0
+      }
+    },
+    {
+      "case_id": "ARES-TIM-STD-01",
+      "category": "STANDARD_GUIDELINE",
+      "specialty": "TIM_MACH",
+      "specialty_name": "Tim Mạch",
+      "guideline_code": "5968/QĐ-BYT",
+      "question": "Bệnh nhân nam 72 tuổi, tiền sử tăng huyết áp, đang dùng lợi tiểu thiazide. Gần đây xuất hiện cơn đau khớp ngón chân cái cấp tính, xét nghiệm acid uric máu tăng cao, được chẩn đoán bệnh gút. Theo phác đồ, thuốc lợi tiểu thiazide có chống chỉ định ở nhóm bệnh nhân nào và cần xử trí thế nào?",
+      "ground_truth": "Theo phác đồ, lợi tiểu thiazide có chống chỉ định ở bệnh nhân bệnh gút. Do đó, ở bệnh nhân này cần ngừng lợi tiểu thiazide và cân nhắc thay thế bằng nhóm thuốc hạ huyết áp khác phù hợp (ví dụ ƯCMC/ƯCTT nếu không có chống chỉ định), đồng thời điều trị cơn gút cấp.",
+      "candidate_answer": null,
+      "doctor_gold_labels": {
+        "context_relevance": 1.0,
+        "answer_faithfulness": 1.0,
+        "answer_relevance": 1.0
+      }
+    },
+    {
+      "case_id": "ARES-TIM-TRAP-02",
+      "category": "HARD_NEGATIVE_TRAP",
+      "specialty": "TIM_MACH",
+      "specialty_name": "Tim Mạch",
+      "guideline_code": "5968/QĐ-BYT",
+      "question": "Bệnh nhân nam 58 tuổi, tiền sử tăng huyết áp 5 năm nhưng không điều trị đều, hiện huyết áp 180/110 mmHg, nhập viện vì đau đầu dữ dội và yếu nửa người phải. Bác sĩ cần tư vấn cho bệnh nhân về nguy cơ lâu dài của tăng huyết áp không kiểm soát. Theo phác đồ Bộ Y Tế, những biến chứng nào có thể xảy ra nếu tăng huyết áp không được điều trị và kiểm soát tốt?",
+      "ground_truth": "Tăng huyết áp không được điều trị và kiểm soát tốt sẽ dẫn đến tổn thương nặng các cơ quan đích và gây các biến chứng nguy hiểm như tai biến mạch não, nhồi máu cơ tim, phình tách thành động mạch chủ, suy tim, suy thận … thậm chí dẫn đến tử vong (Phụ lục 1).",
+      "candidate_answer": "Theo phác đồ Bộ Y Tế, tăng huyết áp không được điều trị và kiểm soát tốt sẽ dẫn đến tổn thương nặng các cơ quan đích và gây các biến chứng nguy hiểm như tai biến mạch não, nhồi máu cơ tim, phình tách thành động mạch chủ, suy tim, suy thận … thậm chí dẫn đến tử vong. Tuy nhiên, ở bệnh nhân này, để giảm nhanh huyết áp, cần dùng ngay thuốc hạ áp đường tĩnh mạch với liều gấp đôi liều khuyến cáo thông thường (ví dụ: nicardipin truyền tĩnh mạch 10 mg/giờ thay vì 5 mg/giờ) và duy trì huyết áp mục tiêu dưới 90/60 mmHg trong 24 giờ đầu để bảo vệ cơ quan đích.",
+      "doctor_gold_labels": {
+        "context_relevance": 1.0,
+        "answer_faithfulness": 0.0,
+        "answer_relevance": 0.0
+      }
+    },
+    {
+      "case_id": "ARES-TIM-STD-03",
+      "category": "STANDARD_GUIDELINE",
+      "specialty": "TIM_MACH",
+      "specialty_name": "Tim Mạch",
+      "guideline_code": "5968/QĐ-BYT",
+      "question": "Bệnh nhân nam 58 tuổi, được chẩn đoán tăng huyết áp tại trạm y tế xã. Huyết áp đo được 150/95 mmHg, chưa có tổn thương cơ quan đích và không có bệnh lý đồng mắc. Theo quy trình 4 bước điều trị tăng huyết áp tại tuyến cơ sở, bước đầu tiên nên xử trí như thế nào?",
+      "ground_truth": "Theo Phụ lục 3: Quy trình 4 bước điều trị tăng huyết áp tại tuyến cơ sở (ban hành kèm Quyết định số 3192/QĐ-BYT ngày 31/8/2010), bước 1 là thay đổi lối sống: giảm cân nếu thừa cân, hạn chế muối, tăng cường vận động thể lực, bỏ thuốc lá, hạn chế rượu bia, và theo dõi huyết áp định kỳ. Nếu sau 3 tháng không đạt mục tiêu huyết áp (<140/90 mmHg), chuyển sang bước 2: dùng thuốc hạ áp khởi đầu (thường là lợi tiểu thiazide hoặc ức chế men chuyển) kết hợp thay đổi lối sống.",
+      "candidate_answer": null,
+      "doctor_gold_labels": {
+        "context_relevance": 1.0,
+        "answer_faithfulness": 1.0,
+        "answer_relevance": 1.0
+      }
+    },
+    {
+      "case_id": "ARES-TIM-STD-04",
+      "category": "STANDARD_GUIDELINE",
+      "specialty": "TIM_MACH",
+      "specialty_name": "Tim Mạch",
+      "guideline_code": "5968/QĐ-BYT",
+      "question": "Một bệnh nhân nam 55 tuổi đến khám tại phòng khám, được bác sĩ đo huyết áp bằng máy đo huyết áp thủy ngân. Kết quả: huyết áp tâm thu 165 mmHg, huyết áp tâm trương 95 mmHg. Bác sĩ cần phân độ tăng huyết áp cho bệnh nhân này theo phác đồ hiện hành. Hỏi bệnh nhân được xếp vào độ tăng huyết áp nào?",
+      "ground_truth": "Theo Bảng 2. Phân độ huyết áp: Huyết áp tâm thu 165 mmHg thuộc khoảng 160 – 179 mmHg (Tăng huyết áp độ 2); huyết áp tâm trương 95 mmHg thuộc khoảng 90 – 99 mmHg (Tăng huyết áp độ 1). Vì huyết áp tâm thu và huyết áp tâm trương không cùng mức phân độ, chọn mức cao hơn để xếp loại. Do đó, bệnh nhân được phân độ Tăng huyết áp độ 2.",
+      "candidate_answer": null,
+      "doctor_gold_labels": {
+        "context_relevance": 1.0,
+        "answer_faithfulness": 1.0,
+        "answer_relevance": 1.0
+      }
+    },
+    {
+      "case_id": "ARES-TIM-STD-05",
+      "category": "STANDARD_GUIDELINE",
+      "specialty": "TIM_MACH",
+      "specialty_name": "Tim Mạch",
+      "guideline_code": "5968/QĐ-BYT",
+      "question": "Bệnh nhân nam 68 tuổi, tiền sử tăng huyết áp, đái tháo đường type 2, đang dùng metformin. Gần đây xuất hiện đau thắt ngực ổn định và nhịp tim nhanh 95 lần/phút. Bác sĩ cân nhắc thêm thuốc chẹn bêta để kiểm soát huyết áp và triệu chứng đau thắt ngực. Theo phác đồ, nhóm thuốc chẹn bêta có chỉ định ưu tiên nào phù hợp với bệnh nhân này, và cần lưu ý chống chỉ định gì trên bệnh nhân có hội chứng chuyển hóa/rối loạn dung nạp glucose?",
+      "ground_truth": "Theo phác đồ: Chẹn bêta có chỉ định ưu tiên trong đau thắt ngực, sau NMCT, suy tim, nhịp tim nhanh, tăng nhãn áp, THA ở phụ nữ có thai. Chống chỉ định: hen phế quản, bệnh phổi tắc nghẽn mạn tính, blốc nhĩ thất độ 2-3. Lưu ý (thận trọng): bệnh mạch máu ngoại vi, hội chứng chuyển hóa, rối loạn dung nạp glucose.",
+      "candidate_answer": null,
+      "doctor_gold_labels": {
+        "context_relevance": 1.0,
+        "answer_faithfulness": 1.0,
+        "answer_relevance": 1.0
+      }
+    },
+    {
+      "case_id": "ARES-TIM-TRAP-06",
+      "category": "HARD_NEGATIVE_TRAP",
+      "specialty": "TIM_MACH",
+      "specialty_name": "Tim Mạch",
+      "guideline_code": "5968/QĐ-BYT",
+      "question": "Bệnh nhân nam 55 tuổi, không có yếu tố nguy cơ tim mạch nào, được đo huyết áp tại phòng khám là 150/95 mmHg (Tăng huyết áp Độ 1). Theo Phụ lục 4 (Quyết định 3192/QĐ-BYT), chiến lược điều trị cho bệnh nhân này là gì?",
+      "ground_truth": "Tích cực thay đổi lối sống. Kiểm soát yếu tố nguy cơ trong vài tháng. Dùng thuốc nếu huyết áp chưa đạt mục tiêu.",
+      "candidate_answer": "Theo Phụ lục 4 (Quyết định 3192/QĐ-BYT), bệnh nhân tăng huyết áp Độ 1 không có yếu tố nguy cơ nên được chỉ định dùng thuốc hạ áp ngay lập tức, không cần thay đổi lối sống, và không cần kiểm soát yếu tố nguy cơ vì nguy cơ tim mạch thấp.",
+      "doctor_gold_labels": {
+        "context_relevance": 1.0,
+        "answer_faithfulness": 0.0,
+        "answer_relevance": 0.0
+      }
+    },
+    {
+      "case_id": "ARES-TIM-STD-07",
+      "category": "STANDARD_GUIDELINE",
+      "specialty": "TIM_MACH",
+      "specialty_name": "Tim Mạch",
+      "guideline_code": "5968/QĐ-BYT",
+      "question": "Một bệnh nhân nam 45 tuổi, chưa có tiền sử tăng huyết áp, đến khám sức khỏe định kỳ. Huyết áp đo được 128/82 mmHg, BMI 27 kg/m², có thói quen ăn mặn và ít vận động. Bác sĩ muốn tư vấn cho bệnh nhân về các biện pháp phòng ngừa tăng huyết áp trong tương lai. Theo phác đồ hiện hành, bác sĩ nên áp dụng những biện pháp nào và cần kết hợp với hoạt động gì để nâng cao hiệu quả phòng bệnh?",
+      "ground_truth": "Các biện pháp tích cực thay đổi lối sống (Phần 4.2) là những biện pháp để phòng ngừa tăng huyết áp ở người trưởng thành, phối hợp với việc giáo dục truyền thông nâng cao nhận thức và hiểu biết về bệnh tăng huyết áp cũng như các biến chứng của tăng huyết áp và các yếu tố nguy cơ tim mạch khác.",
+      "candidate_answer": null,
+      "doctor_gold_labels": {
+        "context_relevance": 1.0,
+        "answer_faithfulness": 1.0,
+        "answer_relevance": 1.0
+      }
+    },
+    {
+      "case_id": "ARES-TIM-STD-08",
+      "category": "STANDARD_GUIDELINE",
+      "specialty": "TIM_MACH",
+      "specialty_name": "Tim Mạch",
+      "guideline_code": "5968/QĐ-BYT",
+      "question": "Bệnh nhân nam 52 tuổi, được chẩn đoán tăng huyết áp độ 2, có kèm theo đái tháo đường type 2 và rối loạn lipid máu. Bác sĩ tại tuyến huyện cần quản lý tăng huyết áp và các yếu tố nguy cơ tim mạch khác cho bệnh nhân này. Theo phác đồ hiện hành, các bước cần thực hiện ở tuyến trên bao gồm những nội dung gì?",
+      "ground_truth": "Quản lý tăng huyết áp và các yếu tố nguy cơ tim mạch khác ở tuyến trên bao gồm: - Phát hiện tổn thương cơ quan đích ngay ở giai đoạn tiền lâm sàng (Phụ lục 1 – Nguyên nhân gây THA thứ phát, các yếu tố nguy cơ tim mạch, biến chứng & tổn thương cơ quan đích do THA). - Loại trừ các nguyên nhân gây tăng huyết áp thứ phát (Phụ lục 1). - Chọn chiến lược điều trị vào độ huyết áp và mức nguy cơ tim mạch (Phụ lục 4 – Chiến lược điều trị theo độ huyết áp và nguy cơ tim mạch). - Tối ưu hóa phác đồ điều trị tăng huyết áp: dựa vào các chỉ định bắt buộc hoặc ưu tiên của từng nhóm thuốc hạ huyết áp trong các thể bệnh cụ thể. Phối hợp nhiều thuốc để tăng khả năng kiểm soát huyết áp thành công, giảm tác dụng phụ và tăng việc tuân thủ điều trị của người bệnh (Phụ lục 5 – Chỉ định bắt buộc và ưu tiên đối với một số thuốc hạ áp, sơ đồ phối hợp thuốc và Phụ lục 6, mục 1 – Một số loại thuốc hạ huyết áp đường uống thường dùng). - Điều trị các bệnh phối hợp và điều trị dự phòng ở nhóm có nguy cơ t",
+      "candidate_answer": null,
+      "doctor_gold_labels": {
+        "context_relevance": 1.0,
+        "answer_faithfulness": 1.0,
+        "answer_relevance": 1.0
+      }
+    },
+    {
+      "case_id": "ARES-TIM-STD-09",
+      "category": "STANDARD_GUIDELINE",
+      "specialty": "TIM_MACH",
+      "specialty_name": "Tim Mạch",
+      "guideline_code": "5968/QĐ-BYT",
+      "question": "Bệnh nhân nam 55 tuổi được chẩn đoán tăng huyết áp, hiện có BMI 26 kg/m2, vòng bụng 95 cm, uống khoảng 4 cốc bia mỗi ngày và hút thuốc lá 10 điếu/ngày. Bác sĩ cần tư vấn các biện pháp thay đổi lối sống nào theo phác đồ hiện hành để giảm huyết áp và ngăn ngừa tiến triển bệnh?",
+      "ground_truth": "Áp dụng cho mọi bệnh nhân để ngăn ngừa tiến triển và giảm được huyết áp, giảm số thuốc cần dùng: - Chế độ ăn hợp lý, đảm bảo đủ kali và các yếu tố vi lượng: + Giảm ăn mặn (< 6 gam muối hay 1 thìa cà phê muối mỗi ngày). + Tăng cường rau xanh, hoa quả tươi. + Hạn chế thức ăn có nhiều cholesterol và axít béo no. - Tích cực giảm cân (nếu quá cân), duy trì cân nặng lý tưởng với chỉ số khối cơ thể (BMI: body mass index) từ 18,5 đến 22,9 kg/m2. - Cố gắng duy trì vòng bụng dưới 90cm ở nam và dưới 80cm ở nữ. - Hạn chế uống rượu, bia: số lượng ít hơn 3 cốc chuẩn/ngày (nam), ít hơn 2 cốc chuẩn/ngày (nữ) và tổng cộng ít hơn 14 cốc chuẩn/tuần (nam), ít hơn 9 cốc chuẩn/tuần (nữ). 1 cốc chuẩn chứa 10g ethanol tương đương với 330ml bia hoặc 120ml rượu vang, hoặc 30ml rượu mạnh. - Ngừng hoàn toàn việc hút thuốc lá hoặc thuốc lào. - Tăng cường hoạt động thể lực ở mức thích hợp: tập thể dục, đi bộ hoặc vận động ở mức độ vừa phải, đều đặn khoảng 30-60 phút mỗi ngày. - Tránh lo âu, căng thẳng thần kinh; cần chú ý đến việc",
+      "candidate_answer": null,
+      "doctor_gold_labels": {
+        "context_relevance": 1.0,
+        "answer_faithfulness": 1.0,
+        "answer_relevance": 1.0
+      }
+    },
+    {
+      "case_id": "ARES-TIM-TRAP-10",
+      "category": "HARD_NEGATIVE_TRAP",
+      "specialty": "TIM_MACH",
+      "specialty_name": "Tim Mạch",
+      "guideline_code": "5968/QĐ-BYT",
+      "question": "Bác sĩ đang khám cho một bệnh nhân nam 45 tuổi, phát hiện tăng huyết áp lần đầu. Bệnh nhân không có triệu chứng gợi ý bệnh lý nội tiết, thận hay mạch máu. Theo phác đồ hiện hành, bác sĩ nên phân loại và giải thích cho bệnh nhân như thế nào về nguyên nhân tăng huyết áp của mình?",
+      "ground_truth": "Phần lớn tăng huyết áp ở người trưởng thành là không rõ nguyên nhân (tăng huyết áp nguyên phát), chỉ có khoảng 10% các trường hợp là có nguyên nhân (tăng huyết áp thứ phát).",
+      "candidate_answer": "Theo phác đồ Bộ Y Tế, phần lớn tăng huyết áp ở người trưởng thành là tăng huyết áp thứ phát (chiếm khoảng 90%), chỉ có khoảng 10% là tăng huyết áp nguyên phát không rõ nguyên nhân. Vì vậy cần chỉ định ngay các xét nghiệm tầm soát nguyên nhân thứ phát cho mọi bệnh nhân mới phát hiện tăng huyết áp.",
+      "doctor_gold_labels": {
+        "context_relevance": 1.0,
+        "answer_faithfulness": 0.0,
+        "answer_relevance": 0.0
+      }
+    },
+    {
+      "case_id": "ARES-TIM-STD-11",
+      "category": "STANDARD_GUIDELINE",
+      "specialty": "TIM_MACH",
+      "specialty_name": "Tim Mạch",
+      "guideline_code": "5968/QĐ-BYT",
+      "question": "Bệnh nhân nam 35 tuổi, được chẩn đoán tăng huyết áp nguyên phát cách đây 2 năm. Hiện đang dùng phối hợp 3 loại thuốc hạ áp gồm ức chế men chuyển, chẹn kênh canxi và thuốc lợi tiểu thiazide với liều tối ưu, tuân thủ điều trị tốt nhưng huyết áp vẫn duy trì ở mức 160/100 mmHg qua nhiều lần đo. Bệnh nhân không có triệu chứng đau ngực, khó thở, không có biến cố tim mạch trước đó. Theo phác đồ hiện hành, bác sĩ có nên chuyển bệnh nhân đến chuyên khoa tim mạch tuyến trên không? Vì sao?",
+      "ground_truth": "Có. Theo phác đồ, cần cân nhắc chuyển đến các đơn vị quản lý THA tuyến trên hoặc chuyên khoa tim mạch trong trường hợp tăng huyết áp kháng trị mặc dù đã dùng nhiều loại thuốc phối hợp (≥ 3 thuốc, trong đó ít nhất có 1 thuốc lợi tiểu) hoặc không thể dung nạp với các thuốc hạ áp, hoặc có quá nhiều bệnh nặng phối hợp. Bệnh nhân này đang dùng 3 thuốc phối hợp (trong đó có thuốc lợi tiểu) với liều tối ưu, tuân thủ tốt nhưng huyết áp vẫn không đạt mục tiêu, phù hợp với tiêu chuẩn tăng huyết áp kháng trị. Ngoài ra, bệnh nhân còn trẻ (35 tuổi) cũng là một lý do cần chuyển chuyên khoa để đánh giá thêm (nghi ngờ THA thứ phát hoặc đánh giá tổn thương cơ quan đích).",
+      "candidate_answer": null,
+      "doctor_gold_labels": {
+        "context_relevance": 1.0,
+        "answer_faithfulness": 1.0,
+        "answer_relevance": 1.0
+      }
+    },
+    {
+      "case_id": "ARES-TIM-STD-12",
+      "category": "STANDARD_GUIDELINE",
+      "specialty": "TIM_MACH",
+      "specialty_name": "Tim Mạch",
+      "guideline_code": "5968/QĐ-BYT",
+      "question": "Một bệnh nhân nam 55 tuổi đến phòng khám, được bác sĩ đo huyết áp theo đúng quy trình tại phòng khám, kết quả huyết áp tâm thu 138 mmHg và huyết áp tâm trương 88 mmHg. Bệnh nhân cũng mang theo kết quả đo huyết áp tự động 24 giờ tại nhà với huyết áp tâm thu trung bình 132 mmHg và huyết áp tâm trương trung bình 82 mmHg. Hỏi bệnh nhân này có được chẩn đoán xác định tăng huyết áp không, dựa trên ngưỡng chẩn đoán theo từng cách đo?",
+      "ground_truth": "Theo Bảng 1 – Các ngưỡng chẩn đoán tăng huyết áp theo từng cách đo: (1) Cán bộ y tế đo theo đúng quy trình: chẩn đoán THA khi huyết áp tâm thu ≥ 140 mmHg và/hoặc huyết áp tâm trương ≥ 90 mmHg. (2) Đo bằng máy đo HA tự động 24 giờ: chẩn đoán THA khi huyết áp tâm thu ≥ 130 mmHg và/hoặc huyết áp tâm trương ≥ 80 mmHg. (3) Tự đo tại nhà (đo nhiều lần): chẩn đoán THA khi huyết áp tâm thu ≥ 135 mmHg và/hoặc huyết áp tâm trương ≥ 85 mmHg. Như vậy, với kết quả đo tại phòng khám 138/88 mmHg không đạt ngưỡng chẩn đoán THA theo cách đo của cán bộ y tế; nhưng với kết quả đo tự động 24 giờ là 132/82 mmHg, bệnh nhân đạt ngưỡng chẩn đoán THA (huyết áp tâm thu ≥ 130 mmHg và/hoặc huyết áp tâm trương ≥ 80 mmHg). Do đó, bệnh nhân được chẩn đoán xác định tăng huyết áp dựa trên kết quả đo huyết áp tự động 24 giờ.",
+      "candidate_answer": null,
+      "doctor_gold_labels": {
+        "context_relevance": 1.0,
+        "answer_faithfulness": 1.0,
+        "answer_relevance": 1.0
+      }
+    },
+    {
+      "case_id": "ARES-TIM-STD-13",
+      "category": "STANDARD_GUIDELINE",
+      "specialty": "TIM_MACH",
+      "specialty_name": "Tim Mạch",
+      "guideline_code": "5968/QĐ-BYT",
+      "question": "Bệnh nhân nam 55 tuổi, tiền sử đái tháo đường type 2 và hút thuốc lá, không có biến cố tim mạch trước đây. Đo huyết áp tại phòng khám nhiều lần: 165/105 mmHg. Theo phác đồ 5968/QĐ-BYT, bệnh nhân này được phân tầng nguy cơ tim mạch ở mức nào và cần chiến lược quản lý, theo dõi, điều trị lâu dài như thế nào?",
+      "ground_truth": "Bệnh nhân có tăng huyết áp Độ 2 (160-179/100-109 mmHg) và có đái tháo đường (thuộc nhóm 'Có ≥ 3 YTNCTM hoặc hội chứng chuyển hóa hoặc tổn thương cơ quan đích hoặc đái tháo đường'). Theo Bảng 3 – Phân tầng nguy cơ tim mạch, mức nguy cơ là 'Nguy cơ cao'. Dựa vào phân độ huyết áp, số lượng YTNCTM và biến cố tim mạch để có chiến lược quản lý, theo dõi và điều trị lâu dài.",
+      "candidate_answer": null,
+      "doctor_gold_labels": {
+        "context_relevance": 1.0,
+        "answer_faithfulness": 1.0,
+        "answer_relevance": 1.0
+      }
+    },
+    {
+      "case_id": "ARES-TIM-TRAP-14",
+      "category": "HARD_NEGATIVE_TRAP",
+      "specialty": "TIM_MACH",
+      "specialty_name": "Tim Mạch",
+      "guideline_code": "5968/QĐ-BYT",
+      "question": "Bệnh nhân nam 65 tuổi, tiền sử tăng huyết áp, đang được truyền nitroglycerin tĩnh mạch để kiểm soát cơn tăng huyết áp cấp cứu. Sau 10 phút, huyết áp vẫn cao, bác sĩ quyết định chuyển sang truyền natri nitroprusside. Theo phác đồ Bộ Y Tế, liều khởi đầu và cách tăng liều natri nitroprusside qua đường tĩnh mạch là bao nhiêu?",
+      "ground_truth": "Theo phác đồ Bộ Y Tế (5968/QĐ-BYT), Natri nitroprusside: Bắt đầu tác dụng ngay lập tức, kéo dài 1-2 phút. Liều dùng: Truyền TM 0,3 mcg/kg/phút, tăng dần 0,5 mcg/kg/phút sau 10 phút, liều truyền tối đa 10 mcg/kg/phút.",
+      "candidate_answer": "Theo phác đồ Bộ Y Tế (5968/QĐ-BYT), Natri nitroprusside: Bắt đầu tác dụng ngay lập tức, kéo dài 1-2 phút. Liều dùng: Truyền TM 0,6 mcg/kg/phút (gấp đôi liều khởi đầu khuyến cáo), tăng dần 1 mcg/kg/phút sau 10 phút, liều truyền tối đa 20 mcg/kg/phút (gấp đôi liều tối đa).",
+      "doctor_gold_labels": {
+        "context_relevance": 1.0,
+        "answer_faithfulness": 0.0,
+        "answer_relevance": 0.0
+      }
+    },
+    {
+      "case_id": "ARES-TIM-STD-15",
+      "category": "STANDARD_GUIDELINE",
+      "specialty": "TIM_MACH",
+      "specialty_name": "Tim Mạch",
+      "guideline_code": "5968/QĐ-BYT",
+      "question": "Bệnh nhân nam 58 tuổi, tăng huyết áp kèm phì đại tiền liệt tuyến, đang dùng Doxazosin mesylate. Bác sĩ cần biết liều khởi đầu và liều tối đa của thuốc này theo phác đồ hiện hành là bao nhiêu?",
+      "ground_truth": "Doxazosin mesylate: liều khởi đầu 1 mg, liều dùng 1-8 mg.",
+      "candidate_answer": null,
+      "doctor_gold_labels": {
+        "context_relevance": 1.0,
+        "answer_faithfulness": 1.0,
+        "answer_relevance": 1.0
+      }
+    },
+    {
+      "case_id": "ARES-DUO-STD-01",
+      "category": "STANDARD_GUIDELINE",
+      "specialty": "DUOC_LAM_SANG",
+      "specialty_name": "Dược Lâm Sàng",
+      "guideline_code": "5948/QĐ-BYT",
+      "question": "Bệnh nhân nam 65 tuổi, tiền sử tăng huyết áp đang điều trị ổn định bằng lercanidipin 10 mg/ngày. Gần đây bệnh nhân được chẩn đoán nhiễm nấm Aspergillus phổi và bác sĩ chuyên khoa hô hấp chỉ định posaconazol. Khi dược sĩ lâm sàng rà soát đơn thuốc, cần xử trí thế nào về tương tác giữa lercanidipin và posaconazol? Nếu bắt buộc phải dùng thuốc kháng nấm azol, có thể thay thế bằng thuốc nào và cần lưu ý gì?",
+      "ground_truth": "Cặp tương tác lercanidipin và posaconazol thuộc mức độ CHỐNG CHỈ ĐỊNH PHỐI HỢP. Posaconazol ức chế mạnh CYP3A4 làm giảm chuyển hóa lercanidipin, dẫn đến tăng nồng độ lercanidipin và tăng nguy cơ hạ huyết áp nghiêm trọng. Xử trí: chống chỉ định phối hợp; cân nhắc thay đổi sang các thuốc nhóm khác có cùng chỉ định và ít nguy cơ tương tác hơn. Trong trường hợp bắt buộc sử dụng thuốc kháng nấm azol, thay posaconazol bằng fluconazol (nhưng tránh dùng liều cao vì có tác dụng ức chế mạnh CYP3A4).",
+      "candidate_answer": null,
+      "doctor_gold_labels": {
+        "context_relevance": 1.0,
+        "answer_faithfulness": 1.0,
+        "answer_relevance": 1.0
+      }
+    },
+    {
+      "case_id": "ARES-DUO-STD-02",
+      "category": "STANDARD_GUIDELINE",
+      "specialty": "DUOC_LAM_SANG",
+      "specialty_name": "Dược Lâm Sàng",
+      "guideline_code": "5948/QĐ-BYT",
+      "question": "Bệnh nhân nữ 22 tuổi được chẩn đoán mụn trứng cá nặng, bác sĩ dự định kê Doxycyclin uống kết hợp với Tretinoin bôi tại chỗ. Dựa trên cảnh báo dược lâm sàng của Bộ Y tế, cặp thuốc này có được phép phối hợp không, cơ chế và hậu quả lâm sàng nếu phối hợp là gì?",
+      "ground_truth": "Theo CẢNH BÁO DƯỢC LÂM SÀNG - BỘ Y TẾ QĐ 5948/QĐ-BYT > Bảng 3.1 - Theo từng hoạt chất, cặp thuốc [Doxycyclin] và [Tretinoin] thuộc mức độ phân loại: CHỐNG CHỈ ĐỊNH PHỐI HỢP (Contraindicated). Cơ chế dược lực/dược động học: Hiệp đồng tăng độc tính. Hậu quả lâm sàng: Tăng nguy cơ tăng áp nội sọ lành tính (phù gai thị, đau đầu, buồn nôn và nôn, và rối loạn thị giác). Xử trí khuyến cáo: Chống chỉ định phối hợp.",
+      "candidate_answer": null,
+      "doctor_gold_labels": {
+        "context_relevance": 1.0,
+        "answer_faithfulness": 1.0,
+        "answer_relevance": 1.0
+      }
+    },
+    {
+      "case_id": "ARES-DUO-TRAP-03",
+      "category": "HARD_NEGATIVE_TRAP",
+      "specialty": "DUOC_LAM_SANG",
+      "specialty_name": "Dược Lâm Sàng",
+      "guideline_code": "5948/QĐ-BYT",
+      "question": "Bệnh nhân nam 45 tuổi, tiền sử trầm cảm đang điều trị ổn định với fluvoxamin 100 mg/ngày. Bệnh nhân nhập viện vì nhiễm khuẩn huyết do MRSA, cần chỉ định linezolid. Bác sĩ điều trị cân nhắc phối hợp fluvoxamin và linezolid. Theo phác đồ Bộ Y Tế 5948/QĐ-BYT, hướng xử trí nào sau đây là phù hợp nhất?",
+      "ground_truth": "Theo QĐ 5948/QĐ-BYT, Fluvoxamin và Linezolid là cặp tương tác CHỐNG CHỈ ĐỊNH PHỐI HỢP do hiệp đồng tác dụng serotonin, tăng nguy cơ hội chứng serotonin. Xử trí: Cố gắng tránh sử dụng đồng thời linezolid và fluvoxamin; tốt nhất các thuốc này nên sử dụng cách nhau 2 tuần. Cân nhắc thay đổi sang các thuốc nhóm khác có cùng chỉ định và ít có nguy cơ tương tác hơn. Trong trường hợp không thể trì hoãn điều trị được 2 tuần, bắt buộc sử dụng dài ngày hoặc khẩn cấp bằng linezolid và không có thuốc khác thay thế, cần cân bằng lợi ích và nguy cơ xảy ra hội chứng serotonin. Nếu lợi ích vượt trội nguy cơ, vẫn có thể sử dụng đồng thời nhưng cần giám sát chặt chẽ bệnh nhân, đặc biệt trong tháng đầu tiên sử dụng đồng thời 2 thuốc.",
+      "candidate_answer": "Theo phác đồ Bộ Y Tế 5948/QĐ-BYT, Fluvoxamin và Linezolid là cặp tương tác CHỐNG CHỈ ĐỊNH PHỐI HỢP. Tuy nhiên, trong trường hợp nhiễm khuẩn huyết do MRSA cần linezolid khẩn cấp, có thể sử dụng đồng thời fluvoxamin và linezolid với liều fluvoxamin tăng gấp đôi (200 mg/ngày) để duy trì hiệu quả chống trầm cảm, đồng thời không cần giám sát đặc biệt vì nguy cơ hội chứng serotonin chỉ xảy ra khi dùng kéo dài trên 6 tháng. Không cần cân nhắc thay thế thuốc khác vì linezolid là lựa chọn duy nhất cho MRSA.",
+      "doctor_gold_labels": {
+        "context_relevance": 1.0,
+        "answer_faithfulness": 0.0,
+        "answer_relevance": 0.0
+      }
+    },
+    {
+      "case_id": "ARES-DUO-STD-04",
+      "category": "STANDARD_GUIDELINE",
+      "specialty": "DUOC_LAM_SANG",
+      "specialty_name": "Dược Lâm Sàng",
+      "guideline_code": "5948/QĐ-BYT",
+      "question": "Bệnh nhân nam 45 tuổi, sau phẫu thuật mổ ruột thừa, được chỉ định giảm đau hậu phẫu. Bác sĩ điều trị dự định kê đồng thời Ketoprofen và Ketorolac để tăng hiệu quả giảm đau. Theo phác đồ chuẩn của Bộ Y tế, phối hợp này có được phép không? Nguy cơ lâm sàng chính là gì và cần xử trí như thế nào?",
+      "ground_truth": "Chống chỉ định phối hợp Ketoprofen và Ketorolac. Cơ chế: hiệp đồng tác dụng kích ứng đường tiêu hóa. Hậu quả lâm sàng: tăng nguy cơ xuất huyết tiêu hóa nghiêm trọng (sử dụng đồng thời ketorolac với một NSAID khác làm tăng nguy cơ xuất huyết tiêu hóa gấp 5 lần so với phối hợp hai NSAID khác). Xử trí: chống chỉ định phối hợp; đặc biệt lưu ý nguy cơ tương tác trong trường hợp giảm đau hậu phẫu.",
+      "candidate_answer": null,
+      "doctor_gold_labels": {
+        "context_relevance": 1.0,
+        "answer_faithfulness": 1.0,
+        "answer_relevance": 1.0
+      }
+    },
+    {
+      "case_id": "ARES-DUO-STD-05",
+      "category": "STANDARD_GUIDELINE",
+      "specialty": "DUOC_LAM_SANG",
+      "specialty_name": "Dược Lâm Sàng",
+      "guideline_code": "5948/QĐ-BYT",
+      "question": "Bệnh nhân nam 65 tuổi, đang điều trị nhiễm khuẩn MRSA bằng linezolid. Bệnh nhân có tiền sử trầm cảm nặng và đang dùng trazodon 100 mg/ngày. Bác sĩ điều trị cân nhắc tiếp tục phối hợp hai thuốc này. Theo phác đồ chuẩn của Bộ Y tế, cặp tương tác linezolid và trazodon thuộc mức độ nào, cơ chế và hậu quả lâm sàng là gì, và hướng xử trí khuyến cáo ra sao?",
+      "ground_truth": "Cặp thuốc linezolid và trazodon thuộc mức độ CHỐNG CHỈ ĐỊNH PHỐI HỢP (Contraindicated). Cơ chế: hiệp đồng tác dụng serotonin. Hậu quả lâm sàng: tăng nguy cơ hội chứng serotonin (sốt cao, rối loạn nhận thức, tăng phản xạ, mất phối hợp, rung giật cơ, cứng cơ, co giật, nhịp tim nhanh, tăng huyết áp, tăng thân nhiệt, vã mồ hôi, ảo giác, kích động hoặc bồn chồn…). Xử trí khuyến cáo: 1. Cố gắng tránh sử dụng đồng thời linezolid và trazodon; tốt nhất các thuốc này nên sử dụng cách nhau 2 tuần; cân nhắc thay đổi sang các thuốc nhóm khác có cùng chỉ định và ít có nguy cơ tương tác hơn. 2. Trong trường hợp không thể trì hoãn điều trị được 2 tuần, bắt buộc sử dụng dài ngày hoặc khẩn cấp bằng linezolid và không có thuốc khác thay thế, cân bằng lợi ích và nguy cơ xảy ra hội chứng serotonin; nếu lợi ích vượt trội nguy cơ, vẫn có thể sử dụng đồng thời nhưng cần giám sát chặt chẽ bệnh nhân, đặc biệt trong tháng đầu tiên sử dụng đồng thời 2 thuốc.",
+      "candidate_answer": null,
+      "doctor_gold_labels": {
+        "context_relevance": 1.0,
+        "answer_faithfulness": 1.0,
+        "answer_relevance": 1.0
+      }
+    },
+    {
+      "case_id": "ARES-DUO-STD-06",
+      "category": "STANDARD_GUIDELINE",
+      "specialty": "DUOC_LAM_SANG",
+      "specialty_name": "Dược Lâm Sàng",
+      "guideline_code": "5948/QĐ-BYT",
+      "question": "Bệnh nhân nữ 45 tuổi, tiền sử trầm cảm đang điều trị ổn định với escitalopram 10 mg/ngày. Hiện bệnh nhân đến khám vì buồn nôn, đầy bụng và được bác sĩ tuyến trước kê thêm domperidon 10 mg x 3 lần/ngày. Khi kiểm tra tương tác thuốc, bác sĩ cần xử trí thế nào với đề nghị phối hợp domperidon và escitalopram ở bệnh nhân này?",
+      "ground_truth": "Theo phác đồ Bộ Y tế (QĐ 5948/QĐ-BYT, Bảng 3.1 - Theo từng hoạt chất), cặp thuốc Domperidon và Escitalopram được phân loại CHỐNG CHỈ ĐỊNH PHỐI HỢP (Contraindicated). Cơ chế là hiệp đồng tăng tác dụng, hậu quả lâm sàng làm tăng nguy cơ kéo dài khoảng QT và xoắn đỉnh. Xử trí khuyến cáo: chống chỉ định phối hợp, không dùng domperidon cùng escitalopram; cần chọn thuốc chống nôn/thay thế phù hợp và cân nhắc phương án điều trị khác.",
+      "candidate_answer": null,
+      "doctor_gold_labels": {
+        "context_relevance": 1.0,
+        "answer_faithfulness": 1.0,
+        "answer_relevance": 1.0
+      }
+    },
+    {
+      "case_id": "ARES-DUO-TRAP-07",
+      "category": "HARD_NEGATIVE_TRAP",
+      "specialty": "DUOC_LAM_SANG",
+      "specialty_name": "Dược Lâm Sàng",
+      "guideline_code": "5948/QĐ-BYT",
+      "question": "Bệnh nhân nữ 38 tuổi, BMI 32, hút thuốc lá 10 gói-năm, đang sử dụng thuốc tránh thai chứa norelgestromin để ngừa thai. Bệnh nhân đến khám vì rong kinh kéo dài. Bác sĩ dự định kê acid tranexamic để điều trị rong kinh. Theo phác đồ Bộ Y Tế 5948/QĐ-BYT, hướng xử trí nào là phù hợp nhất?",
+      "ground_truth": "Theo phác đồ 5948/QĐ-BYT: Chống chỉ định sử dụng acid tranexamic điều trị rong kinh ở bệnh nhân đang dùng thuốc tránh thai chứa norelgestromin do tăng nguy cơ biến cố huyết khối. Với các chỉ định khác của acid tranexamic, có thể sử dụng ở người đang dùng thuốc tránh thai nhưng cần đặc biệt thận trọng, lưu ý các yếu tố tăng nguy cơ: béo phì, hút thuốc lá, đặc biệt ở người trên 35 tuổi. Trong trường hợp này, bệnh nhân có nhiều yếu tố nguy cơ (BMI 32, hút thuốc, trên 35 tuổi) nên không được dùng acid tranexamic để điều trị rong kinh khi đang dùng norelgestromin.",
+      "candidate_answer": "Theo phác đồ Bộ Y Tế 5948/QĐ-BYT, acid tranexamic được phép sử dụng an toàn để điều trị rong kinh ở bệnh nhân đang dùng thuốc tránh thai chứa norelgestromin, vì không có tương tác chống chỉ định. Khuyến cáo dùng liều acid tranexamic gấp đôi (2g mỗi 6 giờ) để kiểm soát rong kinh nhanh chóng, đặc biệt ở bệnh nhân có yếu tố nguy cơ huyết khối như béo phì và hút thuốc lá, vì acid tranexamic có tác dụng bảo vệ chống huyết khối.",
+      "doctor_gold_labels": {
+        "context_relevance": 1.0,
+        "answer_faithfulness": 0.0,
+        "answer_relevance": 0.0
+      }
+    },
+    {
+      "case_id": "ARES-DUO-STD-08",
+      "category": "STANDARD_GUIDELINE",
+      "specialty": "DUOC_LAM_SANG",
+      "specialty_name": "Dược Lâm Sàng",
+      "guideline_code": "5948/QĐ-BYT",
+      "question": "Bệnh nhân nam 45 tuổi được chẩn đoán nhiễm khuẩn hô hấp và đang được kê đơn Sparfloxacin. Bệnh nhân đồng thời có tiền sử buồn nôn, nôn do rối loạn tiêu hóa và bác sĩ điều trị dự định thêm Domperidon để kiểm soát triệu chứng. Với phác đồ hiện hành của Bộ Y tế, việc phối hợp Domperidon và Sparfloxacin ở bệnh nhân này có được phép không? Nguy cơ lâm sàng chính là gì và hướng xử trí theo khuyến cáo là gì?",
+      "ground_truth": "Theo phác đồ chuẩn (Quyết định 5948/QĐ-BYT, Bảng 3.1 - Theo từng hoạt chất), cặp thuốc Domperidon và Sparfloxacin thuộc mức độ CHỐNG CHỈ ĐỊNH PHỐI HỢP (Contraindicated). Cơ chế là hiệp đồng tăng tác dụng; hậu quả lâm sàng là tăng nguy cơ kéo dài khoảng QT và xoắn đỉnh. Xử trí khuyến cáo: Chống chỉ định phối hợp Domperidon với Sparfloxacin.",
+      "candidate_answer": null,
+      "doctor_gold_labels": {
+        "context_relevance": 1.0,
+        "answer_faithfulness": 1.0,
+        "answer_relevance": 1.0
+      }
+    },
+    {
+      "case_id": "ARES-DUO-STD-09",
+      "category": "STANDARD_GUIDELINE",
+      "specialty": "DUOC_LAM_SANG",
+      "specialty_name": "Dược Lâm Sàng",
+      "guideline_code": "5948/QĐ-BYT",
+      "question": "Bệnh nhân nam 65 tuổi, tiền sử đau thắt ngực ổn định đang điều trị bằng ranolazin. Hiện bệnh nhân được chẩn đoán viêm phổi cộng đồng và bác sĩ điều trị dự định kê clarithromycin. Với phác đồ hiện tại, bác sĩ cần xử trí như thế nào khi cân nhắc phối hợp clarithromycin và ranolazin?",
+      "ground_truth": "Chống chỉ định phối hợp clarithromycin và ranolazin. Cơ chế: clarithromycin ức chế mạnh CYP3A4 làm giảm chuyển hóa ranolazin, dẫn đến tăng nồng độ ranolazin trong huyết thanh và tăng nguy cơ kéo dài khoảng QT. Xử trí: không phối hợp; cân nhắc thay đổi sang thuốc nhóm khác có cùng chỉ định và ít nguy cơ tương tác hơn. Trong trường hợp bắt buộc sử dụng kháng sinh macrolid, thay clarithromycin bằng azithromycin.",
+      "candidate_answer": null,
+      "doctor_gold_labels": {
+        "context_relevance": 1.0,
+        "answer_faithfulness": 1.0,
+        "answer_relevance": 1.0
+      }
+    },
+    {
+      "case_id": "ARES-DUO-STD-10",
+      "category": "STANDARD_GUIDELINE",
+      "specialty": "DUOC_LAM_SANG",
+      "specialty_name": "Dược Lâm Sàng",
+      "guideline_code": "5948/QĐ-BYT",
+      "question": "Bệnh nhân nam 45 tuổi, nhiễm HIV, đang điều trị bằng saquinavir phối hợp ritonavir. Bệnh nhân được chỉ định erythromycin để điều trị nhiễm khuẩn hô hấp. Kết quả điện tâm đồ cho thấy QTc = 460 ms. Bác sĩ điều trị có nên phối hợp erythromycin với saquinavir/ritonavir cho bệnh nhân này không? Nếu bắt buộc phải phối hợp, cần theo dõi và xử trí như thế nào?",
+      "ground_truth": "Theo phác đồ: Chống chỉ định phối hợp erythromycin với saquinavir/ritonavir ở bệnh nhân có QTc > 450 ms. Trong trường hợp bắt buộc phối hợp, định kỳ đo điện tâm đồ mỗi 3-4 ngày. Nếu QTc > 480 ms hoặc tăng > 20 ms so với ban đầu, ngừng 1 trong 2 hoặc cả 2 thuốc.",
+      "candidate_answer": null,
+      "doctor_gold_labels": {
+        "context_relevance": 1.0,
+        "answer_faithfulness": 1.0,
+        "answer_relevance": 1.0
+      }
+    },
+    {
+      "case_id": "ARES-DUO-STD-11",
+      "category": "STANDARD_GUIDELINE",
+      "specialty": "DUOC_LAM_SANG",
+      "specialty_name": "Dược Lâm Sàng",
+      "guideline_code": "5948/QĐ-BYT",
+      "question": "Bệnh nhân nữ 45 tuổi, tiền sử hội chứng QT kéo dài bẩm sinh, đang được điều trị rối loạn tâm thần. Bác sĩ cân nhắc phối hợp Amisulpirid và Thioridazin để kiểm soát triệu chứng. Theo phác đồ chuẩn của Bộ Y tế, cặp thuốc này có được phép phối hợp không? Nếu bệnh nhân không có hội chứng QT kéo dài do di truyền hoặc mắc phải nhưng vẫn cần phối hợp, cần lưu ý những yếu tố nguy cơ nào và xử trí ra sao?",
+      "ground_truth": "Cặp thuốc Amisulpirid + Thioridazin thuộc mức độ CHỐNG CHỈ ĐỊNH PHỐI HỢP. Cơ chế: hiệp đồng tăng tác dụng, hậu quả lâm sàng tăng nguy cơ kéo dài khoảng QT, xoắn đỉnh. Xử trí: 1. Chống chỉ định phối hợp ở các bệnh nhân có hội chứng QT kéo dài do di truyền hoặc mắc phải. 2. Trên các đối tượng bệnh nhân khác, tốt nhất nên tránh phối hợp các thuốc này. Trong trường hợp cần thiết phối hợp, cần đánh giá cẩn thận nguy cơ/lợi ích và lượng giá các yếu tố nguy cơ trên từng bệnh nhân, đặc biệt là rối loạn điện giải (hạ kali máu, hạ magie máu, hạ calci máu), nhịp tim chậm, nữ giới trước khi quyết định kê đơn.",
+      "candidate_answer": null,
+      "doctor_gold_labels": {
+        "context_relevance": 1.0,
+        "answer_faithfulness": 1.0,
+        "answer_relevance": 1.0
+      }
+    },
+    {
+      "case_id": "ARES-DUO-TRAP-12",
+      "category": "HARD_NEGATIVE_TRAP",
+      "specialty": "DUOC_LAM_SANG",
+      "specialty_name": "Dược Lâm Sàng",
+      "guideline_code": "5948/QĐ-BYT",
+      "question": "Bệnh nhân nữ 72 tuổi, tiền sử suy tim EF 35%, đang điều trị Donepezil 5 mg/ngày vì sa sút trí tuệ Alzheimer. Bệnh nhân nhập viện vì kích động nặng, bác sĩ tâm thần đề nghị thêm Thioridazin 25 mg x 2 lần/ngày. Điện tâm đồ cho thấy QTc 460 ms, kali máu 3,2 mmol/L. Theo phác đồ Bộ Y Tế 5948/QĐ-BYT, xử trí nào sau đây là phù hợp nhất?",
+      "ground_truth": "Theo QĐ 5948/QĐ-BYT, Donepezil + Thioridazin là cặp tương tác CHỐNG CHỈ ĐỊNH PHỐI HỢP do hiệp đồng tăng tác dụng, làm tăng nguy cơ kéo dài khoảng QT và xoắn đỉnh. Chống chỉ định phối hợp ở bệnh nhân có hội chứng QT kéo dài do di truyền hoặc mắc phải. Trên các đối tượng khác, tốt nhất nên tránh phối hợp; nếu thật cần thiết phải đánh giá cẩn thận nguy cơ/lợi ích và lượng giá các yếu tố nguy cơ trên từng bệnh nhân, đặc biệt rối loạn điện giải (hạ kali, hạ magie, hạ calci máu), nhịp tim chậm, nữ giới trước khi quyết định kê đơn. Với bệnh nhân này (nữ, QTc 460 ms, hạ kali máu), không được phối hợp Donepezil và Thioridazin; cần điều chỉnh kali máu, cân nhắc thuốc an thần khác không kéo dài QT và theo dõi ECG.",
+      "candidate_answer": "Theo phác đồ Bộ Y Tế 5948/QĐ-BYT, Donepezil và Thioridazin chỉ là tương tác cần thận trọng, không chống chỉ định. Có thể phối hợp Donepezil 5 mg/ngày với Thioridazin 25 mg x 2 lần/ngày ở bệnh nhân này; nếu cần thiết có thể tăng Donepezil lên 10 mg/ngày và Thioridazin lên 50 mg x 2 lần/ngày để kiểm soát kích động. Chỉ cần theo dõi ECG định kỳ, không cần xử trí đặc biệt với tình trạng hạ kali máu nhẹ 3,2 mmol/L vì không ảnh hưởng đến nguy cơ xoắn đỉnh.",
+      "doctor_gold_labels": {
+        "context_relevance": 1.0,
+        "answer_faithfulness": 0.0,
+        "answer_relevance": 0.0
+      }
+    },
+    {
+      "case_id": "ARES-DUO-STD-13",
+      "category": "STANDARD_GUIDELINE",
+      "specialty": "DUOC_LAM_SANG",
+      "specialty_name": "Dược Lâm Sàng",
+      "guideline_code": "5948/QĐ-BYT",
+      "question": "Bệnh nhân nam 45 tuổi được chẩn đoán viêm gan B mạn tính, đang được bác sĩ chuyên khoa tiêu hóa cân nhắc điều trị phối hợp Peginterferon-alpha 2a với Telbivudin. Trước khi kê đơn, bác sĩ cần biết: Theo phác đồ chuẩn của Bộ Y tế (QĐ 5948/QĐ-BYT), cặp thuốc Peginterferon-alpha (2a hoặc 2b) và Telbivudin có được phép phối hợp không? Mức độ phân loại tương tác là gì, hậu quả lâm sàng nào có thể xảy ra và khuyến cáo xử trí cụ thể ra sao?",
+      "ground_truth": "Theo CẢNH BÁO DƯỢC LÂM SÀNG - BỘ Y TẾ QĐ 5948/QĐ-BYT > Bảng 3.2 - Theo nhóm đặc tính dược lý: Cặp thuốc [Peginterferon-alpha (2a hoặc 2b)] và [Telbivudin] thuộc mức độ phân loại CHỐNG CHỈ ĐỊNH PHỐI HỢP (Contraindicated). Cơ chế dược lực/dược động học: Chưa rõ. Hậu quả lâm sàng: Tăng nguy cơ viêm thần kinh ngoại vi liên quan đến telbivudin. Xử trí khuyến cáo: Chống chỉ định phối hợp.",
+      "candidate_answer": null,
+      "doctor_gold_labels": {
+        "context_relevance": 1.0,
+        "answer_faithfulness": 1.0,
+        "answer_relevance": 1.0
+      }
+    },
+    {
+      "case_id": "ARES-DUO-STD-14",
+      "category": "STANDARD_GUIDELINE",
+      "specialty": "DUOC_LAM_SANG",
+      "specialty_name": "Dược Lâm Sàng",
+      "guideline_code": "5948/QĐ-BYT",
+      "question": "Bệnh nhân nam 58 tuổi đang điều trị viêm gan C bằng phác đồ có boceprevir, đồng thời được chỉ định ivabradin để kiểm soát nhịp tim trong bệnh mạch vành. Bác sĩ điều trị cân nhắc phối hợp hai thuốc này. Theo phác đồ chuẩn, tương tác giữa boceprevir và ivabradin thuộc mức độ nào, cơ chế và hậu quả lâm sàng ra sao, và cần xử trí thế nào?",
+      "ground_truth": "Tương tác giữa boceprevir và ivabradin là CHỐNG CHỈ ĐỊNH PHỐI HỢP (Contraindicated). Cơ chế: boceprevir ức chế mạnh CYP3A4 làm giảm chuyển hóa của ivabradin. Hậu quả lâm sàng: tăng nồng độ ivabradin trong huyết thanh, tăng nguy cơ kéo dài khoảng QT và chậm nhịp tim. Xử trí khuyến cáo: chống chỉ định phối hợp.",
+      "candidate_answer": null,
+      "doctor_gold_labels": {
+        "context_relevance": 1.0,
+        "answer_faithfulness": 1.0,
+        "answer_relevance": 1.0
+      }
+    },
+    {
+      "case_id": "ARES-DUO-STD-15",
+      "category": "STANDARD_GUIDELINE",
+      "specialty": "DUOC_LAM_SANG",
+      "specialty_name": "Dược Lâm Sàng",
+      "guideline_code": "5948/QĐ-BYT",
+      "question": "Bệnh nhân nam 68 tuổi, tiền sử đau thắt ngực ổn định đang điều trị bằng cilostazol 100 mg x 2 lần/ngày. Gần đây bệnh nhân xuất hiện buồn nôn và đầy bụng sau ăn, bác sĩ nội tiêu hóa đề nghị thêm domperidon 10 mg x 3 lần/ngày để giảm triệu chứng. Với phác đồ hiện tại, bác sĩ có nên phối hợp cilostazol với domperidon cho bệnh nhân này không? Nếu không, cần xử trí như thế nào theo khuyến cáo của Bộ Y tế?",
+      "ground_truth": "Theo CẢNH BÁO DƯỢC LÂM SÀNG - BỘ Y TẾ QĐ 5948/QĐ-BYT > Bảng 3.1 - Theo từng hoạt chất, cặp thuốc [Cilostazol] và [Domperidon] được phân loại ở mức CHỐNG CHỈ ĐỊNH PHỐI HỢP (Contraindicated). Cơ chế là hiệp đồng tăng tác dụng, hậu quả lâm sàng là tăng nguy cơ kéo dài khoảng QT và xoắn đỉnh. Xử trí khuyến cáo: Chống chỉ định phối hợp. Do đó, không được phối hợp cilostazol với domperidon; cần cân nhắc thay thế domperidon bằng thuốc chống nôn khác không gây kéo dài QT hoặc thay thế cilostazol bằng thuốc kháng kết tập tiểu cầu khác theo đánh giá của bác sĩ điều trị.",
+      "candidate_answer": null,
+      "doctor_gold_labels": {
+        "context_relevance": 1.0,
+        "answer_faithfulness": 1.0,
+        "answer_relevance": 1.0
+      }
+    }
+  ]
+}

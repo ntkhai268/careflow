@@ -1,130 +1,128 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
 import '../config/theme.dart';
-import 'home/home_screen.dart';
-import 'profile/profile_screen.dart';
+import '../features/journey/application/journey_providers.dart';
+import '../providers/patient_provider.dart';
 import 'appointment/appointment_screen.dart';
+import 'home/home_screen.dart';
 import 'notification/notification_screen.dart';
 import 'profile/account_screen.dart';
+import 'profile/profile_screen.dart';
 
-/// Main shell with 5-tab Bottom Navigation Bar.
-/// Tabs: Trang chủ, Hồ sơ, Phiếu khám, Thông báo, Tài khoản
-class MainShell extends StatefulWidget {
-  const MainShell({super.key});
+/// Main shell with five task-oriented destinations.
+class MainShell extends ConsumerStatefulWidget {
+  const MainShell({super.key, this.initialIndex = 0});
+
+  final int initialIndex;
 
   @override
-  State<MainShell> createState() => _MainShellState();
+  ConsumerState<MainShell> createState() => _MainShellState();
 }
 
-class _MainShellState extends State<MainShell> {
-  int _currentIndex = 0;
+class _MainShellState extends ConsumerState<MainShell> {
+  late int _currentIndex = widget.initialIndex.clamp(0, 4).toInt();
 
-  final List<Widget> _screens = const [
-    HomeScreen(),
-    ProfileScreen(),
-    AppointmentScreen(),
-    NotificationScreen(),
-    AccountScreen(),
-  ];
+  @override
+  void didUpdateWidget(covariant MainShell oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.initialIndex != widget.initialIndex) {
+      setState(() => _currentIndex = widget.initialIndex.clamp(0, 4).toInt());
+    }
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _currentIndex = widget.initialIndex.clamp(0, 4);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final patientState = ref.read(patientProvider);
+      if (!patientState.isLoading && patientState.patient == null) {
+        ref.read(patientProvider.notifier).loadPatient();
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: IndexedStack(
-        index: _currentIndex,
-        children: _screens,
+    final unreadCount = ref.watch(unreadJourneyNotificationCountProvider);
+    final screens = [
+      HomeScreen(
+        onAppointmentsTap: () => _selectTab(1),
+        onRecordsTap: () => _selectTab(2),
+        onNotificationTap: () => _selectTab(3),
+        onResultsTap: () => context.push('/visit-results'),
       ),
-      bottomNavigationBar: Container(
+      const AppointmentScreen(),
+      const ProfileScreen(),
+      const NotificationScreen(),
+      const AccountScreen(),
+    ];
+
+    return Scaffold(
+      body: IndexedStack(index: _currentIndex, children: screens),
+      bottomNavigationBar: DecoratedBox(
         decoration: BoxDecoration(
           color: AppColors.surface,
+          border: const Border(top: BorderSide(color: AppColors.cardBorder)),
           boxShadow: AppShadows.bottomNav,
         ),
         child: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 4),
-            child: BottomNavigationBar(
-              currentIndex: _currentIndex,
-              onTap: (index) {
-                setState(() => _currentIndex = index);
-              },
-              items: [
-                _buildNavItem(
-                  icon: Icons.home_outlined,
-                  activeIcon: Icons.home_rounded,
-                  label: 'Trang chủ',
+          top: false,
+          child: NavigationBar(
+            selectedIndex: _currentIndex,
+            onDestinationSelected: _selectTab,
+            destinations: [
+              const NavigationDestination(
+                icon: Icon(Icons.home_outlined),
+                selectedIcon: Icon(Icons.home_rounded),
+                label: 'Trang chủ',
+              ),
+              const NavigationDestination(
+                icon: Icon(Icons.event_note_outlined),
+                selectedIcon: Icon(Icons.event_note_rounded),
+                label: 'Lịch khám',
+              ),
+              const NavigationDestination(
+                icon: Icon(Icons.folder_shared_outlined),
+                selectedIcon: Icon(Icons.folder_shared_rounded),
+                label: 'Hồ sơ',
+              ),
+              NavigationDestination(
+                icon: _notificationIcon(
+                  Icons.notifications_outlined,
+                  unreadCount,
                 ),
-                _buildNavItem(
-                  icon: Icons.folder_shared_outlined,
-                  activeIcon: Icons.folder_shared_rounded,
-                  label: 'Hồ sơ',
+                selectedIcon: _notificationIcon(
+                  Icons.notifications_rounded,
+                  unreadCount,
                 ),
-                _buildNavItem(
-                  icon: Icons.receipt_long_outlined,
-                  activeIcon: Icons.receipt_long_rounded,
-                  label: 'Phiếu khám',
-                ),
-                _buildNavItemWithBadge(
-                  icon: Icons.notifications_outlined,
-                  activeIcon: Icons.notifications_rounded,
-                  label: 'Thông báo',
-                  badgeCount: 330,
-                ),
-                _buildNavItem(
-                  icon: Icons.person_outline_rounded,
-                  activeIcon: Icons.person_rounded,
-                  label: 'Tài khoản',
-                ),
-              ],
-            ),
+                label: 'Thông báo',
+              ),
+              const NavigationDestination(
+                icon: Icon(Icons.person_outline_rounded),
+                selectedIcon: Icon(Icons.person_rounded),
+                label: 'Tài khoản',
+              ),
+            ],
           ),
         ),
       ),
     );
   }
 
-  BottomNavigationBarItem _buildNavItem({
-    required IconData icon,
-    required IconData activeIcon,
-    required String label,
-  }) {
-    return BottomNavigationBarItem(
-      icon: Icon(icon),
-      activeIcon: Icon(activeIcon),
-      label: label,
-    );
+  void _selectTab(int index) {
+    if (index == _currentIndex) return;
+    setState(() => _currentIndex = index);
   }
 
-  BottomNavigationBarItem _buildNavItemWithBadge({
-    required IconData icon,
-    required IconData activeIcon,
-    required String label,
-    required int badgeCount,
-  }) {
-    return BottomNavigationBarItem(
-      icon: Badge(
-        label: Text(
-          badgeCount > 99 ? '99+' : '$badgeCount',
-          style: const TextStyle(
-            fontSize: 9,
-            fontWeight: FontWeight.w600,
-            color: Colors.white,
-          ),
-        ),
-        backgroundColor: AppColors.error,
-        child: Icon(icon),
-      ),
-      activeIcon: Badge(
-        label: Text(
-          badgeCount > 99 ? '99+' : '$badgeCount',
-          style: const TextStyle(
-            fontSize: 9,
-            fontWeight: FontWeight.w600,
-            color: Colors.white,
-          ),
-        ),
-        backgroundColor: AppColors.error,
-        child: Icon(activeIcon),
-      ),
-      label: label,
-    );
-  }
+  Widget _notificationIcon(IconData icon, int badgeCount) => badgeCount == 0
+      ? Icon(icon)
+      : Badge(
+          label: Text(badgeCount > 99 ? '99+' : '$badgeCount'),
+          backgroundColor: AppColors.error,
+          child: Icon(icon),
+        );
 }
