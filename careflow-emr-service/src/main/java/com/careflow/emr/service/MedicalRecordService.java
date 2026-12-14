@@ -86,9 +86,10 @@ public class MedicalRecordService {
         return summaryAggregator.aggregate(patientId, record);
     }
 
-    private synchronized String generateRecordNumber() {
+    private String generateRecordNumber() {
         int year = Year.now().getValue();
-        long count = medicalRecordRepository.count() + 1;
-        return String.format("EMR-%d-%06d", year, count);
+        Long seq = medicalRecordRepository.nextRecordNumberSequence();
+        long next = (seq != null && seq > 0) ? seq : medicalRecordRepository.count() + 1;
+        return String.format("EMR-%d-%06d", year, next);
     }
 }

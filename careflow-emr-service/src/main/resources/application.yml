@@ -5,21 +5,27 @@ spring:
   application:
     name: emr-service
   datasource:
-    url: jdbc:postgresql://localhost:5432/careflow_emr
-    username: careflow
-    password: careflow
+    url: ${EMR_DB_URL:jdbc:postgresql://localhost:5432/careflow_emr}
+    username: ${EMR_DB_USERNAME:careflow}
+    password: ${EMR_DB_PASSWORD:careflow}
+  flyway:
+    schemas: public
+    baseline-on-migrate: true
+    baseline-version: 0
   jpa:
     hibernate:
-      ddl-auto: update
-    show-sql: true
+      ddl-auto: validate
+    show-sql: false
     properties:
       hibernate:
         dialect: org.hibernate.dialect.PostgreSQLDialect
+        jdbc:
+          time_zone: UTC
   rabbitmq:
-    host: localhost
-    port: 5672
-    username: guest
-    password: guest
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USERNAME:${RABBITMQ_USER:guest}}
+    password: ${RABBITMQ_PASSWORD:guest}
   threads:
     virtual:
       enabled: true
