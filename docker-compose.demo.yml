@@ -1,0 +1,119 @@
+# Local demo overlay. Use with local-dev/docker-compose.local.yml and its private env file.
+# Databases are isolated copies, not the original careflow_* databases.
+services:
+  careflow-demo-gateway-tls:
+    image: nginx:1.28-alpine
+    container_name: careflow-demo-gateway-tls
+    network_mode: "service:careflow-netns"
+    restart: unless-stopped
+    volumes:
+      - ../scripts/demo-gateway-nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./secrets/web-tls:/run/web-tls:ro
+    depends_on: [careflow-netns]
+  careflow-doctor-web:
+    image: careflow-demo-doctor-web:production
+    build:
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:8080
+    environment:
+      CAREFLOW_GATEWAY_URL: https://127.0.0.1:8180
+      CAREFLOW_WEB_ORIGIN: http://localhost:3000
+      NODE_EXTRA_CA_CERTS: /run/web-tls/gateway.crt
+    volumes:
+      - ./secrets/web-tls/gateway.crt:/run/web-tls/gateway.crt:ro
+    depends_on: [careflow-netns, careflow-demo-gateway-tls]
+  careflow-netns:
+    ports: !override
+      - "127.0.0.1:3000:3000"
+      - "127.0.0.1:8761:8761"
+      - "127.0.0.1:8080-8092:8080-8092"
+  careflow-identity-service:
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://careflow-postgres:5432/cfdemo_1213_identity
+  careflow-hospital-directory-service:
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://careflow-postgres:5432/cfdemo_1213_hospital_directory
+  careflow-patient-service:
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://careflow-postgres:5432/cfdemo_1213_patient
+  careflow-patient-owner:
+    extends:
+      file: docker-compose.local.yml
+      service: careflow-patient-service
+    image: careflow-local-careflow-patient-service:latest
+    container_name: careflow-patient-owner
+    environment:
+      SPRING_PROFILES_ACTIVE: owner-mtls
+      SPRING_DATASOURCE_URL: jdbc:postgresql://careflow-postgres:5432/cfdemo_1213_patient
+      SERVER_PORT: "8182"
+      EUREKA_CLIENT_ENABLED: "false"
+      SERVER_SSL_ENABLED: "true"
+      SERVER_SSL_KEY_STORE: file:/run/careflow-secrets/owner-mtls/patient-owner.p12
+      SERVER_SSL_KEY_STORE_TYPE: PKCS12
+      SERVER_SSL_KEY_STORE_PASSWORD: ${CAREFLOW_DEMO_MTLS_PASSWORD:?Local owner mTLS password required}
+      SERVER_SSL_TRUST_STORE: file:/run/careflow-secrets/owner-mtls/truststore.p12
+      SERVER_SSL_TRUST_STORE_TYPE: PKCS12
+      SERVER_SSL_TRUST_STORE_PASSWORD: ${CAREFLOW_DEMO_MTLS_PASSWORD:?Local owner mTLS password required}
+      SERVER_SSL_CLIENT_AUTH: need
+      PATIENT_INTERNAL_READERS_JSON: ${PATIENT_OWNER_READERS_JSON:?Local owner readers required}
+  careflow-appointment-service:
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://careflow-postgres:5432/cfdemo_1213_appointment
+      SECURITY_PATIENT_OWNER_URL: https://127.0.0.1:8182
+      SECURITY_INTERNAL_TLS_ENABLED: "true"
+      SECURITY_INTERNAL_TLS_KEY_STORE: /run/careflow-secrets/owner-mtls/appointment-service.p12
+      SECURITY_INTERNAL_TLS_KEY_STORE_PASSWORD: ${CAREFLOW_DEMO_MTLS_PASSWORD:?}
+      SECURITY_INTERNAL_TLS_TRUST_STORE: /run/careflow-secrets/owner-mtls/truststore.p12
+      SECURITY_INTERNAL_TLS_TRUST_STORE_PASSWORD: ${CAREFLOW_DEMO_MTLS_PASSWORD:?}
+  careflow-queue-service:
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://careflow-postgres:5432/cfdemo_1213_queue
+      SECURITY_PATIENT_OWNER_URL: https://127.0.0.1:8182
+      SECURITY_INTERNAL_TLS_ENABLED: "true"
+      SECURITY_INTERNAL_TLS_KEY_STORE: /run/careflow-secrets/owner-mtls/queue-service.p12
+      SECURITY_INTERNAL_TLS_KEY_STORE_PASSWORD: ${CAREFLOW_DEMO_MTLS_PASSWORD:?}
+      SECURITY_INTERNAL_TLS_TRUST_STORE: /run/careflow-secrets/owner-mtls/truststore.p12
+      SECURITY_INTERNAL_TLS_TRUST_STORE_PASSWORD: ${CAREFLOW_DEMO_MTLS_PASSWORD:?}
+  careflow-notification-service:
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://careflow-postgres:5432/cfdemo_1213_notification
+      SECURITY_PATIENT_OWNER_URL: https://127.0.0.1:8182
+      SECURITY_INTERNAL_TLS_ENABLED: "true"
+      SECURITY_INTERNAL_TLS_KEY_STORE: /run/careflow-secrets/owner-mtls/notification-service.p12
+      SECURITY_INTERNAL_TLS_KEY_STORE_PASSWORD: ${CAREFLOW_DEMO_MTLS_PASSWORD:?}
+      SECURITY_INTERNAL_TLS_TRUST_STORE: /run/careflow-secrets/owner-mtls/truststore.p12
+      SECURITY_INTERNAL_TLS_TRUST_STORE_PASSWORD: ${CAREFLOW_DEMO_MTLS_PASSWORD:?}
+  careflow-consultation-service:
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://careflow-postgres:5432/cfdemo_1213_consultation
+      SECURITY_PATIENT_OWNER_URL: https://127.0.0.1:8182
+      SECURITY_INTERNAL_TLS_ENABLED: "true"
+      SECURITY_INTERNAL_TLS_KEY_STORE: /run/careflow-secrets/owner-mtls/consultation-service.p12
+      SECURITY_INTERNAL_TLS_KEY_STORE_PASSWORD: ${CAREFLOW_DEMO_MTLS_PASSWORD:?}
+      SECURITY_INTERNAL_TLS_TRUST_STORE: /run/careflow-secrets/owner-mtls/truststore.p12
+      SECURITY_INTERNAL_TLS_TRUST_STORE_PASSWORD: ${CAREFLOW_DEMO_MTLS_PASSWORD:?}
+  careflow-prescription-service:
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://careflow-postgres:5432/cfdemo_1213_prescription
+  careflow-emr-service:
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://careflow-postgres:5432/cfdemo_1213_emr
+  careflow-lab-service:
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://careflow-postgres:5432/cfdemo_1213_lab
+  careflow-analytics-service:
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://careflow-postgres:5432/cfdemo_1213_analytics
+  careflow-ai-service:
+    environment:
+      AI_DB_URL: jdbc:postgresql://careflow-ai-postgres:5432/cfdemo_1213_ai
+      VOICE_DB_URL: jdbc:postgresql://careflow-ai-postgres:5432/cfdemo_1213_ai_voice
+      VOICE_DB_USER: careflow
+      VOICE_DB_PASSWORD: careflow
+      AI_CONTENT_KEY: ${CAREFLOW_DEMO_AI_CONTENT_KEY:-}
+      CLINICAL_AI_ENABLED: ${CAREFLOW_DEMO_CLINICAL_AI_ENABLED:-false}
+      RAG_ENABLED: ${CAREFLOW_DEMO_RAG_ENABLED:-false}
+      RAG_INFERENCE_URL: http://127.0.0.1:8096
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}

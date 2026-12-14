@@ -1,5 +1,7 @@
 # Hướng dẫn sử dụng CareFlow
 
+**Demo Windows và Android:** xem [Docker và Motorola](27-docker-demo-windows-android.md). Đây là môi trường thử cục bộ, chưa nghiệm thu toàn bộ E2E.
+
 Đây là **nơi duy nhất quản lý hướng dẫn sử dụng và trình diễn end-to-end**. Bắt đầu ở đây; cập nhật nội dung tại thư mục này khi chức năng thay đổi. README của service và các đường dẫn cũ chỉ dẫn về đây. Contract kỹ thuật và báo cáo kiểm thử vẫn thuộc thư mục chuyên môn của chúng.
 
 **Cập nhật24/10/2026:** phần ghi âm đã nằm trực tiếp trang khám, không còn cửa sổ mở rộng; có bộ đếm, mức âm thanh và thời lượng nghe lại.  [không gian nhập toa](23-nhap-toa-giong-noi-ai.md) có audio nghe lại/transcript, ghi thêm nhiều lần vào cùng toa nháp và sửa trực tiếp trong một khu vực Đơn thuốc. Chỉ một khung xác nhận cuối danh sách đại diện toàn đơn; thêm/xóa/sửa thuốc yêu cầu xác nhận lại. Đã kiểm lưu/sửa/ký/hoàn tất cho thuốc chưa có mã và trường hợp AI nhận đúng đầy đủ. [AI API chạy Docker, worker GPU trên Mac](26-voice-va-docker.md). Chưa nghiệm thu giọng bác sĩ hoặc toàn bộ R7. Các ma trận candidate21/10/23 bên dưới là mốc lịch sử trước bản cập nhật này.

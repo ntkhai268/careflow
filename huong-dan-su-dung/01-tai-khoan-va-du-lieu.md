@@ -1,5 +1,11 @@
 # 01 — Tài khoản và dữ liệu demo
 
+## Demo Docker Windows — 13/12/2026
+
+Trên bản sao DB `cfdemo_1213_*`, tài khoản bệnh nhân `patient` và bác sĩ `an@careflow.vn` dùng mật khẩu demo chung nêu bên dưới. Đã kiểm tra đăng nhập qua gateway; cần kiểm tra lại trạng thái dữ liệu trước mỗi lượt khám.
+
+Ngày 14/12/2026, tài khoản `staff` trên DB demo cục bộ được phân công cả 11 phòng khám đang hoạt động và quầy thuốc. Tải lại trang tiếp nhận để chọn phòng. Phòng mới thêm sau mốc này cần được quản trị viên phân công; chưa kiểm thử cấp số ở mọi phòng.
+
 [Quay về mục lục](README.md) · [Tiếp: hình thức đăng nhập](02-dang-nhap-mfa.md)
 
 Các tài khoản dưới đây thuộc **DB audit cục bộ**, cùng mật khẩu demo **`Password123@`**, chỉ còn đúng nếu chưa đổi mật khẩu. MFA đã được gỡ ngày 17/10/2026. Không phải thông tin production. Secret TOTP, OTP, token và mã khôi phục không lưu trong hướng dẫn.
