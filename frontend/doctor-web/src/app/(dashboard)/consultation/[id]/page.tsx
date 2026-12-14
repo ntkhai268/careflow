@@ -117,6 +117,7 @@ export default function ConsultationPage({ params }: { params: Promise<{ id: str
   const [diagnosis, setDiagnosis] = useState("");
 
   const [completionPending, setCompletionPending] = useState(false);
+  const [completionError, setCompletionError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
@@ -543,6 +544,7 @@ export default function ConsultationPage({ params }: { params: Promise<{ id: str
   };
 
   const executeCompleteConsultation = async () => {
+    setCompletionError(null);
     setIsSaving(true);
     try {
       if (consultation?.status !== "COMPLETED" && !(await saveDraft())) return;
@@ -560,6 +562,7 @@ export default function ConsultationPage({ params }: { params: Promise<{ id: str
       showToast("Ca khám, hàng đợi và lịch hẹn đã hoàn tất.");
       router.replace("/dashboard/general");
     } catch (failure) {
+      setCompletionError(getErrorMessage(failure, "Chưa hoàn tất thao tác. Tải lại trạng thái trước khi thử lại."));
       showToast(
         getErrorMessage(failure, "Chưa hoàn tất thao tác. Tải lại trạng thái trước khi thử lại."),
         "danger"
@@ -571,6 +574,7 @@ export default function ConsultationPage({ params }: { params: Promise<{ id: str
   };
 
   const completeConsultation = () => {
+    setCompletionError(null);
     if (voiceDraft.current?.pending()) {
       voiceDraft.current.open();
       showToast(
@@ -584,6 +588,7 @@ export default function ConsultationPage({ params }: { params: Promise<{ id: str
       prescriptionStatus !== "CONFIRMED" &&
       prescriptionStatus !== "DISPENSED"
     ) {
+      setCompletionError("Vui lòng ký và xác nhận đơn thuốc trước khi hoàn tất phiên khám.");
       showToast("Vui lòng KÝ và XÁC NHẬN đơn thuốc trước khi hoàn tất phiên khám.", "warning");
       if (typeof window !== "undefined") {
         window.dispatchEvent(
@@ -884,8 +889,17 @@ export default function ConsultationPage({ params }: { params: Promise<{ id: str
               handleGetAiSuggestions={handleGetAiSuggestions}
               prescriptionItems={prescriptionItems}
               onApplyDiagnosisSuggestion={(text) => {
-                setDiagnosis(text);
-                showToast("Đã áp dụng gợi ý vào ô Chẩn đoán", "success");
+                setConfirmModalConfig({
+                  isOpen: true,
+                  title: "Đưa vào chẩn đoán",
+                  message: `Nội dung dưới đây sẽ thay thế chẩn đoán đang nhập. Bác sĩ cần kiểm tra trước khi lưu:\n\n${text}`,
+                  variant: "warning",
+                  onConfirm: () => {
+                    setDiagnosis(text);
+                    setConfirmModalConfig((previous) => ({ ...previous, isOpen: false }));
+                    showToast("Đã đưa nội dung vào ô Chẩn đoán. Hãy kiểm tra trước khi lưu.", "success");
+                  },
+                });
               }}
             />
           )}
@@ -893,6 +907,9 @@ export default function ConsultationPage({ params }: { params: Promise<{ id: str
 
         <PrescriptionRightPanel
           consultationId={consultationId}
+          patientId={consultation.patientId}
+          followUpRefreshKey={activeTab}
+          onOpenFollowUp={() => setActiveTab("summary")}
           userId={user?.id}
           voiceDraftRef={voiceDraft}
           prescriptionId={prescriptionId}
@@ -958,7 +975,8 @@ export default function ConsultationPage({ params }: { params: Promise<{ id: str
               saveMedicineToPrescription={saveMedicineToPrescription}
             />
 
-            <ConsultationActionBar
+          {completionError && <div role="alert" className="fixed bottom-20 right-5 z-[100] max-w-md rounded-xl border border-red-300 bg-red-50 p-4 text-sm text-red-900 shadow-lg"><p>{completionError}</p><button type="button" className="mt-2 font-semibold underline" onClick={() => setCompletionError(null)}>Đóng</button></div>}
+          <ConsultationActionBar
               consultation={consultation}
               userDisplayName={user?.fullName || user?.username || user?.email}
               isConsultationLocked={isConsultationLocked}

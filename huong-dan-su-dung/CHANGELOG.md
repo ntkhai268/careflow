@@ -1,5 +1,9 @@
 # Lịch sử hướng dẫn sử dụng
 
+## 14/12/2026 — UI phiên khám
+
+- Giữ câu hỏi AI, xác nhận trước khi đưa gợi ý vào chẩn đoán, giữ lỗi hoàn tất trên màn hình và hiển thị lịch tái khám đã tạo từ ca ở cạnh toa. Kiểm tra tĩnh và build đạt; đã thấy lịch demo trên giao diện Docker, các thao tác còn lại chưa nghiệm thu E2E.
+
 ## 14/12/2026 — Danh mục ICD-10
 
 - Thay 7 mã mẫu bằng 15.844 mã tiếng Việt theo bảng đính kèm Thông tư 06/2026/TT-BYT do CDC Đồng Nai công bố; hiển thị sáu chỉ báo sử dụng và giới hạn kết quả. Đã đối chiếu mã, tên, chỉ báo với bảng nguồn; chưa nghiệm thu chuyên môn và các quy tắc mã hóa đầy đủ.

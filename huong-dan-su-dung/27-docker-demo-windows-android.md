@@ -20,6 +20,8 @@ Web chạy Next.js production build để tránh biên dịch từng trang như 
 
 Tab Chẩn đoán tra cứu danh mục ICD-10 tiếng Việt theo Thông tư 06/2026/TT-BYT: nhập mã hoặc tên để tìm, kết quả tối đa 50 mục mỗi lần; mã không dùng làm bệnh chính, chỉ dùng cho tử vong hoặc yêu cầu mã chi tiết hơn bị vô hiệu. Các chỉ báo khác được hiển thị để bác sĩ đối chiếu. Đây là dữ liệu phục vụ demo, chưa nghiệm thu chuyên môn hoặc tự kiểm tra giới tính và quy tắc mã hóa đầy đủ.
 
+Bản web ngày 14/12: câu hỏi AI được giữ sau tra cứu; nút đưa khuyến nghị vào chẩn đoán mở xác nhận và cho xem nội dung trước khi thay thế. Nếu hoàn tất ca thất bại, thông báo lỗi được giữ trên màn hình đến khi đóng hoặc thử lại. Lịch tái khám cạnh toa hiển thị lịch đã tạo từ ca và dẫn đến tab Bệnh sử EMR để hẹn; lịch đã gắn với toa trước đây vẫn giữ trạng thái và nút thử lại khi cần. Đã thấy lịch của ca demo trên giao diện Docker; các thao tác còn lại chưa nghiệm thu E2E.
+
 ## Motorola qua USB
 
 1. Bật gỡ lỗi USB trên điện thoại và kết nối vào máy. Nếu Android hỏi, cho phép máy tính gỡ lỗi.

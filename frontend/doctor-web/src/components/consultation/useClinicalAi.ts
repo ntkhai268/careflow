@@ -40,7 +40,6 @@ export function useClinicalAi({
   symptoms,
   diagnosis,
   clinicalNotes,
-  patientName,
   patientGender,
   patientAge,
   patientAllergies,
@@ -81,8 +80,12 @@ export function useClinicalAi({
     if (symptoms?.trim()) contextParts.push(`Triệu chứng: ${symptoms.trim()}`);
     if (diagnosis?.trim()) contextParts.push(`Chẩn đoán: ${diagnosis.trim()}`);
     if (clinicalNotes?.trim()) contextParts.push(`Bệnh sử / Diễn tiến: ${clinicalNotes.trim()}`);
-    if (patientName) {
-      contextParts.push(`Bệnh nhân: ${patientName} (${patientGender}, ${patientAge} tuổi)`);
+    // Không gửi họ tên bệnh nhân ra LLM bên ngoài; chỉ giữ giới tính và tuổi.
+    const demographics = [patientGender, patientAge != null ? `${patientAge} tuổi` : ""]
+      .filter((part) => part && part.trim())
+      .join(", ");
+    if (demographics) {
+      contextParts.push(`Bệnh nhân: ${demographics}`);
     }
     if (patientAllergies.length > 0) {
       const allergyStr = patientAllergies
@@ -110,9 +113,7 @@ export function useClinicalAi({
     if (!query || aiLoading) return;
 
     setAiLoading(true);
-    if (!promptQuestion) {
-      setAiQueryInput("");
-    }
+    if (promptQuestion) setAiQueryInput(promptQuestion);
 
     try {
       const liveContext = {

@@ -1,6 +1,7 @@
 "use client";
 
-import FollowUpFields from "@/components/FollowUpFields";
+import { useEffect, useState } from "react";
+import { followUpApi, FollowUpAppointment } from "@/lib/follow-up-api";
 import NamedMedicineReview from "@/components/NamedMedicineReview";
 import VoicePrescriptionPanel, { VoiceDraftHandle } from "@/components/VoicePrescriptionPanel";
 import VoicePrescriptionPreview from "@/components/VoicePrescriptionPreview";
@@ -13,6 +14,9 @@ import {
 
 interface PrescriptionRightPanelProps {
   consultationId: string;
+  patientId: string;
+  followUpRefreshKey: string;
+  onOpenFollowUp: () => void;
   userId?: string;
   voiceDraftRef: React.RefObject<VoiceDraftHandle | null>;
   prescriptionId: string | null;
@@ -46,6 +50,9 @@ interface PrescriptionRightPanelProps {
 
 export default function PrescriptionRightPanel({
   consultationId,
+  patientId,
+  followUpRefreshKey,
+  onOpenFollowUp,
   userId,
   voiceDraftRef,
   prescriptionId,
@@ -57,12 +64,6 @@ export default function PrescriptionRightPanel({
   setPrescriptionNotes,
   showPrescriptionNotes,
   setShowPrescriptionNotes,
-  followUpDate,
-  setFollowUpDate,
-  followUpDepartment,
-  setFollowUpDepartment,
-  followUpTimeSlot,
-  setFollowUpTimeSlot,
   followUpDelivery,
   setFollowUpDelivery,
   isConsultationLocked,
@@ -76,6 +77,18 @@ export default function PrescriptionRightPanel({
   clearAllMedicines,
   showToast,
 }: PrescriptionRightPanelProps) {
+  const [bookingState, setBookingState] = useState<{ key: string; data: FollowUpAppointment[] | null; error: boolean } | null>(null);
+  const bookingKey = `${consultationId}:${patientId}:${followUpRefreshKey}`;
+  const bookings = bookingState?.key === bookingKey ? bookingState.data : null;
+  const bookingError = bookingState?.key === bookingKey && bookingState.error;
+  useEffect(() => {
+    const controller = new AbortController();
+    followUpApi.list(consultationId, controller.signal).then((result) => {
+      if (!Array.isArray(result.data) || result.data.some((item) => item.patientId !== patientId || item.sourceConsultationId !== consultationId)) throw new Error("Lịch tái khám không khớp ca khám.");
+      if (!controller.signal.aborted) setBookingState({ key: bookingKey, data: result.data, error: false });
+    }).catch(() => { if (!controller.signal.aborted) setBookingState({ key: bookingKey, data: null, error: true }); });
+    return () => controller.abort();
+  }, [consultationId, patientId, bookingKey]);
   return (
     <div className="lg:col-span-2 space-y-5">
       <VoicePrescriptionPanel
@@ -199,18 +212,8 @@ export default function PrescriptionRightPanel({
         <h2 className="text-xs font-bold text-[#17242D] border-b border-[#EDF2F5] pb-2.5 uppercase tracking-wide">
           Lịch Hẹn Tái Khám
         </h2>
-        {userId && (
-          <FollowUpFields
-            doctorId={userId}
-            value={{ date: followUpDate, department: followUpDepartment, timeSlot: followUpTimeSlot }}
-            onChange={(plan) => {
-              setFollowUpDate(plan.date);
-              setFollowUpDepartment(plan.department);
-              setFollowUpTimeSlot(plan.timeSlot);
-            }}
-            disabled={isPrescriptionLocked || isSaving}
-          />
-        )}
+        {bookingError ? <p role="alert" className="text-xs text-red-700">Không tải được lịch tái khám. Mở Bệnh sử EMR để kiểm tra lại.</p> : bookings === null ? <p className="text-xs">Đang tải lịch tái khám…</p> : bookings.length === 0 ? <p className="text-xs">Chưa có lịch tái khám từ ca này.</p> : bookings.map((item) => <p key={item.id} className="text-xs">{item.appointmentDate} · {item.timeSlot} · {item.roomDisplayName || item.department} · {item.status === "CONFIRMED" ? "Đã xác nhận" : item.status}</p>)}
+        <button type="button" onClick={onOpenFollowUp} className="text-xs font-semibold text-[#0277A8] underline">Xem và hẹn tái khám</button>
         {followUpDelivery?.followUpDate &&
           (followUpDelivery.status === "CONFIRMED" || followUpDelivery.status === "DISPENSED") && (
             <div className="rounded-xl border border-[#D5E0E6] bg-[#F5F8FA] p-3 text-xs space-y-2">
