@@ -13,7 +13,7 @@ public class Handover extends BaseEntity {
     public enum Status { PENDING, ACCEPTED, REJECTED, CANCELLED }
     @Column(nullable=false) private UUID consultationId;
     @Column(nullable=false) private UUID patientId;
-    @Column(length=100) private String patientName;
+    @Column(length=150) private String patientName;
     @Column(nullable=false) private UUID fromDoctorId;
     @Column(nullable=false) private UUID toDoctorId;
     @Column(nullable=false) private UUID initiatedBy;
