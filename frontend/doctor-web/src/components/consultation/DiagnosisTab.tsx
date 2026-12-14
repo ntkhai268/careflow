@@ -36,11 +36,11 @@ export default function DiagnosisTab({
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  const filteredIcd10 = ICD10_CATALOG.filter(
+  const filteredIcd10 = icdSearchQuery.trim() ? ICD10_CATALOG.filter(
     (item) =>
       item.code.toLowerCase().includes(icdSearchQuery.toLowerCase()) ||
       item.name.toLowerCase().includes(icdSearchQuery.toLowerCase())
-  );
+  ).slice(0, 50) : [];
 
   const selectIcd10 = (code: string, name: string) => {
     setIcd10Code(code);
@@ -55,6 +55,7 @@ export default function DiagnosisTab({
       <h2 className="text-xs font-bold text-[#2B1D30] border-b border-card-border pb-2 uppercase tracking-wide">
         Chẩn đoán bệnh theo chuẩn y tế
       </h2>
+      <p className="text-xs text-[#6A5C70]">Danh mục ICD-10 theo Thông tư 06/2026/TT-BYT. Kiểm tra hướng dẫn mã hóa trước khi sử dụng.</p>
 
       {!isConsultationLocked && (
         <div ref={dropdownRef} className="relative">
@@ -87,18 +88,24 @@ export default function DiagnosisTab({
 
           {showIcdDropdown && filteredIcd10.length > 0 && (
             <div className="absolute left-0 right-0 z-20 mt-1 border border-card-border bg-card-bg shadow-md max-h-48 overflow-y-auto rounded-md">
-              {filteredIcd10.map((item) => (
-                <div
+              {filteredIcd10.map((item) => {
+                const restrictions = ["Không dùng làm bệnh chính", "Không khuyến khích dùng làm bệnh chính", "Dùng mã chi tiết hơn", "Chỉ mã hóa nguyên nhân tử vong", "Chỉ có hoặc chủ yếu ở nữ", "Chỉ có hoặc chủ yếu ở nam"].filter((_, index) => item.flags[index]);
+                const blocked = item.flags[0] || item.flags[2] || item.flags[3];
+                return <button
                   key={item.code}
+                  type="button"
+                  disabled={blocked}
                   onClick={() => selectIcd10(item.code, item.name)}
-                  className="px-4 py-2 text-sm hover:bg-[#F3E8F5] cursor-pointer text-[#2B1D30] flex justify-between"
+                  className="w-full px-4 py-2 text-left text-sm hover:bg-[#F3E8F5] disabled:opacity-60 disabled:cursor-not-allowed text-[#2B1D30]"
                 >
-                  <span className="font-mono font-bold text-primary-600">{item.code}</span>
-                  <span className="text-[#6A5C70] truncate max-w-xs">{item.name}</span>
-                </div>
-              ))}
+                  <span className="font-mono font-bold text-primary-600 mr-3">{item.code}</span>
+                  <span>{item.name}</span>
+                  {restrictions.length > 0 && <span className="block text-xs text-amber-800 mt-1">{restrictions.join(" · ")}</span>}
+                </button>;
+              })}
             </div>
           )}
+          {showIcdDropdown && icdSearchQuery.trim() && filteredIcd10.length === 0 && <p className="mt-2 text-xs text-[#6A5C70]">Không tìm thấy mã phù hợp.</p>}
         </div>
       )}
 

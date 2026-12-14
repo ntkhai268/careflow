@@ -1,21 +1,15 @@
 import { ConsultationResponse } from "@/lib/consultation-api";
 import { PatientAllergyResponse } from "@/lib/patient-api";
 import { PrescriptionItemRequest } from "@/lib/prescription-api";
+import icd10Catalog from "./icd10-byt-2026.json";
 
 export interface Icd10CatalogItem {
   code: string;
   name: string;
+  flags: boolean[];
 }
 
-export const ICD10_CATALOG: Icd10CatalogItem[] = [
-  { code: "K21.9", name: "Bệnh trào ngược dạ dày - thực quản không có viêm thực quản" },
-  { code: "I10", name: "Bệnh tăng huyết áp vô căn (nguyên phát)" },
-  { code: "E11.9", name: "Bệnh đái tháo đường không phụ thuộc insulin không có biến chứng" },
-  { code: "M17.9", name: "Thoái hóa khớp gối không xác định" },
-  { code: "J00", name: "Viêm mũi họng cấp (cảm thường)" },
-  { code: "J18.9", name: "Viêm phổi không xác định" },
-  { code: "K29.7", name: "Viêm dạ dày không xác định" },
-];
+export const ICD10_CATALOG: Icd10CatalogItem[] = icd10Catalog;
 
 export const CONSULTATION_STATUS_LABELS: Record<string, string> = {
   IN_PROGRESS: "Đang khám",

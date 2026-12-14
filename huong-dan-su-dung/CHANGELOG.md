@@ -1,5 +1,9 @@
 # Lịch sử hướng dẫn sử dụng
 
+## 14/12/2026 — Danh mục ICD-10
+
+- Thay 7 mã mẫu bằng 15.844 mã tiếng Việt theo bảng đính kèm Thông tư 06/2026/TT-BYT do CDC Đồng Nai công bố; hiển thị sáu chỉ báo sử dụng và giới hạn kết quả. Đã đối chiếu mã, tên, chỉ báo với bảng nguồn; chưa nghiệm thu chuyên môn và các quy tắc mã hóa đầy đủ.
+
 ## 14/12/2026 — Mở hàng đợi từ thông báo
 
 - Thông báo hàng đợi có mã lịch hợp lệ mở màn hình hàng đợi đang có sau khi kiểm tra tài nguyên; trường hợp thiếu mã giữ trang chi tiết. Đã build và cài APK, chưa nghiệm thu thao tác trên thiết bị.

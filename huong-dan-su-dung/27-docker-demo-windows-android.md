@@ -18,6 +18,8 @@ Lệnh dựa trên cấu hình và khóa cục bộ `local-dev/` của máy này
 
 Web chạy Next.js production build để tránh biên dịch từng trang như chế độ dev. Phiên đăng nhập được chuyển tiếp tới gateway qua HTTPS nội bộ; chứng chỉ vòng lặp riêng nằm trong `local-dev/secrets/web-tls/` và được tạo tự động khi khởi động. Sau lần chuyển từ bản dev sang production trên máy này, hãy đăng nhập lại một lần. Bản build đầu tiên với `-Build` có thể mất vài phút; điều hướng sau đó không phải biên dịch lại.
 
+Tab Chẩn đoán tra cứu danh mục ICD-10 tiếng Việt theo Thông tư 06/2026/TT-BYT: nhập mã hoặc tên để tìm, kết quả tối đa 50 mục mỗi lần; mã không dùng làm bệnh chính, chỉ dùng cho tử vong hoặc yêu cầu mã chi tiết hơn bị vô hiệu. Các chỉ báo khác được hiển thị để bác sĩ đối chiếu. Đây là dữ liệu phục vụ demo, chưa nghiệm thu chuyên môn hoặc tự kiểm tra giới tính và quy tắc mã hóa đầy đủ.
+
 ## Motorola qua USB
 
 1. Bật gỡ lỗi USB trên điện thoại và kết nối vào máy. Nếu Android hỏi, cho phép máy tính gỡ lỗi.
