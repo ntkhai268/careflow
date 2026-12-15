@@ -1,5 +1,9 @@
 # Lịch sử hướng dẫn sử dụng
 
+## 15/12/2026 — Hồ sơ bác sĩ
+
+- Bản thử nghiệm Hospital Directory bổ sung kiểm tra trùng số chứng chỉ trên PostgreSQL mới. Khi tạo hoặc sửa hồ sơ, hệ thống bỏ khoảng trắng ở hai đầu trước khi đối chiếu. Đã kiểm tra bằng PostgreSQL tách biệt, chưa nghiệm thu trên giao diện quản trị.
+
 ## 15/12/2026 — Push Android
 
 - Liên kết từ hộp thư và push mở lịch hẹn, phiếu khám, hàng đợi hoặc màn hình đọc kết quả theo mã tài nguyên. Toa thuốc hiển thị từng trường hướng dẫn sử dụng.

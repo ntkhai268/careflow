@@ -234,6 +234,8 @@ public class DirectoryService {
             throw new BusinessException(400, "Bác sĩ đã có profile cho userId: " + req.getUserId());
         }
         validateDoctorAssignment(req.getDepartmentCode(), req.getAssignedRoomId());
+        String normalizedLicense = normalizeLicenseNumber(req.getLicenseNumber());
+        validateUniqueLicenseNumber(normalizedLicense, null);
         boolean active = !Boolean.FALSE.equals(req.getIsActive());
         staffIdentity.require(req.getUserId(), DOCTOR_ROLES, active);
         DoctorProfile profile = DoctorProfile.builder()
@@ -243,7 +245,7 @@ public class DirectoryService {
                 .departmentCode(req.getDepartmentCode())
                 .assignedRoomId(req.getAssignedRoomId())
                 .specialization(req.getSpecialization())
-                .licenseNumber(req.getLicenseNumber())
+                .licenseNumber(normalizedLicense)
                 .isActive(active)
                 .primaryForBooking(Boolean.TRUE.equals(req.getPrimaryForBooking()))
                 .build();
@@ -255,6 +257,10 @@ public class DirectoryService {
     public DoctorProfileResponse updateDoctorProfile(UUID id, UpdateDoctorProfileRequest req) {
         DoctorProfile profile = doctorProfileRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("DoctorProfile", "id", id));
+        String normalizedLicense = req.getLicenseNumber() != null ? normalizeLicenseNumber(req.getLicenseNumber()) : null;
+        if (normalizedLicense != null) {
+            validateUniqueLicenseNumber(normalizedLicense, profile.getId());
+        }
         profile.applyUpdates(
                 req.getFullName(),
                 req.getTitle(),
@@ -262,13 +268,32 @@ public class DirectoryService {
                 req.getAssignedRoomId(),
                 req.getSpecialization(),
                 req.getPrimaryForBooking(),
-                req.getLicenseNumber(),
+                req.getLicenseNumber() != null ? (normalizedLicense == null ? "" : normalizedLicense) : null,
                 req.getIsActive());
         validateDoctorAssignment(profile.getDepartmentCode(), profile.getAssignedRoomId());
         if (Boolean.TRUE.equals(profile.getIsActive())) {
             staffIdentity.require(profile.getUserId(), DOCTOR_ROLES, true);
         }
         return toDoctorProfileResponse(doctorProfileRepository.save(profile));
+    }
+
+    private String normalizeLicenseNumber(String licenseNumber) {
+        if (licenseNumber == null) {
+            return null;
+        }
+        String trimmed = licenseNumber.trim();
+        return trimmed.isEmpty() ? null : trimmed;
+    }
+
+    private void validateUniqueLicenseNumber(String licenseNumber, UUID excludeDoctorId) {
+        if (licenseNumber == null) {
+            return;
+        }
+        doctorProfileRepository.findFirstByLicenseNumber(licenseNumber)
+                .filter(existing -> excludeDoctorId == null || !excludeDoctorId.equals(existing.getId()))
+                .ifPresent(existing -> {
+                    throw new BusinessException(409, "Số chứng chỉ hành nghề đã tồn tại: " + licenseNumber);
+                });
     }
 
     private void validateStaffRoleForRoom(UUID userId, String roomId, boolean active) {

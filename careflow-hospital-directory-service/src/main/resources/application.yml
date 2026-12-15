@@ -9,12 +9,12 @@ spring:
     baseline-version: 0
   datasource:
     url: ${DIRECTORY_DB_URL:jdbc:postgresql://100.116.233.60:5432/careflow_hospital_directory}
-    username: careflow
-    password: careflow
+    username: ${DIRECTORY_DB_USER:careflow}
+    password: ${DIRECTORY_DB_PASS:careflow}
   jpa:
     hibernate:
       ddl-auto: update
-    show-sql: true
+    show-sql: false
     properties:
       hibernate:
         dialect: org.hibernate.dialect.PostgreSQLDialect

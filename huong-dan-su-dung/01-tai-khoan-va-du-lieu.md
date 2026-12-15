@@ -122,3 +122,6 @@ Hồ sơ **TEST VOICE INLINE DURATION** là fixture riêng ngày24/10 kiểm ghi
 Hồ sơ **TEST VOICE FOUR DRUGS** là fixture riêng ngày24/10 kiểm transcript bốn thuốc, hai ô ASR mơ hồ, giữ sửa/xóa khi thêm đoạn và xóa hết rồi ghi âm thay toa. Toa nháp đã hủy, ca/hàng chờ hoàn tất; chỉ dùng xem lịch sử. Không sửa toa người dùng để tạo kết quả kiểm thử.
 
 Hồ sơ **TEST VOICE PREFIX** là fixture riêng ngày24/10 kiểm từ dẫn bị nghe sai và đọc tên/hàm lượng/tần suất không đánh số. Các phép thử giữ đủ4thuốc và tách đúng2thuốc ngoài catalog cùng câu; toa nháp đã hủy, ca/hàng chờ hoàn tất. Chỉ dùng xem lịch sử.
+## Kiểm tra chứng chỉ
+
+Trên bản thử nghiệm có migration V3 của Hospital Directory, dùng quyền quản trị và hai hồ sơ bác sĩ thử nghiệm. Ghi lại giá trị ban đầu. Lưu một số chứng chỉ mới cho hồ sơ thứ nhất, sau đó nhập cùng số có thêm khoảng trắng ở hai đầu cho hồ sơ thứ hai. Hệ thống phải từ chối lưu trùng. Dùng số khác để thử lại rồi khôi phục dữ liệu ban đầu. Đã kiểm tra ràng buộc PostgreSQL, chưa nghiệm thu giao diện quản trị.

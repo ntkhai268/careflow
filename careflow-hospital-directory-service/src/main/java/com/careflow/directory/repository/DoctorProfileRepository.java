@@ -12,6 +12,7 @@ import java.util.UUID;
 public interface DoctorProfileRepository extends JpaRepository<DoctorProfile, UUID> {
     Optional<DoctorProfile> findByUserId(UUID userId);
     boolean existsByUserId(UUID userId);
+    Optional<DoctorProfile> findFirstByLicenseNumber(String licenseNumber);
     List<DoctorProfile> findByDepartmentCodeAndIsActiveTrue(String departmentCode);
     List<DoctorProfile> findByIsActiveTrue();
 }

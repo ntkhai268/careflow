@@ -36,6 +36,18 @@ class DoctorProfilePersistencePostgresTest {
     }
     @Autowired DirectoryService directory;
     @Autowired JdbcTemplate jdbc;
+    @Test void databaseRejectsDuplicateTrimmedLicenseNumbers() {
+        String license = UUID.randomUUID().toString();
+        String insert = """
+                INSERT INTO doctor_profiles (id, user_id, full_name, license_number, created_at, updated_at)
+                VALUES (?, ?, 'Synthetic doctor', ?, now(), now())
+                """;
+        jdbc.update(insert, UUID.randomUUID(), UUID.randomUUID(), license);
+        assertThatThrownBy(() -> jdbc.update(insert, UUID.randomUUID(), UUID.randomUUID(), " " + license + " "))
+                .isInstanceOf(org.springframework.dao.DuplicateKeyException.class)
+                .hasMessageContaining("uq_doctor_license_number");
+    }
+
     @Test void createsGeneratedProfileIdThenReloadsAndResumesTheSameProfile(){
         UUID user=UUID.randomUUID();
         var created=directory.createDoctorProfile(CreateDoctorProfileRequest.builder().userId(user).fullName("Synthetic doctor").isActive(true).build());
