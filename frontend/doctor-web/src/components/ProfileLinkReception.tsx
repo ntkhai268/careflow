@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "@/lib/api";
+import { actionButtonStyles } from "@/components/ui/action-button-styles";
+import ConfirmModal from "@/components/ConfirmModal";
 
 interface LinkRequest {
   id: string;
@@ -26,6 +28,8 @@ export default function ProfileLinkReception({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
+  const [submittedPatientId, setSubmittedPatientId] = useState<string>();
+  const [decision, setDecision] = useState<{ id: string; action: "reject" | "revoke" } | null>(null);
   const command = useRef<{ fingerprint: string; id: string } | null>(null);
   const generation = useRef(0);
 
@@ -58,14 +62,7 @@ export default function ProfileLinkReception({
   }, [load]);
 
   const act = async (id: string, action: "reject" | "revoke") => {
-    if (
-      !window.confirm(
-        action === "revoke"
-          ? "Thu hồi quyền truy cập của tài khoản vào hồ sơ này? Dữ liệu khám vẫn được lưu."
-          : "Từ chối yêu cầu này? Hồ sơ chưa được liên kết sẽ tiếp tục chưa có chủ tài khoản."
-      )
-    )
-      return;
+    setDecision(null);
     setBusy(true);
     setError("");
     try {
@@ -86,27 +83,27 @@ export default function ProfileLinkReception({
     EXPIRED: "Đã hết hạn",
     REVOKED: "Đã thu hồi",
   };
+  const tokenError = !token ? "Nhập mã từ điện thoại người bệnh."
+    : !/^[A-Za-z0-9_-]{43}$/.test(token) ? "Mã phải có 43 ký tự hợp lệ." : "";
+  const referenceError = reference.trim().length < 3 ? "Nhập mã quầy hoặc biên bản có ít nhất 3 ký tự." : "";
+  const checkedError = !checked ? "Xác nhận đã đối chiếu hồ sơ và người yêu cầu tại quầy." : "";
+  const submitted = !!patientId && submittedPatientId === patientId;
 
   return (
     <div className="space-y-3 rounded-xl border border-[#D5E0E6] bg-[#F5F8FA] p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="text-xs font-extrabold text-[#17242D]">
-          Liên kết tài khoản sau đối chiếu trực tiếp
+          Liên kết tài khoản
         </h3>
         <button
           type="button"
           disabled={busy}
           onClick={() => void load()}
-          className="text-xs font-bold text-[#0277A8] hover:underline"
+          className={actionButtonStyles.secondary}
         >
-          Tải lại yêu cầu tại phòng
+          Tải lại
         </button>
       </div>
-      <p className="text-[11px] leading-relaxed text-[#4D626E]">
-        Bệnh nhân mở Tài khoản → Liên kết hồ sơ tại viện, đưa mã dùng một lần và xác nhận yêu cầu
-        trên điện thoại. Thông tin hồ sơ phải khớp kết quả đối chiếu giấy tờ đã được xác nhận;
-        không liên kết cho người đại diện.
-      </p>
 
       {error && (
         <p role="alert" className="text-xs font-semibold text-[#BA1A1A]">
@@ -121,9 +118,17 @@ export default function ProfileLinkReception({
 
       {patientId && (
         <form
+          noValidate
           className="space-y-3 rounded-xl border border-[#D5E0E6] bg-white p-3.5"
           onSubmit={async (e) => {
             e.preventDefault();
+            setSubmittedPatientId(patientId);
+            const firstInvalid = tokenError ? "token" : referenceError ? "reference" : checkedError ? "originalSeen" : null;
+            if (firstInvalid) {
+              const field = e.currentTarget.elements.namedItem(firstInvalid);
+              if (field instanceof HTMLElement) field.focus();
+              return;
+            }
             setBusy(true);
             setError("");
             setMessage("");
@@ -145,6 +150,7 @@ export default function ProfileLinkReception({
               });
               setToken("");
               setChecked(false);
+              setSubmittedPatientId(undefined);
               setMessage(
                 "Đã gửi yêu cầu. Bệnh nhân cần xác nhận trên điện thoại trước khi nhận quyền hồ sơ."
               );
@@ -159,41 +165,54 @@ export default function ProfileLinkReception({
           <label className="block space-y-1 text-xs font-semibold text-[#4D626E]">
             Mã từ điện thoại bệnh nhân
             <input
+              name="token"
               required
               autoComplete="off"
               spellCheck={false}
               pattern="[A-Za-z0-9_-]{43}"
               value={token}
+              aria-invalid={submitted && !!tokenError || undefined}
+              aria-describedby={submitted && tokenError ? "profile-link-token-error" : undefined}
               onChange={(e) => setToken(e.target.value)}
-              className="block h-10 w-full rounded-xl border border-[#D5E0E6] bg-white px-3 font-mono text-xs text-[#17242D] outline-none focus:border-[#0277A8]"
+              className="block h-10 w-full rounded-xl border border-[#D5E0E6] bg-white px-3 font-mono text-xs text-[#17242D] outline-none focus:border-[#0277A8] aria-invalid:border-[#BA1A1A]"
             />
+            {submitted && tokenError && <span id="profile-link-token-error" role="alert" className="block text-[#BA1A1A]">{tokenError}</span>}
           </label>
           <label className="block space-y-1 text-xs font-semibold text-[#4D626E]">
             Mã quầy / biên bản (không nhập thông tin cá nhân)
             <input
+              name="reference"
               required
               minLength={3}
               maxLength={80}
               value={reference}
+              aria-invalid={submitted && !!referenceError || undefined}
+              aria-describedby={submitted && referenceError ? "profile-link-reference-error" : undefined}
               onChange={(e) => setReference(e.target.value)}
-              className="block h-10 w-full rounded-xl border border-[#D5E0E6] bg-white px-3 text-xs text-[#17242D] outline-none focus:border-[#0277A8]"
+              className="block h-10 w-full rounded-xl border border-[#D5E0E6] bg-white px-3 text-xs text-[#17242D] outline-none focus:border-[#0277A8] aria-invalid:border-[#BA1A1A]"
             />
+            {submitted && referenceError && <span id="profile-link-reference-error" role="alert" className="block text-[#BA1A1A]">{referenceError}</span>}
           </label>
           <label className="flex items-center gap-2 text-xs text-[#17242D]">
             <input
+              name="originalSeen"
               required
               type="checkbox"
               checked={checked}
+              aria-invalid={submitted && !!checkedError || undefined}
+              aria-describedby={submitted && checkedError ? "profile-link-check-error" : undefined}
               onChange={(e) => setChecked(e.target.checked)}
               className="h-4 w-4 accent-[#0277A8]"
             />
             Đã kiểm tra hồ sơ tiếp nhận gốc và người yêu cầu tại quầy.
           </label>
+          {submitted && checkedError && <p id="profile-link-check-error" role="alert" className="text-xs text-[#BA1A1A]">{checkedError}</p>}
           <button
+            type="submit"
             disabled={busy || !roomId}
-            className="rounded-xl bg-[#0277A8] px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-[#00577E] disabled:opacity-50"
+            className={actionButtonStyles.primary}
           >
-            Gửi yêu cầu liên kết hồ sơ đang chọn
+            Gửi yêu cầu liên kết
           </button>
         </form>
       )}
@@ -203,6 +222,10 @@ export default function ProfileLinkReception({
           Yêu cầu liên kết tại phòng ({items.length})
         </summary>
         <div className="mt-2 space-y-2">
+          <p className="text-[11px] leading-relaxed">
+            Bệnh nhân mở Tài khoản → Liên kết hồ sơ tại viện, đưa mã dùng một lần và xác nhận trên điện thoại.
+            Chỉ liên kết chính chủ khi thông tin khớp với giấy tờ đã đối chiếu tại quầy.
+          </p>
           {items.map((item) => (
             <div
               key={item.id}
@@ -224,8 +247,8 @@ export default function ProfileLinkReception({
                 <button
                   type="button"
                   disabled={busy}
-                  onClick={() => void act(item.id, "reject")}
-                  className="rounded-lg border border-[#D5E0E6] px-3 py-1.5 text-xs font-bold text-[#4D626E] hover:border-[#BA1A1A] hover:text-[#BA1A1A]"
+                  onClick={() => setDecision({ id: item.id, action: "reject" })}
+                  className={actionButtonStyles.danger}
                 >
                   Từ chối yêu cầu
                 </button>
@@ -234,8 +257,8 @@ export default function ProfileLinkReception({
                 <button
                   type="button"
                   disabled={busy}
-                  onClick={() => void act(item.id, "revoke")}
-                  className="rounded-lg border border-[#D5E0E6] px-3 py-1.5 text-xs font-bold text-[#4D626E] hover:border-[#BA1A1A] hover:text-[#BA1A1A]"
+                  onClick={() => setDecision({ id: item.id, action: "revoke" })}
+                  className={actionButtonStyles.danger}
                 >
                   Thu hồi liên kết
                 </button>
@@ -244,6 +267,20 @@ export default function ProfileLinkReception({
           ))}
         </div>
       </details>
+      {decision && (
+        <ConfirmModal
+          isOpen
+          variant="danger"
+          title={decision.action === "revoke" ? "Thu hồi liên kết" : "Từ chối yêu cầu"}
+          message={decision.action === "revoke"
+            ? "Tài khoản sẽ mất quyền truy cập hồ sơ. Dữ liệu khám vẫn được lưu."
+            : "Hồ sơ sẽ tiếp tục chưa được liên kết với tài khoản."}
+          confirmText={decision.action === "revoke" ? "Thu hồi" : "Từ chối"}
+          cancelText="Quay lại"
+          onCancel={() => setDecision(null)}
+          onConfirm={() => void act(decision.id, decision.action)}
+        />
+      )}
     </div>
   );
 }

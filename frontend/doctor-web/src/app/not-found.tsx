@@ -9,18 +9,18 @@ export default function NotFound() {
   const defaultRoute = getDefaultRouteForRole(user?.role);
 
   return (
-    <div className="flex items-center justify-center min-h-screen p-4 relative overflow-hidden bg-[#FDFBFD]">
+    <div className="flex items-center justify-center min-h-screen p-4 relative overflow-hidden bg-[#F5F8FA]">
       {/* Decorative Grid Background */}
-      <div className="absolute inset-0 bg-[linear-gradient(to_right,#6E258208_1px,transparent_1px),linear-gradient(to_bottom,#6E258208_1px,transparent_1px)] bg-[size:24px_24px] pointer-events-none" />
+      <div className="absolute inset-0 bg-[linear-gradient(to_right,#0277A808_1px,transparent_1px),linear-gradient(to_bottom,#0277A808_1px,transparent_1px)] bg-[size:24px_24px] pointer-events-none" />
 
       {/* Decorative Glow Elements */}
-      <div className="absolute -top-24 -right-24 w-96 h-96 bg-purple-200/40 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute -bottom-24 -left-24 w-96 h-96 bg-rose-200/30 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute -top-24 -right-24 w-96 h-96 bg-[#DDF3FC]/60 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute -bottom-24 -left-24 w-96 h-96 bg-cyan-200/30 rounded-full blur-3xl pointer-events-none" />
 
       {/* Main Glassmorphic Container */}
       <div className="relative z-10 max-w-lg w-full bg-white border border-card-border rounded-2xl shadow-2xl overflow-hidden transition-all">
         {/* Top Gradient Accent Bar */}
-        <div className="h-2 bg-gradient-to-r from-purple-500 via-[#6E2582] to-amber-500" />
+        <div className="h-2 bg-gradient-to-r from-[#0277A8] via-[#00577E] to-[#0A9980]" />
 
         <div className="p-8 space-y-6 text-center">
           {/* Header Icon & Status Badge */}
@@ -40,17 +40,17 @@ export default function NotFound() {
 
           {/* Title & Explanation */}
           <div className="space-y-2">
-            <h1 className="text-2xl font-extrabold text-[#2B1D30] tracking-tight">
+            <h1 className="text-2xl font-extrabold text-[#17242D] tracking-tight">
               Đường Dẫn Không Tồn Tại
             </h1>
-            <p className="text-xs text-[#6A5C70] leading-relaxed max-w-md mx-auto">
+            <p className="text-xs text-[#4D626E] leading-relaxed max-w-md mx-auto">
               Trang bạn đang truy cập không tồn tại hoặc đã bị di chuyển trong quá trình cập nhật hệ thống CareFlow. Vui lòng kiểm tra lại địa chỉ URL.
             </p>
           </div>
 
           {/* Large 404 Watermark Display */}
           <div className="py-2">
-            <span className="text-7xl font-black text-transparent bg-clip-text bg-gradient-to-r from-purple-600 via-[#6E2582] to-amber-600 tracking-widest opacity-90 select-none">
+            <span className="text-7xl font-black text-transparent bg-clip-text bg-gradient-to-r from-[#0277A8] via-[#00577E] to-[#0A9980] tracking-widest opacity-90 select-none">
               404
             </span>
           </div>
@@ -59,7 +59,7 @@ export default function NotFound() {
           <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
             <Link
               href={defaultRoute}
-              className="w-full sm:w-auto px-6 py-3 rounded-xl font-bold text-xs text-white bg-[#6E2582] hover:bg-[#561A66] shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer"
+              className="w-full sm:w-auto px-6 py-3 rounded-xl font-bold text-xs text-white bg-[#00577E] hover:bg-[#0277A8] shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer"
             >
               <span>Về Trang Chủ Bảng Điều Khiển</span>
               <span className="text-base">→</span>
@@ -67,7 +67,7 @@ export default function NotFound() {
 
             <button
               onClick={() => history.back()}
-              className="w-full sm:w-auto px-5 py-3 rounded-xl font-bold text-xs text-[#2B1D30] bg-gray-100 hover:bg-gray-200 border border-card-border transition-all cursor-pointer"
+              className="w-full sm:w-auto px-5 py-3 rounded-xl font-bold text-xs text-[#17242D] bg-[#F5F8FA] hover:bg-[#EDF2F5] border border-card-border transition-all cursor-pointer"
             >
               Quay Lại Trang Trước
             </button>
@@ -75,9 +75,9 @@ export default function NotFound() {
         </div>
 
         {/* Footer info bar */}
-        <div className="px-6 py-3 bg-gray-50 border-t border-card-border flex items-center justify-between text-[10px] text-[#6A5C70]">
+        <div className="px-6 py-3 bg-[#F5F8FA] border-t border-card-border flex items-center justify-between text-[10px] text-[#4D626E]">
           <span>Hệ thống Quản lý Bệnh viện CareFlow</span>
-          <span className="font-semibold text-purple-700">ErrorCode: 404_NOT_FOUND</span>
+          <span className="font-semibold text-[#00577E]">ErrorCode: 404_NOT_FOUND</span>
         </div>
       </div>
     </div>

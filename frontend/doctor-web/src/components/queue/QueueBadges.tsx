@@ -14,16 +14,18 @@ export const RECEPTION_STATUS_LABELS: Record<string, string> = {
   CANCELLED: "Đã hủy",
 };
 
-export const RECEPTION_STATUS_COLORS: Record<string, string> = {
-  WAITING: "text-[#A86100]",
-  TICKET_ISSUED: "text-[#A86100]",
-  CHECKED_IN: "text-[#1D5FA7]",
-  QUEUED: "text-[#1D5FA7]",
-  CALLED: "text-[#0277A8]",
-  IN_PROGRESS: "text-[#087F6A]",
-  COMPLETED: "text-[#1B7F4B]",
-  MISSED: "text-[#BA1A1A]",
-  CANCELLED: "text-[#667985]",
+const STATUS_COLORS: Record<string, string> = {
+  WAITING: "text-warning",
+  PENDING: "text-warning",
+  TICKET_ISSUED: "text-warning",
+  CHECKED_IN: "text-info",
+  QUEUED: "text-info",
+  CALLED: "text-warning",
+  IN_PROGRESS: "text-accent-600",
+  CONFIRMED: "text-info",
+  COMPLETED: "text-success",
+  MISSED: "text-danger",
+  CANCELLED: "text-danger",
 };
 
 export const PRIORITY_LABELS: Record<string, string> = {
@@ -36,45 +38,31 @@ export const PRIORITY_LABELS: Record<string, string> = {
 };
 
 export function ReceptionStatusText({ status }: { status: string }) {
+  return <QueueStatusDot status={status} label={RECEPTION_STATUS_LABELS[status]} />;
+}
+
+const DOCTOR_STATUS_LABELS: Record<string, string> = {
+  WAITING: "Chờ khám",
+  PENDING: "Chờ khám",
+  CHECKED_IN: "Đã check-in",
+  CONFIRMED: "Đã tiếp nhận",
+};
+
+export function QueueStatusDot({ status, label, callAttempts }: { status: string; label?: string; callAttempts?: number }) {
+  const text = label || DOCTOR_STATUS_LABELS[status] || RECEPTION_STATUS_LABELS[status] || status;
+  const showCallAttempts = status === "CALLED" && callAttempts !== undefined;
   return (
-    <span
-      className={`inline-flex items-center gap-1.5 whitespace-nowrap text-[11px] font-semibold ${
-        RECEPTION_STATUS_COLORS[status] || "text-[#667985]"
-      }`}
-    >
-      <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-current" />
-      {RECEPTION_STATUS_LABELS[status] || status}
+    <span className={`inline-flex items-center gap-1.5 whitespace-nowrap text-[11px] font-semibold ${STATUS_COLORS[status] || "text-[#4D626E]"}`}>
+      <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-current" />
+      {showCallAttempts ? `${text} (${callAttempts}/3)` : text}
     </span>
   );
 }
 
-export function QueueStatusDot({ status }: { status: string }) {
-  const config: Record<string, { color: string; label: string; textClass: string }> = {
-    WAITING: { color: "#A86100", label: "Chờ khám", textClass: "text-[#A86100] font-medium" },
-    PENDING: { color: "#A86100", label: "Chờ khám", textClass: "text-[#A86100] font-medium" },
-    CHECKED_IN: { color: "#1D5FA7", label: "Đã check-in", textClass: "text-[#1D5FA7] font-medium" },
-    QUEUED: { color: "#0277A8", label: "Đang chờ gọi", textClass: "text-[#0277A8] font-medium" },
-    CALLED: { color: "#A86100", label: "Đã gọi số", textClass: "text-[#A86100] font-semibold" },
-    IN_PROGRESS: { color: "#087F6A", label: "Đang khám", textClass: "text-[#087F6A] font-semibold" },
-    CONFIRMED: { color: "#1D5FA7", label: "Đã tiếp nhận", textClass: "text-[#1D5FA7] font-medium" },
-    COMPLETED: { color: "#1B7F4B", label: "Hoàn tất", textClass: "text-[#1B7F4B] font-medium" },
-    MISSED: { color: "#BA1A1A", label: "Lỡ lượt", textClass: "text-[#BA1A1A] font-medium" },
-    CANCELLED: { color: "#BA1A1A", label: "Đã huỷ", textClass: "text-[#BA1A1A] font-medium" },
-  };
-  const cfg = config[status] || {
-    color: "#667985",
-    label: status,
-    textClass: "text-[#4D626E] font-medium",
-  };
-  return (
-    <span className={`inline-flex items-center gap-1.5 text-[11px] leading-none ${cfg.textClass}`}>
-      <span
-        className="w-1.5 h-1.5 rounded-full flex-shrink-0 inline-block align-middle"
-        style={{ backgroundColor: cfg.color }}
-      />
-      <span className="leading-none">{cfg.label}</span>
-    </span>
-  );
+export function labStatusLabel(status: string) {
+  if (status === "IN_PROGRESS") return "Đang thực hiện";
+  if (status === "PENDING") return "Đang chờ";
+  return RECEPTION_STATUS_LABELS[status];
 }
 
 export function QueuePriorityBadge({ level }: { level: string }) {

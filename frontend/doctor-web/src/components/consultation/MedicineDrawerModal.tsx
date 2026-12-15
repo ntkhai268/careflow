@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import PrescriptionDetailsEditor from "@/components/PrescriptionDetailsEditor";
+import { useEffect, useRef, useState } from "react";
+import PrescriptionDetailsEditor, { prescriptionDetailLabels } from "@/components/PrescriptionDetailsEditor";
 import { MedicineCatalogItem } from "@/lib/prescription-api";
 
 interface MedicineDrawerModalProps {
@@ -64,11 +64,16 @@ export default function MedicineDrawerModal({
   saveMedicineToPrescription,
 }: MedicineDrawerModalProps) {
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const timingDropdownRef = useRef<HTMLDivElement>(null);
+  const [showTimingOptions, setShowTimingOptions] = useState(false);
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
         setShowMedDropdown(false);
+      }
+      if (timingDropdownRef.current && !timingDropdownRef.current.contains(event.target as Node)) {
+        setShowTimingOptions(false);
       }
     }
     document.addEventListener("mousedown", handleClickOutside);
@@ -82,6 +87,28 @@ export default function MedicineDrawerModal({
       m.name.toLowerCase().includes(medSearchQuery.toLowerCase()) ||
       m.code.toLowerCase().includes(medSearchQuery.toLowerCase())
   );
+  const filledDetailCount = Object.keys(prescriptionDetailLabels).filter((key) => medDetails[key]?.trim()).length;
+  const dosageCount = medDosage.match(/^\s*(\d+(?:[.,]\d+)?)/)?.[1] ?? "";
+  const frequencyCount = medFrequency.match(/^\s*(\d+)/)?.[1] ?? "";
+  const timingHours = medTiming.match(/(?:^|\s)(\d+(?:[.,]\d+)?)\s*giờ$/i)?.[1] ?? "";
+  const timingChoice = /^trước(?: khi)? ăn/i.test(medTiming)
+    ? "Trước ăn"
+    : /^sau(?: khi)? ăn/i.test(medTiming)
+      ? "Sau ăn"
+      : /^khi cần/i.test(medTiming)
+        ? "Khi cần"
+        : "";
+  const timingDisplay = timingChoice
+    ? `${timingChoice}${timingHours && timingChoice !== "Khi cần" ? ` ${timingHours} giờ` : ""}`
+    : medTiming.trim();
+  const directions = [
+    medDosage.trim(),
+    medFrequency.trim(),
+    timingDisplay,
+    medDuration.trim() ? `trong ${medDuration.trim()} ngày` : "",
+  ].filter(Boolean).join(", ");
+  const previewQuantity = medQuantity.trim();
+  const previewNotes = medNotes.trim();
 
   return (
     <div
@@ -161,37 +188,101 @@ export default function MedicineDrawerModal({
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-semibold text-[#6A5C70] mb-1">Liều dùng (*)</label>
-              <input
-                type="text"
-                value={medDosage}
-                onChange={(e) => setMedDosage(e.target.value)}
-                placeholder="1 viên / lần"
-                className="w-full border border-input-border bg-input-bg px-3 py-2 text-sm text-[#2B1D30] focus:outline-none rounded-md"
-              />
+              <div className="flex overflow-hidden rounded-md border border-input-border bg-input-bg focus-within:border-input-focus">
+                <input
+                  type="number"
+                  min="0"
+                  step="any"
+                  value={dosageCount}
+                  onChange={(e) => setMedDosage(e.target.value ? `${e.target.value} viên / lần` : "")}
+                  placeholder="1"
+                  aria-label="Liều dùng theo viên mỗi lần"
+                  className="w-full min-w-0 px-3 py-2 text-sm text-[#2B1D30] focus:outline-none"
+                />
+                <span className="flex shrink-0 items-center border-l border-input-border px-3 text-xs text-[#6A5C70]">viên/lần</span>
+              </div>
             </div>
             <div>
               <label className="block text-xs font-semibold text-[#6A5C70] mb-1">Tần suất (*)</label>
-              <input
-                type="text"
-                value={medFrequency}
-                onChange={(e) => setMedFrequency(e.target.value)}
-                placeholder="2 lần / ngày"
-                className="w-full border border-input-border bg-input-bg px-3 py-2 text-sm text-[#2B1D30] focus:outline-none rounded-md"
-              />
+              <div className="flex overflow-hidden rounded-md border border-input-border bg-input-bg focus-within:border-input-focus">
+                <input
+                  type="number"
+                  list="medicine-frequency-options"
+                  min="1"
+                  max="24"
+                  step="1"
+                  value={frequencyCount}
+                  onChange={(e) => setMedFrequency(e.target.value ? `${e.target.value} lần / ngày` : "")}
+                  placeholder="2"
+                  aria-label="Số lần dùng mỗi ngày"
+                  className="w-full min-w-0 px-3 py-2 text-sm text-[#2B1D30] focus:outline-none"
+                />
+                <datalist id="medicine-frequency-options">
+                  {Array.from({ length: 24 }, (_, index) => index + 1).map((count) => <option key={count} value={count} />)}
+                </datalist>
+                <span className="flex shrink-0 items-center border-l border-input-border px-3 text-xs text-[#6A5C70]">lần/ngày</span>
+              </div>
             </div>
           </div>
 
-          <div className="grid grid-cols-3 gap-3">
-            <div>
-              <label className="block text-xs font-semibold text-[#6A5C70] mb-1">Thời điểm</label>
-              <input
-                type="text"
-                value={medTiming}
-                onChange={(e) => setMedTiming(e.target.value)}
-                placeholder="Sau khi ăn"
-                className="w-full border border-input-border bg-input-bg px-3 py-2 text-sm text-[#2B1D30] focus:outline-none rounded-md"
-              />
+          <div className="grid grid-cols-2 gap-3">
+            <div ref={timingDropdownRef} className="relative">
+              <label className="mb-1 block text-xs font-semibold text-[#6A5C70]">Thời điểm</label>
+              <button
+                type="button"
+                aria-haspopup="listbox"
+                aria-expanded={showTimingOptions}
+                aria-controls="medicine-timing-options"
+                onClick={() => setShowTimingOptions((open) => !open)}
+                className="flex w-full items-center justify-between rounded-md border border-input-border bg-input-bg px-3 py-2 text-left text-sm text-[#2B1D30] focus:border-input-focus focus:outline-none"
+              >
+                <span className={timingChoice ? "" : "text-gray-500"}>{timingChoice || "Chọn thời điểm"}</span>
+                <svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor" className={`size-4 shrink-0 transition-transform ${showTimingOptions ? "rotate-180" : ""}`}>
+                  <path fillRule="evenodd" d="M5.22 7.47a.75.75 0 0 1 1.06 0L10 11.19l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 8.53a.75.75 0 0 1 0-1.06Z" clipRule="evenodd" />
+                </svg>
+              </button>
+              {showTimingOptions && (
+                <div id="medicine-timing-options" role="listbox" aria-label="Thời điểm dùng thuốc" className="absolute left-0 right-0 top-full z-50 mt-1 overflow-hidden rounded-md border border-card-border bg-white p-1 shadow-lg">
+                  {["Trước ăn", "Sau ăn", "Khi cần"].map((option) => (
+                    <button
+                      key={option}
+                      type="button"
+                      role="option"
+                      aria-selected={timingChoice === option}
+                      onClick={() => {
+                        const nextHours = option === "Khi cần" ? "" : timingHours;
+                        setMedTiming(`${option}${nextHours ? ` ${nextHours} giờ` : ""}`);
+                        setShowTimingOptions(false);
+                      }}
+                      className={`block w-full rounded px-3 py-2 text-left text-sm hover:bg-primary-50 ${timingChoice === option ? "bg-primary-50 font-semibold text-primary-700" : "text-[#2B1D30]"}`}
+                    >
+                      {option}
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
+            <div>
+              <label htmlFor="medicine-timing-hours" className="mb-1 block text-xs font-semibold text-[#6A5C70]">Thời gian</label>
+              <div className="flex overflow-hidden rounded-md border border-input-border bg-input-bg focus-within:border-input-focus">
+                <input
+                  id="medicine-timing-hours"
+                  type="number"
+                  min="0"
+                  step="any"
+                  value={timingHours}
+                  disabled={!timingChoice || timingChoice === "Khi cần"}
+                  onChange={(e) => setMedTiming(`${timingChoice}${e.target.value ? ` ${e.target.value} giờ` : ""}`)}
+                  placeholder="0"
+                  aria-label="Khoảng thời gian tính bằng giờ"
+                  className="w-full min-w-0 px-3 py-2 text-sm text-[#2B1D30] focus:outline-none disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-400"
+                />
+                <span className="flex shrink-0 items-center border-l border-input-border px-3 text-xs text-[#6A5C70]">giờ</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-semibold text-[#6A5C70] mb-1">Số ngày</label>
               <input
@@ -212,7 +303,20 @@ export default function MedicineDrawerModal({
             </div>
           </div>
 
-          <PrescriptionDetailsEditor value={medDetails} onChange={setMedDetails} />
+          <details className="group rounded-lg border border-card-border bg-white">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-2 rounded-lg px-3 py-2.5 text-xs font-semibold text-foreground hover:bg-primary-50 focus-visible:outline-2 focus-visible:outline-primary-600 [&::-webkit-details-marker]:hidden">
+              Chi tiết thuốc
+              <span className="flex items-center gap-2 text-gray-600">
+                <span className="font-medium">{filledDetailCount ? `Đã nhập ${filledDetailCount}/${Object.keys(prescriptionDetailLabels).length}` : "Tùy chọn"}</span>
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" className="size-4 shrink-0 transition-transform group-open:rotate-180">
+                  <path d="m5 9 7 7 7-7" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </span>
+            </summary>
+            <div className="border-t border-card-border px-3 py-3">
+              <PrescriptionDetailsEditor value={medDetails} onChange={setMedDetails} />
+            </div>
+          </details>
 
           <div>
             {!showMedNotesInput && !medNotes ? (
@@ -225,17 +329,27 @@ export default function MedicineDrawerModal({
               </button>
             ) : (
               <div>
-                <label className="block text-xs font-semibold text-[#6A5C70] mb-1">Ghi chú uống thuốc</label>
-                <input
-                  type="text"
+                <label htmlFor="medicine-drawer-notes" className="mb-1 block text-xs font-semibold text-[#6A5C70]">Ghi chú dùng thuốc</label>
+                <textarea
+                  id="medicine-drawer-notes"
+                  rows={3}
                   value={medNotes}
                   onChange={(e) => setMedNotes(e.target.value)}
-                  placeholder="Ví dụ: Uống với nhiều nước, tránh uống cùng sữa..."
-                  className="w-full border border-input-border bg-input-bg px-3 py-2 text-sm text-[#2B1D30] focus:outline-none rounded-md"
+                  placeholder="Nhập lưu ý riêng cho thuốc này"
+                  className="w-full resize-y rounded-md border border-input-border bg-input-bg px-3 py-2 text-sm text-[#2B1D30] focus:border-input-focus focus:outline-none"
                 />
               </div>
             )}
           </div>
+
+          {selectedMedicine && (directions || previewQuantity || previewNotes) && (
+            <section aria-labelledby="medicine-directions-preview" className="space-y-1.5 rounded-lg border border-card-border bg-gray-50 p-3 text-xs text-foreground">
+              <h4 id="medicine-directions-preview" className="font-semibold">Xem trước câu dặn</h4>
+              {directions && <p className="whitespace-pre-line break-words leading-relaxed">{directions}</p>}
+              {previewQuantity && <p>Số lượng: {previewQuantity} {selectedMedicine.unit}</p>}
+              {previewNotes && <p className="whitespace-pre-wrap break-words leading-relaxed"><span className="font-semibold">Lưu ý:</span> {previewNotes}</p>}
+            </section>
+          )}
         </div>
 
         <div className="shrink-0 pt-4 border-t border-card-border flex gap-3">

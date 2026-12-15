@@ -38,6 +38,10 @@ export default function LoginPage() {
       setError({ message: "Vui lòng nhập email hoặc tên đăng nhập.", type: "danger" });
       return;
     }
+    if (!password) {
+      setError({ message: "Vui lòng nhập mật khẩu.", type: "danger" });
+      return;
+    }
 
     setIsSubmitting(true);
 
@@ -92,7 +96,7 @@ export default function LoginPage() {
         </div>
       )}
 
-      <form onSubmit={handleValidateAndSubmit} className="space-y-4">
+      <form noValidate onSubmit={handleValidateAndSubmit} className="space-y-4">
         {/* Email or username input */}
         <div>
           <label htmlFor="email" className="mb-1.5 block text-xs font-semibold text-[#17242D]">

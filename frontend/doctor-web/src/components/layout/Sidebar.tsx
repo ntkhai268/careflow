@@ -6,13 +6,33 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useAuth } from "@/contexts/AuthContext";
 
+const COLLAPSED_ICONS: Record<string, string> = {
+  "/dashboard/general": "/icons/sidebar/overall.webp",
+  "/dashboard/queue": "/icons/sidebar/queue.webp",
+  "/dashboard/handovers": "/icons/sidebar/handover.webp",
+  "/dashboard/prescriptions": "/icons/sidebar/pills.webp",
+  "/lab/queue": "/icons/sidebar/lab-queue.webp",
+  "/staff/checkin": "/icons/sidebar/hospital-checkin.webp",
+  "/staff/identity": "/icons/sidebar/identity-review.webp",
+  "/staff/pharmacy": "/icons/sidebar/pharmacy-queue.webp",
+  "/admin": "/icons/sidebar/overall.webp",
+  "/admin/ai-sources": "/icons/sidebar/ai-sources.webp",
+  "/admin/rag-eval": "/icons/sidebar/rag-eval.webp",
+  "/admin/accounts": "/icons/sidebar/accounts.webp",
+  "/admin/security": "/icons/sidebar/security.webp",
+  "/admin/identity": "/icons/sidebar/identity-review.webp",
+  "/admin/facility": "/icons/sidebar/facility.webp",
+  "/admin/schedule": "/icons/sidebar/schedule.webp",
+  "/admin/handovers": "/icons/sidebar/handover-coordinators.webp",
+};
+
 const getNavItems = (role?: string) => {
   const normalizedRole = role?.toUpperCase() || "";
 
   if (normalizedRole.includes("ADMIN")) {
     return [
       { label: "Tổng quan Quản trị", href: "/admin" },
-      { label: "Thống kê lượt khám", href: "/admin/analytics" },
+      { label: "Thống kê lượt khám", href: "/admin/analytics", compactLabel: "BC" },
       { label: "Nguồn hướng dẫn AI", href: "/admin/ai-sources" },
       { label: "Đánh giá RAG Lâm Sàng", href: "/admin/rag-eval" },
       { label: "Quản lý Tài khoản", href: "/admin/accounts" },
@@ -71,13 +91,22 @@ export default function Sidebar({
       {/* Mobile Backdrop */}
       {isMobileOpen && (
         <div
-          className="fixed inset-0 z-40 bg-black/50 backdrop-blur-xs md:hidden"
+          className="careflow-mobile-backdrop fixed inset-0 z-40 bg-black/50 backdrop-blur-xs md:hidden"
           onClick={onCloseMobile}
         />
       )}
 
       <aside
-        className={`fixed left-0 top-0 z-50 flex h-screen flex-col transition-all duration-300 md:z-40 ${
+        id="careflow-sidebar"
+        data-collapsed={isCollapsed}
+        data-mobile-open={isMobileOpen}
+        onClick={(event) => {
+          if (isCollapsed && window.matchMedia("(min-width: 48rem)").matches
+            && event.target instanceof Element && !event.target.closest("a, button")) {
+            onToggleCollapse();
+          }
+        }}
+        className={`careflow-sidebar fixed left-0 top-0 z-50 flex h-dvh flex-col overflow-hidden md:z-40 ${
           isMobileOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"
         } ${isCollapsed ? "w-64 md:w-16" : "w-64"}`}
         style={{
@@ -91,64 +120,26 @@ export default function Sidebar({
           backgroundSize: "100% 100%, 24px 24px, 24px 24px",
         }}
       >
-        {/* Logo & Toggle */}
-        <div
-          className="flex h-16 items-center justify-between px-4"
-          style={{ borderBottom: "1px solid #163A50" }}
-        >
-          {!isCollapsed && (
-            <div className="flex items-center gap-2.5">
-              <Image
-                src="/logo.svg"
-                alt="CareFlow"
-                width={32}
-                height={32}
-                className="w-8 h-8 object-contain"
-              />
-              <h1 className="text-sm font-bold text-white tracking-tight">CareFlow</h1>
-            </div>
-          )}
-          {isCollapsed && (
-            <Image
-              src="/logo.svg"
-              alt="CareFlow"
-              width={32}
-              height={32}
-              className="w-8 h-8 object-contain mx-auto"
-            />
-          )}
-          {!isCollapsed && (
-            <button
-              onClick={onToggleCollapse}
-              title="Thu gọn"
-              className="p-1.5 rounded-lg transition-colors text-[#6892A8] hover:bg-[#12354A] hover:text-[#DDF3FC]"
-            >
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M11 19l-7-7 7-7m8 14l-7-7 7-7"
-                />
+        <div className="relative flex h-16 shrink-0 items-center gap-2.5 border-b border-sidebar-border px-4">
+          <Image src="/logo.svg" alt="CareFlow" width={32} height={32} className="size-8 shrink-0 object-contain" />
+          <span className="sidebar-label whitespace-nowrap text-sm font-bold text-white">CareFlow</span>
+          <button
+            type="button"
+            onClick={onToggleCollapse}
+            aria-label={isCollapsed ? "Mở rộng thanh bên" : "Thu gọn thanh bên"}
+            aria-controls="careflow-sidebar"
+            aria-expanded={!isCollapsed}
+            className={`absolute hidden rounded-lg text-sidebar-text hover:bg-sidebar-hover hover:text-white md:flex md:items-center md:justify-center ${isCollapsed ? "inset-0" : "sidebar-label right-3 size-8"}`}
+          >
+            {!isCollapsed && (
+              <svg aria-hidden="true" className="size-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 19l-7-7 7-7m8 14l-7-7 7-7" />
               </svg>
-            </button>
-          )}
+            )}
+          </button>
         </div>
 
-        {/* Nav label */}
-        {!isCollapsed && (
-          <div className="px-5 pt-5 pb-1.5">
-            <p
-              className="text-[9px] font-bold tracking-widest uppercase"
-              style={{ color: "#4E788E" }}
-            >
-              Danh mục nghiệp vụ
-            </p>
-          </div>
-        )}
-
-        {/* Navigation */}
-        <nav className="flex-1 overflow-y-auto px-2.5 py-2 space-y-1">
+        <nav aria-label="Danh mục nghiệp vụ" className="flex-1 space-y-1 overflow-x-hidden overflow-y-auto px-2.5 py-2">
           {navItems.map((item) => {
             const isExactRoot =
               item.href === "/admin" ||
@@ -162,22 +153,23 @@ export default function Sidebar({
                 key={item.href}
                 href={item.href}
                 onClick={onCloseMobile}
+                aria-label={item.label}
+                aria-current={isActive ? "page" : undefined}
                 title={isCollapsed ? item.label : undefined}
-                className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-150 ${
-                  isActive
-                    ? "bg-[#0277A8]/25 text-[#8BD2EE] shadow-[inset_0_0_0_1px_rgba(139,210,238,0.28)] font-semibold"
-                    : "text-[#94B4C7] hover:bg-[#12354A] hover:text-white"
-                }`}
+                className={`relative flex h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium transition-colors ${isActive
+                  ? "bg-sidebar-active font-semibold text-sidebar-text-active ring-1 ring-inset ring-[#8BD2EE]/30"
+                  : "text-sidebar-text hover:bg-sidebar-hover hover:text-white"}`}
               >
-                {!isCollapsed && <span>{item.label}</span>}
-                {isCollapsed && <span className="text-xs font-bold">{item.label.charAt(0)}</span>}
-                {/* Active indicator dot */}
-                {isActive && !isCollapsed && (
-                  <span
-                    className="ml-auto w-2 h-2 rounded-full"
-                    style={{ background: "#8BD2EE" }}
-                  />
-                )}
+                <span className="sidebar-label truncate">{item.label}</span>
+                <span aria-hidden="true" className="sidebar-compact-icon absolute left-[22px] top-1/2 flex size-[30px] -translate-1/2 items-center justify-center">
+                  {COLLAPSED_ICONS[item.href] ? (
+                    <Image src={COLLAPSED_ICONS[item.href]} alt="" width={30} height={30} unoptimized
+                      className="size-full object-contain brightness-150" />
+                  ) : (
+                    <span className="text-xs font-bold tracking-tight text-sidebar-text-active">{item.compactLabel}</span>
+                  )}
+                </span>
+                {isActive && <span aria-hidden="true" className="sidebar-label ml-auto size-2 shrink-0 rounded-full bg-sidebar-text-active" />}
               </Link>
             );
           })}
@@ -185,32 +177,12 @@ export default function Sidebar({
 
         {/* Bottom section */}
         <div style={{ borderTop: "1px solid #163A50" }}>
-          {isCollapsed && (
-            <div className="px-2.5 py-2">
-              <button
-                onClick={onToggleCollapse}
-                title="Mở rộng"
-                className="w-full flex items-center justify-center p-2 rounded-xl transition-colors text-[#6892A8] hover:bg-[#12354A] hover:text-white"
-              >
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M13 5l7 7-7 7M5 5l7 7-7 7"
-                  />
-                </svg>
-              </button>
-            </div>
-          )}
-
           {/* Help */}
           <div className="px-2.5 pt-2 pb-0.5">
             <button
               onClick={() => window.dispatchEvent(new CustomEvent("careflow:open-help"))}
-              className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl transition-colors text-[#94B4C7] hover:bg-[#12354A] hover:text-white ${
-                isCollapsed ? "justify-center" : ""
-              }`}
+              type="button"
+              className="sidebar-footer-link flex h-10 w-full items-center gap-3 rounded-xl px-3 transition-colors text-sidebar-text hover:bg-sidebar-hover hover:text-white"
               title="Trợ giúp & Phím tắt"
             >
               <svg
@@ -226,7 +198,7 @@ export default function Sidebar({
                   d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
                 />
               </svg>
-              {!isCollapsed && <span className="text-xs font-medium">Trợ giúp</span>}
+              <span className="sidebar-label truncate text-xs font-medium">Trợ giúp</span>
             </button>
           </div>
 
@@ -234,9 +206,8 @@ export default function Sidebar({
           <div className="px-2.5 pb-2">
             <button
               onClick={() => window.dispatchEvent(new CustomEvent("careflow:open-settings"))}
-              className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl transition-colors text-[#94B4C7] hover:bg-[#12354A] hover:text-white ${
-                isCollapsed ? "justify-center" : ""
-              }`}
+              type="button"
+              className="sidebar-footer-link flex h-10 w-full items-center gap-3 rounded-xl px-3 transition-colors text-sidebar-text hover:bg-sidebar-hover hover:text-white"
               title="Cài đặt"
             >
               <svg
@@ -258,16 +229,14 @@ export default function Sidebar({
                   d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
                 />
               </svg>
-              {!isCollapsed && <span className="text-xs font-medium">Cài đặt</span>}
+              <span className="sidebar-label truncate text-xs font-medium">Cài đặt</span>
             </button>
           </div>
 
           {/* User info */}
           <div className="px-2.5 pb-3 pt-2" style={{ borderTop: "1px solid #163A50" }}>
             <div
-              className={`flex items-center gap-3 px-3 py-2 rounded-xl cursor-pointer transition-colors hover:bg-[#12354A] ${
-                isCollapsed ? "justify-center" : ""
-              }`}
+              className="flex items-center gap-3 rounded-xl px-1.5 py-2"
             >
               {/* Avatar with online dot */}
               <div className="relative flex-shrink-0">
@@ -278,33 +247,27 @@ export default function Sidebar({
                 />
               </div>
 
-              {!isCollapsed && (
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-xs font-semibold text-white">
-                    {user?.fullName || user?.username || user?.email || "Tài khoản"}
-                  </p>
-                  <p className="truncate text-[10px] text-[#8BD2EE]/75">
-                    {user?.department || user?.role || ""}
-                  </p>
-                </div>
-              )}
+              <div className="sidebar-label min-w-0 flex-1">
+                <p className="truncate text-xs font-semibold text-white">
+                  {user?.fullName || user?.username || user?.email || "Tài khoản"}
+                </p>
+                <p className="truncate text-[10px] text-sidebar-text-active/75">
+                  {user?.department || user?.role || ""}
+                </p>
+              </div>
 
-              {!isCollapsed && (
-                <button
-                  onClick={logout}
-                  title="Đăng xuất"
-                  className="p-1.5 rounded-lg transition-colors flex-shrink-0 text-[#6892A8] hover:bg-[#BA1A1A]/20 hover:text-[#FFDAD6]"
-                >
-                  <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"
-                    />
-                  </svg>
-                </button>
-              )}
+              <button
+                type="button"
+                onClick={logout}
+                title="Đăng xuất"
+                aria-label="Đăng xuất"
+                className="sidebar-label shrink-0 rounded-lg p-1.5 text-sidebar-text transition-colors hover:bg-danger/20 hover:text-danger-light"
+              >
+                <svg aria-hidden="true" className="size-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+                    d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                </svg>
+              </button>
             </div>
           </div>
         </div>

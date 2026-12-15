@@ -6,6 +6,8 @@ import ProfileLinkReception from "./ProfileLinkReception";
 import { api } from "@/lib/api";
 import { DepartmentItem, directoryApi } from "@/lib/directory-api";
 import { receptionApi, ReceptionPatient } from "@/lib/reception-api";
+import { actionButtonStyles } from "@/components/ui/action-button-styles";
+import DatePicker from "@/components/ui/DatePicker";
 
 export default function WalkInReception({
   roomId,
@@ -31,6 +33,8 @@ export default function WalkInReception({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
+  const [searchSubmitted, setSearchSubmitted] = useState(false);
+  const [createSubmitted, setCreateSubmitted] = useState(false);
 
   const command = useRef<{ fingerprint: string; key: string } | null>(null);
   const keyFor = (body: unknown) => {
@@ -85,26 +89,24 @@ export default function WalkInReception({
   };
 
   const department = departments.find((d) => d.code === departmentCode && d.isActive !== false);
+  const searchError = query.trim().length < 3 ? "Nhập ít nhất 3 ký tự để tìm hồ sơ." : "";
+  const nameError = !name.trim() ? "Nhập họ tên người bệnh." : "";
+  const cardError = card && !/^[0-9]{12}$/.test(card) ? "Nhập đúng 12 chữ số căn cước." : "";
 
   return (
     <section className="space-y-4 rounded-xl border border-[#D5E0E6] bg-white p-5 shadow-xs">
       <div className="flex flex-wrap items-start justify-between gap-2">
-        <div>
-          <h2 className="text-[15px] font-extrabold text-[#17242D]">Tiếp nhận không hẹn trước</h2>
-          <p className="mt-0.5 text-xs text-[#667985]">
-            <span className="font-semibold text-[#00577E]">
-              {department?.name || "Chọn phòng được phân công"}
-            </span>{" "}
-            · <span className="font-mono font-bold text-[#17242D]">{roomId || "Chưa chọn phòng"}</span>
-            . Chỉ tra cứu thông tin hành chính tối thiểu.
-          </p>
-        </div>
+        <h2 className="text-[15px] font-extrabold text-[#17242D]">Tiếp nhận không hẹn</h2>
         <button
           type="button"
-          className="rounded-lg border border-[#8BD2EE] bg-[#DDF3FC]/60 px-3 py-1.5 text-xs font-bold text-[#00577E] transition-colors hover:bg-[#DDF3FC]"
-          onClick={() => setCreating(!creating)}
+          className={actionButtonStyles.secondary}
+          aria-expanded={creating}
+          onClick={() => {
+            setCreateSubmitted(false);
+            setCreating(!creating);
+          }}
         >
-          {creating ? "Đóng form tạo hồ sơ" : "+ Tạo hồ sơ mới không có tài khoản"}
+          {creating ? "Đóng biểu mẫu" : "Tạo hồ sơ"}
         </button>
       </div>
 
@@ -126,9 +128,15 @@ export default function WalkInReception({
       )}
 
       <form
-        className="flex gap-2"
+        noValidate
         onSubmit={(e) => {
           e.preventDefault();
+          setSearchSubmitted(true);
+          if (searchError) {
+            const field = e.currentTarget.elements.namedItem("query");
+            if (field instanceof HTMLElement) field.focus();
+            return;
+          }
           void perform(async () => {
             const r = await receptionApi.search(roomId, query.trim());
             setResults(r.data);
@@ -139,22 +147,29 @@ export default function WalkInReception({
           });
         }}
       >
-        <input
-          required
-          minLength={3}
-          maxLength={80}
-          aria-label="Tìm hồ sơ tiếp nhận"
-          placeholder="Nhập họ tên, số điện thoại hoặc số CCCD (tối thiểu 3 ký tự)..."
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          className="h-11 w-full rounded-xl border border-[#D5E0E6] bg-white px-3.5 text-xs text-[#17242D] outline-none placeholder:text-[#667985] focus:border-[#0277A8] focus:ring-2 focus:ring-[#0277A8]/15"
-        />
-        <button
-          disabled={busy || !roomId}
-          className="h-11 shrink-0 rounded-xl border border-[#D5E0E6] bg-[#F5F8FA] px-4 text-xs font-bold text-[#17242D] transition-colors hover:border-[#0277A8] hover:bg-[#DDF3FC] hover:text-[#00577E] disabled:opacity-50"
-        >
-          Tìm hồ sơ
-        </button>
+        <div className="flex gap-2">
+          <input
+            name="query"
+            required
+            minLength={3}
+            maxLength={80}
+            aria-label="Tìm hồ sơ tiếp nhận"
+            aria-invalid={searchSubmitted && !!searchError || undefined}
+            aria-describedby={searchSubmitted && searchError ? "walk-in-search-error" : undefined}
+            placeholder="Nhập họ tên, số điện thoại hoặc số CCCD (tối thiểu 3 ký tự)..."
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            className="h-11 min-w-0 flex-1 rounded-xl border border-[#D5E0E6] bg-white px-3.5 text-xs text-[#17242D] outline-none placeholder:text-[#667985] focus:border-[#0277A8] focus:ring-2 focus:ring-[#0277A8]/15 aria-invalid:border-[#BA1A1A]"
+          />
+          <button
+            type="submit"
+            disabled={busy || !roomId}
+            className="h-11 shrink-0 rounded-xl border border-[#D5E0E6] bg-[#F5F8FA] px-4 text-xs font-bold text-[#17242D] transition-colors hover:border-[#0277A8] hover:bg-[#DDF3FC] hover:text-[#00577E] disabled:opacity-50"
+          >
+            Tìm hồ sơ
+          </button>
+        </div>
+        {searchSubmitted && searchError && <p id="walk-in-search-error" role="alert" className="mt-1 text-xs text-[#BA1A1A]">{searchError}</p>}
       </form>
 
       {!!results.length && (
@@ -176,9 +191,17 @@ export default function WalkInReception({
 
       {creating && (
         <form
+          noValidate
           className="grid gap-3 rounded-xl border border-[#D5E0E6] bg-[#F5F8FA] p-4 md:grid-cols-2"
           onSubmit={(e) => {
             e.preventDefault();
+            setCreateSubmitted(true);
+            const firstInvalid = nameError ? "fullName" : cardError ? "idCardNumber" : null;
+            if (firstInvalid) {
+              const field = e.currentTarget.elements.namedItem(firstInvalid);
+              if (field instanceof HTMLElement) field.focus();
+              return;
+            }
             const body = {
               roomId,
               fullName: name.trim(),
@@ -199,21 +222,17 @@ export default function WalkInReception({
             Họ tên
             <input
               required
+              name="fullName"
               maxLength={100}
+              aria-invalid={createSubmitted && !!nameError || undefined}
+              aria-describedby={createSubmitted && nameError ? "walk-in-name-error" : undefined}
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="block h-10 w-full rounded-xl border border-[#D5E0E6] bg-white px-3 text-xs text-[#17242D] outline-none focus:border-[#0277A8]"
+              className="block h-10 w-full rounded-xl border border-[#D5E0E6] bg-white px-3 text-xs text-[#17242D] outline-none focus:border-[#0277A8] aria-invalid:border-[#BA1A1A]"
             />
+            {createSubmitted && nameError && <span id="walk-in-name-error" role="alert" className="block text-[#BA1A1A]">{nameError}</span>}
           </label>
-          <label className="space-y-1 text-xs font-semibold text-[#4D626E]">
-            Ngày sinh
-            <input
-              type="date"
-              value={dob}
-              onChange={(e) => setDob(e.target.value)}
-              className="block h-10 w-full rounded-xl border border-[#D5E0E6] bg-white px-3 text-xs text-[#17242D] outline-none focus:border-[#0277A8]"
-            />
-          </label>
+          <DatePicker label="Ngày sinh" value={dob} onChange={setDob} disabled={busy} />
           <HandoverPicker
             label="Giới tính"
             options={[
@@ -238,17 +257,22 @@ export default function WalkInReception({
             Căn cước (nếu có)
             <input
               inputMode="numeric"
+              name="idCardNumber"
               pattern="[0-9]{12}"
               maxLength={12}
+              aria-invalid={createSubmitted && !!cardError || undefined}
+              aria-describedby={createSubmitted && cardError ? "walk-in-card-error" : undefined}
               value={card}
               onChange={(e) => setCard(e.target.value)}
-              className="block h-10 w-full rounded-xl border border-[#D5E0E6] bg-white px-3 font-mono text-xs text-[#17242D] outline-none focus:border-[#0277A8]"
+              className="block h-10 w-full rounded-xl border border-[#D5E0E6] bg-white px-3 font-mono text-xs text-[#17242D] outline-none focus:border-[#0277A8] aria-invalid:border-[#BA1A1A]"
             />
+            {createSubmitted && cardError && <span id="walk-in-card-error" role="alert" className="block text-[#BA1A1A]">{cardError}</span>}
           </label>
           <div className="flex items-end">
             <button
+              type="submit"
               disabled={busy || !roomId}
-              className="h-10 w-full rounded-xl bg-[#087F6A] px-4 text-xs font-bold text-white transition-colors hover:bg-[#066554] disabled:opacity-50"
+              className={`${actionButtonStyles.primary} w-full`}
             >
               Tạo hồ sơ
             </button>

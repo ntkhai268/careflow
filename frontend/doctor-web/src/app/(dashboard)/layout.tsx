@@ -21,6 +21,18 @@ export default function DashboardLayout({
   const [isMobileOpen, setIsMobileOpen] = useState(false);
 
   useEffect(() => {
+    const restoreMotion = () => {
+      document.documentElement.toggleAttribute(
+        "data-reduce-motion",
+        localStorage.getItem("careflow_reduced_motion") === "true"
+      );
+    };
+    restoreMotion();
+    window.addEventListener("storage", restoreMotion);
+    return () => window.removeEventListener("storage", restoreMotion);
+  }, []);
+
+  useEffect(() => {
     if (!isLoading && !isAuthenticated) {
       router.replace("/login");
     }
@@ -88,12 +100,12 @@ export default function DashboardLayout({
     <div className="flex h-dvh overflow-hidden bg-[#F5F8FA]">
       <Sidebar
         isCollapsed={isCollapsed}
-        onToggleCollapse={() => setIsCollapsed(!isCollapsed)}
+        onToggleCollapse={() => setIsCollapsed((collapsed) => !collapsed)}
         isMobileOpen={isMobileOpen}
         onCloseMobile={() => setIsMobileOpen(false)}
       />
       <div
-        className={`relative flex min-w-0 flex-1 flex-col overflow-hidden ml-0 transition-[margin-left] duration-300 ease-in-out motion-reduce:transition-none ${
+        className={`careflow-workspace relative flex min-w-0 flex-1 flex-col overflow-hidden ml-0 ${
           isCollapsed ? "md:ml-16" : "md:ml-64"
         }`}
       >

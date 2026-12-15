@@ -4,7 +4,9 @@ import { useCallback, useEffect, useState } from "react";
 import { queueApi, QueueEntry } from "@/lib/queue-api";
 import { directoryApi } from "@/lib/directory-api";
 import { labApi, LabOrderResponse } from "@/lib/lab-api";
-import LoadingSpinner from "@/components/ui/LoadingSpinner";
+import { labStatusLabel, QueueStatusDot } from "@/components/queue/QueueBadges";
+import { QueueCallButton, QueueNumber, QueuePanel, QueueTable, QueueTableMessage, queueColumnClass, queueRowClass } from "@/components/queue/QueueList";
+import { actionButtonStyles } from "@/components/ui/action-button-styles";
 import ConfirmModal from "@/components/ConfirmModal";
 import { getErrorMessage } from "@/lib/error-utils";
 import LabResultFormPanel from "@/components/queue/LabResultFormPanel";
@@ -210,28 +212,11 @@ export default function LabQueuePage() {
 
       {/* Header */}
       <div className="flex flex-col justify-between gap-4 rounded-xl border border-[#D5E0E6] bg-white p-5 shadow-xs md:flex-row md:items-center">
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="inline-block h-2.5 w-2.5 animate-pulse rounded-full bg-[#087F6A]" />
-            <span className="text-xs font-bold uppercase tracking-wider text-[#087F6A]">
-              Phân hệ Kỹ thuật viên Cận lâm sàng
-            </span>
-          </div>
-          <h1 className="mt-1 text-2xl font-extrabold text-[#17242D]">
-            Hàng đợi Thực hiện Xét nghiệm
-          </h1>
-          <p className="mt-0.5 text-xs text-[#667985]">
-            Điều phối và nhập kết quả xét nghiệm tại phòng Cận lâm sàng đang hoạt động
-          </p>
-        </div>
+        <h1 className="text-2xl font-extrabold text-[#17242D]">
+          Hàng đợi xét nghiệm
+        </h1>
 
-        <button
-          onClick={handleCallNext}
-          disabled={isCallingNext || isLoading || (entries ?? []).length === 0}
-          className="cursor-pointer rounded-xl bg-[#0277A8] px-5 py-3 text-sm font-bold text-white shadow-xs transition-all hover:bg-[#00577E] disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          {isCallingNext ? "Đang gọi..." : "Gọi số tiếp theo"}
-        </button>
+        <QueueCallButton onClick={handleCallNext} pending={isCallingNext} disabled={isLoading || (entries ?? []).length === 0} />
       </div>
 
       {/* Service Point Filter Tabs */}
@@ -259,130 +244,43 @@ export default function LabQueuePage() {
       </div>
 
       {/* Queue Items Section */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        {/* Active Queue List */}
-        <div className="space-y-4 rounded-xl border border-[#D5E0E6] bg-white p-5 shadow-xs lg:col-span-2">
-          <div className="flex items-center justify-between">
-            <h2 className="text-base font-extrabold text-[#17242D]">
-              Danh sách chờ thực hiện tại phòng
-            </h2>
-            <span className="rounded-full bg-[#DDF3FC] px-3 py-1 text-xs font-bold text-[#00577E]">
-              {(entries ?? []).length} lượt chờ
-            </span>
-          </div>
+      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+        <QueuePanel title="Chờ thực hiện" titleId="lab-queue-heading" count={entries?.length}>
+          <QueueTable columns={[
+            { label: "Số thứ tự" },
+            { label: "Giờ vào" },
+            { label: "Trạng thái" },
+            { label: "Thao tác", className: "text-right" },
+          ]}>
+            {isLoading ? (
+              <QueueTableMessage columns={4} tone="loading">Đang tải hàng đợi…</QueueTableMessage>
+            ) : error ? (
+              <QueueTableMessage columns={4} tone="error">{error}</QueueTableMessage>
+            ) : (entries ?? []).length === 0 ? (
+              <QueueTableMessage columns={4}>Chưa có lượt tại điểm thực hiện này.</QueueTableMessage>
+            ) : (entries ?? []).map((entry) => {
+              const isCalled = entry.queueStatus === "CALLED";
+              const isInProgress = entry.queueStatus === "IN_PROGRESS";
+              const isMissed = entry.queueStatus === "MISSED";
 
-          {isLoading ? (
-            <div className="flex justify-center py-12">
-              <LoadingSpinner size="md" />
-            </div>
-          ) : error ? (
-            <div className="rounded-xl border border-[#BA1A1A]/30 bg-[#BA1A1A]/10 p-4 text-xs font-semibold text-[#BA1A1A]">
-              {error}
-            </div>
-          ) : (entries ?? []).length === 0 ? (
-            <div className="py-12 text-center text-xs text-[#667985]">
-              <svg
-                className="mx-auto mb-2 h-12 w-12 text-[#D5E0E6]"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={1.5}
-                  d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-                />
-              </svg>
-              Hiện chưa có bệnh nhân nào trong hàng đợi của điểm phục vụ này.
-            </div>
-          ) : (
-            <div className="divide-y divide-[#EDF2F5]">
-              {(entries ?? []).map((entry) => {
-                const isCalled = entry.queueStatus === "CALLED";
-                const isInProgress = entry.queueStatus === "IN_PROGRESS";
-                const isMissed = entry.queueStatus === "MISSED";
-
-                return (
-                  <div
-                    key={entry.entryId}
-                    className="flex items-center justify-between gap-4 py-3.5"
-                  >
-                    <div className="flex items-center gap-3.5">
-                      <div
-                        className={`flex h-12 w-14 items-center justify-center rounded-xl font-mono text-sm font-extrabold ${
-                          isCalled
-                            ? "animate-pulse bg-[#A86100] text-white"
-                            : isInProgress
-                              ? "bg-[#1B7F4B] text-white"
-                              : isMissed
-                                ? "bg-[#BA1A1A] text-white"
-                                : "border border-[#8BD2EE] bg-[#DDF3FC] text-[#00577E]"
-                        }`}
-                      >
-                        {entry.queueNumber}
-                      </div>
-                      <div>
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className="text-sm font-bold text-[#17242D]">
-                            Mã lượt: {entry.queueNumber}
-                          </span>
-                          <div className="flex items-center gap-1.5 text-xs font-bold">
-                            <span
-                              className={`h-2 w-2 rounded-full ${
-                                isCalled
-                                  ? "bg-[#A86100]"
-                                  : isInProgress
-                                    ? "bg-[#1B7F4B]"
-                                    : isMissed
-                                      ? "bg-[#BA1A1A]"
-                                      : "bg-[#0277A8]"
-                              }`}
-                            />
-                            <span
-                              className={
-                                isCalled
-                                  ? "text-[#A86100]"
-                                  : isInProgress
-                                    ? "text-[#1B7F4B]"
-                                    : isMissed
-                                      ? "text-[#BA1A1A]"
-                                      : "text-[#00577E]"
-                              }
-                            >
-                              {entry.queueStatus === "CHECKED_IN" || entry.queueStatus === "WAITING"
-                                ? "Đã tiếp nhận"
-                                : entry.queueStatus === "CALLED"
-                                  ? "Đang gọi"
-                                  : entry.queueStatus === "IN_PROGRESS"
-                                    ? "Đang thực hiện"
-                                    : entry.queueStatus === "MISSED"
-                                      ? "Vắng mặt"
-                                      : entry.queueStatus === "COMPLETED"
-                                        ? "Hoàn tất"
-                                        : entry.queueStatus}
-                            </span>
-                          </div>
-                        </div>
-                        <p className="mt-0.5 text-xs text-[#667985]">
-                          Thời gian vào hàng:{" "}
-                          <span className="font-mono font-medium text-[#4D626E]">
-                            {entry.scheduledStartAt
-                              ? new Date(entry.scheduledStartAt).toLocaleTimeString("vi-VN")
-                              : "—"}
-                          </span>
-                        </p>
-                      </div>
-                    </div>
-
-                    {/* Action buttons */}
-                    <div className="flex items-center gap-2">
+              return (
+                <tr key={entry.entryId} className={queueRowClass}>
+                  <td className={queueColumnClass}><QueueNumber>{entry.queueNumber}</QueueNumber></td>
+                  <td className={`${queueColumnClass} font-mono text-[#4D626E]`}>
+                    {entry.scheduledStartAt ? new Date(entry.scheduledStartAt).toLocaleTimeString("vi-VN") : "—"}
+                  </td>
+                  <td className={queueColumnClass}>
+                    <QueueStatusDot status={entry.queueStatus} label={labStatusLabel(entry.queueStatus)} />
+                  </td>
+                  <td className={queueColumnClass}>
+                    <div className="flex flex-wrap justify-end gap-2">
                       {(entry.queueStatus === "CHECKED_IN" ||
                         entry.queueStatus === "WAITING" ||
                         entry.queueStatus === "QUEUED") && (
                         <button
+                          type="button"
                           onClick={() => handleCallEntry(entry.entryId, entry.queueNumber)}
-                          className="w-24 cursor-pointer rounded-xl bg-[#0277A8] py-2 text-center text-xs font-bold text-white transition-colors hover:bg-[#00577E]"
+                          className={actionButtonStyles.primary}
                         >
                           Gọi số
                         </button>
@@ -391,14 +289,16 @@ export default function LabQueuePage() {
                       {isCalled && (
                         <>
                           <button
+                            type="button"
                             onClick={() => handleStartEntry(entry)}
-                            className="w-24 cursor-pointer rounded-xl bg-[#087F6A] py-2 text-center text-xs font-bold text-white transition-colors hover:bg-[#066554]"
+                            className={actionButtonStyles.primary}
                           >
                             Bắt đầu
                           </button>
                           <button
+                            type="button"
                             onClick={() => handleMissEntry(entry.entryId, entry.queueNumber)}
-                            className="w-24 cursor-pointer rounded-xl border border-[#D5E0E6] bg-white py-2 text-center text-xs font-semibold text-[#667985] transition-colors hover:border-[#BA1A1A] hover:bg-[#BA1A1A]/10 hover:text-[#BA1A1A]"
+                            className={actionButtonStyles.danger}
                           >
                             Vắng mặt
                           </button>
@@ -407,6 +307,7 @@ export default function LabQueuePage() {
 
                       {isInProgress && (
                         <button
+                          type="button"
                           onClick={async () => {
                             try {
                               if (!entry.labOrderId) {
@@ -419,7 +320,7 @@ export default function LabQueuePage() {
                               showToast(getErrorMessage(err, "Không thể mở chỉ định xét nghiệm."), "danger");
                             }
                           }}
-                          className="w-24 cursor-pointer rounded-xl bg-[#087F6A] py-2 text-center text-xs font-bold text-white transition-colors hover:bg-[#066554]"
+                          className={actionButtonStyles.primary}
                         >
                           Tiếp tục
                         </button>
@@ -427,19 +328,20 @@ export default function LabQueuePage() {
 
                       {isMissed && (
                         <button
+                          type="button"
                           onClick={() => handleRecallEntry(entry.entryId, entry.queueNumber)}
-                          className="w-24 cursor-pointer rounded-xl border border-[#0277A8] bg-[#DDF3FC] py-2 text-center text-xs font-bold text-[#00577E] transition-colors hover:bg-[#8BD2EE]/50"
+                          className={actionButtonStyles.secondary}
                         >
                           Gọi lại
                         </button>
                       )}
                     </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </div>
+                  </td>
+                </tr>
+              );
+            })}
+          </QueueTable>
+        </QueuePanel>
 
         {/* Right Pane — Result Form Panel */}
         <LabResultFormPanel
