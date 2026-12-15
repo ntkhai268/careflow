@@ -136,7 +136,7 @@ public class QueueEntry {
     @Column(name = "called_by_user_id")
     private UUID calledByUserId;
 
-    @Column(name = "call_attempts", nullable = false, columnDefinition = "smallint")
+    @Column(name = "call_attempts", nullable = false)
     private int callAttempts;
 
     @Column(name = "started_at")
@@ -151,7 +151,7 @@ public class QueueEntry {
     @Column(name = "cancelled_at")
     private Instant cancelledAt;
 
-    @Column(name = "missed_count", nullable = false, columnDefinition = "smallint")
+    @Column(name = "missed_count", nullable = false)
     private int missedCount;
 
     @Column(name = "estimated_wait_minutes")

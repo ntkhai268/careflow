@@ -147,6 +147,11 @@ public class QueueRoomConfigurationService {
         jdbc.queryForList("SELECT pg_advisory_xact_lock(hashtextextended(?,0))", lockKey);
     }
 
+    public void lockServicePoint(String servicePointId, LocalDate date) {
+        String lockKey = "queue-service-point:" + servicePointId + ":" + date;
+        jdbc.queryForList("SELECT pg_advisory_xact_lock(hashtextextended(?,0))", lockKey);
+    }
+
     private View view(QueueConfig config) {
         return new View(
                 QueueConfigResponse.from(config),

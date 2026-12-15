@@ -1,0 +1,9 @@
+# Local GPU demo: keep the CUDA-enabled torch in the base image and use the
+# existing transformers fallback rather than installing the training stack.
+FROM pytorch/pytorch:2.6.0-cuda12.4-cudnn9-runtime
+WORKDIR /app
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 HF_HOME=/root/.cache/huggingface
+RUN pip install --no-cache-dir 'fastapi==0.165.0' 'uvicorn[standard]==0.55.0' 'transformers==5.24.1' sentencepiece
+COPY app ./app
+EXPOSE 8096
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8096"]

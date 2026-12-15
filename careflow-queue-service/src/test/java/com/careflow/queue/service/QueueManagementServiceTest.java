@@ -510,6 +510,21 @@ class QueueManagementServiceTest {
     }
 
     @Test
+    void callNextAtServicePointAcquiresAdvisoryLockForServicePointAndDate() {
+        QueueRoomConfigurationService roomConfigs = mock(QueueRoomConfigurationService.class);
+        org.springframework.test.util.ReflectionTestUtils.setField(service, "roomConfigurations", roomConfigs);
+        UUID staffId = UUID.randomUUID();
+        when(idempotencyRecords.findByCommandNameAndScopeIdAndIdempotencyKey(
+                eq("CALL_NEXT_SERVICE_POINT"), any(), eq("rx-empty-lock"))).thenReturn(Optional.empty());
+        when(entries.findByServicePointIdAndQueueDateAndStatusInOrderByEligibleSinceAtAscSequenceNumberAsc(
+                "PHARMACY-01", today, java.util.Set.of(QueueStatus.QUEUED)))
+                .thenReturn(List.of());
+
+        assertThat(service.callNextAtServicePoint("pharmacy-01", staffId, "rx-empty-lock", "trace-lock")).isEmpty();
+        verify(roomConfigs).lockServicePoint("PHARMACY-01", today);
+    }
+
+    @Test
     void patientCurrentAllowsQueuedServicePointEntryWithoutEstimatedWait() {
         QueueEntry lab = pharmacyEntry(1, QueueStatus.QUEUED);
         lab.setQueueType(QueueType.LAB_EXECUTION);

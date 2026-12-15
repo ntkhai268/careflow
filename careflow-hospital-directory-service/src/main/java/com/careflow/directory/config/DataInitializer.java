@@ -11,6 +11,7 @@ import com.careflow.directory.repository.StaffAssignmentRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -27,6 +28,7 @@ public class DataInitializer implements CommandLineRunner {
     private final DoctorProfileRepository doctorProfileRepository;
     private final StaffAssignmentRepository staffAssignmentRepository;
     private final com.careflow.directory.service.ServiceCatalogService serviceCatalog;
+    private final JdbcTemplate jdbcTemplate;
 
     @Override
     public void run(String... args) {
@@ -127,81 +129,99 @@ public class DataInitializer implements CommandLineRunner {
     }
 
     private void seedDoctorProfiles() {
-        List<DoctorProfile> doctors = List.of(
-                DoctorProfile.builder()
-                        .id(UUID.fromString("d0000001-0000-0000-0000-000000000001"))
-                        .userId(UUID.fromString("d0000001-0000-0000-0000-000000000001"))
-                        .fullName("BS. CKI Nguyễn Văn An")
-                        .title("BS. CKI")
-                        .departmentCode("NOI_TONG_QUAT")
-                        .assignedRoomId("ROOM-01")
-                        .specialization("Nội tổng quát & Tim mạch")
-                        .licenseNumber("CCHN-001234/HCM")
-                        .isActive(true)
-                        .build(),
-                DoctorProfile.builder()
-                        .id(UUID.fromString("d0000002-0000-0000-0000-000000000002"))
-                        .userId(UUID.fromString("11111111-1111-1111-1111-111111111111"))
-                        .fullName("BS. Phạm Hoàng Nam")
-                        .title("BS. CKI")
-                        .departmentCode("TAI_MUI_HONG")
-                        .assignedRoomId("ROOM-06")
-                        .specialization("Nội tiêu hóa")
-                        .licenseNumber("CCHN-005678/HCM")
-                        .isActive(true)
-                        .build(),
-                DoctorProfile.builder()
-                        .id(UUID.fromString("d0000003-0000-0000-0000-000000000003"))
-                        .userId(UUID.fromString("d0000003-0000-0000-0000-000000000003"))
-                        .fullName("BS. CKI Trần Thị Bình")
-                        .title("BS. CKI")
-                        .departmentCode("NHI")
-                        .assignedRoomId("ROOM-02")
-                        .specialization("Nhi khoa & Hô hấp nhi")
-                        .licenseNumber("CCHN-002345/HCM")
-                        .isActive(true)
-                        .build(),
-                DoctorProfile.builder()
-                        .id(UUID.fromString("d0000004-0000-0000-0000-000000000004"))
-                        .userId(UUID.fromString("d0000004-0000-0000-0000-000000000004"))
-                        .fullName("BS. CKII Lê Văn Cường")
-                        .title("BS. CKII")
-                        .departmentCode("NGOAI")
-                        .assignedRoomId("ROOM-03")
-                        .specialization("Ngoại tổng quát & Chấn thương")
-                        .licenseNumber("CCHN-003456/HCM")
-                        .isActive(true)
-                        .build(),
-                DoctorProfile.builder()
-                        .id(UUID.fromString("d0000005-0000-0000-0000-000000000005"))
-                        .userId(UUID.fromString("d0000005-0000-0000-0000-000000000005"))
-                        .fullName("BS. CKI Nguyễn Thị Mai")
-                        .title("BS. CKI")
-                        .departmentCode("SAN")
-                        .assignedRoomId("ROOM-04")
-                        .specialization("Sản phụ khoa")
-                        .licenseNumber("CCHN-004567/HCM")
-                        .isActive(true)
-                        .build(),
-                DoctorProfile.builder()
-                        .id(UUID.fromString("d0000006-0000-0000-0000-000000000006"))
-                        .userId(UUID.fromString("d0000006-0000-0000-0000-000000000006"))
-                        .fullName("ThS.BS Đặng Hoàng Long")
-                        .title("ThS.BS")
-                        .departmentCode("TIM_MACH")
-                        .assignedRoomId("ROOM-10")
-                        .specialization("Tim mạch can thiệp")
-                        .licenseNumber("CCHN-005678/HCM")
-                        .isActive(true)
-                        .build()
+        record SeedDoctor(UUID id, DoctorProfile profile) {}
+        List<SeedDoctor> doctors = List.of(
+                new SeedDoctor(
+                        UUID.fromString("d0000001-0000-0000-0000-000000000001"),
+                        DoctorProfile.builder()
+                                .userId(UUID.fromString("d0000001-0000-0000-0000-000000000001"))
+                                .fullName("BS. CKI Nguyễn Văn An")
+                                .title("BS. CKI")
+                                .departmentCode("NOI_TONG_QUAT")
+                                .assignedRoomId("ROOM-01")
+                                .specialization("Nội tổng quát & Tim mạch")
+                                .licenseNumber("CCHN-001234/HCM")
+                                .isActive(true)
+                                .build()),
+                new SeedDoctor(
+                        UUID.fromString("d0000002-0000-0000-0000-000000000002"),
+                        DoctorProfile.builder()
+                                .userId(UUID.fromString("11111111-1111-1111-1111-111111111111"))
+                                .fullName("BS. Phạm Hoàng Nam")
+                                .title("BS. CKI")
+                                .departmentCode("TAI_MUI_HONG")
+                                .assignedRoomId("ROOM-06")
+                                .specialization("Nội tiêu hóa")
+                                .licenseNumber("CCHN-005678/HCM")
+                                .isActive(true)
+                                .build()),
+                new SeedDoctor(
+                        UUID.fromString("d0000003-0000-0000-0000-000000000003"),
+                        DoctorProfile.builder()
+                                .userId(UUID.fromString("d0000003-0000-0000-0000-000000000003"))
+                                .fullName("BS. CKI Trần Thị Bình")
+                                .title("BS. CKI")
+                                .departmentCode("NHI")
+                                .assignedRoomId("ROOM-02")
+                                .specialization("Nhi khoa & Hô hấp nhi")
+                                .licenseNumber("CCHN-002345/HCM")
+                                .isActive(true)
+                                .build()),
+                new SeedDoctor(
+                        UUID.fromString("d0000004-0000-0000-0000-000000000004"),
+                        DoctorProfile.builder()
+                                .userId(UUID.fromString("d0000004-0000-0000-0000-000000000004"))
+                                .fullName("BS. CKII Lê Văn Cường")
+                                .title("BS. CKII")
+                                .departmentCode("NGOAI")
+                                .assignedRoomId("ROOM-03")
+                                .specialization("Ngoại tổng quát & Chấn thương")
+                                .licenseNumber("CCHN-003456/HCM")
+                                .isActive(true)
+                                .build()),
+                new SeedDoctor(
+                        UUID.fromString("d0000005-0000-0000-0000-000000000005"),
+                        DoctorProfile.builder()
+                                .userId(UUID.fromString("d0000005-0000-0000-0000-000000000005"))
+                                .fullName("BS. CKI Nguyễn Thị Mai")
+                                .title("BS. CKI")
+                                .departmentCode("SAN")
+                                .assignedRoomId("ROOM-04")
+                                .specialization("Sản phụ khoa")
+                                .licenseNumber("CCHN-004567/HCM")
+                                .isActive(true)
+                                .build()),
+                new SeedDoctor(
+                        UUID.fromString("d0000006-0000-0000-0000-000000000006"),
+                        DoctorProfile.builder()
+                                .userId(UUID.fromString("d0000006-0000-0000-0000-000000000006"))
+                                .fullName("ThS.BS Đặng Hoàng Long")
+                                .title("ThS.BS")
+                                .departmentCode("TIM_MACH")
+                                .assignedRoomId("ROOM-10")
+                                .specialization("Tim mạch can thiệp")
+                                .licenseNumber("CCHN-006789/HCM")
+                                .isActive(true)
+                                .build())
         );
 
-        for (DoctorProfile doc : doctors) {
-            if (!doctorProfileRepository.existsById(doc.getId()) && !doctorProfileRepository.existsByUserId(doc.getUserId())) {
-                doctorProfileRepository.save(doc);
+        for (SeedDoctor entry : doctors) {
+            DoctorProfile doc = entry.profile();
+            if (!doctorProfileRepository.existsById(entry.id()) && !doctorProfileRepository.existsByUserId(doc.getUserId())) {
+                jdbcTemplate.update("""
+                        INSERT INTO doctor_profiles (
+                            id, user_id, full_name, title, department_code, assigned_room_id,
+                            specialization, license_number, is_active, created_at, updated_at
+                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, now(), now())
+                        ON CONFLICT DO NOTHING
+                        """,
+                        entry.id(), doc.getUserId(), doc.getFullName(), doc.getTitle(),
+                        doc.getDepartmentCode(), doc.getAssignedRoomId(), doc.getSpecialization(),
+                        doc.getLicenseNumber(), doc.getIsActive());
             }
         }
         reconcileLegacyDemoAssignment();
+        reconcileDemoLicenseNumber();
         log.info("Idempotently verified doctor profiles.");
     }
 
@@ -236,6 +256,17 @@ public class DataInitializer implements CommandLineRunner {
                 profile.setAssignedRoomId("ROOM-06");
                 doctorProfileRepository.save(profile);
                 log.info("Reconciled legacy demo doctor assignment to TAI_MUI_HONG/ROOM-06");
+            }
+        });
+    }
+
+    private void reconcileDemoLicenseNumber() {
+        UUID doctor6Id = UUID.fromString("d0000006-0000-0000-0000-000000000006");
+        doctorProfileRepository.findById(doctor6Id).ifPresent(profile -> {
+            if ("CCHN-005678/HCM".equals(profile.getLicenseNumber())) {
+                profile.setLicenseNumber("CCHN-006789/HCM");
+                doctorProfileRepository.save(profile);
+                log.info("Reconciled duplicate demo license number for doctor {}", doctor6Id);
             }
         });
     }

@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../features/journey/presentation/clinic_queue_screen.dart';
+import '../../features/journey/presentation/result_review_screen.dart';
+import '../../features/journey/presentation/visit_ticket_screen.dart';
+import '../appointment/appointment_detail_screen.dart';
 import '../../services/notification_resource_service.dart';
 import '../../services/push_notification_service.dart';
 import '../../services/notification_channel.dart';
@@ -26,135 +30,287 @@ class NotificationResourceScreen extends ConsumerWidget {
     'AWAITING_REVIEW': 'Chờ bác sĩ đọc kết quả',
   };
   @override
-  Widget build(BuildContext context, WidgetRef ref) => Scaffold(
-    appBar: AppBar(
-      title: const Text('Chi tiết thông báo'),
-      actions: [
-        IconButton(
-          tooltip: 'Tải lại',
-          onPressed: () =>
-              ref.invalidate(notificationResourceProvider(notificationId)),
-          icon: const Icon(Icons.refresh),
-        ),
-      ],
-    ),
-    body: ref
+  Widget build(BuildContext context, WidgetRef ref) {
+    final resource = ref
         .watch(notificationResourceProvider(notificationId))
-        .when(
-          loading: () => const Center(child: CircularProgressIndicator()),
-          error: (error, stack) => Center(
-            child: Padding(
-              padding: const EdgeInsets.all(24),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    ApiErrorMessage.from(
-                      error,
-                      fallback:
-                          'Không mở được tài nguyên. Quyền truy cập hoặc trạng thái có thể đã thay đổi.',
+        .asData
+        ?.value;
+    final appointmentId = resource?.data['appointmentId'];
+    final action = resource?.notification['action'];
+    final type = action is Map ? action['type'] : null;
+    if (resource?.kind == 'appointment') {
+      return AppointmentDetailScreen(
+        appointmentId: resource!.data['id'] as String,
+      );
+    }
+    if (appointmentId is String &&
+        NotificationResourceService.uuid.hasMatch(appointmentId)) {
+      switch (type) {
+        case 'OPEN_QUEUE':
+          return ClinicQueueScreen(appointmentId: appointmentId);
+        case 'OPEN_TICKET':
+          return VisitTicketScreen(appointmentId: appointmentId);
+        case 'OPEN_RESULT_REVIEW':
+          return ResultReviewScreen(appointmentId: appointmentId);
+      }
+    }
+    final title = switch (resource?.kind) {
+      'prescription' => 'Toa thuốc',
+      'lab' =>
+        type == 'OPEN_LAB_RESULT'
+            ? 'Kết quả xét nghiệm'
+            : 'Chỉ định xét nghiệm',
+      'consultation' => 'Phiên khám',
+      'queue' => type == 'OPEN_TICKET' ? 'Phiếu khám' : 'Hàng đợi',
+      _ => 'Thông báo',
+    };
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(title),
+        actions: [
+          IconButton(
+            tooltip: 'Tải lại',
+            onPressed: () =>
+                ref.invalidate(notificationResourceProvider(notificationId)),
+            icon: const Icon(Icons.refresh),
+          ),
+        ],
+      ),
+      body: ref
+          .watch(notificationResourceProvider(notificationId))
+          .when(
+            loading: () => const Center(child: CircularProgressIndicator()),
+            error: (error, stack) => Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      ApiErrorMessage.from(
+                        error,
+                        fallback:
+                            'Không mở được tài nguyên. Quyền truy cập hoặc trạng thái có thể đã thay đổi.',
+                      ),
                     ),
-                  ),
-                  TextButton(
-                    onPressed: () => ref.invalidate(
-                      notificationResourceProvider(notificationId),
+                    TextButton(
+                      onPressed: () => ref.invalidate(
+                        notificationResourceProvider(notificationId),
+                      ),
+                      child: const Text('Thử lại'),
                     ),
-                    child: const Text('Thử lại'),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
-          ),
-          data: (resource) {
-            if (resource == null) {
-              return const Center(
-                child: Text('Đăng nhập để xem thông báo của bạn.'),
-              );
-            }
-            final data = resource.data;
-            final status = data['status']?.toString();
-            return RefreshIndicator(
-              onRefresh: () async {
-                final _ = await ref.refresh(
-                  notificationResourceProvider(notificationId).future,
+            data: (resource) {
+              if (resource == null) {
+                return const Center(
+                  child: Text('Đăng nhập để xem thông báo của bạn.'),
                 );
-              },
-              child: ListView(
-                padding: const EdgeInsets.all(20),
-                physics: const AlwaysScrollableScrollPhysics(),
-                children: [
-                  Text(
-                    resource.notification['title']?.toString() ?? 'Thông báo',
-                    style: Theme.of(context).textTheme.headlineSmall,
-                  ),
-                  const SizedBox(height: 12),
-                  Text(resource.patient['fullName']?.toString() ?? ''),
-                  if (status != null) Text(labels[status] ?? status),
-                  const Divider(),
-                  if (resource.kind == 'appointment') ...[
-                    Text('Ngày khám: ${data['appointmentDate'] ?? ''}'),
-                    Text('Ca khám: ${data['timeSlot'] ?? ''}'),
-                    Text(
-                      'Phòng: ${data['roomDisplayName'] ?? data['roomId'] ?? ''}',
-                    ),
-                    Text('Bác sĩ: ${data['doctorName'] ?? 'Chưa ghi nhận'}'),
-                  ],
-                  if (resource.kind == 'queue') ...[
-                    Text(
-                      'Số thứ tự: ${data['queueNumber'] ?? ''}',
-                      style: Theme.of(context).textTheme.headlineMedium,
-                    ),
-                    Text('Phòng/điểm phục vụ: ${data['roomId'] ?? ''}'),
-                    if (data['phase'] == 'RESULT_REVIEW')
-                      const Text('Lượt quay lại đọc kết quả'),
-                  ],
-                  if (resource.kind == 'consultation') ...[
-                    Text('Bác sĩ: ${data['doctorName'] ?? 'Chưa ghi nhận'}'),
-                    if (data['diagnosis'] != null)
-                      Text('Chẩn đoán: ${data['diagnosis']}'),
-                    if (data['clinicalNotes'] != null)
-                      Text(data['clinicalNotes'].toString()),
-                  ],
-                  if (resource.kind == 'lab')
-                    for (final item in data['items'] as List? ?? const [])
-                      if (item is Map) ...[
-                        Text(
-                          item['serviceName']?.toString() ?? '',
-                          style: Theme.of(context).textTheme.titleMedium,
-                        ),
-                        Text(
-                          'Kết quả: ${item['resultValue'] ?? 'Chưa phát hành'} ${item['unit'] ?? ''}',
-                        ),
-                        if (item['referenceRange'] != null)
-                          Text('Khoảng tham chiếu: ${item['referenceRange']}'),
-                        const SizedBox(height: 12),
-                      ],
-                  if (resource.kind == 'prescription') ...[
-                    for (final item in data['items'] as List? ?? const [])
-                      if (item is Map) ...[
-                        Text(
-                          item['medicineName']?.toString() ?? '',
-                          style: Theme.of(context).textTheme.titleMedium,
-                        ),
-                        Text(
-                          '${item['dosage'] ?? ''} · ${item['frequency'] ?? ''} · ${item['timing'] ?? ''}',
-                        ),
-                        if (item['quantity'] != null)
-                          Text(
-                            'Số lượng: ${item['quantity']} ${item['unit'] ?? ''}',
+              }
+              final data = resource.data;
+              final status = data['status']?.toString();
+              return RefreshIndicator(
+                onRefresh: () async {
+                  final _ = await ref.refresh(
+                    notificationResourceProvider(notificationId).future,
+                  );
+                },
+                child: ListView(
+                  padding: const EdgeInsets.all(20),
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  children: [
+                    if (resource.kind == 'queue') ...[
+                      Card(
+                        margin: EdgeInsets.zero,
+                        child: Padding(
+                          padding: const EdgeInsets.all(20),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  CircleAvatar(
+                                    backgroundColor: Theme.of(
+                                      context,
+                                    ).colorScheme.primaryContainer,
+                                    child: Icon(
+                                      Icons.notifications_active_outlined,
+                                      color: Theme.of(
+                                        context,
+                                      ).colorScheme.primary,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Text(
+                                      resource.notification['title']
+                                              ?.toString() ??
+                                          'Thông báo',
+                                      style: Theme.of(
+                                        context,
+                                      ).textTheme.titleLarge,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 20),
+                              Text(
+                                'Bệnh nhân',
+                                style: Theme.of(context).textTheme.labelLarge,
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                resource.patient['fullName']?.toString() ?? '',
+                                style: Theme.of(context).textTheme.bodyLarge,
+                              ),
+                              if (status != null) ...[
+                                const SizedBox(height: 16),
+                                Text(
+                                  'Trạng thái',
+                                  style: Theme.of(context).textTheme.labelLarge,
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  labels[status] ?? status,
+                                  style: Theme.of(context).textTheme.bodyLarge,
+                                ),
+                              ],
+                              const SizedBox(height: 20),
+                              Container(
+                                width: double.infinity,
+                                padding: const EdgeInsets.all(16),
+                                decoration: BoxDecoration(
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .primaryContainer
+                                      .withValues(alpha: 0.45),
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'Số thứ tự',
+                                      style: Theme.of(
+                                        context,
+                                      ).textTheme.labelLarge,
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Text(
+                                      data['queueNumber']?.toString() ?? '—',
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .headlineMedium
+                                          ?.copyWith(
+                                            fontWeight: FontWeight.bold,
+                                          ),
+                                    ),
+                                    const SizedBox(height: 12),
+                                    Text(
+                                      'Phòng/điểm phục vụ',
+                                      style: Theme.of(
+                                        context,
+                                      ).textTheme.labelLarge,
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Text(
+                                      data['roomId']?.toString() ?? '—',
+                                      style: Theme.of(
+                                        context,
+                                      ).textTheme.bodyLarge,
+                                    ),
+                                    if (data['phase'] == 'RESULT_REVIEW') ...[
+                                      const SizedBox(height: 12),
+                                      const Text('Lượt quay lại đọc kết quả'),
+                                    ],
+                                  ],
+                                ),
+                              ),
+                            ],
                           ),
-                        if (item['duration'] != null)
-                          Text('Số ngày: ${item['duration']}'),
-                        const SizedBox(height: 12),
+                        ),
+                      ),
+                    ] else ...[
+                      Text(
+                        resource.notification['title']?.toString() ??
+                            'Thông báo',
+                        style: Theme.of(context).textTheme.headlineSmall,
+                      ),
+                      const SizedBox(height: 12),
+                      Text(resource.patient['fullName']?.toString() ?? ''),
+                      if (status != null) Text(labels[status] ?? status),
+                      const Divider(),
+                      if (resource.kind == 'appointment') ...[
+                        Text('Ngày khám: ${data['appointmentDate'] ?? ''}'),
+                        Text('Ca khám: ${data['timeSlot'] ?? ''}'),
+                        Text(
+                          'Phòng: ${data['roomDisplayName'] ?? data['roomId'] ?? ''}',
+                        ),
+                        Text(
+                          'Bác sĩ: ${data['doctorName'] ?? 'Chưa ghi nhận'}',
+                        ),
                       ],
-                    if (data['notes'] != null) Text(data['notes'].toString()),
+                      if (resource.kind == 'consultation') ...[
+                        Text(
+                          'Bác sĩ: ${data['doctorName'] ?? 'Chưa ghi nhận'}',
+                        ),
+                        if (data['diagnosis'] != null)
+                          Text('Chẩn đoán: ${data['diagnosis']}'),
+                        if (data['clinicalNotes'] != null)
+                          Text(data['clinicalNotes'].toString()),
+                      ],
+                      if (resource.kind == 'lab')
+                        for (final item in data['items'] as List? ?? const [])
+                          if (item is Map) ...[
+                            Text(
+                              item['serviceName']?.toString() ?? '',
+                              style: Theme.of(context).textTheme.titleMedium,
+                            ),
+                            Text(
+                              'Kết quả: ${item['resultValue'] ?? 'Chưa phát hành'} ${item['unit'] ?? ''}',
+                            ),
+                            if (item['referenceRange'] != null)
+                              Text(
+                                'Khoảng tham chiếu: ${item['referenceRange']}',
+                              ),
+                            const SizedBox(height: 12),
+                          ],
+                      if (resource.kind == 'prescription') ...[
+                        for (final item in data['items'] as List? ?? const [])
+                          if (item is Map) ...[
+                            Text(
+                              item['medicineName']?.toString() ?? '',
+                              style: Theme.of(context).textTheme.titleMedium,
+                            ),
+                            for (final field in const {
+                              'dosage': 'Liều dùng',
+                              'frequency': 'Tần suất',
+                              'timing': 'Thời điểm',
+                            }.entries)
+                              if ((item[field.key]?.toString().trim() ?? '')
+                                  .isNotEmpty)
+                                Text('${field.value}: ${item[field.key]}'),
+                            if (item['quantity'] != null)
+                              Text(
+                                'Số lượng: ${item['quantity']} ${item['unit'] ?? ''}',
+                              ),
+                            if (item['duration'] != null)
+                              Text('Số ngày: ${item['duration']}'),
+                            const SizedBox(height: 12),
+                          ],
+                        if (data['notes'] != null)
+                          Text(data['notes'].toString()),
+                      ],
+                    ],
                   ],
-                ],
-              ),
-            );
-          },
-        ),
-  );
+                ),
+              );
+            },
+          ),
+    );
+  }
 }
 
 class NotificationConnectionTile extends ConsumerWidget {

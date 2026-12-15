@@ -3,7 +3,6 @@ package com.careflow.directory.model;
 import com.careflow.common.model.BaseEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
 import jakarta.persistence.Index;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
@@ -25,10 +24,6 @@ import java.util.UUID;
 @AllArgsConstructor
 @Builder
 public class DoctorProfile extends BaseEntity {
-
-    @Id
-    @Column(nullable = false)
-    private UUID id;
 
     @Column(nullable = false, unique = true)
     private UUID userId;

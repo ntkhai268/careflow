@@ -8,15 +8,15 @@ Project CareFlow_EMR_Service {
 
 Table medical_records {
   id uuid [pk, note: 'Khóa chính UUID ngẫu nhiên']
-  patient_id uuid [not null, note: 'Khóa ngoại tham chiếu bệnh nhân (Patient Service)']
-  record_number varchar(50) [not null, unique, note: 'Mã số hồ sơ bệnh án']
+  patient_id uuid [not null, unique, note: 'Khóa ngoại tham chiếu bệnh nhân (Patient Service)']
+  record_number varchar(50) [not null, unique, note: 'Mã số hồ sơ bệnh án; sinh từ sequence emr_record_number_seq']
   blood_type varchar(10) [note: 'Nhóm máu (A, B, AB, O, Rh+, Rh-)']
   medical_history text [note: 'Tiền sử bệnh bản thân & gia đình (Ghi chú: Dị ứng đã được cấu trúc hóa tại Patient Service)']
   created_at timestamptz [not null, note: 'Thời điểm tạo hồ sơ bệnh án']
   updated_at timestamptz [not null, note: 'Thời điểm cập nhật gần nhất']
 
   indexes {
-    patient_id [name: 'idx_emr_patient', note: 'Index tra cứu hồ sơ theo bệnh nhân']
+    patient_id [name: 'idx_emr_patient', unique, note: 'Index Unique tra cứu hồ sơ theo bệnh nhân']
     record_number [name: 'uk_emr_record_number', unique, note: 'Index Unique mã hồ sơ']
   }
 }

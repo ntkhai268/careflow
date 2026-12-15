@@ -25,19 +25,7 @@ public class PrescriptionAiReleaseGuard {
                     throw new BusinessException(422,
                             "Kiểm tra tên, đơn vị và xác nhận thuốc kê bằng tên trước khi ký.");
                 }
-                requireInstructions(item);
             }
-        }
-
-        Boolean hasAiSource = jdbc.queryForObject(
-                "SELECT EXISTS(SELECT 1 FROM prescription_ai_sources WHERE prescription_id=?)",
-                Boolean.class,
-                prescription.getId());
-        if (!Boolean.TRUE.equals(hasAiSource)) {
-            return;
-        }
-
-        for (var item : prescription.getItems()) {
             requireInstructions(item);
         }
     }

@@ -1,5 +1,44 @@
 # Lịch sử hướng dẫn sử dụng
 
+## 15/12/2026 — Hồ sơ bác sĩ
+
+- Bản thử nghiệm Hospital Directory bổ sung kiểm tra trùng số chứng chỉ trên PostgreSQL mới. Khi tạo hoặc sửa hồ sơ, hệ thống bỏ khoảng trắng ở hai đầu trước khi đối chiếu. Đã kiểm tra bằng PostgreSQL tách biệt, chưa nghiệm thu trên giao diện quản trị.
+
+## 15/12/2026 — Push Android
+
+- Liên kết từ hộp thư và push mở lịch hẹn, phiếu khám, hàng đợi hoặc màn hình đọc kết quả theo mã tài nguyên. Toa thuốc hiển thị từng trường hướng dẫn sử dụng.
+
+- Mục 27 bổ sung cờ `-Firebase`, build APK, cấp quyền và thử thông báo. Android tiếp nhận hành động chạm từ FCM. Phạm vi demo USB, chưa nghiệm thu đầy đủ.
+
+## 14/12/2026 — UI phiên khám
+
+- Giữ câu hỏi AI, xác nhận trước khi đưa gợi ý vào chẩn đoán, giữ lỗi hoàn tất trên màn hình và hiển thị lịch tái khám đã tạo từ ca ở cạnh toa. Kiểm tra tĩnh và build đạt; đã thấy lịch demo trên giao diện Docker, các thao tác còn lại chưa nghiệm thu E2E.
+
+## 14/12/2026 — Danh mục ICD-10
+
+- Thay 7 mã mẫu bằng 15.844 mã tiếng Việt theo bảng đính kèm Thông tư 06/2026/TT-BYT do CDC Đồng Nai công bố; hiển thị sáu chỉ báo sử dụng và giới hạn kết quả. Đã đối chiếu mã, tên, chỉ báo với bảng nguồn; chưa nghiệm thu chuyên môn và các quy tắc mã hóa đầy đủ.
+
+## 14/12/2026 — Mở hàng đợi từ thông báo
+
+- Thông báo hàng đợi có mã lịch hợp lệ mở màn hình hàng đợi đang có sau khi kiểm tra tài nguyên; trường hợp thiếu mã giữ trang chi tiết. Đã build và cài APK, chưa nghiệm thu thao tác trên thiết bị.
+
+## 14/12/2026 — Chi tiết thông báo mobile
+
+- Sắp xếp lại chi tiết thông báo hàng đợi, làm nổi bật số thứ tự và phòng. Flutter analyze đạt, APK debug đã cài Motorola; chưa nghiệm thu trực quan sau cài.
+
+## 14/12/2026 — Phân công tiếp nhận demo
+
+- Phân công tài khoản `staff` của DB demo cục bộ vào 11 phòng khám đang hoạt động; đã kiểm tra menu phòng bằng trình duyệt, chưa kiểm thử cấp số ở tất cả phòng.
+
+## 13/12/2026 — Web demo chạy production build
+
+- Chuyển web Docker demo từ Next.js dev sang production build; thêm proxy HTTPS nội bộ cho đăng nhập DPoP và giữ cookie bảo mật trên localhost. Hướng dẫn dùng `http://localhost:3000` để Origin khớp và đăng nhập lại một lần sau khi đổi cookie. Đã đo trang đăng nhập, dashboard và trang khám 45–146 ms; đăng nhập và đăng xuất đều 200. RAG đang tạm dừng sau khi container bị OOM lặp lại, nên chức năng AI/RAG chưa sẵn sàng đến khi khởi động lại worker.
+
+## 13/12/2026 — Demo Docker cục bộ và Android
+
+- Thêm hướng dẫn khởi động bằng Compose với bản sao DB demo, liên kết ADB và phạm vi kiểm tra. Cập nhật tài khoản demo của bản sao tại trang 01. Đã kiểm tra một câu AI giả qua gateway; chưa nghiệm thu đầy đủ E2E, QR hoặc chất lượng lâm sàng.
+- Cấu hình xác minh quyền sở hữu hồ sơ qua mTLS cho các service liên quan; kiểm tra request chủ hồ sơ 200, hồ sơ khác 403 và thẻ hành trình trên Motorola hết lỗi 503.
+
 ## 24/10/2026 — Bàn giao và xuất bản source lên develop
 
 - Tổng hợp các thay đổi R6/R7, voice local, mobile/runtime và bằng chứng đã kiểm; xuất bản theo yêu cầu chủ dự án lên develop, giữ main nguyên trạng.

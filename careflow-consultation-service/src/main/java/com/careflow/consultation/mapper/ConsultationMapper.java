@@ -12,8 +12,10 @@ import java.time.ZoneId;
 @Component
 public class ConsultationMapper {
 
+    private static final ZoneId CLINIC_ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
+
     private LocalDateTime toLocalDateTime(Instant instant) {
-        return instant != null ? LocalDateTime.ofInstant(instant, ZoneId.systemDefault()) : null;
+        return instant != null ? LocalDateTime.ofInstant(instant, CLINIC_ZONE) : null;
     }
 
     public ConsultationResponse toResponse(Consultation entity) {

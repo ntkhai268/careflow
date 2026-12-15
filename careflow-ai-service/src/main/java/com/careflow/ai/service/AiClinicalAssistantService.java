@@ -22,6 +22,7 @@ import com.careflow.ai.rag.DeterministicClinicalSafetyService.AllergyAlert;
 import com.careflow.ai.rag.DeterministicClinicalSafetyService.DdiAlert;
 import com.careflow.ai.rag.DeterministicClinicalSafetyService.DeterministicSafetyResult;
 import com.careflow.ai.rag.DeterministicClinicalSafetyService.Icd10Match;
+import com.careflow.ai.rag.PhiScrubber;
 import com.careflow.ai.rag.RagProperties;
 import com.careflow.ai.rag.VietnameseClinicalAbbreviationExpander;
 import com.careflow.ai.rag.VietnameseClinicalAbbreviationExpander.ExpansionResult;
@@ -39,12 +40,14 @@ import org.springframework.stereotype.Service;
 
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 
 @Service
@@ -86,10 +89,21 @@ public class AiClinicalAssistantService {
     private final RagProperties ragProperties;
     private final VietnameseSparseQueryBuilder sparseQueryBuilder;
 
+    private static final int MAX_INTERACTION_STORE_SIZE = 500;
+
     @Value("${ai.primary-provider:deepseek}")
     private String primaryProvider = "deepseek";
 
-    private final Map<String, ClinicalSuggestionResponse> interactionStore = new ConcurrentHashMap<>();
+    private record StoredInteraction(UUID actorId, String consultationId, ClinicalSuggestionResponse response) {
+    }
+
+    private final Map<String, StoredInteraction> interactionStore = Collections.synchronizedMap(
+            new LinkedHashMap<>(64, 0.75f, true) {
+                @Override
+                protected boolean removeEldestEntry(Map.Entry<String, StoredInteraction> eldest) {
+                    return size() > MAX_INTERACTION_STORE_SIZE;
+                }
+            });
 
     @Autowired
     public AiClinicalAssistantService(
@@ -147,6 +161,10 @@ public class AiClinicalAssistantService {
     }
 
     public ClinicalSuggestionResponse getClinicalSuggestions(ClinicalSuggestionRequest request) {
+        return getClinicalSuggestions(request, null);
+    }
+
+    public ClinicalSuggestionResponse getClinicalSuggestions(ClinicalSuggestionRequest request, UUID actorId) {
         log.info("Processing AI clinical suggestion for consultationId: {}", request.getConsultationId());
         String question = request.getQuestion() != null && !request.getQuestion().isBlank()
                 ? request.getQuestion()
@@ -154,6 +172,7 @@ public class AiClinicalAssistantService {
 
         PipelineOutcome outcome = executePipeline(
                 request.getConsultationId(),
+                actorId,
                 question,
                 request.getPageTitle(),
                 request.getPageRoute(),
@@ -170,9 +189,14 @@ public class AiClinicalAssistantService {
     }
 
     public ClinicalSuggestionResponse processClinicalChat(ClinicalChatRequest request) {
+        return processClinicalChat(request, null);
+    }
+
+    public ClinicalSuggestionResponse processClinicalChat(ClinicalChatRequest request, UUID actorId) {
         log.info("Processing AI clinical chat message for consultationId: {}", request.getConsultationId());
         PipelineOutcome outcome = executePipeline(
                 request.getConsultationId(),
+                actorId,
                 request.getMessage(),
                 request.getPageTitle(),
                 request.getPageRoute(),
@@ -199,6 +223,7 @@ public class AiClinicalAssistantService {
 
         PipelineOutcome outcome = executePipeline(
                 consultationId,
+                null,
                 question,
                 request.getPageTitle(),
                 request.getPageRoute(),
@@ -215,7 +240,25 @@ public class AiClinicalAssistantService {
     }
 
     public ClinicalSuggestionResponse getInteractionById(String interactionId) {
-        return interactionStore.get(interactionId);
+        StoredInteraction stored = interactionStore.get(interactionId);
+        return stored != null ? stored.response() : null;
+    }
+
+    public ClinicalSuggestionResponse getInteractionById(String interactionId, UUID actorId) {
+        StoredInteraction stored = interactionStore.get(interactionId);
+        if (stored == null) {
+            return null;
+        }
+        if (stored.actorId() != null && !Objects.equals(stored.actorId(), actorId)) {
+            throw new BusinessException(403, "Không có quyền truy cập lịch sử trợ lý của bác sĩ khác");
+        }
+        return stored.response();
+    }
+
+    private void saveInteraction(String interactionId, UUID actorId, String consultationId, ClinicalSuggestionResponse response) {
+        if (interactionId != null && response != null) {
+            interactionStore.put(interactionId, new StoredInteraction(actorId, consultationId, response));
+        }
     }
 
     private record PipelineOutcome(ClinicalSuggestionResponse response, RagDebugResponse debug) {
@@ -226,6 +269,7 @@ public class AiClinicalAssistantService {
 
     private PipelineOutcome executePipeline(
             String consultationId,
+            UUID actorId,
             String rawQuestion,
             String pageTitle,
             String pageRoute,
@@ -316,7 +360,7 @@ public class AiClinicalAssistantService {
                             .build())
                     .generatedAt(Instant.now().toString())
                     .build();
-            interactionStore.put(interactionId, abstainedResponse);
+            saveInteraction(interactionId, actorId, consultationId, abstainedResponse);
 
             RagDebugResponse debug = buildDebugResponse(
                     interactionId, "OUT_OF_SCOPE_ABSTENTION", true, searchOptions, ctx, expansion,
@@ -345,7 +389,7 @@ public class AiClinicalAssistantService {
                     .model(modelInfo)
                     .generatedAt(Instant.now().toString())
                     .build();
-            interactionStore.put(interactionId, retrievalResp);
+            saveInteraction(interactionId, actorId, consultationId, retrievalResp);
 
             RagDebugResponse debug = buildDebugResponse(
                     interactionId, "RETRIEVAL_ONLY", false, searchOptions, ctx, expansion,
@@ -364,8 +408,8 @@ public class AiClinicalAssistantService {
         if (llmResult == null || llmResult.text() == null) {
             long totalMs = (System.nanoTime() - totalStart) / 1_000_000L;
             ClinicalSuggestionResponse fallbackResp = isChatMode
-                    ? buildRuleBasedChat(interactionId, consultationId, rawQuestion, mergedWarnings, safetyResult)
-                    : buildRuleBasedSuggestions(interactionId, consultationId, finalChunks, mergedWarnings, safetyResult);
+                    ? buildRuleBasedChat(interactionId, actorId, consultationId, rawQuestion, mergedWarnings, safetyResult)
+                    : buildRuleBasedSuggestions(interactionId, actorId, consultationId, finalChunks, mergedWarnings, safetyResult);
 
             RagDebugResponse debug = buildDebugResponse(
                     interactionId, "SERVICE_UNAVAILABLE", false, searchOptions, ctx, expansion,
@@ -400,7 +444,7 @@ public class AiClinicalAssistantService {
                 .model(llmResult.model())
                 .generatedAt(Instant.now().toString())
                 .build();
-        interactionStore.put(interactionId, response);
+        saveInteraction(interactionId, actorId, consultationId, response);
 
         long totalMs = (System.nanoTime() - totalStart) / 1_000_000L;
         RagDebugResponse debug = buildDebugResponse(
@@ -494,11 +538,11 @@ public class AiClinicalAssistantService {
             boolean useParentExpansion
     ) {
         StringBuilder sb = new StringBuilder();
-        sb.append(String.format("Mã ca khám (ConsultationId): %s\n", consultationId));
         if (pageTitle != null || pageRoute != null) {
+            String sanitizedRoute = pageRoute != null ? PhiScrubber.maskIdentifiers(pageRoute) : "";
             sb.append(String.format("Màn hình: %s (%s)\n",
                     pageTitle != null ? pageTitle : "Khám bệnh",
-                    pageRoute != null ? pageRoute : ""));
+                    sanitizedRoute));
         }
 
         sb.append("\n=== PHẦN 1: HỒ SƠ CA KHÁM ĐÃ CHUẨN HÓA ===\n");
@@ -506,16 +550,19 @@ public class AiClinicalAssistantService {
             sb.append("- Tuổi bệnh nhân: ").append(ctx.patientAgeYears()).append(" tuổi")
                     .append(ctx.isPediatric() ? " (Bệnh nhi < 18 tuổi — áp dụng giới hạn kháng sinh nhi khoa)\n" : "\n");
         }
-        if (!ctx.symptoms().isBlank()) sb.append("- Triệu chứng: ").append(ctx.symptoms()).append("\n");
-        if (!ctx.diagnosis().isBlank()) sb.append("- Chẩn đoán: ").append(ctx.diagnosis()).append("\n");
+        if (!ctx.symptoms().isBlank()) sb.append("- Triệu chứng: ").append(PhiScrubber.maskIdentifiers(ctx.symptoms())).append("\n");
+        if (!ctx.diagnosis().isBlank()) sb.append("- Chẩn đoán: ").append(PhiScrubber.maskIdentifiers(ctx.diagnosis())).append("\n");
         if (!ctx.icd10Codes().isEmpty()) sb.append("- Mã ICD-10: ").append(String.join(", ", ctx.icd10Codes())).append("\n");
-        if (!ctx.clinicalNotes().isBlank()) sb.append("- Diễn tiến / Bệnh sử: ").append(ctx.clinicalNotes()).append("\n");
-        if (!ctx.medicalHistory().isBlank()) sb.append("- Tiền sử bệnh: ").append(ctx.medicalHistory()).append("\n");
-        if (!ctx.vitals().isBlank()) sb.append("- Sinh hiệu: ").append(ctx.vitals()).append("\n");
-        sb.append("- Tiền sử dị ứng: ").append(ctx.allergies().isEmpty() ? "Chưa ghi nhận" : String.join(", ", ctx.allergies())).append("\n");
-        sb.append("- Thuốc đang chỉ định: ").append(ctx.prescribedDrugs().isEmpty() ? "Chưa có thuốc trong đơn" : String.join(", ", ctx.prescribedDrugs())).append("\n");
+        if (!ctx.clinicalNotes().isBlank()) sb.append("- Diễn tiến / Bệnh sử: ").append(PhiScrubber.maskIdentifiers(ctx.clinicalNotes())).append("\n");
+        if (!ctx.medicalHistory().isBlank()) sb.append("- Tiền sử bệnh: ").append(PhiScrubber.maskIdentifiers(ctx.medicalHistory())).append("\n");
+        if (!ctx.vitals().isBlank()) sb.append("- Sinh hiệu: ").append(PhiScrubber.maskIdentifiers(ctx.vitals())).append("\n");
+        sb.append("- Tiền sử dị ứng: ").append(ctx.allergies().isEmpty() ? "Chưa ghi nhận" : PhiScrubber.maskIdentifiers(String.join(", ", ctx.allergies()))).append("\n");
+        sb.append("- Thuốc đang chỉ định: ").append(ctx.prescribedDrugs().isEmpty() ? "Chưa có thuốc trong đơn" : PhiScrubber.maskIdentifiers(String.join(", ", ctx.prescribedDrugs()))).append("\n");
         if (ctx.symptoms().isBlank() && ctx.diagnosis().isBlank() && pageData != null && !pageData.isBlank()) {
-            sb.append("- Dữ liệu ca khám bổ sung: ").append(pageData).append("\n");
+            String scrubbedFallback = PhiScrubber.scrubPageData(pageData);
+            if (!scrubbedFallback.isBlank()) {
+                sb.append("- Dữ liệu ca khám bổ sung: ").append(scrubbedFallback).append("\n");
+            }
         }
 
         sb.append("\n=== PHẦN 2: KẾT QUẢ KIỂM TRA AN TOÀN DƯỢC LÝ XÁC ĐỊNH 100% (LỚP 2 SQL) ===\n");
@@ -559,7 +606,7 @@ public class AiClinicalAssistantService {
             sb.append("- Không tìm thấy đoạn phác đồ Lớp 1 phù hợp.\n\n");
         }
 
-        sb.append("CÂU HỎI / YÊU CẦU CỦA BÁC SĨ: ").append(ctx.cleanQuestion());
+        sb.append("CÂU HỎI / YÊU CẦU CỦA BÁC SĨ: ").append(PhiScrubber.maskIdentifiers(ctx.cleanQuestion()));
         return sb.toString();
     }
 
@@ -693,6 +740,7 @@ public class AiClinicalAssistantService {
 
     private ClinicalSuggestionResponse buildRuleBasedSuggestions(
             String interactionId,
+            UUID actorId,
             String consultationId,
             List<RankedChunk> chunks,
             List<String> warnings,
@@ -714,12 +762,13 @@ public class AiClinicalAssistantService {
                 .model(AiModelInfo.builder().provider("CareFlow AI").name("careflow-clinical-assistant").version("2.0.0").build())
                 .generatedAt(Instant.now().toString())
                 .build();
-        interactionStore.put(interactionId, response);
+        saveInteraction(interactionId, actorId, consultationId, response);
         return response;
     }
 
     private ClinicalSuggestionResponse buildRuleBasedChat(
             String interactionId,
+            UUID actorId,
             String consultationId,
             String message,
             List<String> warnings,
@@ -743,7 +792,7 @@ public class AiClinicalAssistantService {
                 .model(AiModelInfo.builder().provider("CareFlow AI").name("careflow-clinical-assistant").version("2.0.0").build())
                 .generatedAt(Instant.now().toString())
                 .build();
-        interactionStore.put(interactionId, response);
+        saveInteraction(interactionId, actorId, consultationId, response);
         return response;
     }
 

@@ -36,7 +36,7 @@ public class Appointment extends BaseEntity {
     @Column(nullable = false)
     private UUID ownerUserId;
 
-    @Column(length = 100)
+    @Column(length = 150)
     private String patientName;
 
     @Enumerated(EnumType.STRING)
@@ -54,7 +54,7 @@ public class Appointment extends BaseEntity {
 
     private UUID doctorId;
 
-    @Column(length = 100)
+    @Column(length = 150)
     private String doctorName;
 
     @Column(nullable = false)

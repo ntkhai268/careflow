@@ -26,6 +26,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.time.ZoneId;
 import java.util.List;
 import java.util.UUID;
 
@@ -33,6 +34,8 @@ import java.util.UUID;
 @RequiredArgsConstructor
 @Slf4j
 public class ConsultationService {
+    private static final ZoneId CLINIC_ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
+
     @org.springframework.beans.factory.annotation.Autowired
     private ConsultationEventOutbox eventOutbox;
     @org.springframework.beans.factory.annotation.Autowired
@@ -125,7 +128,7 @@ public class ConsultationService {
                 .departmentCode(departmentCode)
                 .departmentName(departmentName)
                 .status(ConsultationStatus.IN_PROGRESS)
-                .startedAt(LocalDateTime.now())
+                .startedAt(LocalDateTime.now(CLINIC_ZONE))
                 .build();
 
         Consultation saved = consultationRepository.save(consultation);
@@ -301,7 +304,7 @@ public class ConsultationService {
         }
 
         consultation.setStatus(ConsultationStatus.COMPLETED);
-        consultation.setCompletedAt(LocalDateTime.now());
+        consultation.setCompletedAt(LocalDateTime.now(CLINIC_ZONE));
         Consultation saved = consultationRepository.save(consultation);
 
         log.info("Completed consultation {} — started: {}, completed: {}",
@@ -408,7 +411,7 @@ public class ConsultationService {
 
         consultation.setStatus(newStatus);
         if (newStatus == ConsultationStatus.COMPLETED) {
-            consultation.setCompletedAt(LocalDateTime.now());
+            consultation.setCompletedAt(LocalDateTime.now(CLINIC_ZONE));
         }
 
         Consultation saved = consultationRepository.save(consultation);
@@ -482,8 +485,9 @@ public class ConsultationService {
     public List<ConsultationResponse> getTodayConsultationsByDoctor(
             UUID doctorId, UUID actorUserId, String actorRole) {
         requireClinicalListAccess(doctorId, actorUserId, actorRole);
-        java.time.Instant startOfDay = LocalDate.now().atStartOfDay(java.time.ZoneId.systemDefault()).toInstant();
-        java.time.Instant endOfDay = LocalDate.now().atTime(LocalTime.MAX).atZone(java.time.ZoneId.systemDefault())
+        LocalDate today = LocalDate.now(CLINIC_ZONE);
+        java.time.Instant startOfDay = today.atStartOfDay(CLINIC_ZONE).toInstant();
+        java.time.Instant endOfDay = today.atTime(LocalTime.MAX).atZone(CLINIC_ZONE)
                 .toInstant();
 
         return consultationRepository.findCurrentByDoctorAndDate(

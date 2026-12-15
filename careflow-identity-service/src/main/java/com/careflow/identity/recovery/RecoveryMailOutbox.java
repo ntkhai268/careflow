@@ -176,5 +176,6 @@ public class RecoveryMailOutbox {
         jdbc.update("DELETE FROM identity.dpop_replays WHERE expires_at<CURRENT_TIMESTAMP");
         jdbc.update("DELETE FROM identity.signup_challenges WHERE last_sent_at<CURRENT_TIMESTAMP-interval '1 day'");
         jdbc.update("DELETE FROM identity.mail_delivery_events WHERE received_at<CURRENT_TIMESTAMP-interval '7 days'");
+        jdbc.update("DELETE FROM identity.refresh_tokens WHERE expires_at<CURRENT_TIMESTAMP-interval '7 days' AND (revoked_at IS NULL OR revoked_at<CURRENT_TIMESTAMP-interval '7 days')");
     }
 }

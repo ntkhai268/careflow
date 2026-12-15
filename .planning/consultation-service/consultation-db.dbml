@@ -53,7 +53,7 @@ Table public.consultation_handovers {
   decided_by uuid
   decided_at timestamptz
   decision_note text
-  patient_name varchar(100)
+  patient_name varchar(150)
   clinical_snapshot text
   note: '''
 CHECK ((from_doctor_id <> to_doctor_id))
@@ -95,7 +95,17 @@ Table public.consultations {
   patient_name varchar(150)
   queue_entry_id uuid
   note: '''
+CHECK ((temperature IS NULL OR (temperature >= 30.0 AND temperature <= 45.0)))
+CHECK ((heart_rate IS NULL OR (heart_rate >= 20 AND heart_rate <= 300)))
+CHECK ((spo2 IS NULL OR (spo2 >= 0 AND spo2 <= 100)))
+CHECK ((height IS NULL OR (height >= 30.0 AND height <= 250.0)))
+CHECK ((weight IS NULL OR (weight >= 1.0 AND weight <= 400.0)))
 CREATE UNIQUE INDEX consultations_pkey ON public.consultations USING btree (id)
+CREATE INDEX idx_consultation_patient ON public.consultations USING btree (patient_id)
+CREATE INDEX idx_consultation_doctor ON public.consultations USING btree (doctor_id)
+CREATE INDEX idx_consultation_appointment ON public.consultations USING btree (appointment_id)
+CREATE INDEX idx_consultation_status ON public.consultations USING btree (status)
+CREATE INDEX idx_consultation_doctor_status ON public.consultations USING btree (doctor_id, status)
 CREATE INDEX idx_consultation_responsible ON public.consultations USING btree (responsible_doctor_id, status)
 CREATE UNIQUE INDEX uq_consultation_queue_entry ON public.consultations USING btree (queue_entry_id) WHERE (queue_entry_id IS NOT NULL)
 '''

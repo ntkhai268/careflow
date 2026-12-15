@@ -18,11 +18,13 @@ spring:
       connection-timeout: 20000
   jpa:
     hibernate:
-      ddl-auto: update
-    show-sql: true
+      ddl-auto: validate
+    show-sql: false
     properties:
       hibernate:
         dialect: org.hibernate.dialect.PostgreSQLDialect
+        jdbc:
+          time_zone: UTC
   rabbitmq:
     publisher-confirm-type: correlated
     publisher-returns: true
@@ -30,6 +32,14 @@ spring:
     port: ${RABBITMQ_PORT:5672}
     username: ${RABBITMQ_USERNAME:${RABBITMQ_USER:careflow}}
     password: ${RABBITMQ_PASSWORD:careflow}
+    listener:
+      simple:
+        default-requeue-rejected: false
+        retry:
+          enabled: true
+          max-attempts: 3
+          initial-interval: 1000ms
+          multiplier: 2.0
   threads:
     virtual:
       enabled: true

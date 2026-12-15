@@ -14,8 +14,8 @@ public class RabbitMQConfig {
     public static final String QUEUE_APPOINTMENT_CREATED = "queue.appointment.created";
     public static final String QUEUE_APPOINTMENT_CANCELLED = "queue.appointment.cancelled";
 
-    public static final String EXCHANGE_CONSULTATION = "careflow.consultation";
-    public static final String ROUTING_KEY_CONSULTATION_COMPLETED = "consultation.completed";
+    public static final String EXCHANGE_CONSULTATION = AppConstants.EXCHANGE_CONSULTATION;
+    public static final String ROUTING_KEY_CONSULTATION_COMPLETED = AppConstants.RK_CONSULTATION_COMPLETED;
     public static final String QUEUE_CONSULTATION_COMPLETED = "queue.appointment.consultation.completed";
 
     @Bean

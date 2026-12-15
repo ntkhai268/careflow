@@ -1,0 +1,30 @@
+# Optional local GPU inference overlay; no model weights or provider keys in Git.
+services:
+  careflow-rag-inference:
+    image: careflow-demo-rag-inference:local
+    container_name: careflow-rag-inference
+    network_mode: "service:careflow-netns"
+    restart: unless-stopped
+    gpus: all
+    environment:
+      HF_HOME: /root/.cache/huggingface
+      HF_HUB_OFFLINE: "1"
+      EMBED_MODEL_NAME: BAAI/bge-m3
+      RERANK_MODEL_NAME: BAAI/bge-reranker-v2-m3
+      RAG_LAZY_LOAD: "false"
+    volumes:
+      - ${CAREFLOW_DEMO_HF_HOME:?Set CAREFLOW_DEMO_HF_HOME}:/root/.cache/huggingface:ro
+    depends_on:
+      careflow-netns:
+        condition: service_started
+  careflow-ai-service:
+    environment:
+      CLINICAL_AI_ENABLED: "true"
+      RAG_ENABLED: "true"
+      RAG_INFERENCE_URL: http://127.0.0.1:8096
+      AI_CONTENT_KEY: ${CAREFLOW_DEMO_AI_CONTENT_KEY:?Set CAREFLOW_DEMO_AI_CONTENT_KEY}
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+    depends_on:
+      careflow-rag-inference:
+        condition: service_started

@@ -178,7 +178,7 @@ export default function AiClinicalTab({
                         onClick={() => onApplyDiagnosisSuggestion(item.text)}
                         className="px-3 py-1 text-[11px] font-bold text-[#00577E] bg-[#DDF3FC] hover:bg-[#8BD2EE]/50 border border-[#8BD2EE] rounded-lg transition-all flex-shrink-0 cursor-pointer"
                       >
-                        + Áp dụng
+                        Đưa vào chẩn đoán
                       </button>
                     </div>
                     {item.evidenceRefs && item.evidenceRefs.length > 0 && (

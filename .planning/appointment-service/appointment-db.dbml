@@ -75,10 +75,10 @@ CREATE UNIQUE INDEX appointment_slot_locks_pkey ON public.appointment_slot_locks
 Table public.appointments {
   id uuid [pk]
   patient_id uuid [not null]
-  patient_name varchar(100)
+  patient_name varchar(150)
   department varchar(30) [not null]
   doctor_id uuid
-  doctor_name varchar(100)
+  doctor_name varchar(150)
   appointment_date date [not null]
   time_slot varchar(20) [not null]
   status varchar(20) [not null]
@@ -106,6 +106,8 @@ CREATE INDEX idx_appointment_dept_date ON public.appointments USING btree (depar
 CREATE INDEX idx_appointment_status ON public.appointments USING btree (status)
 CREATE INDEX idx_appointment_owner ON public.appointments USING btree (owner_user_id)
 CREATE INDEX idx_appointment_source_consultation ON public.appointments USING btree (source_consultation_id)
+CREATE INDEX idx_appointment_room_slot ON public.appointments USING btree (room_id, appointment_date, time_slot) WHERE (status <> 'CANCELLED')
+CREATE UNIQUE INDEX uq_appointment_patient_active_slot ON public.appointments USING btree (patient_id, appointment_date, time_slot) WHERE (status <> 'CANCELLED')
 '''
 }
 

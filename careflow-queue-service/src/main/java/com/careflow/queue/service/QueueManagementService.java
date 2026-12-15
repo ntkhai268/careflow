@@ -511,6 +511,10 @@ public class QueueManagementService {
                                                                String correlationId) {
         String normalized = QueueAccessValidator.normalizeServicePointId(servicePointId);
         String normalizedKey = requireIdempotencyKey(idempotencyKey);
+        LocalDate queueDate = businessDate();
+        if (roomConfigurations != null) {
+            roomConfigurations.lockServicePoint(normalized, queueDate);
+        }
         UUID scopeId = UUID.nameUUIDFromBytes(normalized.getBytes(StandardCharsets.UTF_8));
         String fingerprint = fingerprint(normalized, calledByUserId);
         Optional<IdempotencyRecord> existing = idempotencyRecords
@@ -527,7 +531,7 @@ public class QueueManagementService {
         }
         QueueEntry candidate = entries
                 .findByServicePointIdAndQueueDateAndStatusInOrderByEligibleSinceAtAscSequenceNumberAsc(
-                        normalized, businessDate(), Set.of(QueueStatus.QUEUED))
+                        normalized, queueDate, Set.of(QueueStatus.QUEUED))
                 .stream()
                 .findFirst()
                 .orElse(null);
