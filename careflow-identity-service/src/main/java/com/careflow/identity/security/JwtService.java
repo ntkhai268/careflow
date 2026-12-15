@@ -20,6 +20,8 @@ import java.util.UUID;
 
 @Service
 public class JwtService {
+    private static final int MAX_CHAIN_DEPTH = 16;
+
     private final JwtSigningKeys keys;
     private final String audience;
     private final long expirationMs;
@@ -78,7 +80,9 @@ public class JwtService {
         String originalBinding = session.getDpopJkt();
         var visited = new java.util.HashSet<UUID>();
         while (session.isRevoked() && session.getReplacedByTokenHash() != null) {
-            if (!visited.add(session.getId())) throw new JwtException("Invalid session rotation chain");
+            if (!visited.add(session.getId()) || visited.size() > MAX_CHAIN_DEPTH) {
+                throw new JwtException("Invalid session rotation chain");
+            }
             session = sessions.findForPushByTokenHash(session.getReplacedByTokenHash())
                     .orElseThrow(() -> new JwtException("Unknown replacement session"));
             if (!userId.equals(session.getUser().getId()) || !originalBinding.equals(session.getDpopJkt()))

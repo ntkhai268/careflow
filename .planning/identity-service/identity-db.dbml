@@ -22,8 +22,8 @@ Enum UserStatus {
 
 Table identity.users {
   id uuid [pk, note: 'Khóa chính UUID ngẫu nhiên']
-  username varchar(50) [not null, unique, note: 'Tên đăng nhập']
-  email varchar(255) [not null, unique, note: 'Địa chỉ Email']
+  username varchar(50) [not null, note: 'Tên đăng nhập; unique không phân biệt hoa thường qua uk_users_username_ci (LOWER(username))']
+  email varchar(255) [not null, note: 'Địa chỉ Email; unique không phân biệt hoa thường qua uk_users_email_ci (LOWER(email))']
   email_verified_at timestamptz [note: 'V16: verified signup only; legacy internal/demo accounts retain NULL provenance']
   password_hash varchar(255) [not null, note: 'Mật khẩu đã được mã hóa BCrypt']
   role UserRole [not null, default: 'PATIENT', note: 'Vai trò trong hệ thống (PATIENT, DOCTOR, STAFF, LAB_TECHNICIAN, ADMIN)']

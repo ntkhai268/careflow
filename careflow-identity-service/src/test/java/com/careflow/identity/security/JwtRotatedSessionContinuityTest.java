@@ -57,4 +57,16 @@ class JwtRotatedSessionContinuityTest {
         successor.revoke(Instant.now(),"successor-hash");
         assertThatThrownBy(()->jwt.parse(token)).isInstanceOf(JwtException.class);
     }
+
+    @Test void excessivelyDeepRotationChainFailsClosed() {
+        RefreshToken current = successor;
+        for (int i = 1; i <= 17; i++) {
+            String nextHash = "hash-" + i;
+            RefreshToken next = session(user, "binding");
+            current.revoke(Instant.now(), nextHash);
+            when(sessions.findForPushByTokenHash(nextHash)).thenReturn(Optional.of(next));
+            current = next;
+        }
+        assertThatThrownBy(() -> jwt.parse(token)).isInstanceOf(JwtException.class);
+    }
 }
