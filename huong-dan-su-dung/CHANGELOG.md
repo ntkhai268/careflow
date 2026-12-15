@@ -1,5 +1,14 @@
 # Lịch sử hướng dẫn sử dụng
 
+## 16/12/2026 — Tích hợp thiết kế Doctor Web lên nhánh từ develop
+
+- Tích hợp các thay đổi giao diện từ `32aed21` và `a6fea8b` lên nhánh `feature/vi/doctor-web-integration` (tách từ `origin/develop` `b810c24`), giữ nguyên API client, xác thực và các bản sửa nghiệp vụ trên `develop`.
+- Kiểm định tĩnh trên `feature/vi/doctor-web-integration`: `npx tsc --noEmit` đạt, `npm run build` (Next.js 16.4.6) đạt, `node tests/ai-api-routing.test.cjs` đạt 2/2; `npm run lint` còn 39 lỗi và 6 cảnh báo sẵn có trên `develop`.
+- Kiểm thử E2E trên môi trường Postgres cô lập (cổng `5434`, hồ sơ `local,demo`) qua Gateway (`http://localhost:8080`) và Doctor Web (`http://localhost:3000`):
+  - `tests/login-failure.e2e.test.cjs` đạt 2/2; `tests/session-concurrent-live.e2e.test.cjs` đạt 4/5 (ca tải lại đồng thời hai tab chuyển hướng tab thứ hai về `/login`).
+  - Ma trận 4 vai trò (`an@careflow.vn` màn rộng 1440×900 và hẹp 390×844, `staff`, `lab`, `admin`) tải được toàn bộ route chính, chặn đúng 403 ở `/admin`; hàng đợi `NOI-00x` và ca khám `c0000001-0000-0000-0000-000000000099` mở và tải lại ổn định.
+  - Phần chưa nghiệm thu: `ai-service` (chưa bật Voice worker), `analytics-service` (503 khi gọi `/api/analytics/report`), `tests/clinical-warnings-live.e2e.test.cjs` (tham chiếu mã ca khám và nhãn tab AI cũ), cùng thao tác ghi/ký/phát thuốc/bàn giao hai bác sĩ đầy đủ trên trình duyệt.
+
 ## 15/12/2026 — Tổng quan và hàng đợi bác sĩ
 
 - Tổng quan bác sĩ hiển thị số liệu trong ngày, lượt chờ theo làn và thông tin phân công. Thao tác gọi, gọi lại và xử lý lỡ lượt tập trung ở Hàng đợi khám.
