@@ -53,8 +53,11 @@ Table public.prescription_items {
   notes text
   details jsonb [note: 'Optional named voice fields: strength,dosageForm,route,minInterval,maxDailyDose; manualReview=confirmed records doctor acknowledgement for an uncoded named medicine']
   note: '''
+CHECK ((duration IS NULL OR duration > 0))
+CHECK ((quantity IS NULL OR quantity > 0))
 FOREIGN KEY (prescription_id) REFERENCES prescriptions(id)
 CREATE UNIQUE INDEX prescription_items_pkey ON public.prescription_items USING btree (id)
+CREATE INDEX idx_item_prescription ON public.prescription_items USING btree (prescription_id)
 '''
 }
 
@@ -84,9 +87,12 @@ Table public.prescriptions {
   follow_up_error_code varchar(50)
   note: '''
 CHECK (((follow_up_status)::text = ANY ((ARRAY['NOT_REQUESTED'::character varying, 'NEEDS_SELECTION'::character varying, 'PENDING'::character varying, 'FAILED'::character varying, 'SCHEDULED'::character varying])::text[])))
+CHECK (((status)::text = ANY ((ARRAY['DRAFT'::character varying, 'CONFIRMED'::character varying, 'DISPENSED'::character varying, 'CANCELLED'::character varying, 'CANCELLED_BY_AMENDMENT'::character varying])::text[])))
 CREATE UNIQUE INDEX prescriptions_pkey ON public.prescriptions USING btree (id)
 CREATE INDEX idx_prescription_patient ON public.prescriptions USING btree (patient_id)
 CREATE INDEX idx_prescription_consultation ON public.prescriptions USING btree (consultation_id)
+CREATE INDEX idx_prescription_doctor ON public.prescriptions USING btree (doctor_id)
+CREATE INDEX idx_prescription_status ON public.prescriptions USING btree (status)
 '''
 }
 

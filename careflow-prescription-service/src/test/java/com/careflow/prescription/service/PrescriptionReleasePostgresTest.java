@@ -67,7 +67,7 @@ class PrescriptionReleasePostgresTest {
         jdbc.execute("TRUNCATE prescription_items,prescriptions,prescription_event_outbox CASCADE");reset(consultations,appointments,directory,rabbit);
         when(consultations.getConsultation(consultation)).thenReturn(new ConsultationClient.ConsultationContext(consultation,patient,doctor,"IN_PROGRESS"));when(directory.getActivePharmacyServicePointId()).thenReturn("PHARMACY-MAIN-01");
         date=LocalDate.now().plusDays(14);
-        id=new TransactionTemplate(manager).execute(tx->{var p=Prescription.builder().consultationId(consultation).patientId(patient).doctorId(doctor).diagnosis("SYNTHETIC R3").followUpDate(date).followUpDepartment("CO_XUONG_KHOP").followUpTimeSlot("14:00-14:30").followUpStatus("PENDING").build();p.addItem(PrescriptionItem.builder().medicineCode("MED001").medicineName("Synthetic catalog item").quantity(1).build());return repository.saveAndFlush(p).getId();});
+        id=new TransactionTemplate(manager).execute(tx->{var p=Prescription.builder().consultationId(consultation).patientId(patient).doctorId(doctor).diagnosis("SYNTHETIC R3").followUpDate(date).followUpDepartment("CO_XUONG_KHOP").followUpTimeSlot("14:00-14:30").followUpStatus("PENDING").build();p.addItem(PrescriptionItem.builder().medicineCode("MED001").medicineName("Synthetic catalog item").unit("viên").dosage("1 viên / lần").frequency("1 lần / ngày").timing("Sau khi ăn").duration(1).quantity(1).build());return repository.saveAndFlush(p).getId();});
     }
     @Test void signatureCommitsBeforeFollowUpTimeoutAndRetryDoesNotIssueAgain(){
         when(appointments.schedule(patient,consultation,date,"CO_XUONG_KHOP","14:00-14:30",null,doctor)).thenThrow(new BusinessException(503,"timeout"));

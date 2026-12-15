@@ -7,8 +7,11 @@ import com.careflow.prescription.config.DirectoryClient;
 import com.careflow.prescription.config.PatientIdentityClient;
 import com.careflow.prescription.config.QueueExecutionClient;
 import com.careflow.prescription.dto.request.AmendPrescriptionRequest;
+import com.careflow.prescription.dto.request.CreatePrescriptionRequest;
+import com.careflow.prescription.dto.request.PrescriptionItemRequest;
 import com.careflow.prescription.dto.response.PrescriptionResponse;
 import com.careflow.prescription.mapper.PrescriptionMapper;
+import com.careflow.prescription.model.Drug;
 import com.careflow.prescription.model.Prescription;
 import com.careflow.prescription.model.PrescriptionItem;
 import com.careflow.prescription.model.PrescriptionStatus;
@@ -152,6 +155,50 @@ class PrescriptionServiceTest {
         assertThatThrownBy(() -> prescriptionService.getPrescription(
                 PRESCRIPTION_ID, STAFF_ID, AppConstants.ROLE_STAFF))
                 .hasMessageContaining("not allowed");
+    }
+
+    @Test
+    void catalogCodeOverwritesSpoofedMedicineNameAndUnitFromDrugsDictionary() {
+        PrescriptionItemRequest item = PrescriptionItemRequest.builder()
+                .medicineCode("PARA500")
+                .medicineName("Spoofed Wrong Drug Name")
+                .unit("Hộp")
+                .build();
+        CreatePrescriptionRequest request = CreatePrescriptionRequest.builder()
+                .consultationId(CONSULTATION_ID)
+                .patientId(PATIENT_ID)
+                .diagnosis("Sốt siêu vi")
+                .items(List.of(item))
+                .build();
+        when(consultationClient.getConsultation(CONSULTATION_ID)).thenReturn(
+                new ConsultationClient.ConsultationContext(CONSULTATION_ID, PATIENT_ID, DOCTOR_ID, "IN_PROGRESS"));
+        when(drugRepository.findByCodeAndActiveTrue("PARA500")).thenReturn(Optional.of(Drug.builder()
+                .code("PARA500")
+                .name("Paracetamol 500mg")
+                .unit("Viên")
+                .active(true)
+                .build()));
+        when(prescriptionMapper.toItemEntity(any())).thenAnswer(invocation -> {
+            PrescriptionItemRequest mapped = invocation.getArgument(0);
+            return PrescriptionItem.builder()
+                    .medicineCode(mapped.getMedicineCode())
+                    .medicineName(mapped.getMedicineName())
+                    .unit(mapped.getUnit())
+                    .build();
+        });
+        when(prescriptionRepository.save(any(Prescription.class))).thenAnswer(invocation -> {
+            Prescription value = invocation.getArgument(0);
+            if (value.getId() == null) value.setId(PRESCRIPTION_ID);
+            return value;
+        });
+        when(prescriptionMapper.toResponse(any())).thenReturn(new PrescriptionResponse());
+
+        prescriptionService.createPrescription(request, DOCTOR_ID, AppConstants.ROLE_DOCTOR);
+
+        assertThat(item.getMedicineName()).isEqualTo("Paracetamol 500mg");
+        assertThat(item.getUnit()).isEqualTo("Viên");
+        verify(prescriptionMapper).toItemEntity(argThat(mapped ->
+                "Paracetamol 500mg".equals(mapped.getMedicineName()) && "Viên".equals(mapped.getUnit())));
     }
 
     private QueueExecutionClient.QueueEntryState pharmacyEntry(UUID prescriptionId, UUID patientId) {

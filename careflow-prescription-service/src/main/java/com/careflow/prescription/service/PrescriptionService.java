@@ -115,6 +115,15 @@ public class PrescriptionService {
                 validateNamedDraft(item);
                 continue;
             }
+            var catalogOpt = drugRepository.findByCodeAndActiveTrue(item.getMedicineCode());
+            if (catalogOpt.isPresent()) {
+                var catalogDrug = catalogOpt.get();
+                item.setMedicineName(catalogDrug.getName());
+                if (catalogDrug.getUnit() != null && !catalogDrug.getUnit().isBlank()) {
+                    item.setUnit(catalogDrug.getUnit());
+                }
+                continue;
+            }
             if (!drugRepository.existsByCode(item.getMedicineCode())) {
                 throw new BusinessException(400, "Thuốc " + item.getMedicineName() + " (Mã: " + item.getMedicineCode() + ") không nằm trong danh mục được phép kê của bệnh viện.");
             }
