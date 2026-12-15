@@ -6,7 +6,8 @@
     "dev": "next dev --webpack",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "dev:ui": "node scripts/ui-preview.mjs"
   },
   "dependencies": {
     "@fix-webm-duration/fix": "1.0.1",
