@@ -895,3 +895,8 @@
   - `careflow-rag-eval-service` pytest (`tests`): **58/58 PASS**.
   - `careflow-rag-indexing/test_indexing.py` pytest: **6/6 PASS**.
   - `node .gitnexus/run.cjs detect-changes --scope all --repo .`: `70 files, 19 symbols, 835 affected processes, Risk level: critical` (chưa commit, đang ở nhánh `feature/khai/enhance-rag`).
+
+## Tích hợp Doctor Web trên develop
+
+- Đã lập kế hoạch chuyển Doctor Web sang nhánh mới từ `origin/develop` trong `docs/doctor-web-design-integration-plan.md`. Kế hoạch ghi các điểm tích hợp cần đối chiếu sau thay đổi Queue, Prescription và Identity trên develop, phạm vi chuyển giao diện và tiêu chí chạy với Gateway thật. Đây là kế hoạch cho đợt triển khai sau.
+- Commit `a6fea8b` gom giao diện và quy chuẩn thiết kế. Build Doctor Web đạt khi chạy lại, kèm cảnh báo Next.js 16.4.2. Workbench 28 tuyến đạt với fixture. GitNexus CLI báo CRITICAL theo phạm vi use case, đã rà soát danh sách tệp giao diện và luồng dùng chung. Chưa nghiệm thu Gateway thật.

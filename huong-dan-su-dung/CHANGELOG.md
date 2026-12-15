@@ -1,5 +1,10 @@
 # Lịch sử hướng dẫn sử dụng
 
+## 16/12/2026 — Hàng đợi và thanh bên
+
+- Workbench có dữ liệu mẫu cho Bàn giao và Đơn thuốc. Các hàng đợi dùng giao diện chung. Quầy tiếp nhận dùng kiểm tra biểu mẫu tiếng Việt và lịch dùng chung.
+- Sidebar thu gọn dùng icon 30 px và hỗ trợ Giảm chuyển động. Đã kiểm tra với fixture, chưa nghiệm thu Gateway thật.
+
 ## 15/12/2026 — Tổng quan và hàng đợi bác sĩ
 
 - Tổng quan bác sĩ hiển thị số liệu trong ngày, lượt chờ theo làn và thông tin phân công. Thao tác gọi, gọi lại và xử lý lỡ lượt tập trung ở Hàng đợi khám.
