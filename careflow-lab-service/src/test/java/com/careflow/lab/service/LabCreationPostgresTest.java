@@ -37,7 +37,9 @@ class LabCreationPostgresTest {
   @Bean LabCatalogService catalog(){return mock(LabCatalogService.class);}
   @Bean LabQueueSourceClient source(){return mock(LabQueueSourceClient.class);}
   @Bean LabEventOutbox outbox(JdbcTemplate jdbc,ObjectMapper json,RabbitTemplate rabbit,PlatformTransactionManager manager){return new LabEventOutbox(jdbc,json,rabbit,manager);}
-  @Bean LabEventPublisher events(RabbitTemplate rabbit){return new RabbitLabEventPublisher(rabbit);}
+  @Bean LabEventPublisher events(RabbitTemplate rabbit, LabEventOutbox outbox) {
+      return new RabbitLabEventPublisher(rabbit, outbox);
+  }
   @Bean LabOrderService service(LabOrderRepository orders,LabOrderItemRepository items,LabEventPublisher events,ObjectMapper json,LabAccessService access,LabCatalogService catalog){return new LabOrderService(orders,items,events,json,access,catalog);}
  }
  @Autowired LabOrderService service;@Autowired LabAccessService access;@Autowired LabCatalogService catalog;@Autowired JdbcTemplate jdbc;@Autowired jakarta.persistence.EntityManagerFactory factory;
