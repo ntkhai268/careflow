@@ -895,3 +895,17 @@
   - `careflow-rag-eval-service` pytest (`tests`): **58/58 PASS**.
   - `careflow-rag-indexing/test_indexing.py` pytest: **6/6 PASS**.
   - `node .gitnexus/run.cjs detect-changes --scope all --repo .`: `70 files, 19 symbols, 835 affected processes, Risk level: critical` (chưa commit, đang ở nhánh `feature/khai/enhance-rag`).
+
+---
+
+## Tích hợp thiết kế Doctor Web trên `develop` (16/12/2026)
+
+- **Nhánh & Worktree**: `feature/vi/doctor-web-integration` tại `/projects/careflow-doctor-web-integration`, tách từ `origin/develop` (`b810c24`), đã push lên `origin` (link tạo PR vào `develop`: `https://github.com/ntkhai268/careflow/compare/develop...feature/vi/doctor-web-integration?expand=1`).
+- **Phạm vi đã chuyển**: Cherry-pick `32aed21` (`2dfde10`) và `a6fea8b` (`5db81f1`) từ `origin/feature/vi/ui-workbench`; loại bỏ công cụ xem trước Playwright Workbench (`5f2f85c`, `package.json`). Giữ nguyên `src/lib/*` (endpoint, payload, xác thực DPoP, Next.js 16.4.6), `PrescriptionRightPanel` (`followUpApi.list`), `completionError` và xác nhận gợi ý chẩn đoán của `develop`.
+- **Kiểm định tĩnh**: `npx tsc --noEmit` đạt (0 lỗi), `npm run build` đạt, `node tests/ai-api-routing.test.cjs` đạt 2/2; `npm run lint` còn 39 lỗi và 6 cảnh báo sẵn có trên `develop`.
+- **Kiểm thử E2E qua Gateway (`http://localhost:8080`) & Postgres cô lập (`5434`, `local,demo`)**:
+  - Khởi động thành công 12/13 dịch vụ (`eureka`, `gateway`, `identity`, `patient`, `appointment`, `queue`, `consultation`, `prescription`, `emr`, `lab`, `hospital-directory`, `doctor-web`).
+  - `tests/login-failure.e2e.test.cjs`: **2/2 PASS**; `tests/session-concurrent-live.e2e.test.cjs`: **4/5 PASS** (ca `two tabs restore a shared session` chuyển hướng tab 2 về `/login`).
+  - Ma trận 4 vai trò (`DOCTOR` 1440×900 & 390×844, `STAFF`, `LAB`, `ADMIN`): đăng nhập 200, tải các route chính ổn định, chặn 403 đúng ở `/admin`, hàng đợi `NOI-00x` và ca khám `c0000001-0000-0000-0000-000000000099` mở và tải lại ổn định.
+  - Đã ghi nhận phần chưa nghiệm thu tại [CHANGELOG.md](../huong-dan-su-dung/CHANGELOG.md): `ai-service` (thiếu `VOICE_WORKER_TOKEN`), `analytics-service` (503 ở `/api/analytics/report`), `tests/clinical-warnings-live.e2e.test.cjs` (tham chiếu ID ca khám và nhãn tab cũ), thao tác ghi/ký/phát thuốc/bàn giao hai bác sĩ đầy đủ, và GitNexus riêng cho worktree mới.
+- **Dọn dẹp**: Đã dừng toàn bộ tiến trình server và xóa container tạm `careflow-integration-postgres`.
