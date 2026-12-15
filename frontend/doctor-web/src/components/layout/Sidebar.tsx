@@ -1,5 +1,6 @@
 "use client";
 
+import DefaultAvatar from "@/components/ui/DefaultAvatar";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
@@ -45,8 +46,6 @@ const getNavItems = (role?: string) => {
     { label: "Hàng đợi khám", href: "/dashboard/queue" },
     { label: "Bàn giao ca khám", href: "/dashboard/handovers" },
     { label: "Đơn thuốc", href: "/dashboard/prescriptions" },
-    { label: "Rà soát nguồn AI", href: "/dashboard/ai-sources" },
-    { label: "Đánh giá RAG Lâm Sàng", href: "/admin/rag-eval" },
   ];
 };
 
@@ -66,15 +65,6 @@ export default function Sidebar({
   const pathname = usePathname();
   const { user, logout } = useAuth();
   const navItems = getNavItems(user?.role);
-
-  const initials = user?.fullName
-    ? user.fullName
-        .split(" ")
-        .map((n: string) => n[0])
-        .slice(-2)
-        .join("")
-        .toUpperCase()
-    : "BS";
 
   return (
     <>
@@ -115,15 +105,7 @@ export default function Sidebar({
                 height={32}
                 className="w-8 h-8 object-contain"
               />
-              <div>
-                <h1 className="text-sm font-bold text-white tracking-tight">CareFlow</h1>
-                <p
-                  className="text-[10px] font-semibold tracking-widest uppercase"
-                  style={{ color: "#6892A8" }}
-                >
-                  Cổng Lâm Sàng
-                </p>
-              </div>
+              <h1 className="text-sm font-bold text-white tracking-tight">CareFlow</h1>
             </div>
           )}
           {isCollapsed && (
@@ -289,12 +271,7 @@ export default function Sidebar({
             >
               {/* Avatar with online dot */}
               <div className="relative flex-shrink-0">
-                <div
-                  className="flex h-8 w-8 items-center justify-center rounded-full text-[11px] font-bold text-white shadow-md"
-                  style={{ background: "linear-gradient(135deg, #0277A8, #087F6A)" }}
-                >
-                  {initials}
-                </div>
+                <DefaultAvatar size={32} />
                 <span
                   className="absolute bottom-0 right-0 block h-2.5 w-2.5 rounded-full border-2"
                   style={{ background: "#1B7F4B", borderColor: "#0B2534" }}

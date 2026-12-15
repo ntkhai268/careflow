@@ -31,7 +31,7 @@ export default function HandoverPermissionsPage() {
     <h1 className="text-2xl font-bold">Quyền điều phối bàn giao</h1>
     <p className="text-sm text-gray-600">Cấp cho bác sĩ được bệnh viện ủy quyền chuyên môn. Người này có thể khởi tạo yêu cầu tiếp quản ngoại lệ trong cùng khoa/phòng; bác sĩ nhận vẫn phải xác nhận. ADMIN không được ký nhận thay bác sĩ.</p>
     {error && <p role="alert" className="bg-red-50 border border-red-200 text-red-800 rounded-lg p-3">{error}</p>}
-    {loading ? <div className="h-40 rounded-xl animate-pulse bg-purple-50" /> : <>
+    {loading ? <div className="h-40 rounded-xl animate-pulse bg-primary-50" /> : <>
       <form onSubmit={submit} className="bg-white border rounded-xl p-5 space-y-4">
         <HandoverPicker label="Bác sĩ được ủy quyền" value={doctorId} onChange={setDoctorId} options={doctors.filter(d => d.isActive && d.assignedRoomId && d.departmentCode).map(d => ({ value: d.userId, label: `${d.fullName} · ${d.assignedRoomId}` }))} />
         <label className="block text-sm font-medium">Lý do cấp hoặc thu hồi quyền<textarea required maxLength={2000} value={reason} onChange={e => setReason(e.target.value)} className="mt-1 block w-full rounded-lg border p-2" /></label>

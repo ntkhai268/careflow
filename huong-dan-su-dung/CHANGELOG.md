@@ -1,5 +1,11 @@
 # Lịch sử hướng dẫn sử dụng
 
+## 15/12/2026 — Tổng quan và hàng đợi bác sĩ
+
+- Tổng quan bác sĩ hiển thị số liệu trong ngày, lượt chờ theo làn và thông tin phân công. Thao tác gọi, gọi lại và xử lý lỡ lượt tập trung ở Hàng đợi khám.
+- Màn khám có thanh thao tác riêng bên dưới vùng cuộn. Form bàn giao hiển thị lỗi tiếng Việt tại ô cần điền. Danh sách đơn thuốc hỗ trợ thao tác bàn phím.
+- Đã kiểm tra các luồng giao diện với dữ liệu mô phỏng. Chưa nghiệm thu toàn bộ luồng trên backend tích hợp.
+
 ## 24/10/2026 — Bàn giao và xuất bản source lên develop
 
 - Tổng hợp các thay đổi R6/R7, voice local, mobile/runtime và bằng chứng đã kiểm; xuất bản theo yêu cầu chủ dự án lên develop, giữ main nguyên trạng.

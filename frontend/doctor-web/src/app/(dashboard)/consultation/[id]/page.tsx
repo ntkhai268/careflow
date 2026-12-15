@@ -17,6 +17,7 @@ import { labApi, LabCatalogItem, LabOrderResponse } from "@/lib/lab-api";
 import { queueApi } from "@/lib/queue-api";
 import { patientAge as ageFromBirthday } from "@/lib/patient-display";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
+import AiAssistantWidget from "@/components/AiAssistantWidget";
 import VoiceRecorderButton from "@/components/VoiceRecorderButton";
 import VoicePreviewModal from "@/components/VoicePreviewModal";
 import { buildDemoFallbackData } from "@/components/consultation/consultation-constants";
@@ -651,9 +652,10 @@ export default function ConsultationPage({ params }: { params: Promise<{ id: str
     prescriptionStatus === "CONFIRMED" ||
     prescriptionStatus === "DISPENSED" ||
     isConsultationLocked;
+  const actionBarHost = typeof document === "undefined" ? null : document.getElementById("consultation-actions");
 
   return (
-    <div className="space-y-5 pb-40 relative">
+    <div className="relative space-y-4 sm:space-y-5">
       {toast && (
         <div
           className={`fixed top-5 right-5 z-50 px-4 py-3 border shadow-lg max-w-md transition-all rounded-xl ${
@@ -704,65 +706,66 @@ export default function ConsultationPage({ params }: { params: Promise<{ id: str
         }}
       />
 
-      <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
-        <div className="lg:col-span-3 space-y-3">
-          {!isConsultationLocked && (
-            <div className="flex items-center justify-between rounded-xl border border-[#D5E0E6] bg-white px-3.5 py-2 shadow-2xs">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-[#4D626E]">
-                Hồ sơ khám lâm sàng & Bệnh án điện tử
-              </span>
-              <VoiceRecorderButton
-                onAudioReady={handleVoiceRecorded}
-                disabled={isConsultationLocked}
-              />
+      <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] xl:gap-5">
+        <div className="min-w-0">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-xl border border-[#D5E0E6] bg-white px-3.5 py-2">
+            <h2 className="text-[11px] font-bold uppercase tracking-wider text-[#4D626E]">Hồ sơ khám</h2>
+            <div className="flex flex-wrap items-center justify-end gap-x-2 gap-y-1">
+              {!isConsultationLocked && (
+                <VoiceRecorderButton
+                  onAudioReady={handleVoiceRecorded}
+                  disabled={isConsultationLocked}
+                />
+              )}
+              <AiAssistantWidget placement="header" />
             </div>
-          )}
+          </div>
 
           {/* Single-line Clinical Tabs Bar */}
-          <div className="border border-b-0 border-[#D5E0E6] grid grid-cols-6 items-center bg-[#EDF2F5]/60 rounded-t-xl px-1 pt-1 gap-0.5">
+          <div className="border border-b-0 border-[#D5E0E6] flex min-w-0 items-center gap-1 overflow-x-auto overscroll-x-contain bg-[#EDF2F5]/60 rounded-t-xl px-1 pt-1">
             <button
               type="button"
               onClick={() => setActiveTab("vitals")}
-              className={`whitespace-nowrap px-2 py-2.5 text-[11px] font-bold border-b-2 transition-all rounded-t-lg cursor-pointer text-center ${
+              className={`shrink-0 whitespace-nowrap px-3 py-2.5 text-xs font-bold border-b-2 transition-colors rounded-t-lg cursor-pointer text-center ${
                 activeTab === "vitals"
                   ? "border-[#0277A8] text-[#00577E] bg-white shadow-2xs"
                   : "border-transparent text-[#4D626E] hover:text-[#17242D] hover:bg-white/50"
               }`}
             >
-              1. Sinh hiệu
+              Sinh hiệu
             </button>
             <button
               type="button"
               onClick={() => setActiveTab("clinical")}
-              className={`whitespace-nowrap px-2 py-2.5 text-[11px] font-bold border-b-2 transition-all rounded-t-lg cursor-pointer text-center ${
+              className={`shrink-0 whitespace-nowrap px-3 py-2.5 text-xs font-bold border-b-2 transition-colors rounded-t-lg cursor-pointer text-center ${
                 activeTab === "clinical"
                   ? "border-[#0277A8] text-[#00577E] bg-white shadow-2xs"
                   : "border-transparent text-[#4D626E] hover:text-[#17242D] hover:bg-white/50"
               }`}
             >
-              2. Lâm sàng
+              Lâm sàng
             </button>
             <button
               type="button"
               onClick={() => setActiveTab("diagnosis")}
-              className={`whitespace-nowrap px-2 py-2.5 text-[11px] font-bold border-b-2 transition-all rounded-t-lg cursor-pointer text-center ${
+              className={`shrink-0 whitespace-nowrap px-3 py-2.5 text-xs font-bold border-b-2 transition-colors rounded-t-lg cursor-pointer text-center ${
                 activeTab === "diagnosis"
                   ? "border-[#0277A8] text-[#00577E] bg-white shadow-2xs"
                   : "border-transparent text-[#4D626E] hover:text-[#17242D] hover:bg-white/50"
               }`}
             >
-              3. Chẩn đoán
+              Chẩn đoán
             </button>
             <button
               type="button"
               onClick={() => setActiveTab("labs")}
-              className={`whitespace-nowrap px-2 py-2.5 text-[11px] font-bold border-b-2 transition-all rounded-t-lg cursor-pointer text-center ${
+              className={`shrink-0 whitespace-nowrap px-3 py-2.5 text-xs font-bold border-b-2 transition-colors rounded-t-lg cursor-pointer text-center ${
                 activeTab === "labs"
                   ? "border-[#0277A8] text-[#00577E] bg-white shadow-2xs"
                   : "border-transparent text-[#4D626E] hover:text-[#17242D] hover:bg-white/50"
               }`}
             >
-              4. CLS (
+              CLS (
               {selectedLabServices.length > 0
                 ? selectedLabServices.length
                 : existingLabOrders.length}
@@ -771,13 +774,13 @@ export default function ConsultationPage({ params }: { params: Promise<{ id: str
             <button
               type="button"
               onClick={() => setActiveTab("summary")}
-              className={`whitespace-nowrap px-2 py-2.5 text-[11px] font-bold border-b-2 transition-all rounded-t-lg cursor-pointer text-center ${
+              className={`shrink-0 whitespace-nowrap px-3 py-2.5 text-xs font-bold border-b-2 transition-colors rounded-t-lg cursor-pointer text-center ${
                 activeTab === "summary"
                   ? "border-[#0277A8] text-[#00577E] bg-white shadow-2xs"
                   : "border-transparent text-[#4D626E] hover:text-[#17242D] hover:bg-white/50"
               }`}
             >
-              5. Bệnh sử EMR
+              Bệnh sử
             </button>
             <button
               type="button"
@@ -785,13 +788,13 @@ export default function ConsultationPage({ params }: { params: Promise<{ id: str
                 setActiveTab("ai");
                 if (!aiResponse) void handleGetAiSuggestions();
               }}
-              className={`whitespace-nowrap px-2 py-2.5 text-[11px] font-bold border-b-2 transition-all rounded-t-lg cursor-pointer text-center ${
+              className={`shrink-0 whitespace-nowrap px-3 py-2.5 text-xs font-bold border-b-2 transition-colors rounded-t-lg cursor-pointer text-center ${
                 activeTab === "ai"
                   ? "border-[#0277A8] text-[#00577E] bg-white shadow-2xs"
                   : "border-transparent text-[#4D626E] hover:text-[#17242D] hover:bg-white/50"
               }`}
             >
-              6. Trợ lý AI
+              Tra cứu
             </button>
           </div>
 
@@ -925,6 +928,29 @@ export default function ConsultationPage({ params }: { params: Promise<{ id: str
         />
       </div>
 
+      {actionBarHost && createPortal(
+        <ConsultationActionBar
+          consultation={consultation}
+          userDisplayName={user?.fullName || user?.username || user?.email}
+          isConsultationLocked={isConsultationLocked}
+          isSaving={isSaving}
+          completionPending={completionPending}
+          prescriptionId={prescriptionId}
+          prescriptionStatus={prescriptionStatus}
+          prescriptionItems={prescriptionItems}
+          saveDraft={saveDraft}
+          confirmPrescription={confirmPrescription}
+          completeConsultation={completeConsultation}
+          executeCompleteConsultation={executeCompleteConsultation}
+          onNavigateDashboard={() => router.replace("/dashboard")}
+          confirmModalConfig={confirmModalConfig}
+          onCancelConfirmModal={() =>
+            setConfirmModalConfig((prev) => ({ ...prev, isOpen: false }))
+          }
+        />,
+        actionBarHost
+      )}
+
       {typeof document !== "undefined" &&
         createPortal(
           <div className="relative z-[60]">
@@ -956,26 +982,6 @@ export default function ConsultationPage({ params }: { params: Promise<{ id: str
               medNotes={medNotes}
               setMedNotes={setMedNotes}
               saveMedicineToPrescription={saveMedicineToPrescription}
-            />
-
-            <ConsultationActionBar
-              consultation={consultation}
-              userDisplayName={user?.fullName || user?.username || user?.email}
-              isConsultationLocked={isConsultationLocked}
-              isSaving={isSaving}
-              completionPending={completionPending}
-              prescriptionId={prescriptionId}
-              prescriptionStatus={prescriptionStatus}
-              prescriptionItems={prescriptionItems}
-              saveDraft={saveDraft}
-              confirmPrescription={confirmPrescription}
-              completeConsultation={completeConsultation}
-              executeCompleteConsultation={executeCompleteConsultation}
-              onNavigateDashboard={() => router.replace("/dashboard")}
-              confirmModalConfig={confirmModalConfig}
-              onCancelConfirmModal={() =>
-                setConfirmModalConfig((prev) => ({ ...prev, isOpen: false }))
-              }
             />
 
             <HistoryDetailModals

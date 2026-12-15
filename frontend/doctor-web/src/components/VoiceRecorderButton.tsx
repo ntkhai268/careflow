@@ -129,7 +129,7 @@ export default function VoiceRecorderButton({
     return (
       <div className="flex items-center gap-2">
         <div className="flex items-center gap-2 px-3 py-1.5 text-xs font-semibold bg-purple-100 text-[#6E2582] rounded-md border border-purple-200 shadow-xs">
-          <span className="animate-spin inline-block w-3.5 h-3.5 border-2 border-[#6E2582] border-t-transparent rounded-full" />
+          <span className="animate-spin inline-block w-3.5 h-3.5 border-2 border-primary-600 border-t-transparent rounded-full" />
           <span>Đang xử lý...</span>
         </div>
         <button
@@ -183,7 +183,7 @@ export default function VoiceRecorderButton({
       disabled={disabled}
       className="px-3.5 py-1.5 text-xs font-semibold bg-white hover:bg-purple-50 text-[#6E2582] border border-purple-200 hover:border-purple-300 rounded-md disabled:opacity-40 disabled:cursor-not-allowed transition-all shadow-xs cursor-pointer"
     >
-      Ghi âm
+      Ghi nội dung khám
     </button>
   );
 }

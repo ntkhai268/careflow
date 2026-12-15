@@ -30,7 +30,7 @@ export default function FollowUpFields({ doctorId, value, onChange, disabled = f
     return () => request.abort();
   }, [context, value.date, value.department, doctorId, retry]);
   return <fieldset disabled={disabled} className="space-y-3 disabled:opacity-60">
-    <label className="block text-xs font-semibold">Ngày tái khám (bỏ trống nếu không hẹn)<input type="date" min={hospitalToday()} value={value.date} onChange={event => onChange({ ...value, date: event.target.value, timeSlot: "" })} className="mt-1 w-full rounded-lg border px-3 py-2 text-sm" /></label>
+    <label className="block text-xs font-semibold">Ngày tái khám (không bắt buộc)<input type="date" min={hospitalToday()} value={value.date} onChange={event => onChange({ ...value, date: event.target.value, timeSlot: "" })} className="mt-1 w-full rounded-lg border px-3 py-2 text-sm" /></label>
     {value.date && <>
       <HandoverPicker label="Khoa tái khám theo phân công bác sĩ" value={value.department} options={context ? [{ value: context.department, label: context.departmentDisplayName || context.department }] : []} onChange={department => onChange({ ...value, department, timeSlot: "" })} />
       <HandoverPicker label="Ca tái khám còn chỗ" value={value.timeSlot} options={(slots || []).filter(slot => slot.available).map(slot => ({ value: slot.timeSlot, label: `${slot.timeSlot} · còn ${slot.remaining} chỗ` }))} onChange={timeSlot => onChange({ ...value, timeSlot })} />

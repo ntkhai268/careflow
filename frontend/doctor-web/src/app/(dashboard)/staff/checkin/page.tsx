@@ -308,11 +308,10 @@ export default function StaffCheckinPage() {
             </p>
           </div>
           <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-[#17242D]">
-            Check-in & Tiếp đón Bệnh nhân
+            Tiếp nhận bệnh nhân
           </h1>
           <p className="mt-0.5 text-xs text-[#667985]">
-            Hiển thị QR chung cho bệnh nhân tự check-in tại viện, cấp số khám vãng lai và điều phối
-            danh sách chờ tại phòng.
+            Cấp số khám và theo dõi lượt chờ tại phòng.
           </p>
         </div>
 
