@@ -80,6 +80,8 @@
 
 ### Button
 
+Áp dụng [quy chuẩn nút bấm chung](BUTTONS.md) cùng các yêu cầu riêng của Mobile dưới đây.
+
 - Cao tối thiểu 48dp, hit target tối thiểu 48×48dp trên Android.
 - Mỗi màn hình tối đa một primary CTA nổi bật.
 - Loading giữ nguyên kích thước button, khóa double submit và có nhãn trạng thái.

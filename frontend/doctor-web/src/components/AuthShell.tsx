@@ -22,11 +22,11 @@ export default function AuthShell({children, backHref, onBack, backLabel = "Quay
       <HospitalAuthBrand />
     </div>
     <section className="text-foreground">
-      {(backHref || onBack) && (onBack ? <button type="button" onClick={onBack} className="mb-5 inline-flex min-h-10 items-center gap-2 rounded-lg text-sm font-medium text-gray-500 hover:text-[#6E2582] focus-visible:outline-2 focus-visible:outline-[#6E2582]"><AuthIcon name="back" className="h-4 w-4"/>{backLabel}</button> : <Link href={backHref!} className="mb-5 inline-flex min-h-10 items-center gap-2 rounded-lg text-sm font-medium text-gray-500 hover:text-[#6E2582] focus-visible:outline-2 focus-visible:outline-[#6E2582]"><AuthIcon name="back" className="h-4 w-4"/>{backLabel}</Link>)}
+        {(backHref || onBack) && (onBack ? <button type="button" onClick={onBack} className="mb-5 inline-flex min-h-10 items-center gap-2 rounded-lg text-sm font-medium text-[#4D626E] hover:text-[#0277A8] focus-visible:outline-2 focus-visible:outline-[#0277A8]"><AuthIcon name="back" className="h-4 w-4"/>{backLabel}</button> : <Link href={backHref!} className="mb-5 inline-flex min-h-10 items-center gap-2 rounded-lg text-sm font-medium text-[#4D626E] hover:text-[#0277A8] focus-visible:outline-2 focus-visible:outline-[#0277A8]"><AuthIcon name="back" className="h-4 w-4"/>{backLabel}</Link>)}
       {children}
     </section>
   </HospitalAuthLayout>;
 }
 
-export const authInput = "mt-2 min-h-12 w-full rounded-lg border border-input-border bg-input-bg px-4 py-2.5 text-sm text-foreground placeholder:text-gray-400 focus:border-input-focus focus:outline-none focus:ring-1 focus:ring-input-focus transition-all disabled:opacity-60";
-export const authPrimary = "flex min-h-12 w-full items-center justify-center gap-2 bg-primary-600 px-4 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-primary-700 transition-all focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-input-focus active:scale-[0.99] disabled:cursor-wait disabled:opacity-50";
+export const authInput = "mt-1.5 min-h-11 w-full rounded-xl border border-[#D5E0E6] bg-white px-4 py-2.5 text-sm text-[#17242D] placeholder:text-[#667985] focus:border-[#0277A8] focus:outline-none focus:ring-2 focus:ring-[#DDF3FC] transition-all disabled:opacity-60";
+export const authPrimary = "flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#00577E] px-4 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-[#0277A8] transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0277A8] active:scale-[0.99] disabled:cursor-wait disabled:opacity-50";
