@@ -1,5 +1,11 @@
 # Lịch sử hướng dẫn sử dụng
 
+## 15/12/2026 — Tổng quan và hàng đợi bác sĩ
+
+- Tổng quan bác sĩ hiển thị số liệu trong ngày, lượt chờ theo làn và thông tin phân công. Thao tác gọi, gọi lại và xử lý lỡ lượt tập trung ở Hàng đợi khám.
+- Màn khám có thanh thao tác riêng bên dưới vùng cuộn. Form bàn giao hiển thị lỗi tiếng Việt tại ô cần điền. Danh sách đơn thuốc hỗ trợ thao tác bàn phím.
+- Đã kiểm tra các luồng giao diện với dữ liệu mô phỏng. Chưa nghiệm thu toàn bộ luồng trên backend tích hợp.
+
 ## 15/12/2026 — Hồ sơ bác sĩ
 
 - Bản thử nghiệm Hospital Directory bổ sung kiểm tra trùng số chứng chỉ trên PostgreSQL mới. Khi tạo hoặc sửa hồ sơ, hệ thống bỏ khoảng trắng ở hai đầu trước khi đối chiếu. Đã kiểm tra bằng PostgreSQL tách biệt, chưa nghiệm thu trên giao diện quản trị.

@@ -47,9 +47,9 @@ export default function HospitalQrCheckInCard({
       <div className="rounded-xl border border-[#D5E0E6] bg-white p-5 shadow-xs">
         <div className="mb-4 flex items-start justify-between gap-4">
           <div>
-            <h2 className="text-[15px] font-extrabold text-[#17242D]">QR check-in bệnh viện</h2>
+            <h2 className="text-[15px] font-extrabold text-[#17242D]">Mã QR tiếp nhận</h2>
             <p className="mt-0.5 text-[11px] text-[#667985]">
-              Bệnh nhân dùng Patient Mobile quét mã này tại bệnh viện.
+              Bệnh nhân quét mã bằng ứng dụng CareFlow khi đến viện.
             </p>
           </div>
           <button
@@ -104,12 +104,8 @@ export default function HospitalQrCheckInCard({
                 )}
                 <details className="mt-2.5 text-[11px] text-[#4D626E]">
                   <summary className="cursor-pointer font-semibold text-[#17242D]">
-                    Nội dung QR để nhập trên web giả lập
+                    Xem nội dung mã QR
                   </summary>
-                  <p className="mt-1.5">
-                    Dán mã này vào màn hình check-in trên điện thoại giả lập. Nhập vị trí kiểm thử
-                    theo cấu hình bệnh viện; máy chủ vẫn kiểm tra đầy đủ điều kiện.
-                  </p>
                   <textarea
                     aria-label="Nội dung QR bệnh viện"
                     value={hospitalQr.qrToken}
@@ -123,16 +119,16 @@ export default function HospitalQrCheckInCard({
             </>
           ) : (
             <p className="min-h-[180px] content-center text-xs text-[#667985]">
-              {qrError || "Chưa có QR check-in bệnh viện."}
+              {qrError || "Chưa có Mã QR tiếp nhận."}
             </p>
           )}
         </div>
 
         <form onSubmit={onSubmitCheckIn} className="mt-4 space-y-3 border-t border-[#EDF2F5] pt-4">
           <div>
-            <h3 className="text-xs font-extrabold text-[#17242D]">Hỗ trợ check-in tại quầy</h3>
+            <h3 className="text-xs font-extrabold text-[#17242D]">Tiếp nhận tại quầy</h3>
             <p className="mt-0.5 text-[11px] text-[#667985]">
-              Dùng mã phiếu khám hoặc QR token khi bệnh nhân không dùng Mobile.
+              Nhập mã phiếu khám hoặc mã QR của bệnh nhân.
             </p>
           </div>
 
@@ -151,7 +147,7 @@ export default function HospitalQrCheckInCard({
               disabled={isSubmitting || !roomId}
               className="h-11 shrink-0 rounded-xl bg-[#0277A8] px-4 text-xs font-bold text-white transition-colors hover:bg-[#00577E] disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {isSubmitting ? "Đang xử lý..." : "Hỗ trợ check-in"}
+              {isSubmitting ? "Đang xử lý..." : "Xác nhận tiếp nhận"}
             </button>
           </div>
           {error && <p className="text-[11px] font-semibold text-[#BA1A1A]">{error}</p>}

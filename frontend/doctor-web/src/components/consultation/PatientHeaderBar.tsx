@@ -1,5 +1,6 @@
 "use client";
 
+import DefaultAvatar from "@/components/ui/DefaultAvatar";
 import Link from "next/link";
 import { ConsultationResponse } from "@/lib/consultation-api";
 import { PatientAllergyResponse } from "@/lib/patient-api";
@@ -70,15 +71,7 @@ export default function PatientHeaderBar({
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           {/* Left: Patient Identity */}
           <div className="flex items-center gap-3.5 min-w-0">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#8BD2EE] bg-[#DDF3FC] font-extrabold text-sm text-[#00577E]">
-              {(patientName || "BN")
-                .split(" ")
-                .filter(Boolean)
-                .slice(-2)
-                .map((part) => part[0])
-                .join("")
-                .toUpperCase()}
-            </div>
+            <DefaultAvatar size={44} className="rounded-xl" />
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-[#0277A8]">

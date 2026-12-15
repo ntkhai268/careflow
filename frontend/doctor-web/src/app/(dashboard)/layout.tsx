@@ -82,8 +82,10 @@ export default function DashboardLayout({
     requiredRoleLabel = "Bác sĩ khám bệnh (DOCTOR)";
   }
 
+  const isConsultation = pathname.startsWith("/consultation/");
+
   return (
-    <div className="flex h-screen bg-[#F5F8FA]">
+    <div className="flex h-dvh overflow-hidden bg-[#F5F8FA]">
       <Sidebar
         isCollapsed={isCollapsed}
         onToggleCollapse={() => setIsCollapsed(!isCollapsed)}
@@ -91,15 +93,15 @@ export default function DashboardLayout({
         onCloseMobile={() => setIsMobileOpen(false)}
       />
       <div
-        className={`flex flex-1 flex-col overflow-hidden relative transition-all duration-300 ease-in-out ml-0 ${
+        className={`relative flex min-w-0 flex-1 flex-col overflow-hidden ml-0 transition-[margin-left] duration-300 ease-in-out motion-reduce:transition-none ${
           isCollapsed ? "md:ml-16" : "md:ml-64"
         }`}
       >
         {/* Subtle decorative grid — Ocean Medical Blue tinted lines (24px x 24px) */}
-        <div className="absolute inset-0 bg-[linear-gradient(to_right,#0277A809_1px,transparent_1px),linear-gradient(to_bottom,#0277A809_1px,transparent_1px)] bg-[size:24px_24px] pointer-events-none" />
+        {!isConsultation && <div className="absolute inset-0 bg-[linear-gradient(to_right,#0277A809_1px,transparent_1px),linear-gradient(to_bottom,#0277A809_1px,transparent_1px)] bg-[size:24px_24px] pointer-events-none" />}
 
         <Topbar onToggleMobile={() => setIsMobileOpen((prev) => !prev)} />
-        <main className="flex-1 overflow-y-auto p-3 sm:p-6 pb-24 relative z-10">
+        <main className={`relative z-10 min-h-0 flex-1 overflow-y-auto overscroll-y-contain p-3 sm:p-6 ${isConsultation ? "[scrollbar-gutter:stable]" : "pb-24 sm:pb-24"}`}>
           {isAuthorized ? (
             children
           ) : (
@@ -108,7 +110,7 @@ export default function DashboardLayout({
         </main>
 
         {/* Floating AI Assistant Widget */}
-        <AiAssistantWidget />
+        {isConsultation ? <div id="consultation-actions" className="relative z-20 shrink-0" /> : <AiAssistantWidget />}
       </div>
     </div>
   );

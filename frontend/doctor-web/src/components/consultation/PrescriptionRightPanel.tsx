@@ -90,7 +90,7 @@ export default function PrescriptionRightPanel({
     return () => controller.abort();
   }, [consultationId, patientId, bookingKey]);
   return (
-    <div className="lg:col-span-2 space-y-5">
+    <div className="min-w-0 space-y-4">
       <VoicePrescriptionPanel
         key={`${userId}:${consultationId}`}
         ref={voiceDraftRef}
@@ -102,9 +102,9 @@ export default function PrescriptionRightPanel({
         canEdit={prescriptionStatus === "DRAFT"}
         onSaveDraft={saveDraft}
       >
-        <div className="border border-[#D5E0E6] bg-white p-5 shadow-[0_2px_8px_rgba(23,36,45,0.04)] rounded-xl flex flex-col justify-between min-h-[380px]">
+        <div className="rounded-xl border border-[#D5E0E6] bg-white p-4 sm:p-5">
           <div>
-            <div className="flex justify-between items-center border-b border-[#EDF2F5] pb-3 mb-4">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-[#EDF2F5] pb-3">
               <div>
                 <h2 className="text-xs font-bold text-[#17242D] uppercase tracking-wide">
                   Đơn thuốc
@@ -113,7 +113,7 @@ export default function PrescriptionRightPanel({
                   Tổng số thuốc: <strong className="font-mono text-[#00577E]">{prescriptionItems.length}</strong>
                 </p>
               </div>
-              <div className="flex items-center gap-3">
+              <div className="flex flex-wrap items-center gap-2">
                 {prescriptionItems.length > 0 && !isPrescriptionLocked && (
                   <button
                     type="button"
@@ -255,9 +255,6 @@ export default function PrescriptionRightPanel({
               )}
             </div>
           )}
-        <p className="text-[11px] text-[#667985]">
-          Chỉ báo tạo lịch thành công sau khi máy chủ xác nhận. Thông báo đẩy khi app ở nền được nghiệm thu riêng.
-        </p>
       </div>
     </div>
   );

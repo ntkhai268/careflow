@@ -238,7 +238,7 @@ export default function StaffPharmacyPage() {
           </div>
           <h1 className="mt-1 text-2xl font-extrabold text-[#17242D]">Hàng đợi Phát thuốc</h1>
           <p className="mt-0.5 text-xs text-[#667985]">
-            Cấp phát theo thứ tự FIFO cho đơn thuốc đã được bác sĩ ký xác nhận
+            Phát thuốc theo thứ tự đến quầy cho các toa đã ký.
           </p>
         </div>
         <button

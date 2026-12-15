@@ -251,11 +251,8 @@ export default function VoicePrescriptionPreview({
   return (
     <div aria-label="Bản xem trước toa thuốc" className="min-w-0 font-sans">
       {rows.length === 0 ? (
-        <div className="flex min-h-44 flex-col items-center justify-center rounded-xl border border-dashed border-[#D5E0E6] bg-[#F5F8FA] p-6 text-center">
-          <p className="text-sm font-semibold text-[#17242D]">Toa thuốc sẽ hiển thị tại đây</p>
-          <p className="mt-1.5 text-xs text-[#667985] max-w-sm leading-relaxed">
-            Bấm &quot;+ THÊM THUỐC&quot; hoặc dùng thanh ghi âm giọng nói bên trên rồi bấm Lưu toa nháp.
-          </p>
+        <div className="flex min-h-24 flex-col items-center justify-center rounded-xl border border-dashed border-[#D5E0E6] bg-[#F5F8FA] p-4 text-center">
+          <p className="text-sm font-semibold text-[#17242D]">Chưa có thuốc</p>
         </div>
       ) : (
         <>

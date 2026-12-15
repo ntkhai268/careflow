@@ -1,5 +1,6 @@
 "use client";
 
+import DefaultAvatar from "@/components/ui/DefaultAvatar";
 import { useEffect, useState } from "react";
 import { prescriptionApi, PrescriptionResponse } from "@/lib/prescription-api";
 import { patientApi } from "@/lib/patient-api";
@@ -147,36 +148,34 @@ export default function DashboardPrescriptionsPage() {
                   return (
                     <div key={pId} className="border border-gray-200/80 rounded-xl overflow-hidden bg-white shadow-xs transition-all">
                       {/* Patient Group Header (Accordion Toggle) */}
-                      <div
+                      <button
+                        type="button"
+                        aria-expanded={isExpanded}
                         onClick={() => setExpandedPatientId(isExpanded ? null : pId)}
-                        className={`flex items-center justify-between px-4 py-3 cursor-pointer transition-colors ${
-                          isExpanded ? "bg-indigo-50/70 border-b border-indigo-100" : "hover:bg-gray-50"
+                        className={`flex w-full items-center justify-between gap-2 px-4 py-3 text-left transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary-600 ${
+                          isExpanded ? "border-b border-primary-100 bg-primary-50" : "hover:bg-gray-50"
                         }`}
                       >
-                        <div className="flex items-center gap-3">
-                          <div className="flex h-9 w-9 items-center justify-center rounded-full text-xs font-bold text-white flex-shrink-0"
-                            style={{ background: "linear-gradient(135deg, #6366F1, #3B82F6)" }}>
-                            {pInfo.name.charAt(0)}
-                          </div>
-                          <div>
-                            <div className="flex items-center gap-2">
-                              <h3 className="font-bold text-gray-800 text-xs">{pInfo.name}</h3>
+                        <span className="flex min-w-0 items-center gap-3">
+                          <DefaultAvatar size={36} />
+                          <span className="min-w-0">
+                            <span className="flex flex-wrap items-center gap-2">
+                              <span className="font-bold text-gray-800 text-xs">{pInfo.name}</span>
                               <span className="text-[10px] bg-gray-100 text-gray-500 px-2 py-0.5 rounded-full font-medium">
                                 {pInfo.age} tuổi
                               </span>
-                            </div>
-                            <p className="text-[10px] text-gray-400 mt-0.5">
+                            </span>
+                            <span className="mt-0.5 block text-[10px] text-gray-400">
                               Tổng cộng <strong className="text-indigo-600 font-bold">{pList.length}</strong> đơn thuốc trong lịch sử
-                            </p>
-                          </div>
-                        </div>
-
-                        <div className="flex items-center gap-2">
-                          <span className="text-[10px] font-semibold text-indigo-500 bg-indigo-50 px-2 py-1 rounded-md">
-                            {isExpanded ? "Thu gọn ▲" : "Xem lịch sử đơn ▼"}
+                            </span>
                           </span>
-                        </div>
-                      </div>
+                        </span>
+
+                        <span className="shrink-0 text-xs font-semibold text-primary-700">
+                            {isExpanded ? "Thu gọn" : "Xem đơn"}
+                            <span aria-hidden="true" className="ml-1">{isExpanded ? "▲" : "▼"}</span>
+                          </span>
+                      </button>
 
                       {/* Nested Prescription History List */}
                       {isExpanded && (
@@ -184,36 +183,36 @@ export default function DashboardPrescriptionsPage() {
                           {pList.map((presc) => {
                             const isSelected = selectedPrescription?.id === presc.id;
                             return (
-                              <div
+                              <button
                                 key={presc.id}
+                                type="button"
+                                aria-pressed={isSelected}
                                 onClick={() => setSelectedPrescription(presc)}
-                                className={`p-3 rounded-lg border transition-all cursor-pointer flex items-center justify-between gap-3 ${
+                                className={`flex w-full items-center justify-between gap-3 rounded-lg border p-3 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 ${
                                   isSelected
-                                    ? "bg-white border-indigo-400 shadow-sm ring-1 ring-indigo-300"
-                                    : "bg-white border-gray-200/80 hover:border-indigo-200 hover:bg-indigo-50/30"
+                                    ? "border-primary-300 bg-primary-50"
+                                    : "border-card-border bg-white hover:border-primary-300 hover:bg-primary-50"
                                 }`}
                               >
-                                <div className="min-w-0 flex-1">
-                                  <div className="flex items-center gap-2 mb-1">
+                                <span className="min-w-0 flex-1">
+                                  <span className="mb-1 flex items-center gap-2">
                                     <span className="font-mono text-[10px] font-bold text-gray-600 bg-gray-100 px-1.5 py-0.5 rounded">
                                       {presc.id.slice(0, 8)}...
                                     </span>
                                     <PrescriptionStatusBadge status={presc.status} />
-                                  </div>
-                                  <p className="text-xs font-semibold text-gray-800 truncate">
-                                    {presc.diagnosis || "Chẩn đoán chưa ghi nhận"}
-                                  </p>
-                                  <p className="text-[10px] text-gray-400 font-mono mt-0.5">
-                                    Ngày kê: {new Date(presc.createdAt).toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" })} · {presc.items?.length || 0} thuốc
-                                  </p>
-                                </div>
-
-                                <div className="text-right flex-shrink-0">
-                                  <span className={`text-[11px] font-bold ${isSelected ? "text-indigo-600" : "text-gray-400"}`}>
-                                    {isSelected ? "Đang chọn ✓" : "Chi tiết →"}
                                   </span>
-                                </div>
-                              </div>
+                                  <span className="block truncate text-xs font-semibold text-gray-800">
+                                    {presc.diagnosis || "Chẩn đoán chưa ghi nhận"}
+                                  </span>
+                                  <span className="mt-0.5 block text-[10px] font-mono text-gray-400">
+                                    Ngày kê: {new Date(presc.createdAt).toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" })} · {presc.items?.length || 0} thuốc
+                                  </span>
+                                </span>
+
+                                <span className="shrink-0 text-right text-xs font-semibold text-primary-700">
+                                  {isSelected ? "Đang chọn" : "Chi tiết"}
+                                </span>
+                              </button>
                             );
                           })}
                         </div>
@@ -246,10 +245,7 @@ export default function DashboardPrescriptionsPage() {
                 <div>
                   <span className="text-[10px] text-gray-400 font-semibold uppercase tracking-wide block mb-1">Bệnh nhân</span>
                   <div className="flex items-center gap-2">
-                    <div className="flex h-8 w-8 items-center justify-center rounded-full text-[11px] font-bold text-white flex-shrink-0"
-                      style={{ background: "linear-gradient(135deg, #6366F1, #3B82F6)" }}>
-                      {(patientMap[selectedPrescription.patientId]?.name || "B").charAt(0)}
-                    </div>
+                    <DefaultAvatar size={32} />
                     <p className="font-bold text-gray-800 text-sm">
                       {patientMap[selectedPrescription.patientId]?.name || `Bệnh nhân (${selectedPrescription.patientId.slice(0, 6)})`}
                     </p>

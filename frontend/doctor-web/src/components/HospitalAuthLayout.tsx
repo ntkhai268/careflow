@@ -26,31 +26,12 @@ export default function HospitalAuthLayout({ children }: { children: ReactNode }
             </svg>
             <div>
               <span className="text-2xl font-bold tracking-tight block leading-none">
-                Cổng thông tin CareFlow
-              </span>
-              <span className="text-xs text-[#8BD2EE] font-medium tracking-wide">
-                Đồng bộ Hành trình Khám chữa bệnh Thông minh
+                CareFlow
               </span>
             </div>
           </div>
         </div>
 
-        <div className="space-y-6 relative z-10 max-w-lg">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-semibold text-[#DDF3FC]">
-            <span className="w-2 h-2 rounded-full bg-[#8BD2EE]" />
-            <span>Hệ sinh thái Y tế Số CareFlow</span>
-          </div>
-          <h2 className="text-5xl font-extrabold leading-tight tracking-tight">
-            Chúng tôi điều trị cho bạn.<br />Chúng tôi chăm sóc bạn.
-          </h2>
-          <p className="text-base text-white/85 leading-relaxed font-medium">
-            Hệ thống quản lý lâm sàng, điều phối hàng đợi thời gian thực và kê đơn thuốc điện tử liên thông trực tiếp với ứng dụng bệnh nhân.
-          </p>
-        </div>
-
-        <p className="text-xs text-white/60 relative z-10">
-          Hệ thống Lâm sàng CareFlow · Chuẩn thiết kế Y tế Đồng nhất Web &amp; Mobile
-        </p>
       </div>
       <div className="flex w-full items-center justify-center px-6 py-12 lg:w-1/2 lg:min-w-0 bg-[#F5F8FA]">
         <div className="w-full max-w-md bg-white border border-[#D5E0E6] rounded-2xl p-8 shadow-[0_8px_24px_rgba(23,36,45,0.06)] space-y-6">

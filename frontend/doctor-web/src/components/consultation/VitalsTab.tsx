@@ -55,11 +55,8 @@ export default function VitalsTab({
       <div className="flex flex-wrap justify-between items-center gap-2 border-b border-[#EDF2F5] pb-3">
         <div>
           <h2 className="text-xs font-bold text-[#17242D] uppercase tracking-wide">
-            Chỉ số sinh hiệu bệnh nhân
+            Sinh hiệu
           </h2>
-          <span className="text-[11px] text-[#667985]">
-            Tự động đối chiếu ngưỡng cảnh báo lâm sàng theo thời gian thực
-          </span>
         </div>
         {bmi && (
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#DDF3FC] border border-[#8BD2EE] text-xs">
@@ -69,7 +66,7 @@ export default function VitalsTab({
         )}
       </div>
 
-      <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,10rem),1fr))] gap-4">
         <div>
           <label className="block text-xs font-semibold text-[#4D626E] mb-1.5">
             Nhiệt độ cơ thể
@@ -107,7 +104,7 @@ export default function VitalsTab({
 
         <div>
           <label className="block text-xs font-semibold text-[#4D626E] mb-1.5">
-            Huyết áp (Tâm thu / Tâm trương)
+            Huyết áp
           </label>
           <div className="relative">
             <input
@@ -169,7 +166,7 @@ export default function VitalsTab({
 
         <div>
           <label className="block text-xs font-semibold text-[#4D626E] mb-1.5">
-            Độ bão hòa Oxy (SpO2)
+            SpO₂
           </label>
           <div className="relative">
             <input

@@ -60,7 +60,7 @@ export default function AdminDashboardPage() {
           </span>
         </div>
         <h1 className="mt-1 text-2xl font-extrabold text-[#17242D]">
-          Tổng quan Bảng điều khiển Quản trị
+          Tổng quan quản trị
         </h1>
         <p className="mt-0.5 text-xs text-[#667985]">
           Theo dõi dữ liệu thực tế về quy mô Khoa, Phòng khám và Đội ngũ Bác sĩ trên hệ thống CSDL
@@ -80,7 +80,7 @@ export default function AdminDashboardPage() {
       )}
 
       {/* Real Master Data Stats Grid */}
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-3 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         <div className="rounded-xl border border-[#D5E0E6] bg-white p-4 shadow-xs">
           <p className="text-[11px] font-bold uppercase text-[#667985]">Tổng số Khoa chuyên môn</p>
           {isLoading ? (
@@ -108,23 +108,6 @@ export default function AdminDashboardPage() {
           )}
         </div>
 
-        <div className="rounded-xl border border-[#D5E0E6] bg-white p-4 shadow-xs">
-          <p className="text-[11px] font-bold uppercase text-[#667985]">Nguồn dữ liệu danh mục</p>
-          <div className="mt-2 flex items-center gap-2">
-            <span
-              className={`h-2 w-2 rounded-full ${
-                error || isLoading ? "bg-[#667985]" : "bg-[#1B7F4B]"
-              }`}
-            />
-            <span className="text-xs font-bold text-[#1B7F4B]">
-              {isLoading
-                ? "Đang tải từ Directory"
-                : error
-                  ? "Chưa tải được danh mục"
-                  : "Đã tải dữ liệu từ Directory API"}
-            </span>
-          </div>
-        </div>
       </div>
 
       {/* Master Data Highlights */}

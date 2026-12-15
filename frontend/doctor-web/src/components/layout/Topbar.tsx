@@ -1,5 +1,6 @@
 "use client";
 
+import DefaultAvatar from "@/components/ui/DefaultAvatar";
 import Link from "next/link";
 import { useAuth } from "@/contexts/AuthContext";
 import { usePathname } from "next/navigation";
@@ -74,15 +75,6 @@ export default function Topbar({ onToggleMobile }: TopbarProps) {
     ? "Phiên Khám Lâm Sàng"
     : BREADCRUMB_MAP[pathname] || "Bảng điều khiển";
   const rootHref = user?.role?.toUpperCase().includes("ADMIN") ? "/admin" : "/dashboard/general";
-  const initials = user?.fullName
-    ? user.fullName
-        .split(" ")
-        .map((n: string) => n[0])
-        .slice(-2)
-        .join("")
-        .toUpperCase()
-    : "BS";
-
   return (
     <>
       <header className="sticky top-0 z-30 flex h-16 items-center justify-between px-4 sm:px-6 bg-white border-b border-[#D5E0E6] shadow-[0_1px_2px_rgba(23,36,45,0.04)]">
@@ -128,7 +120,7 @@ export default function Topbar({ onToggleMobile }: TopbarProps) {
         </div>
 
         {/* Center — Search */}
-        <div className="flex-1 max-w-sm mx-4 sm:mx-8 hidden sm:block">
+        <div className={`flex-1 max-w-sm mx-4 sm:mx-8 hidden ${pathname === "/dashboard/queue" ? "" : "sm:block"}`}>
           <div className="relative">
             <svg
               className="absolute left-3.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[#667985]"
@@ -154,7 +146,7 @@ export default function Topbar({ onToggleMobile }: TopbarProps) {
         {/* Right — Actions */}
         <div className="flex items-center gap-3">
           {/* Date */}
-          <span className="text-[11px] font-medium text-[#667985] hidden md:block">
+          <span className={`text-[11px] font-medium text-[#667985] hidden ${pathname === "/dashboard/queue" ? "" : "md:block"}`}>
             {mounted &&
               new Date().toLocaleDateString("vi-VN", {
                 weekday: "short",
@@ -213,12 +205,7 @@ export default function Topbar({ onToggleMobile }: TopbarProps) {
             >
               {/* Avatar */}
               <div className="relative">
-                <div
-                  className="flex h-8 w-8 items-center justify-center rounded-full text-[11px] font-bold text-white shadow-xs"
-                  style={{ background: "linear-gradient(135deg, #0277A8, #087F6A)" }}
-                >
-                  {initials}
-                </div>
+                <DefaultAvatar size={32} />
                 <span
                   className="absolute bottom-0 right-0 block h-2.5 w-2.5 rounded-full border-2 border-white"
                   style={{ background: doctorStatus === "READY" ? "#1B7F4B" : "#A86100" }}

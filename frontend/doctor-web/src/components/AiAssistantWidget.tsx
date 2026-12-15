@@ -9,15 +9,15 @@ import { aiApi, ClinicalSuggestionResponse } from "@/lib/ai-api";
 import ClinicalCitations from "@/components/ClinicalCitations";
 import { FormattedAiText } from "@/lib/format-ai-text";
 
-export default function AiAssistantWidget() {
+export default function AiAssistantWidget({ placement = "floating" }: { placement?: "floating" | "header" }) {
   const { user } = useAuth();
   const path = usePathname();
   if (user?.role?.toUpperCase() !== "DOCTOR") return null;
   const id = /^\/consultation\/([a-fA-F0-9-]{36})$/.exec(path)?.[1];
-  return <Assistant key={`${user.id}:${id || "none"}`} consultationId={id} />;
+  return <Assistant key={`${user.id}:${id || "none"}`} consultationId={id} placement={placement} />;
 }
 
-function Assistant({ consultationId }: { consultationId?: string }) {
+function Assistant({ consultationId, placement }: { consultationId?: string; placement: "floating" | "header" }) {
   const [open, setOpen] = useState(false);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
@@ -77,12 +77,14 @@ function Assistant({ consultationId }: { consultationId?: string }) {
     }
   };
 
+  const inHeader = placement === "header";
+
   return (
-    <div className="fixed bottom-20 right-6 z-50 flex flex-col items-end">
+    <div className={inHeader ? "relative z-20" : "fixed bottom-20 right-6 z-50 flex flex-col items-end"}>
       {open && (
         <section
           aria-label="Trợ lý phác đồ"
-          className="mb-3 flex h-[480px] w-[min(420px,90vw)] flex-col overflow-hidden rounded-xl border bg-white shadow-2xl"
+          className={`flex h-[480px] w-[min(420px,90vw)] flex-col overflow-hidden rounded-xl border bg-white shadow-2xl ${inHeader ? "absolute right-0 top-full mt-2" : "mb-3"}`}
         >
           <header className="flex items-center justify-between bg-purple-950 p-4 text-white">
             <h2 className="text-sm font-semibold">Tra cứu hướng dẫn có nguồn</h2>
@@ -152,8 +154,9 @@ function Assistant({ consultationId }: { consultationId?: string }) {
       )}
       <button
         onClick={() => setOpen((v) => !v)}
-        aria-label="Mở trợ lý phác đồ"
-        className="flex items-center gap-2 rounded-xl border border-[#0277A8]/40 bg-[#0B2534] px-4 py-2.5 text-xs font-semibold text-white shadow-lg transition-colors hover:bg-[#12354A] cursor-pointer"
+        aria-label={inHeader ? undefined : "Mở trợ lý phác đồ"}
+        aria-expanded={open}
+        className={inHeader ? "whitespace-nowrap rounded-lg px-2 py-2 text-[13px] font-semibold text-[#0369A1] hover:underline focus-visible:outline-2" : "flex items-center gap-2 rounded-xl border border-[#0277A8]/40 bg-[#0B2534] px-4 py-2.5 text-xs font-semibold text-white shadow-lg transition-colors hover:bg-[#12354A] cursor-pointer"}
       >
         <span>Tra cứu phác đồ</span>
       </button>
