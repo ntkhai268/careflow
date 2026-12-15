@@ -103,8 +103,8 @@ Table clinical_ddi_rules {
 Table clinical_allergy_groups {
   id uuid [pk, default: `gen_random_uuid()`]
   group_code varchar(80) [unique, not null, note: 'BETA_LACTAM_PENICILLIN, BETA_LACTAM_CEPHALOSPORIN, NSAID, MACROLIDE, FLUOROQUINOLONE, SULFONAMIDE']
-  group_name varchar(255) [not null]
-  source_reference varchar(500) [not null]
+  group_name text [not null]
+  source_reference text [not null]
   cross_reactivity_severity varchar(80) [not null]
   allergy_triggers jsonb [not null, default: `'[]'`, note: 'Từ khóa tiền sử dị ứng kích hoạt cảnh báo']
   direct_contraindicated_drugs jsonb [not null, default: `'[]'`, note: 'Hoạt chất chống chỉ định trực tiếp']
@@ -132,47 +132,22 @@ Table clinical_icd10_dictionary {
   disease_name_vi text [not null, note: 'Tên bệnh tiếng Việt có dấu']
   disease_name_vi_unaccent text [not null, note: 'Tên bệnh tiếng Việt không dấu']
   disease_name_en text [null, note: 'Tên bệnh tiếng Anh']
-  chapter varchar(300) [null, note: 'Chương bệnh ICD-10']
-  block varchar(300) [null, note: 'Nhóm bệnh ICD-10']
+  chapter text [null, note: 'Chương bệnh ICD-10']
+  block text [null, note: 'Nhóm bệnh ICD-10']
   search_text text [not null, note: 'Chuỗi tổng hợp mã + tên VI + không dấu + tên EN']
   created_at timestamp [default: `now()`]
 
   indexes {
-    icd10_code [name: 'idx_clinical_icd10_code_lower']
+    icd10_code [name: 'idx_clinical_icd10_code_lower', note: 'btree (lower(icd10_code))']
     disease_name_vi_unaccent [name: 'idx_clinical_icd10_vi_trgm', note: 'GIN gin_trgm_ops']
     search_text [name: 'idx_clinical_icd10_search_trgm', note: 'GIN gin_trgm_ops']
+    search_text [name: 'idx_clinical_icd10_tsv', note: 'GIN to_tsvector(simple, search_text)']
   }
 }
 
-// -------------------------------------------------------------
-// 6. NHẬT KÝ TƯƠNG TÁC & AUDIT LÂM SÀNG (AI CLINICAL INTERACTIONS)
-// -------------------------------------------------------------
-Table ai_clinical_interactions {
-  id uuid [pk, default: `gen_random_uuid()`, note: 'Khóa chính UUID (interactionId phục vụ CF-SVC-12)']
-  consultation_id uuid [not null, note: 'Mã ca khám bệnh liên kết']
-  doctor_id uuid [null, note: 'ID bác sĩ thực hiện yêu cầu']
-  user_question text [null, note: 'Cột tương thích schema cũ; dữ liệu mới được mã hóa']
-  prompt_snapshot text [null, note: 'Cột tương thích schema cũ; dữ liệu mới được mã hóa']
-  service_mode varchar(50) [null, note: 'Cột tương thích schema cũ']
-  actor_id uuid [not null, note: 'Verified Identity user']
-  parent_interaction_id uuid [null, note: 'ID tương tác cha nếu là lượt hỏi đáp nối tiếp']
-  mode varchar(50) [not null, default: 'LLM_PROVIDER']
-  question text [null]
-  summary text [null]
-  suggestions jsonb [not null, default: `'[]'`]
-  warnings jsonb [not null, default: `'[]'`]
-  missing_info jsonb [not null, default: `'[]'`]
-  disclaimer text [null]
-  model_name varchar(100) [null]
-  latency_ms int [null]
-  created_at timestamp [default: `now()`]
-
-  indexes {
-    consultation_id
-    doctor_id
-    created_at
-  }
-}
+// Lưu ý: Các bảng giao dịch voiceDataSource (voice_prescription_jobs, voice_prescription_audit,
+// ai_guideline_sources, ai_clinical_interactions với AES-256-GCM content_cipher) được quản lý riêng tại:
+// .planning/ai-service/ai-db.dbml
 
 TableGroup Layer1_Unstructured_RAG {
   clinical_guideline_documents
@@ -183,8 +158,4 @@ TableGroup Layer2_Deterministic_Safety {
   clinical_ddi_rules
   clinical_allergy_groups
   clinical_icd10_dictionary
-}
-
-TableGroup Clinical_Audit_Trail {
-  ai_clinical_interactions
 }

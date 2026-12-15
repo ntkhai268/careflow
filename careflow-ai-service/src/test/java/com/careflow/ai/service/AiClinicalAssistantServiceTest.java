@@ -258,6 +258,39 @@ class AiClinicalAssistantServiceTest {
                 .contains("CROSS_REACTIVE_CAUTION");
     }
 
+    // Không gửi ConsultationId thô và loại bỏ PHI khỏi prompt gửi ra LLM bên ngoài
+    @Test
+    @DisplayName("Prompt bảo mật PHI: không chứa ConsultationId, tên bệnh nhân, SĐT, CCCD khi gửi LLM")
+    void testPromptStripsPatientNameConsultationIdAndIdentifiers() {
+        AiClinicalAssistantService v2Assistant = new AiClinicalAssistantService(
+                geminiClientService,
+                deepSeekClientService,
+                clinicalHybridSearchService
+        );
+        UUID consultationUuid = UUID.randomUUID();
+        when(deepSeekClientService.isDeepSeekConfigured()).thenReturn(true);
+        ArgumentCaptor<String> promptCaptor = ArgumentCaptor.forClass(String.class);
+        when(deepSeekClientService.generateClinicalContent(anyString(), promptCaptor.capture()))
+                .thenReturn("Khuyến nghị lâm sàng an toàn.");
+
+        ClinicalSuggestionRequest req = ClinicalSuggestionRequest.builder()
+                .consultationId(consultationUuid.toString())
+                .question("Bệnh nhân SĐT 0912345678 dùng thuốc gì?")
+                .pageRoute("/consultation/" + consultationUuid)
+                .pageData("Bệnh nhân: Nguyễn Văn An (Nam, 62 tuổi) | SĐT: 0912345678 | CCCD: 079064001234")
+                .build();
+
+        v2Assistant.getClinicalSuggestions(req);
+
+        assertThat(promptCaptor.getValue())
+                .doesNotContain(consultationUuid.toString())
+                .doesNotContain("Mã ca khám")
+                .doesNotContain("Nguyễn Văn An")
+                .doesNotContain("0912345678")
+                .doesNotContain("079064001234")
+                .contains("Bệnh nhân: Nam, 62 tuổi");
+    }
+
     @Test
     @DisplayName("Prompt bảo vệ nhi khoa & quy tắc an toàn đặc biệt: đính kèm tuổi bệnh nhi và quy tắc cấm gel NSAID / phối hợp QT")
     void testPediatricAgeAndClinicalSafetyRulesInjectedInPrompt() {
