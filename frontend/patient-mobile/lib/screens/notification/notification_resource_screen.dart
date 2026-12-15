@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../features/journey/presentation/clinic_queue_screen.dart';
+import '../../features/journey/presentation/result_review_screen.dart';
+import '../../features/journey/presentation/visit_ticket_screen.dart';
+import '../appointment/appointment_detail_screen.dart';
 import '../../services/notification_resource_service.dart';
 import '../../services/push_notification_service.dart';
 import '../../services/notification_channel.dart';
@@ -33,16 +36,37 @@ class NotificationResourceScreen extends ConsumerWidget {
         .asData
         ?.value;
     final appointmentId = resource?.data['appointmentId'];
-    if (resource?.kind == 'queue' &&
-        resource?.notification['action'] is Map &&
-        (resource!.notification['action'] as Map)['type'] == 'OPEN_QUEUE' &&
-        appointmentId is String &&
-        NotificationResourceService.uuid.hasMatch(appointmentId)) {
-      return ClinicQueueScreen(appointmentId: appointmentId);
+    final action = resource?.notification['action'];
+    final type = action is Map ? action['type'] : null;
+    if (resource?.kind == 'appointment') {
+      return AppointmentDetailScreen(
+        appointmentId: resource!.data['id'] as String,
+      );
     }
+    if (appointmentId is String &&
+        NotificationResourceService.uuid.hasMatch(appointmentId)) {
+      switch (type) {
+        case 'OPEN_QUEUE':
+          return ClinicQueueScreen(appointmentId: appointmentId);
+        case 'OPEN_TICKET':
+          return VisitTicketScreen(appointmentId: appointmentId);
+        case 'OPEN_RESULT_REVIEW':
+          return ResultReviewScreen(appointmentId: appointmentId);
+      }
+    }
+    final title = switch (resource?.kind) {
+      'prescription' => 'Toa thuốc',
+      'lab' =>
+        type == 'OPEN_LAB_RESULT'
+            ? 'Kết quả xét nghiệm'
+            : 'Chỉ định xét nghiệm',
+      'consultation' => 'Phiên khám',
+      'queue' => type == 'OPEN_TICKET' ? 'Phiếu khám' : 'Hàng đợi',
+      _ => 'Thông báo',
+    };
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Chi tiết thông báo'),
+        title: Text(title),
         actions: [
           IconButton(
             tooltip: 'Tải lại',
@@ -260,9 +284,14 @@ class NotificationResourceScreen extends ConsumerWidget {
                               item['medicineName']?.toString() ?? '',
                               style: Theme.of(context).textTheme.titleMedium,
                             ),
-                            Text(
-                              '${item['dosage'] ?? ''} · ${item['frequency'] ?? ''} · ${item['timing'] ?? ''}',
-                            ),
+                            for (final field in const {
+                              'dosage': 'Liều dùng',
+                              'frequency': 'Tần suất',
+                              'timing': 'Thời điểm',
+                            }.entries)
+                              if ((item[field.key]?.toString().trim() ?? '')
+                                  .isNotEmpty)
+                                Text('${field.value}: ${item[field.key]}'),
                             if (item['quantity'] != null)
                               Text(
                                 'Số lượng: ${item['quantity']} ${item['unit'] ?? ''}',

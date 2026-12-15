@@ -1,5 +1,11 @@
 # Lịch sử hướng dẫn sử dụng
 
+## 15/12/2026 — Push Android
+
+- Liên kết từ hộp thư và push mở lịch hẹn, phiếu khám, hàng đợi hoặc màn hình đọc kết quả theo mã tài nguyên. Toa thuốc hiển thị từng trường hướng dẫn sử dụng.
+
+- Mục 27 bổ sung cờ `-Firebase`, build APK, cấp quyền và thử thông báo. Android tiếp nhận hành động chạm từ FCM. Phạm vi demo USB, chưa nghiệm thu đầy đủ.
+
 ## 14/12/2026 — UI phiên khám
 
 - Giữ câu hỏi AI, xác nhận trước khi đưa gợi ý vào chẩn đoán, giữ lỗi hoàn tất trên màn hình và hiển thị lịch tái khám đã tạo từ ca ở cạnh toa. Kiểm tra tĩnh và build đạt; đã thấy lịch demo trên giao diện Docker, các thao tác còn lại chưa nghiệm thu E2E.

@@ -2,6 +2,29 @@
 
 **Phạm vi:** máy phát triển hiện tại, source `feature/khai/defense-hardening` gồm thay đổi chưa commit, dữ liệu tổng hợp. Đã kiểm tra health các backend, trang đăng nhập web, đăng nhập API và người dùng xác nhận đăng nhập từ Motorola. Worker RAG đã thử embedding/rerank trên GPU và một yêu cầu AI giả qua gateway; chưa nghiệm thu E2E đầy đủ, QR hoặc chất lượng lâm sàng.
 
+## Thông báo Android
+
+Đã thử trên Motorola bằng cách gửi lại thông báo toa thuốc có sẵn. Máy nhận khi app ở nền. Sau 60 giây ở nền, ứng dụng khóa phiên. Chạm thông báo rồi đăng nhập lại bằng cùng tài khoản để xem đúng chứng từ. Bản cập nhật dùng tiêu đề **Toa thuốc**.
+
+Trong hộp thư hoặc từ thông báo Android, lịch khám và lịch tái khám mở chi tiết lịch tương ứng. Phiếu khám, hàng đợi và lượt đọc kết quả mở màn hình hành trình khi có mã lịch khám. Với lượt không có mã lịch, ứng dụng hiển thị dữ liệu của tài nguyên gắn với thông báo. Chỉ định, kết quả xét nghiệm và toa thuốc hiển thị đúng chứng từ được gửi. Trong phần thông báo của từng hành trình, liên kết mở mục tương ứng của lượt khám. Chưa nghiệm thu từng loại trên máy thật.
+
+Trên nhánh `feature/khai/defense-hardening`, hộp thư hoạt động độc lập với Firebase. Để thử thông báo hệ thống trên Android qua USB, dùng dữ liệu demo và điện thoại có Google Play Services, kết nối Internet.
+
+1. Đặt cấu hình Android tại `frontend/patient-mobile/android/app/google-services.json` và thông tin xác thực máy chủ tại `secrets/firebase-service-account.json` của cùng dự án Firebase. Chỉ máy chủ dùng khóa dịch vụ. Không đưa hai tệp vào Git.
+2. Khi khởi động demo, thêm `-Firebase` vào lệnh bên dưới. Chạy lại không có cờ này sẽ tắt gửi push. Nếu chỉ thay đổi cấu hình máy chủ thì không cần build lại APK.
+3. Từ thư mục gốc, build và cài bản debug cho máy Android duy nhất đang kết nối.
+
+   ```powershell
+   Push-Location frontend/patient-mobile
+   flutter build apk --debug --dart-define=FIREBASE_ENABLED=true --dart-define=API_BASE_URL=http://127.0.0.1:8080/api --dart-define=WS_BASE_URL=ws://127.0.0.1:8080/ws
+   Pop-Location
+   adb reverse tcp:8080 tcp:8080
+   adb install -r frontend/patient-mobile/build/app/outputs/flutter-apk/app-debug.apk
+   ```
+
+4. Đăng nhập, mở **Thông báo → Bật push**, chọn **Cho phép**. Nếu đã từ chối, vào cài đặt thông báo của ứng dụng trên Android. Kiểm tra dòng **Đã đăng ký nhận thông báo**.
+5. Đưa app về nền bằng Home, giữ kết nối USB. Tạo sự kiện mới cho đúng bệnh nhân, chẳng hạn gọi số sau check-in. Mong đợi một thông báo CareFlow với nội dung chung. Chạm thông báo, mở khóa nếu cần và kiểm tra đúng lượt khám. Lặp lại khi đang mở app và khi khóa màn hình. Trạng thái SENT chỉ xác nhận Firebase đã nhận yêu cầu. Kiểm tra riêng trên thiết bị. Chưa nghiệm thu mọi loại sự kiện và iOS.
+
 ## Khởi động
 
 1. Mở Docker Desktop và chờ Docker sẵn sàng.

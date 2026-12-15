@@ -1,4 +1,4 @@
-param([switch]$Build, [switch]$Rag, [switch]$CoreOnly)
+param([switch]$Build, [switch]$Rag, [switch]$CoreOnly, [switch]$Firebase)
 
 $ErrorActionPreference = 'Stop'
 $repoRoot = Split-Path -Parent $PSScriptRoot
@@ -41,6 +41,18 @@ foreach ($area in $areas) {
     if ($LASTEXITCODE -ne 0 -or $found -ne '1') { throw "Demo database missing or unavailable: $database. No database was reset." }
 }
 $composeArgs = @('compose', '-f', $localCompose, '-f', $demoCompose)
+if ($Firebase) {
+    $credentials = Join-Path $repoRoot 'secrets/firebase-service-account.json'
+    $androidConfig = Join-Path $repoRoot 'frontend/patient-mobile/android/app/google-services.json'
+    $project = (Get-Content -Raw -LiteralPath $credentials | ConvertFrom-Json).project_id
+    $androidProject = (Get-Content -Raw -LiteralPath $androidConfig | ConvertFrom-Json).project_info.project_id
+    if (-not $project -or $project -ne $androidProject) {
+        throw 'Firebase projects must match for Android and notification service.'
+    }
+    $env:FIREBASE_PROJECT_ID = $project
+    $env:FIREBASE_CREDENTIALS_FILE = $credentials.Replace('\', '/')
+    $composeArgs += @('-f', (Join-Path $repoRoot 'docker-compose.firebase.yml'))
+}
 if ($CoreOnly) {
     $ragRunning = docker inspect --format '{{.State.Running}}' careflow-rag-inference 2>$null
     if ($LASTEXITCODE -eq 0 -and $ragRunning -eq 'true') {
