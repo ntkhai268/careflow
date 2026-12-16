@@ -2,6 +2,16 @@
 
 ## Demo Docker Windows — 13/12/2026
 
+Các vai dùng trong [phiếu kiểm thử 28](28-kiem-thu-thu-cong.html) trên bản sao `cfdemo_1213_*` được liệt kê dưới đây. Dùng mật khẩu demo chung ở phần dưới nếu chưa thay đổi. Đã đối chiếu trạng thái tài khoản ngày 15/12/2026, cần xác nhận đăng nhập và phân công trên giao diện khi bắt đầu.
+
+| Vai | Tên đăng nhập | Dùng cho |
+|---|---|---|
+| Bệnh nhân | `patient` | Motorola, hồ sơ Nguyễn Thị Mai |
+| Tiếp nhận và quầy thuốc | `staff` | Chọn phòng trên phiếu và quầy PHARMACY-MAIN-01 |
+| Bác sĩ An | `an@careflow.vn` | Nội tổng quát, ROOM-01 |
+| Kỹ thuật viên | `lab` | Kiểm tra phân công tại điểm thực hiện trước nhóm F |
+| Quản trị | `admin` | Chính sách phòng và thống kê |
+
 Trên bản sao DB `cfdemo_1213_*`, tài khoản bệnh nhân `patient` và bác sĩ `an@careflow.vn` dùng mật khẩu demo chung nêu bên dưới. Đã kiểm tra đăng nhập qua gateway; cần kiểm tra lại trạng thái dữ liệu trước mỗi lượt khám.
 
 Ngày 14/12/2026, tài khoản `staff` trên DB demo cục bộ được phân công cả 11 phòng khám đang hoạt động và quầy thuốc. Tải lại trang tiếp nhận để chọn phòng. Phòng mới thêm sau mốc này cần được quản trị viên phân công; chưa kiểm thử cấp số ở mọi phòng.

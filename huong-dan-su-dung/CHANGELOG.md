@@ -15,6 +15,14 @@
 - Màn khám có thanh thao tác riêng bên dưới vùng cuộn. Form bàn giao hiển thị lỗi tiếng Việt tại ô cần điền. Danh sách đơn thuốc hỗ trợ thao tác bàn phím.
 - Đã kiểm tra các luồng giao diện với dữ liệu mô phỏng. Chưa nghiệm thu toàn bộ luồng trên backend tích hợp.
 
+## 15/12/2026 — Lịch tái khám
+
+- Bản Android thử nghiệm trên nền `b810c24` chỉ tải toa và xét nghiệm theo phiên của lượt đang xem. Bổ sung kiểm tra E03 trong [phiếu 28](28-kiem-thu-thu-cong.html) cho lịch tái khám chưa có phiên khám và lượt gốc đã hoàn tất.
+
+## 15/12/2026 — Phiếu kiểm thử
+
+- Thêm [phiếu 28](28-kiem-thu-thu-cong.html) gồm 81 bước trong 14 nhóm và tập hợp vai trò tương ứng tại [trang 01](01-tai-khoan-va-du-lieu.md). Phiếu hỗ trợ ghi kết quả từng bước, sao chép lỗi và xuất biên bản cục bộ. Phạm vi đối chiếu là mã nguồn `b810c24`. Các tiêu chí mong đợi chưa phải kết quả nghiệm thu web và Motorola.
+
 ## 15/12/2026 — Hồ sơ bác sĩ
 
 - Bản thử nghiệm Hospital Directory bổ sung kiểm tra trùng số chứng chỉ trên PostgreSQL mới. Khi tạo hoặc sửa hồ sơ, hệ thống bỏ khoảng trắng ở hai đầu trước khi đối chiếu. Đã kiểm tra bằng PostgreSQL tách biệt, chưa nghiệm thu trên giao diện quản trị.

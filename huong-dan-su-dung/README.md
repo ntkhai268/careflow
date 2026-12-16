@@ -1,5 +1,7 @@
 # Hướng dẫn sử dụng CareFlow
 
+**Kiểm thử thủ công** · Mở [phiếu 28](28-kiem-thu-thu-cong.html) bằng Chrome hoặc Edge. Bắt đầu với S01–S03 và A01–A06. Phiếu lưu trên trình duyệt, cho phép chép từng lỗi và tải biên bản. Kết quả mong đợi dựa trên `b810c24`, chưa nghiệm thu toàn bộ các ca trên thiết bị.
+
 **Demo Windows và Android:** xem [Docker và Motorola](27-docker-demo-windows-android.md). Đây là môi trường thử cục bộ, chưa nghiệm thu toàn bộ E2E.
 
 Đây là **nơi duy nhất quản lý hướng dẫn sử dụng và trình diễn end-to-end**. Bắt đầu ở đây; cập nhật nội dung tại thư mục này khi chức năng thay đổi. README của service và các đường dẫn cũ chỉ dẫn về đây. Contract kỹ thuật và báo cáo kiểm thử vẫn thuộc thư mục chuyên môn của chúng.
