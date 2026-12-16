@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { api } from "@/lib/api";
+import DatePicker from "@/components/ui/DatePicker";
 
 type Price = { code: string; name: string; description: string | null; amount: number;
   currency: string; version: number; active: boolean; effectiveAt: string; estimatedMinutes: number };
@@ -36,35 +37,36 @@ export default function ServicePricingPage() {
       estimatedMinutes: String(price.estimatedMinutes), active: price.active, effectiveAt: "", expectedVersion: price.version });
     setEditing(true); setError(null);
   };
-  const input = "w-full rounded-lg border border-slate-200 p-3 focus:outline-none focus:ring-2 focus:ring-purple-200";
+  const input = "mt-1.5 w-full rounded-xl border border-[#D5E0E6] bg-white px-3.5 py-2.5 text-sm font-normal normal-case tracking-normal text-[#17242D] outline-none focus:border-[#0277A8] focus:ring-2 focus:ring-[#0277A8]/15";
 
-  return <div className="space-y-5 p-4">
-    <Link href="/admin/facility" className="text-purple-700">← Cấu hình bệnh viện</Link>
-    <div className="flex flex-wrap items-center justify-between gap-3">
-      <div><h1 className="text-2xl font-bold">Dịch vụ và bảng giá</h1><p className="text-sm text-slate-600">Mỗi lần công bố tạo phiên bản mới. Báo giá của lịch đã đặt được giữ nguyên.</p></div>
-      <button disabled={busy || loading} className="rounded-lg bg-purple-700 px-4 py-2 text-white disabled:opacity-50" onClick={() => { setForm(empty); setEditing(true); setError(null); }}>Thêm dịch vụ</button>
-    </div>
-    {error && <div role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-red-700">{error}<button onClick={() => void load()} className="ml-3 underline">Tải lại</button></div>}
-    {loading ? <p>Đang tải bảng giá…</p> : <div className="overflow-x-auto rounded-xl border bg-white"><table className="w-full text-left text-sm">
-      <thead><tr className="bg-purple-50"><th className="p-3">Dịch vụ</th><th>Giá</th><th>Phiên bản / Hiệu lực</th><th>Trạng thái</th><th /></tr></thead>
-      <tbody>{prices.map(price => <tr key={price.code} className="border-t"><td className="p-3"><strong>{price.name}</strong><div className="text-xs text-slate-500">{price.code}</div></td>
-        <td>{price.amount.toLocaleString("vi-VN")} {price.currency}</td>
-        <td>v{price.version}<div>{new Date(price.effectiveAt).toLocaleString("vi-VN")}</div>{new Date(price.effectiveAt).getTime() > Date.now() && <span className="text-amber-700">Chưa tới thời điểm hiệu lực</span>}</td>
-        <td>{price.active ? "Hoạt động" : "Ngừng nhận lịch"}</td><td><button onClick={() => edit(price)} className="rounded-lg p-3 text-purple-700 hover:bg-purple-50">Cập nhật</button></td></tr>)}</tbody>
-    </table>{prices.length === 0 && <p className="p-4">Chưa có dịch vụ. Tạo dịch vụ trước khi cho phép đặt lịch.</p>}</div>}
-    {editing && <form onSubmit={save} className="space-y-4 rounded-xl border bg-white p-5 shadow-sm">
-      <h2 className="font-semibold">{form.expectedVersion ? `Công bố phiên bản mới cho ${form.code}` : "Tạo dịch vụ"}</h2>
+  return <div className="space-y-5 pb-12">
+    <Link href="/admin/facility" className="inline-block text-sm font-semibold text-[#0277A8] hover:text-[#00577E] hover:underline">← Cấu hình bệnh viện</Link>
+    <header className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#D5E0E6] bg-white p-5 shadow-xs">
+      <div><h1 className="text-xl font-bold text-[#17242D]">Dịch vụ và bảng giá</h1><p className="mt-1 text-sm text-[#4D626E]">Mỗi lần công bố tạo phiên bản mới. Báo giá của lịch đã đặt được giữ nguyên.</p></div>
+      <button disabled={busy || loading} className="cursor-pointer rounded-xl bg-[#0277A8] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#00577E] disabled:opacity-50" onClick={() => { setForm(empty); setEditing(true); setError(null); }}>Thêm dịch vụ</button>
+    </header>
+    {error && <div role="alert" className="rounded-xl border border-[#BA1A1A]/25 bg-[#FFDAD6] p-3.5 text-sm font-semibold text-[#BA1A1A]">{error}<button onClick={() => void load()} className="ml-3 underline">Tải lại</button></div>}
+    {loading ? <p className="text-sm text-[#4D626E]">Đang tải bảng giá…</p> : <div className="overflow-x-auto rounded-xl border border-[#D5E0E6] bg-white shadow-xs"><table className="w-full text-left text-sm">
+      <thead><tr className="border-b border-[#D5E0E6] bg-[#F5F8FA] text-[#4D626E]"><th className="p-3.5">Dịch vụ</th><th className="p-3.5">Giá</th><th className="p-3.5">Phiên bản / Hiệu lực</th><th className="p-3.5">Trạng thái</th><th /></tr></thead>
+      <tbody>{prices.map(price => <tr key={price.code} className="border-t border-[#D5E0E6]/60"><td className="p-3.5"><strong className="text-[#17242D]">{price.name}</strong><div className="font-mono text-xs text-[#667985]">{price.code}</div></td>
+        <td className="p-3.5 font-semibold text-[#17242D]">{price.amount.toLocaleString("vi-VN")} {price.currency}</td>
+        <td className="p-3.5 text-[#4D626E]">v{price.version}<div>{new Date(price.effectiveAt).toLocaleString("vi-VN")}</div>{new Date(price.effectiveAt).getTime() > Date.now() && <span className="text-xs font-semibold text-[#A86100]">Chưa tới thời điểm hiệu lực</span>}</td>
+        <td className="p-3.5 text-[#17242D]">{price.active ? "Hoạt động" : "Ngừng nhận lịch"}</td><td className="p-3.5"><button onClick={() => edit(price)} className="cursor-pointer rounded-xl bg-[#DDF3FC] px-3 py-2 text-xs font-semibold text-[#00577E] transition-colors hover:bg-[#B6E4F7]">Cập nhật</button></td></tr>)}</tbody>
+    </table>{prices.length === 0 && <p className="p-4 text-sm text-[#667985]">Chưa có dịch vụ. Tạo dịch vụ trước khi cho phép đặt lịch.</p>}</div>}
+    {editing && <form onSubmit={save} className="space-y-4 rounded-xl border border-[#D5E0E6] bg-white p-5 shadow-xs">
+      <h2 className="text-base font-bold text-[#17242D]">{form.expectedVersion ? `Công bố phiên bản mới cho ${form.code}` : "Tạo dịch vụ"}</h2>
       <div className="grid gap-4 md:grid-cols-2">
-        <label>Mã dịch vụ<input className={input} required pattern="[A-Z][A-Z0-9_]{2,49}" maxLength={50} disabled={form.expectedVersion > 0 || busy} value={form.code} onChange={e => setForm({ ...form, code: e.target.value.toUpperCase() })} /></label>
-        <label>Tên dịch vụ<input className={input} required maxLength={150} disabled={busy} value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} /></label>
-        <label>Giá (VND)<input className={input} required type="number" min={0} max={1000000000000} step={1} disabled={busy} value={form.amount} onChange={e => setForm({ ...form, amount: e.target.value })} /></label>
-        <label>Thời lượng dự kiến (phút)<input className={input} required type="number" min={1} max={1440} step={1} disabled={busy} value={form.estimatedMinutes} onChange={e => setForm({ ...form, estimatedMinutes: e.target.value })} /></label>
-        <label>Hiệu lực từ (để trống: ngay khi lưu)<input className={input} type="datetime-local" disabled={busy} value={form.effectiveAt} onChange={e => setForm({ ...form, effectiveAt: e.target.value })} /></label>
-        <label className="flex items-center gap-3"><input type="checkbox" disabled={busy} checked={form.active} onChange={e => setForm({ ...form, active: e.target.checked })} />Hoạt động / nhận lịch mới</label>
+        <label className="text-xs font-bold uppercase tracking-wider text-[#4D626E]">Mã dịch vụ<input className={input} required pattern="[A-Z][A-Z0-9_]{2,49}" maxLength={50} disabled={form.expectedVersion > 0 || busy} value={form.code} onChange={e => setForm({ ...form, code: e.target.value.toUpperCase() })} /></label>
+        <label className="text-xs font-bold uppercase tracking-wider text-[#4D626E]">Tên dịch vụ<input className={input} required maxLength={150} disabled={busy} value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} /></label>
+        <label className="text-xs font-bold uppercase tracking-wider text-[#4D626E]">Giá (VND)<input className={input} required type="number" min={0} max={1000000000000} step={1} disabled={busy} value={form.amount} onChange={e => setForm({ ...form, amount: e.target.value })} /></label>
+        <label className="text-xs font-bold uppercase tracking-wider text-[#4D626E]">Thời lượng dự kiến (phút)<input className={input} required type="number" min={1} max={1440} step={1} disabled={busy} value={form.estimatedMinutes} onChange={e => setForm({ ...form, estimatedMinutes: e.target.value })} /></label>
+        <DatePicker label="Hiệu lực từ (để trống để áp dụng ngay)" withTime disabled={busy}
+          value={form.effectiveAt} onChange={effectiveAt => setForm({ ...form, effectiveAt })} />
+        <label className="flex items-center gap-3 text-sm font-medium text-[#17242D]"><input type="checkbox" disabled={busy} checked={form.active} onChange={e => setForm({ ...form, active: e.target.checked })} />Hoạt động / nhận lịch mới</label>
       </div>
-      <label className="block">Mô tả<textarea className={input} maxLength={500} disabled={busy} value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} /></label>
-      <div className="flex gap-3"><button disabled={busy} type="submit" className="rounded-lg bg-purple-700 px-4 py-2 text-white disabled:opacity-50">{busy ? "Đang lưu…" : "Công bố bảng giá"}</button>
-        <button disabled={busy} type="button" className="rounded-lg border px-4 py-2" onClick={() => setEditing(false)}>Hủy</button></div>
+      <label className="block text-xs font-bold uppercase tracking-wider text-[#4D626E]">Mô tả<textarea className={input} maxLength={500} disabled={busy} value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} /></label>
+      <div className="flex gap-3"><button disabled={busy} type="submit" className="cursor-pointer rounded-xl bg-[#0277A8] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#00577E] disabled:opacity-50">{busy ? "Đang lưu…" : "Công bố bảng giá"}</button>
+        <button disabled={busy} type="button" className="cursor-pointer rounded-xl border border-[#D5E0E6] bg-white px-4 py-2.5 text-sm font-semibold text-[#17242D] hover:bg-[#F5F8FA]" onClick={() => setEditing(false)}>Hủy</button></div>
     </form>}
   </div>;
 }

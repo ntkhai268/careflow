@@ -29,7 +29,7 @@ function RoomPicker({
       value={value}
       options={rooms.map((room) => ({
         value: room.id,
-        label: `${room.id} · ${room.displayName}`,
+        label: room.displayName,
       }))}
       onChange={onChange}
     />
@@ -300,21 +300,9 @@ export default function StaffCheckinPage() {
   return (
     <div className="mx-auto max-w-[1440px] space-y-5 pb-12">
       <header className="flex flex-col gap-4 rounded-xl border border-[#D5E0E6] bg-white p-5 shadow-xs lg:flex-row lg:items-center lg:justify-between">
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="h-2 w-2 rounded-full bg-[#087F6A]" />
-            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#087F6A]">
-              Quầy tiếp nhận & phân luồng bệnh nhân
-            </p>
-          </div>
-          <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-[#17242D]">
-            Check-in & Tiếp đón Bệnh nhân
-          </h1>
-          <p className="mt-0.5 text-xs text-[#667985]">
-            Hiển thị QR chung cho bệnh nhân tự check-in tại viện, cấp số khám vãng lai và điều phối
-            danh sách chờ tại phòng.
-          </p>
-        </div>
+        <h1 className="text-2xl font-extrabold tracking-tight text-[#17242D]">
+          Tiếp nhận bệnh nhân
+        </h1>
 
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
           <div className="w-full sm:w-72">

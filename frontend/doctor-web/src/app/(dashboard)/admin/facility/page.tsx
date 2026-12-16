@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import HandoverPicker from "@/components/ui/HandoverPicker";
 import {
   directoryApi,
   DepartmentItem,
@@ -483,7 +484,7 @@ export default function AdminFacilityPage() {
       {/* Modal Department */}
       {showDeptModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B2534]/50 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-md space-y-4 rounded-2xl border border-[#D5E0E6] bg-white p-6 shadow-2xl">
+          <div className="w-full max-w-md space-y-4 rounded-xl border border-[#D5E0E6] bg-white p-6 shadow-2xl">
             <h3 className="text-lg font-extrabold text-[#17242D]">
               {editingDept ? "Chỉnh sửa Khoa chuyên môn" : "Thêm Khoa chuyên môn mới"}
             </h3>
@@ -553,7 +554,7 @@ export default function AdminFacilityPage() {
       {/* Modal Room */}
       {showRoomModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B2534]/50 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-md space-y-4 rounded-2xl border border-[#D5E0E6] bg-white p-6 shadow-2xl">
+          <div className="w-full max-w-md space-y-4 rounded-xl border border-[#D5E0E6] bg-white p-6 shadow-2xl">
             <h3 className="text-lg font-extrabold text-[#17242D]">
               {editingRoom ? "Chỉnh sửa Phòng" : "Thêm Phòng mới"}
             </h3>
@@ -577,21 +578,15 @@ export default function AdminFacilityPage() {
                   required
                 />
               </div>
-              <div>
-                <label className="mb-1 block font-bold text-[#17242D]">Khoa trực thuộc</label>
-                <select
-                  value={roomDeptCode}
-                  onChange={(e) => setRoomDeptCode(e.target.value)}
-                  className="w-full rounded-xl border border-[#D5E0E6] bg-white p-2.5 focus:border-[#0277A8] focus:ring-2 focus:ring-[#0277A8]/15"
-                  required
-                >
-                  {(departments ?? []).map((d) => (
-                    <option key={d.code} value={d.code}>
-                      {d.name} ({d.code})
-                    </option>
-                  ))}
-                </select>
-              </div>
+              <HandoverPicker
+                label="Khoa trực thuộc"
+                value={roomDeptCode}
+                onChange={setRoomDeptCode}
+                options={(departments ?? []).map((d) => ({
+                  value: d.code,
+                  label: `${d.name} (${d.code})`,
+                }))}
+              />
               <div>
                 <label className="mb-1 block font-bold text-[#17242D]">Tên phòng hiển thị</label>
                 <input
@@ -603,19 +598,17 @@ export default function AdminFacilityPage() {
                   required
                 />
               </div>
-              <div>
-                <label className="mb-1 block font-bold text-[#17242D]">Loại điểm phục vụ</label>
-                <select
-                  value={roomType}
-                  onChange={(e) => setRoomType(e.target.value)}
-                  className="w-full rounded-xl border border-[#D5E0E6] bg-white p-2.5 focus:border-[#0277A8] focus:ring-2 focus:ring-[#0277A8]/15"
-                >
-                  <option value="CONSULTATION">Phòng khám Lâm sàng</option>
-                  <option value="LAB">Phòng Xét nghiệm</option>
-                  <option value="IMAGING">Chẩn đoán Hình ảnh</option>
-                  <option value="PHARMACY">Quầy Phát thuốc</option>
-                </select>
-              </div>
+              <HandoverPicker
+                label="Loại điểm phục vụ"
+                value={roomType}
+                onChange={setRoomType}
+                options={[
+                  { value: "CONSULTATION", label: "Phòng khám Lâm sàng" },
+                  { value: "LAB", label: "Phòng Xét nghiệm" },
+                  { value: "IMAGING", label: "Chẩn đoán Hình ảnh" },
+                  { value: "PHARMACY", label: "Quầy Phát thuốc" },
+                ]}
+              />
 
               <div className="flex items-center justify-end gap-2 pt-3">
                 <button
@@ -641,7 +634,7 @@ export default function AdminFacilityPage() {
       {/* Modal Doctor Profile */}
       {showDoctorModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B2534]/50 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-md space-y-4 rounded-2xl border border-[#D5E0E6] bg-white p-6 shadow-2xl">
+          <div className="w-full max-w-md space-y-4 rounded-xl border border-[#D5E0E6] bg-white p-6 shadow-2xl">
             <h3 className="text-lg font-extrabold text-[#17242D]">
               {editingDoctor
                 ? "Chỉnh sửa Hồ sơ Bác sĩ"
@@ -703,36 +696,24 @@ export default function AdminFacilityPage() {
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-2">
-                <div>
-                  <label className="mb-1 block font-bold text-[#17242D]">Khoa làm việc</label>
-                  <select
-                    value={docDeptCode}
-                    onChange={(e) => setDocDeptCode(e.target.value)}
-                    className="w-full rounded-xl border border-[#D5E0E6] bg-white p-2.5 focus:border-[#0277A8] focus:ring-2 focus:ring-[#0277A8]/15"
-                  >
-                    <option value="">-- Chọn khoa --</option>
-                    {(departments ?? []).map((d) => (
-                      <option key={d.code} value={d.code}>
-                        {d.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label className="mb-1 block font-bold text-[#17242D]">Phòng khám gán</label>
-                  <select
-                    value={docRoomId}
-                    onChange={(e) => setDocRoomId(e.target.value)}
-                    className="w-full rounded-xl border border-[#D5E0E6] bg-white p-2.5 font-mono focus:border-[#0277A8] focus:ring-2 focus:ring-[#0277A8]/15"
-                  >
-                    <option value="">-- Chọn phòng --</option>
-                    {(rooms ?? []).map((r) => (
-                      <option key={r.id} value={r.id}>
-                        {r.displayName} ({r.id})
-                      </option>
-                    ))}
-                  </select>
-                </div>
+                <HandoverPicker
+                  label="Khoa làm việc"
+                  value={docDeptCode}
+                  onChange={setDocDeptCode}
+                  options={(departments ?? []).map((d) => ({
+                    value: d.code,
+                    label: d.name,
+                  }))}
+                />
+                <HandoverPicker
+                  label="Phòng khám gán"
+                  value={docRoomId}
+                  onChange={setDocRoomId}
+                  options={(rooms ?? []).map((r) => ({
+                    value: r.id,
+                    label: `${r.displayName} (${r.id})`,
+                  }))}
+                />
               </div>
               <div>
                 <label className="mb-1 block font-bold text-[#17242D]">Chuyên khoa sâu</label>

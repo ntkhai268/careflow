@@ -24,12 +24,12 @@ export default function AccessDenied({ requiredRoleLabel }: AccessDeniedProps) {
   return (
     <div className="flex items-center justify-center min-h-[75vh] p-4 relative overflow-hidden">
       {/* Decorative Subtle Grid Background */}
-      <div className="absolute inset-0 bg-[linear-gradient(to_right,#6E258206_1px,transparent_1px),linear-gradient(to_bottom,#6E258206_1px,transparent_1px)] bg-[size:24px_24px] pointer-events-none" />
+      <div className="absolute inset-0 bg-[linear-gradient(to_right,#0277A806_1px,transparent_1px),linear-gradient(to_bottom,#0277A806_1px,transparent_1px)] bg-[size:24px_24px] pointer-events-none" />
 
       {/* Main Glassmorphic Card Container */}
       <div className="relative z-10 max-w-lg w-full bg-white border border-card-border rounded-2xl shadow-2xl overflow-hidden transition-all">
         {/* Top Accent Gradient Bar */}
-        <div className="h-2 bg-gradient-to-r from-rose-500 via-purple-600 to-[#6E2582]" />
+        <div className="h-2 bg-gradient-to-r from-rose-500 via-[#0277A8] to-[#00577E]" />
 
         <div className="p-8 space-y-6 text-center">
           {/* Header Status Badge */}
@@ -52,26 +52,26 @@ export default function AccessDenied({ requiredRoleLabel }: AccessDeniedProps) {
 
           {/* Titles */}
           <div className="space-y-2">
-            <h1 className="text-xl font-extrabold text-[#2B1D30]">Truy cập bị từ chối</h1>
-            <p className="text-xs text-[#6A5C70] leading-relaxed max-w-md mx-auto">
+            <h1 className="text-xl font-extrabold text-[#17242D]">Truy cập bị từ chối</h1>
+            <p className="text-xs text-[#4D626E] leading-relaxed max-w-md mx-auto">
               Bạn đang cố gắng truy cập vào phân vùng chức năng không thuộc thẩm quyền của tài khoản hiện tại.
             </p>
           </div>
 
           {/* Detailed Account Context Box */}
-          <div className="bg-gray-50 border border-card-border rounded-xl p-4 text-xs space-y-2.5 text-left shadow-inner">
+          <div className="bg-[#F5F8FA] border border-card-border rounded-xl p-4 text-xs space-y-2.5 text-left shadow-inner">
             <div className="flex items-center justify-between">
-              <span className="text-[#6A5C70] font-medium">Tài khoản:</span>
-              <span className="font-bold text-[#2B1D30]">{user?.fullName || user?.email || "N/A"}</span>
+              <span className="text-[#4D626E] font-medium">Tài khoản:</span>
+              <span className="font-bold text-[#17242D]">{user?.fullName || user?.email || "N/A"}</span>
             </div>
             <div className="flex items-center justify-between">
-              <span className="text-[#6A5C70] font-medium">Vai trò hiện tại:</span>
-              <span className="px-2.5 py-0.5 rounded-md bg-purple-100 text-[#6E2582] font-bold text-[11px]">
+              <span className="text-[#4D626E] font-medium">Vai trò hiện tại:</span>
+              <span className="px-2.5 py-0.5 rounded-md bg-[#DDF3FC] text-[#00577E] font-bold text-[11px]">
                 {userRoleName}
               </span>
             </div>
             <div className="flex items-center justify-between pt-1 border-t border-gray-200">
-              <span className="text-[#6A5C70] font-medium">Yêu cầu quyền:</span>
+              <span className="text-[#4D626E] font-medium">Yêu cầu quyền:</span>
               <span className="font-bold text-rose-600">{requiredRoleLabel}</span>
             </div>
           </div>
@@ -80,7 +80,7 @@ export default function AccessDenied({ requiredRoleLabel }: AccessDeniedProps) {
           <div className="pt-2">
             <Link
               href={defaultRoute}
-              className="w-full inline-flex items-center justify-center gap-2 px-6 py-3 bg-[#6E2582] text-white text-xs font-bold rounded-xl hover:bg-[#561A66] transition-all shadow-md hover:shadow-lg cursor-pointer active:scale-[0.99]"
+              className="w-full inline-flex items-center justify-center gap-2 px-6 py-3 bg-[#00577E] text-white text-xs font-bold rounded-xl hover:bg-[#0277A8] transition-all shadow-md hover:shadow-lg cursor-pointer active:scale-[0.99]"
             >
               <span>Quay về trang chính dành cho bạn</span>
               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">

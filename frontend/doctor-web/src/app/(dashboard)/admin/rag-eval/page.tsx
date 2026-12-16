@@ -603,7 +603,7 @@ export default function RagEvaluationDashboardPage() {
             {v6Step ? v6Step.metrics.safety.ddi.f1.toFixed(3) : "--"}
           </div>
           <div className="mt-1 text-[11px] text-[#087F6A]">
-            DDI / Dị ứng / ICD-10: F1 1.000
+            {v6Step ? "F1 tương tác thuốc" : "Chưa có dữ liệu"}
           </div>
         </div>
 
@@ -658,7 +658,7 @@ export default function RagEvaluationDashboardPage() {
         <nav className="flex flex-wrap gap-6">
           {[
             { id: "overview", label: "Tổng quan thực nghiệm" },
-            { id: "cases", label: "Bộ 100 ca kiểm thử" },
+            { id: "cases", label: "Ca kiểm thử" },
             { id: "runner", label: "Kiểm định trực tiếp" },
             { id: "guide", label: "Phương pháp & chuẩn hóa" },
           ].map((tab) => (
@@ -685,7 +685,7 @@ export default function RagEvaluationDashboardPage() {
             <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
               <div>
                 <h2 className="text-sm font-bold text-[#17242D]">Tiến trình nâng cấp theo mô-đun (V0 đến V6)</h2>
-                <p className="text-xs text-[#4D626E]">Đánh giá trên cùng 100 ca lâm sàng qua API nội bộ thực tế.</p>
+                <p className="text-xs text-[#4D626E]">{report.total_cases > 0 ? `${report.total_cases} ca trong báo cáo` : "Chưa có dữ liệu kiểm thử."}</p>
               </div>
               <span className="rounded-lg bg-[#D9F3EC] px-2.5 py-1 text-[11px] font-semibold text-[#087F6A]">
                 Kiểm định Wilcoxon V6 vs V0

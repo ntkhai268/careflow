@@ -80,9 +80,8 @@ export default function VoicePreviewModal({
         {/* Modal Header */}
         <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100 bg-gradient-to-r from-purple-50/50 to-white">
           <div className="flex items-center gap-2.5">
-            <span className="text-xl">🎙️</span>
             <div>
-              <h2 className="font-bold text-sm text-[#2B1D30]">Kết quả nhận dạng & Bóc tách bệnh án</h2>
+              <h2 className="font-bold text-sm text-[#2B1D30]">Rà soát bản ghi</h2>
               <p className="text-[11px] text-[#6A5C70]">Rà soát thông tin trước khi áp dụng vào ca khám</p>
             </div>
           </div>
@@ -101,9 +100,8 @@ export default function VoicePreviewModal({
           <div>
             <div className="flex items-center justify-between mb-1.5">
               <span className="text-[11px] font-bold text-[#6A5C70] uppercase tracking-wider">
-                Văn bản phiên âm gốc
+                Bản phiên âm
               </span>
-              <span className="text-[10px] text-purple-600 font-medium">ElevenLabs STT (vie)</span>
             </div>
             <div className="bg-slate-50 border border-slate-200 rounded-lg p-3 text-xs text-slate-700 leading-relaxed italic max-h-24 overflow-y-auto">
               {transcript || "(Không có nội dung phiên âm)"}
@@ -114,7 +112,7 @@ export default function VoicePreviewModal({
           <div>
             <div className="flex items-center justify-between mb-2">
               <span className="text-[11px] font-bold text-[#6A5C70] uppercase tracking-wider">
-                Dữ liệu AI đã bóc tách ({selectedKeys.size}/{availableFields.length} trường đã chọn)
+                Thông tin nhận được ({selectedKeys.size}/{availableFields.length} trường đã chọn)
               </span>
               <div className="flex gap-2">
                 <button
@@ -137,7 +135,7 @@ export default function VoicePreviewModal({
 
             {availableFields.length === 0 ? (
               <div className="text-center py-6 border border-dashed border-gray-200 rounded-lg text-xs text-gray-500">
-                AI không nhận diện được trường thông tin lâm sàng nào từ đoạn thoại.
+                Chưa nhận được thông tin để điền vào hồ sơ.
               </div>
             ) : (
               <div className="space-y-2 max-h-64 overflow-y-auto pr-1">

@@ -1,6 +1,7 @@
 "use client";
 
 import ConfirmModal from "@/components/ConfirmModal";
+import { createPortal } from "react-dom";
 import { ConsultationResponse } from "@/lib/consultation-api";
 import { PrescriptionItemRequest } from "@/lib/prescription-api";
 
@@ -50,7 +51,7 @@ export default function ConsultationActionBar({
     <>
       <div
         aria-label="Thao tác phiên khám"
-        className="fixed bottom-0 left-0 md:left-64 right-0 bg-[#0B2534] border-t border-[#163A50] min-h-16 px-5 py-3 flex flex-wrap justify-between items-center gap-3 z-30 shadow-2xl"
+        className="flex min-h-16 flex-wrap items-center justify-between gap-2 border-t border-[#163A50] bg-[#0B2534] px-3 py-2 sm:gap-3 sm:px-5 sm:py-3"
       >
         <div className="flex min-w-0 items-center gap-2.5">
           <span className="w-2 h-2 bg-[#1B7F4B] rounded-full inline-block" />
@@ -62,7 +63,7 @@ export default function ConsultationActionBar({
           </span>
         </div>
 
-        <div className="ml-auto flex max-w-full flex-wrap justify-end gap-2.5">
+        <div className="ml-auto flex max-w-full flex-wrap justify-end gap-2">
           {consultation.status === "COMPLETED" && (
             <button
               onClick={() => void executeCompleteConsultation()}
@@ -114,7 +115,7 @@ export default function ConsultationActionBar({
         </div>
       </div>
 
-      <ConfirmModal
+      {confirmModalConfig.isOpen && createPortal(<ConfirmModal
         isOpen={confirmModalConfig.isOpen}
         title={confirmModalConfig.title}
         message={confirmModalConfig.message}
@@ -150,7 +151,7 @@ export default function ConsultationActionBar({
             </div>
           </div>
         )}
-      </ConfirmModal>
+      </ConfirmModal>, document.body)}
     </>
   );
 }

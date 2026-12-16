@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
+import { actionButtonStyles } from "@/components/ui/action-button-styles";
 import { QueueEntry } from "@/lib/queue-api";
 import { PRIORITY_LABELS, ReceptionStatusText } from "./QueueBadges";
 
@@ -45,17 +46,12 @@ export default function HospitalQrCheckInCard({
   return (
     <section className="space-y-4">
       <div className="rounded-xl border border-[#D5E0E6] bg-white p-5 shadow-xs">
-        <div className="mb-4 flex items-start justify-between gap-4">
-          <div>
-            <h2 className="text-[15px] font-extrabold text-[#17242D]">QR check-in bệnh viện</h2>
-            <p className="mt-0.5 text-[11px] text-[#667985]">
-              Bệnh nhân dùng Patient Mobile quét mã này tại bệnh viện.
-            </p>
-          </div>
+        <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
+          <h2 className="text-[15px] font-extrabold text-[#17242D]">Mã QR tiếp nhận</h2>
           <button
             type="button"
             onClick={onRefreshQr}
-            className="rounded-lg border border-[#8BD2EE] bg-[#DDF3FC]/60 px-2.5 py-1 text-[11px] font-bold text-[#00577E] hover:bg-[#DDF3FC]"
+            className={actionButtonStyles.secondary}
           >
             Tạo mã mới
           </button>
@@ -71,16 +67,27 @@ export default function HospitalQrCheckInCard({
               <div className="mx-auto w-fit rounded-xl border border-[#D5E0E6] bg-white p-3 shadow-xs">
                 <QRCodeSVG value={hospitalQr.qrToken} size={184} level="M" includeMargin />
               </div>
-              <p className="mt-2.5 font-mono text-xs font-bold text-[#17242D]">
-                {hospitalQr.siteId} · {hospitalQr.sessionCode}
-              </p>
-              <p className="mt-0.5 text-[11px] text-[#667985]">
+              <p className="mt-2.5 text-[11px] text-[#667985]">
                 Có hiệu lực đến {new Date(hospitalQr.expiresAt).toLocaleTimeString("vi-VN")}
               </p>
-              <div className="mt-3 text-left">
+              <details className="mt-3 text-left text-[11px] text-[#4D626E]">
+                <summary className="cursor-pointer font-semibold text-[#17242D]">
+                  Nội dung mã
+                </summary>
+                <p className="mt-2 font-mono text-xs font-semibold text-[#17242D]">
+                  {hospitalQr.siteId} · {hospitalQr.sessionCode}
+                </p>
+                <textarea
+                  aria-label="Nội dung QR bệnh viện"
+                  value={hospitalQr.qrToken}
+                  readOnly
+                  rows={3}
+                  onFocus={(event) => event.currentTarget.select()}
+                  className="mt-2 w-full resize-y rounded-lg border border-[#D5E0E6] bg-white p-2 font-mono text-[10px] text-[#17242D] outline-none focus:border-[#0277A8]"
+                />
                 <button
                   type="button"
-                  className="w-full rounded-xl border border-[#8BD2EE] bg-white px-3 py-2 text-xs font-bold text-[#00577E] transition-colors hover:bg-[#DDF3FC]"
+                  className={`${actionButtonStyles.secondary} mt-2 w-full`}
                   onClick={async () => {
                     setCopyError(null);
                     try {
@@ -88,51 +95,34 @@ export default function HospitalQrCheckInCard({
                       setCopiedQr(hospitalQr.qrToken);
                     } catch {
                       setCopyError(
-                        "Không thể truy cập clipboard. Mở nội dung QR bên dưới để chọn và sao chép thủ công."
+                        "Không thể sao chép tự động. Chọn chuỗi bên trên để sao chép."
                       );
                     }
                   }}
                 >
                   {copiedQr === hospitalQr.qrToken
-                    ? "Đã sao chép nội dung QR"
-                    : "Sao chép nội dung QR"}
+                    ? "Đã sao chép"
+                    : "Sao chép mã"}
                 </button>
                 {copyError && (
                   <p role="status" className="mt-2 text-[11px] text-[#A86100]">
                     {copyError}
                   </p>
                 )}
-                <details className="mt-2.5 text-[11px] text-[#4D626E]">
-                  <summary className="cursor-pointer font-semibold text-[#17242D]">
-                    Nội dung QR để nhập trên web giả lập
-                  </summary>
-                  <p className="mt-1.5">
-                    Dán mã này vào màn hình check-in trên điện thoại giả lập. Nhập vị trí kiểm thử
-                    theo cấu hình bệnh viện; máy chủ vẫn kiểm tra đầy đủ điều kiện.
-                  </p>
-                  <textarea
-                    aria-label="Nội dung QR bệnh viện"
-                    value={hospitalQr.qrToken}
-                    readOnly
-                    rows={3}
-                    onFocus={(event) => event.currentTarget.select()}
-                    className="mt-2 w-full resize-y rounded-lg border border-[#D5E0E6] bg-white p-2 font-mono text-[10px] text-[#17242D] outline-none focus:border-[#0277A8]"
-                  />
-                </details>
-              </div>
+              </details>
             </>
           ) : (
             <p className="min-h-[180px] content-center text-xs text-[#667985]">
-              {qrError || "Chưa có QR check-in bệnh viện."}
+              {qrError || "Chưa có Mã QR tiếp nhận."}
             </p>
           )}
         </div>
 
         <form onSubmit={onSubmitCheckIn} className="mt-4 space-y-3 border-t border-[#EDF2F5] pt-4">
           <div>
-            <h3 className="text-xs font-extrabold text-[#17242D]">Hỗ trợ check-in tại quầy</h3>
+            <h3 className="text-xs font-extrabold text-[#17242D]">Tiếp nhận tại quầy</h3>
             <p className="mt-0.5 text-[11px] text-[#667985]">
-              Dùng mã phiếu khám hoặc QR token khi bệnh nhân không dùng Mobile.
+              Nhập mã phiếu khám hoặc mã QR của bệnh nhân.
             </p>
           </div>
 
@@ -144,14 +134,14 @@ export default function HospitalQrCheckInCard({
               onChange={(e) => setQrInput(e.target.value)}
               placeholder="Nhập mã phiếu khám (VD: NOI-002)..."
               autoComplete="off"
-              className="h-11 w-full rounded-xl border border-[#D5E0E6] bg-white px-3.5 font-mono text-xs text-[#17242D] outline-none placeholder:font-sans placeholder:text-[#667985] focus:border-[#0277A8] focus:ring-2 focus:ring-[#0277A8]/15"
+              className="h-11 min-w-0 flex-1 rounded-xl border border-[#D5E0E6] bg-white px-3.5 font-mono text-xs text-[#17242D] outline-none placeholder:font-sans placeholder:text-[#667985] focus:border-[#0277A8] focus:ring-2 focus:ring-[#0277A8]/15"
             />
             <button
               type="submit"
               disabled={isSubmitting || !roomId}
               className="h-11 shrink-0 rounded-xl bg-[#0277A8] px-4 text-xs font-bold text-white transition-colors hover:bg-[#00577E] disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {isSubmitting ? "Đang xử lý..." : "Hỗ trợ check-in"}
+              {isSubmitting ? "Đang xử lý..." : "Xác nhận tiếp nhận"}
             </button>
           </div>
           {error && <p className="text-[11px] font-semibold text-[#BA1A1A]">{error}</p>}

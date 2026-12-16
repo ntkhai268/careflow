@@ -28,7 +28,7 @@ export default function StaffEnrollmentPage() {
     <h1 className="text-2xl font-semibold">Thiết lập passkey nhân viên</h1>
     <p className="mt-3 text-sm leading-6 text-slate-600">Chỉ tiếp tục sau khi quản trị viên đã kiểm tra danh tính. Bạn cần mã trong email và mã kích hoạt được quản trị viên trao riêng. Mã hết hạn sau 15 phút.</p>
     {done?<div className="mt-6"><p role="status" className="rounded-xl bg-green-50 p-4 text-green-800">Đã thiết lập passkey. Bạn có thể đăng nhập bằng khóa vừa tạo.</p><Link className={`${authPrimary} mt-5`} href="/login/methods">Đăng nhập bằng passkey</Link></div>:
-      <form onSubmit={submit} className="mt-6 space-y-5">
+      <form noValidate onSubmit={submit} className="mt-6 space-y-5">
         <label className="block text-sm font-semibold">Mã cấp quyền trong email<input className={authInput} value={mailCode} onChange={e=>setMailCode(e.target.value)} type="password" autoComplete="off" required maxLength={100} disabled={busy}/></label>
         <label className="block text-sm font-semibold">Mã kích hoạt từ quản trị viên<input className={authInput} value={activation} onChange={e=>setActivation(e.target.value)} type="password" autoComplete="off" required maxLength={43} disabled={busy}/></label>
         {error&&<p role="alert" className="text-sm text-red-800">{error}</p>}

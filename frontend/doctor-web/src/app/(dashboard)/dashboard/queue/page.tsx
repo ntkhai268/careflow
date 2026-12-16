@@ -4,12 +4,16 @@ import { useCallback, useRef, useState, useEffect } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useRouter } from "next/navigation";
 import { queueApi, QueueEntry, QueueDashboardResponse } from "@/lib/queue-api";
-import { consultationApi } from "@/lib/consultation-api";
+import { consultationApi, type ConsultationResponse } from "@/lib/consultation-api";
 import { patientApi } from "@/lib/patient-api";
 import { appointmentApi } from "@/lib/appointment-api";
 import { getErrorMessage } from "@/lib/error-utils";
 import Link from "next/link";
-import { QueuePriorityBadge, QueueStatusDot } from "@/components/queue/QueueBadges";
+import { QueueStatusDot, RECEPTION_STATUS_LABELS } from "@/components/queue/QueueBadges";
+import { QueueCallButton, QueueNumber, QueuePanel, QueueTable, QueueTableMessage, queueRowClass } from "@/components/queue/QueueList";
+import DefaultAvatar from "@/components/ui/DefaultAvatar";
+import { actionButtonStyles } from "@/components/ui/action-button-styles";
+import { patientAge, visitTime } from "@/lib/patient-display";
 import { notifyAi, useVisibilityPolling } from "@/components/queue/useQueueOperations";
 
 export default function DashboardQueuePage() {
@@ -20,14 +24,21 @@ export default function DashboardQueuePage() {
   const [isLoading, setIsLoading] = useState(true);
   const [fetchError, setFetchError] = useState<string | null>(null);
 
-  const [patientNames, setPatientNames] = useState<Record<string, string>>({});
-  const patientNamesRef = useRef<Record<string, string>>({});
+  const [patientDetails, setPatientDetails] = useState<Record<string, { name: string; age: number | null }>>({});
+  const patientDetailsRef = useRef<typeof patientDetails>({});
+  const [recentCompleted, setRecentCompleted] = useState<ConsultationResponse[] | null>(null);
+  const [completedLoadError, setCompletedLoadError] = useState(false);
   const [isCallingNext, setIsCallingNext] = useState(false);
   const [callingEntryId, setCallingEntryId] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState("");
-  const [activeConsultationId, setActiveConsultationId] = useState<string | null>(null);
+  const [activeConsultationNotice, setActiveConsultationNotice] = useState<{
+    id: string;
+    message: string;
+  } | null>(null);
 
   const [roomId, setRoomId] = useState<string | null>(null);
+  const [laneFilter, setLaneFilter] = useState<"ALL" | NonNullable<QueueEntry["schedulingLane"]>>("ALL");
+  const [searchQuery, setSearchQuery] = useState("");
 
   const loadQueue = useCallback(async (targetRoomId?: string, background = false) => {
     if (!targetRoomId) return;
@@ -35,30 +46,7 @@ export default function DashboardQueuePage() {
     setFetchError(null);
     try {
       const res = await queueApi.getRoomActive(targetRoomId);
-      const data = res.data ?? null;
-      setDashboardData(data);
-
-      if (data?.entries && data.entries.length > 0) {
-        const pMap: Record<string, string> = { ...patientNamesRef.current };
-        for (const entry of data.entries) {
-          if (entry.patientName) {
-            pMap[entry.patientId] = entry.patientName;
-            continue;
-          }
-          if (entry.patientId && !pMap[entry.patientId]) {
-            try {
-              const pRes = await patientApi.getPatientById(entry.patientId);
-              if (pRes.data?.fullName) {
-                pMap[entry.patientId] = pRes.data.fullName;
-              }
-            } catch {
-              pMap[entry.patientId] = `Bệnh nhân (${entry.patientId.slice(0, 8)})`;
-            }
-          }
-        }
-        patientNamesRef.current = pMap;
-        setPatientNames(pMap);
-      }
+      setDashboardData(res.data ?? null);
     } catch {
       setFetchError("Không thể tải dữ liệu hàng đợi khám. Vui lòng thử lại.");
       setDashboardData(null);
@@ -66,6 +54,32 @@ export default function DashboardQueuePage() {
       setIsLoading(false);
     }
   }, []);
+
+  useEffect(() => {
+    if (!dashboardData?.entries.length) return;
+    let active = true;
+    const entries = dashboardData.entries;
+    async function loadPatientDetails() {
+      const pMap = { ...patientDetailsRef.current };
+      const patients = new Map(entries.map(({ patientId, patientName }) => [patientId, patientName]));
+      for (const [patientId, patientName] of patients) {
+        if (!active) return;
+        if (!patientId || pMap[patientId]) continue;
+        const fallbackName = patientName || `Bệnh nhân (${patientId.slice(0, 8)})`;
+        try {
+          const { data: profile } = await patientApi.getPatientById(patientId);
+          pMap[patientId] = { name: profile?.fullName || fallbackName, age: patientAge(profile?.dateOfBirth) };
+        } catch {
+          pMap[patientId] = { name: fallbackName, age: null };
+        }
+      }
+      if (!active) return;
+      patientDetailsRef.current = pMap;
+      setPatientDetails(pMap);
+    }
+    void loadPatientDetails();
+    return () => { active = false; };
+  }, [dashboardData?.entries]);
 
   useEffect(() => {
     if (!user) return;
@@ -95,23 +109,49 @@ export default function DashboardQueuePage() {
     };
   }, [user, loadQueue]);
 
+  useEffect(() => {
+    if (!user?.id) return;
+    let active = true;
+    void consultationApi.getTodayByDoctor(user.id).then(
+      ({ data }) => {
+        if (!active) return;
+        setCompletedLoadError(false);
+        setRecentCompleted((data ?? [])
+          .filter(({ status }) => status === "COMPLETED")
+          .sort((a, b) => Date.parse(b.completedAt || b.updatedAt) - Date.parse(a.completedAt || a.updatedAt)));
+      },
+      () => { if (active) setCompletedLoadError(true); },
+    );
+    return () => { active = false; };
+  }, [user?.id]);
+
   useVisibilityPolling(Boolean(roomId), () => {
     if (roomId) void loadQueue(roomId, true);
   });
+
+  useEffect(() => {
+    if (!activeConsultationNotice) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setActiveConsultationNotice(null);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [activeConsultationNotice]);
 
   const handleCallNext = async () => {
     if (!user || !roomId) return;
     setIsCallingNext(true);
     setErrorMessage("");
-    setActiveConsultationId(null);
+    setActiveConsultationNotice(null);
     try {
       const consRes = await consultationApi.getByDoctor(user.id);
       const activeCons = (consRes.data ?? []).find((c) => c.status === "IN_PROGRESS");
       if (activeCons) {
-        setActiveConsultationId(activeCons.id);
-        setErrorMessage(
-          "Bạn đang có một ca khám chưa hoàn tất. Vào ca khám để xử lý trước khi gọi bệnh nhân tiếp theo."
-        );
+        setActiveConsultationNotice({
+          id: activeCons.id,
+          message:
+            "Bạn đang có một ca khám chưa hoàn tất. Vào ca khám để xử lý trước khi gọi bệnh nhân tiếp theo.",
+        });
         notifyAi(
           "Bác sĩ hiện tại đang có một ca khám chưa hoàn tất. Vui lòng hoàn thành lượt khám hiện tại trước khi gọi bệnh nhân tiếp theo.",
           activeCons.id
@@ -140,7 +180,7 @@ export default function DashboardQueuePage() {
     if (!user || !roomId) return;
     setCallingEntryId(entry.entryId);
     setErrorMessage("");
-    setActiveConsultationId(null);
+    setActiveConsultationNotice(null);
     try {
       const consRes = await consultationApi.getByDoctor(user.id);
       const activeCons = (consRes.data ?? []).find((c) => c.status === "IN_PROGRESS");
@@ -150,10 +190,11 @@ export default function DashboardQueuePage() {
           (!!entry.appointmentId && activeCons.appointmentId === entry.appointmentId));
 
       if (activeCons && !isSameConsultation) {
-        setActiveConsultationId(activeCons.id);
-        setErrorMessage(
-          "Bạn đang có một ca khám chưa hoàn tất. Vào ca khám để xử lý trước khi gọi bệnh nhân khác."
-        );
+        setActiveConsultationNotice({
+          id: activeCons.id,
+          message:
+            "Bạn đang có một ca khám chưa hoàn tất. Vào ca khám để xử lý trước khi gọi bệnh nhân khác.",
+        });
         notifyAi(
           "Bác sĩ hiện tại đang có một ca khám chưa hoàn tất. Vui lòng hoàn thành lượt khám hiện tại trước khi gọi bệnh nhân khác.",
           activeCons.id
@@ -249,346 +290,262 @@ export default function DashboardQueuePage() {
         ? "PRIORITY"
         : "NORMAL");
 
-  const laneViews = [
-    {
-      key: "PRIORITY" as const,
-      title: "Làn ưu tiên",
-      description: "Ca cần được xử lý trước",
-      dotClass: "bg-[#BA1A1A]",
-      headerClass: "bg-[#FFDAD6]/45 border-[#BA1A1A]/20",
-      badgeClass: "bg-[#FFDAD6] text-[#BA1A1A]",
-      entries:
-        dashboardData?.priorityQueue ?? safeEntries.filter((entry) => laneOf(entry) === "PRIORITY"),
-    },
-    {
-      key: "NORMAL" as const,
-      title: "Làn thông thường",
-      description: "FIFO theo thời điểm tiếp nhận",
-      dotClass: "bg-[#0277A8]",
-      headerClass: "bg-[#DDF3FC]/70 border-[#8BD2EE]/50",
-      badgeClass: "bg-[#DDF3FC] text-[#00577E]",
-      entries:
-        dashboardData?.normalQueue ?? safeEntries.filter((entry) => laneOf(entry) === "NORMAL"),
-    },
-    {
-      key: "RESULT_REVIEW" as const,
-      title: "Làn đọc kết quả CLS",
-      description: "Bệnh nhân quay lại đọc kết quả",
-      dotClass: "bg-[#087F6A]",
-      headerClass: "bg-[#D9F3EC]/75 border-[#087F6A]/25",
-      badgeClass: "bg-[#D9F3EC] text-[#087F6A]",
-      entries:
-        dashboardData?.resultReviewQueue ??
-        safeEntries.filter((entry) => laneOf(entry) === "RESULT_REVIEW"),
-    },
+  const lanes = [
+    { key: "PRIORITY", label: "Ưu tiên", entries: dashboardData?.priorityQueue },
+    { key: "NORMAL", label: "Thông thường", entries: dashboardData?.normalQueue },
+    { key: "RESULT_REVIEW", label: "Đọc KQ CLS", entries: dashboardData?.resultReviewQueue },
+  ] as const;
+  const queueRows = [
+    ...safeEntries.filter(({ queueStatus }) => queueStatus === "CALLED").map((entry) => ({ entry, lane: laneOf(entry) })),
+    ...lanes.flatMap(({ key, entries }) =>
+      (entries ?? safeEntries.filter((entry) => laneOf(entry) === key))
+        .filter(({ queueStatus }) => queueStatus !== "CALLED" && queueStatus !== "MISSED")
+        .map((entry) => ({ entry, lane: key })),
+    ),
   ];
+  const nameOf = (entry: QueueEntry) => entry.patientName || patientDetails[entry.patientId]?.name || "Bệnh nhân";
+  const query = searchQuery.trim().toLocaleLowerCase("vi-VN");
+  const visibleRows = queueRows.filter(({ entry, lane }) =>
+    (laneFilter === "ALL" || lane === laneFilter) &&
+    (!query || `${entry.queueNumber} ${nameOf(entry)}`.toLocaleLowerCase("vi-VN").includes(query)),
+  );
+  const missedEntries = safeEntries.filter(({ queueStatus }) => queueStatus === "MISSED");
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between bg-white border border-[#D5E0E6] rounded-xl px-5 py-4 shadow-[0_2px_8px_rgba(23,36,45,0.03)]">
-        <div>
-          <h1 className="text-xl font-bold text-[#17242D] tracking-tight">
-            Hàng đợi khám (Phòng {dashboardData?.roomCode || roomId || "—"})
-          </h1>
-          <p className="mt-0.5 text-xs text-[#4D626E]">
-            Danh sách bệnh nhân đã tiếp nhận sẵn sàng vào khám theo mô hình 3 làn
-          </p>
-        </div>
-        <button
-          onClick={handleCallNext}
-          disabled={isCallingNext || isLoading || !hasCallableEntry}
-          className="px-4 py-2.5 bg-[#0277A8] hover:bg-[#00577E] disabled:opacity-50 text-white rounded-xl text-xs font-bold shadow-xs flex items-center gap-2 transition-all cursor-pointer"
+    <div className="space-y-5 text-[#17242D]">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+        <QueuePanel
+          title="Hàng đợi khám cần xử lý"
+          heading="h1"
+          titleId="queue-heading"
+          className="h-[480px]"
+          count={dashboardData ? queueRows.length : undefined}
+          context={dashboardData?.roomCode || roomId}
+          actions={<input
+              type="search"
+              aria-label="Tìm theo tên hoặc số lượt"
+              placeholder="Tìm theo tên hoặc số lượt"
+              value={searchQuery}
+              onChange={(event) => setSearchQuery(event.target.value)}
+              className="w-52 max-w-full rounded-lg border border-[#D5E0E6] bg-[#F5F8FA] px-3 py-1.5 text-xs placeholder:text-[#667985] focus:border-[#0277A8] focus:bg-white focus:outline-none"
+            />}
         >
-          {isCallingNext ? (
-            <>
-              <svg className="animate-spin h-3.5 w-3.5 text-white" viewBox="0 0 24 24" fill="none">
-                <circle
-                  className="opacity-25"
-                  cx="12"
-                  cy="12"
-                  r="10"
-                  stroke="currentColor"
-                  strokeWidth="4"
-                />
-                <path
-                  className="opacity-75"
-                  fill="currentColor"
-                  d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
-                />
-              </svg>
-              <span>Đang gọi...</span>
-            </>
-          ) : (
-            <span>Gọi số tiếp theo</span>
+
+          {dashboardData?.receptionActive === false && (
+            <p role="status" className="border-b border-[#D5E0E6] px-5 py-2 text-xs text-[#4D626E]">Phòng đang tạm ngừng tiếp nhận và gọi lượt mới.</p>
           )}
-        </button>
-      </div>
-
-      {dashboardData?.receptionActive === false && (
-        <p
-          role="status"
-          className="rounded-xl border border-[#A86100]/30 bg-[#FFEBCB] p-3.5 text-xs font-medium text-[#A86100]"
-        >
-          Phòng đang tạm ngừng tiếp nhận và gọi lượt mới. Bạn vẫn có thể xem và hoàn tất các ca đang phục vụ.
-        </p>
-      )}
-
-      {recommended && (
-        <div
-          className="rounded-xl p-4 text-white border border-[#163A50] shadow-[0_4px_14px_rgba(2,119,168,0.18)] flex items-center justify-between gap-4"
-          style={{
-            background: "linear-gradient(135deg, #0B2534 0%, #00577E 60%, #0277A8 100%)",
-          }}
-        >
-          <div className="flex items-center gap-3.5">
-            <span className="text-lg font-extrabold bg-white/15 text-[#8BD2EE] border border-[#8BD2EE]/40 px-3 py-1 rounded-xl font-mono">
-              #{recommended.queueNumber}
-            </span>
-            <div>
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="text-[10px] bg-[#FFEBCB] text-[#A86100] font-bold px-2 py-0.5 rounded-full">
-                  Đề xuất gọi tiếp theo
-                </span>
-                <span className="text-sm font-bold text-white">
-                  {recommended.patientName ||
-                    patientNames[recommended.patientId] ||
-                    "Đang tải tên..."}
-                </span>
-              </div>
-              <p className="text-xs text-[#DDF3FC] mt-1">
-                Dự kiến thời gian chờ:{" "}
-                <span className="font-bold text-white font-mono">
-                  ~{recommended.estimatedWaitMinutes ?? 0} phút
-                </span>
-              </p>
+          {errorMessage && (
+            <div role="alert" className="flex shrink-0 flex-wrap items-center gap-x-3 border-b border-[#D5E0E6] px-5 py-2 text-xs">
+              <p>{errorMessage}</p>
             </div>
-          </div>
-          <button
-            onClick={() => void handleCallEntry(recommended)}
-            disabled={!!callingEntryId || dashboardData?.receptionActive === false}
-            className="w-28 py-2 bg-white hover:bg-[#DDF3FC] disabled:opacity-50 text-[#00577E] font-bold text-xs rounded-xl shadow-xs transition-colors cursor-pointer"
-          >
-            {callingEntryId === recommended.entryId
-              ? "Đang xử lý..."
-              : actionLabel(recommended.queueStatus)}
-          </button>
-        </div>
-      )}
-
-      {errorMessage && (
-        <div
-          role="alert"
-          className="flex items-center justify-between gap-4 rounded-xl border border-[#A86100]/30 bg-[#FFEBCB] px-4 py-3 text-xs font-medium text-[#A86100]"
-        >
-          <p>{errorMessage}</p>
-          {activeConsultationId && (
-            <Link
-              href={`/consultation/${activeConsultationId}`}
-              className="shrink-0 rounded-xl bg-[#0277A8] px-3.5 py-2 font-bold text-white hover:bg-[#00577E]"
-            >
-              Vào ca khám
-            </Link>
           )}
-        </div>
-      )}
 
-      <div className="bg-white rounded-xl border border-[#D5E0E6] shadow-[0_2px_8px_rgba(23,36,45,0.03)] overflow-hidden">
-        <div className="px-5 py-3.5 border-b border-[#D5E0E6] flex items-center justify-between flex-wrap gap-2 bg-[#F5F8FA]">
-          <h2 className="text-sm font-bold text-[#17242D] tracking-tight">
-            Hàng đợi ({isLoading ? "..." : safeEntries.length} bệnh nhân)
-          </h2>
-          <span className="text-[11px] text-[#667985]">
-            Bác sĩ chủ động chọn bệnh nhân; hệ thống đề xuất thứ tự gọi ưu tiên
-          </span>
-        </div>
-
-        {isLoading ? (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 p-4">
-            {Array.from({ length: 3 }).map((_, index) => (
-              <div
-                key={index}
-                className="h-48 rounded-xl border border-[#EDF2F5] bg-[#F5F8FA] animate-pulse"
-              />
-            ))}
-          </div>
-        ) : fetchError ? (
-          <p className="px-4 py-8 text-center text-xs font-semibold text-[#BA1A1A]">{fetchError}</p>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 p-4">
-            {laneViews.map((lane) => (
-              <section
-                key={lane.key}
-                className="min-w-0 rounded-xl border border-[#D5E0E6] overflow-hidden bg-white flex flex-col"
+          <div role="group" aria-label="Lọc làn khám" className="flex shrink-0 flex-wrap gap-x-3 border-b border-[#D5E0E6] px-4 text-[11px] sm:px-5">
+            {[{ key: "ALL" as const, label: "Tất cả" }, ...lanes].map(({ key, label }) => (
+              <button
+                key={key}
+                type="button"
+                aria-pressed={laneFilter === key}
+                onClick={() => setLaneFilter(key)}
+                className={`inline-flex items-center gap-1 whitespace-nowrap border-b-2 py-2 focus-visible:outline-2 focus-visible:outline-[#0277A8] ${laneFilter === key ? "border-[#0277A8] font-semibold text-[#00577E]" : "border-transparent text-[#4D626E]"}`}
               >
-                <div className={`px-3.5 py-3 border-b ${lane.headerClass}`}>
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2 min-w-0">
-                      <span className={`w-2 h-2 rounded-full ${lane.dotClass} flex-shrink-0`} />
-                      <h3 className="text-xs font-bold text-[#17242D] truncate">{lane.title}</h3>
-                    </div>
-                    <span
-                      className={`min-w-6 h-5 px-2 inline-flex items-center justify-center rounded-full text-[11px] font-bold ${lane.badgeClass}`}
-                    >
-                      {lane.entries.length}
-                    </span>
-                  </div>
-                  <p className="mt-1 text-[11px] text-[#4D626E] truncate">{lane.description}</p>
-                </div>
-
-                <div className="divide-y divide-[#EDF2F5] flex-1">
-                  {lane.entries.length === 0 ? (
-                    <div className="px-3 py-10 text-center text-xs text-[#667985]">
-                      Chưa có bệnh nhân
-                    </div>
-                  ) : (
-                    lane.entries.map((entry) => (
-                      <div
-                        key={entry.entryId}
-                        className="px-3.5 py-3.5 hover:bg-[#F5F8FA] transition-colors"
-                      >
-                        <div className="flex items-start justify-between gap-2.5">
-                          <div className="min-w-0 flex-1">
-                            <div className="flex items-center gap-2">
-                              <span className="font-bold text-[#00577E] font-mono text-xs">
-                                #{entry.queueNumber}
-                              </span>
-                              <QueueStatusDot status={entry.queueStatus} />
-                            </div>
-                            <p className="mt-1 text-xs font-bold text-[#17242D] truncate">
-                              {entry.patientName ||
-                                patientNames[entry.patientId] ||
-                                "Đang tải..."}
-                            </p>
-                            <p
-                              className="mt-0.5 text-[10px] text-[#667985] font-mono truncate"
-                              title={entry.patientId}
-                            >
-                              Mã BN: {entry.patientId.slice(0, 8).toUpperCase()}
-                            </p>
-                          </div>
-                          <button
-                            onClick={() => void handleCallEntry(entry)}
-                            disabled={
-                              !!callingEntryId ||
-                              (dashboardData?.receptionActive === false &&
-                                (entry.queueStatus === "CHECKED_IN" ||
-                                  entry.queueStatus === "QUEUED"))
-                            }
-                            className="flex-shrink-0 w-24 py-1.5 bg-white hover:bg-[#DDF3FC]/70 border border-[#D5E0E6] hover:border-[#0277A8] text-[#17242D] hover:text-[#00577E] disabled:opacity-50 rounded-lg text-[11px] font-semibold transition-all cursor-pointer"
-                          >
-                            {callingEntryId === entry.entryId
-                              ? "Đang xử lý..."
-                              : actionLabel(entry.queueStatus)}
-                          </button>
-                        </div>
-                        <div className="mt-2.5 flex items-center justify-between text-[10px] text-[#667985]">
-                          <span>{entry.roomCode || "Phòng khám"}</span>
-                          <QueuePriorityBadge
-                            level={
-                              lane.key === "RESULT_REVIEW"
-                                ? "RESULT_REVIEW"
-                                : entry.priorityLevel
-                            }
-                          />
-                        </div>
-                      </div>
-                    ))
-                  )}
-                </div>
-              </section>
+                {label}
+                <span className="tabular-nums">{key === "ALL" ? queueRows.length : queueRows.filter(({ lane }) => lane === key).length}</span>
+              </button>
             ))}
           </div>
-        )}
+
+          <QueueTable columns={[
+            { label: "Số thứ tự", className: "w-24" },
+            { label: "Bệnh nhân" },
+            { label: "Tuổi", className: "w-16" },
+            { label: "Giờ vào", className: "w-20" },
+            { label: "Trạng thái", className: "w-32" },
+            { label: "Thao tác", className: "w-32 text-right" },
+          ]}>
+            {isLoading || fetchError || visibleRows.length === 0 ? (
+              <QueueTableMessage columns={6} tone={isLoading ? "loading" : fetchError ? "error" : "empty"}>
+                {isLoading ? "Đang tải hàng đợi…" : fetchError || (query ? "Không tìm thấy lượt phù hợp." : "Chưa có bệnh nhân trong làn này.")}
+              </QueueTableMessage>
+            ) : visibleRows.map(({ entry, lane }) => {
+              const canCall = entry.queueStatus === "CHECKED_IN" || entry.queueStatus === "QUEUED";
+              const isCalled = entry.queueStatus === "CALLED";
+              const canRecall = entry.callAttempts < 3;
+              return (
+                <tr key={entry.entryId} className={`${queueRowClass} ${isCalled ? "align-top" : ""}`}>
+                  <td className={`whitespace-nowrap px-4 py-3 font-mono font-bold text-[#00577E] ${lane === "PRIORITY" ? "border-l-2 border-[#DC2626]" : "border-l-2 border-transparent"}`}>
+                    <QueueNumber>{entry.queueNumber}</QueueNumber>
+                  </td>
+                  <td className="px-4 py-3">
+                    <div className={`flex gap-2.5 ${isCalled ? "items-start" : "items-center"}`}>
+                      <DefaultAvatar size={28} />
+                      <span className="font-semibold">{nameOf(entry)}</span>
+                    </div>
+                  </td>
+                  <td className="px-3 py-3 font-mono text-[#4D626E]">{patientDetails[entry.patientId]?.age ?? "—"}</td>
+                  <td className="whitespace-nowrap px-3 py-3 font-mono text-[#4D626E]">{visitTime(entry.checkedInAt || entry.scheduledStartAt)}</td>
+                  <td className="px-3 py-3">
+                    <QueueStatusDot status={entry.queueStatus} callAttempts={entry.callAttempts} />
+                  </td>
+                  <td className="px-4 py-3 text-right">
+                    <div className="inline-grid min-w-24 gap-1.5 align-top">
+                      <button
+                        type="button"
+                        onClick={() => void handleCallEntry(entry)}
+                        disabled={isCallingNext || !!callingEntryId || (canCall && dashboardData?.receptionActive === false)}
+                        className={`${actionButtonStyles.compact} whitespace-nowrap`}
+                      >
+                        {callingEntryId === entry.entryId ? "Đang xử lý…" : actionLabel(entry.queueStatus)}
+                      </button>
+                      {isCalled && (
+                        <button
+                          type="button"
+                          onClick={() => void handleMissedAction(entry, canRecall ? "recall" : "miss")}
+                          disabled={isCallingNext || !!callingEntryId}
+                          className={`${canRecall ? actionButtonStyles.compact : actionButtonStyles.dangerCompact} whitespace-nowrap`}
+                        >
+                          {canRecall ? "Gọi lại" : "Đánh dấu lỡ lượt"}
+                        </button>
+                      )}
+                    </div>
+                  </td>
+                </tr>
+              );
+            })}
+          </QueueTable>
+
+          <footer className="flex shrink-0 flex-wrap items-center justify-end gap-x-3 gap-y-2 rounded-b-xl border-t border-[#D5E0E6] bg-[#F5F8FA] px-4 py-3 sm:px-5">
+            {recommended && (
+              <p className="mr-auto text-xs text-[#4D626E]"><span className="font-semibold">Tiếp theo</span> · {recommended.queueNumber} · {nameOf(recommended)}</p>
+            )}
+            <QueueCallButton onClick={handleCallNext} pending={isCallingNext} disabled={!!callingEntryId || isLoading || !hasCallableEntry} />
+          </footer>
+        </QueuePanel>
+
+        <section aria-labelledby="completed-heading" className="flex min-w-0 flex-col rounded-xl border border-[#D5E0E6] bg-white shadow-[0_2px_8px_rgba(23,36,45,0.03)] lg:h-[480px]">
+          <header className="shrink-0 border-b border-[#D5E0E6] px-5 py-3.5">
+            <h2 id="completed-heading" className="text-sm font-bold">Vừa hoàn tất</h2>
+            <p className="mt-0.5 text-[11px] text-[#667985]">Ca khám hoàn thành trong ngày hôm nay</p>
+          </header>
+          <div className="custom-scrollbar min-h-0 flex-1 overflow-y-auto p-4">
+            {completedLoadError ? (
+              <p role="alert" className="py-12 text-center text-xs text-[#667985]">Không thể tải danh sách ca hoàn tất.</p>
+            ) : recentCompleted === null ? (
+              <p role="status" className="py-12 text-center text-xs text-[#667985]">Đang tải ca hoàn tất…</p>
+            ) : recentCompleted.length === 0 ? (
+              <div className="py-12 text-center">
+                <div className="mx-auto mb-2.5 flex size-10 items-center justify-center rounded-xl bg-[#EDF2F5]">
+                  <svg aria-hidden="true" className="size-5 text-[#667985]" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.6} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                </div>
+                <p className="text-xs text-[#667985]">Chưa có ca khám nào hoàn tất hôm nay</p>
+              </div>
+            ) : (
+              <ul className="space-y-2.5">
+                {recentCompleted.map((visit) => (
+                  <li key={visit.id} className="flex items-start justify-between gap-2 rounded-xl border border-[#D5E0E6] bg-[#F5F8FA] p-3.5">
+                    <div className="min-w-0">
+                      <p className="truncate text-xs font-bold">{visit.patientName || patientDetails[visit.patientId]?.name || "Bệnh nhân"}</p>
+                      <p className="mt-0.5 truncate text-[11px] text-[#4D626E]">{visit.diagnosis || "Chẩn đoán chưa cập nhật"}</p>
+                    </div>
+                    <span className="shrink-0 rounded-full bg-[#DDF4E7] px-2.5 py-0.5 text-[10px] font-bold text-[#1B7F4B]">Hoàn tất</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </section>
       </div>
 
-      <section className="space-y-3 rounded-xl border border-[#D5E0E6] bg-white p-5 shadow-[0_2px_8px_rgba(23,36,45,0.03)]">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 border-b border-[#EDF2F5] pb-3">
-          <div>
-            <h2 className="text-sm font-bold text-[#17242D]">Lượt đã gọi và lỡ lượt</h2>
-            <p className="text-xs text-[#4D626E] mt-0.5">
-              Gọi đủ 3 lần theo quy định trước khi đánh dấu lỡ lượt. Xếp lại theo chính sách phòng; lượt đọc kết quả luôn về cuối.
-            </p>
-          </div>
-        </div>
-        {safeEntries
-          .filter((e) => e.queueStatus === "CALLED" || e.queueStatus === "MISSED")
-          .map((entry) => (
-            <div
-              key={entry.entryId}
-              className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#D5E0E6] bg-[#F5F8FA] px-4 py-3 text-xs"
-            >
-              <div className="flex flex-wrap items-center gap-2 font-medium text-[#17242D]">
-                <span className="font-mono font-bold text-[#00577E]">#{entry.queueNumber}</span>
-                <span>·</span>
-                <span className="font-bold">
-                  {entry.patientName || patientNames[entry.patientId] || "Bệnh nhân"}
-                </span>
-                <span>·</span>
-                <QueueStatusDot status={entry.queueStatus} />
-                <span>·</span>
-                <span className="text-[#4D626E] font-mono">
-                  Đã gọi {entry.callAttempts}/3 lần
-                </span>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                {entry.queueStatus === "CALLED" ? (
-                  <>
-                    <button
-                      disabled={!!callingEntryId || entry.callAttempts >= 3}
-                      onClick={() => void handleMissedAction(entry, "recall")}
-                      className="rounded-lg border border-[#D5E0E6] bg-white px-3 py-1.5 text-xs font-semibold text-[#0277A8] hover:bg-[#DDF3FC]/60 disabled:opacity-50 cursor-pointer"
-                    >
-                      Gọi lại
-                    </button>
-                    <button
-                      disabled={!!callingEntryId || entry.callAttempts < 3}
-                      onClick={() => void handleMissedAction(entry, "miss")}
-                      className="rounded-lg border border-[#D5E0E6] bg-white px-3 py-1.5 text-xs font-semibold text-[#4D626E] hover:border-[#BA1A1A] hover:bg-[#FFDAD6]/40 hover:text-[#BA1A1A] disabled:opacity-50 cursor-pointer"
-                    >
-                      Đánh dấu lỡ lượt
-                    </button>
-                  </>
-                ) : (
-                  <>
-                    {dashboardData?.missedPolicy === "REQUIRE_MANUAL" &&
-                    entry.consultationPhase !== "RESULT_REVIEW" ? (
-                      <>
-                        <button
-                          disabled={!!callingEntryId}
-                          onClick={() => void handleMissedAction(entry, "requeue", "FRONT")}
-                          className="rounded-lg border border-[#D5E0E6] bg-white px-3 py-1.5 text-xs font-semibold text-[#0277A8] hover:bg-[#DDF3FC]/60 disabled:opacity-50 cursor-pointer"
-                        >
-                          Xếp đầu
-                        </button>
-                        <button
-                          disabled={!!callingEntryId}
-                          onClick={() => void handleMissedAction(entry, "requeue", "BACK")}
-                          className="rounded-lg border border-[#D5E0E6] bg-white px-3 py-1.5 text-xs font-semibold text-[#4D626E] hover:bg-[#EDF2F5] cursor-pointer"
-                        >
-                          Xếp cuối
-                        </button>
-                      </>
-                    ) : (
+      {!isLoading && !fetchError && missedEntries.length > 0 && (
+        <details className="rounded-xl border border-[#D5E0E6] bg-white px-5 py-3 text-xs">
+          <summary className="w-fit cursor-pointer font-semibold focus-visible:outline-2 focus-visible:outline-[#0369A1]">
+            Lỡ lượt ({missedEntries.length})
+          </summary>
+          <p className="py-2 text-[#6B7280]">Lượt đọc kết quả xếp về cuối.</p>
+          <ul className="divide-y divide-[#E5E7EB]">
+            {missedEntries.map((entry) => (
+              <li key={entry.entryId} className="flex flex-wrap items-center justify-between gap-2 py-2">
+                <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                  <span className="font-mono font-semibold">#{entry.queueNumber}</span>
+                  <span className="font-medium">{nameOf(entry)}</span>
+                  <span className="text-[#6B7280]">{RECEPTION_STATUS_LABELS[entry.queueStatus]} · Đã gọi {entry.callAttempts}/3 lần</span>
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {dashboardData?.missedPolicy === "REQUIRE_MANUAL" &&
+                  entry.consultationPhase !== "RESULT_REVIEW" ? (
+                    <>
                       <button
                         disabled={!!callingEntryId}
-                        onClick={() => void handleMissedAction(entry, "requeue")}
-                        className="rounded-lg border border-[#D5E0E6] bg-white px-3 py-1.5 text-xs font-semibold text-[#0277A8] hover:bg-[#DDF3FC]/60 cursor-pointer"
+                        onClick={() => void handleMissedAction(entry, "requeue", "FRONT")}
+                        className={actionButtonStyles.quiet}
                       >
-                        {entry.consultationPhase === "RESULT_REVIEW" ||
-                        dashboardData?.missedPolicy === "REQUEUE_BACK"
-                          ? "Xếp cuối"
-                          : "Xếp đầu"}
+                        Xếp đầu
                       </button>
-                    )}
-                  </>
-                )}
-              </div>
+                      <button
+                        disabled={!!callingEntryId}
+                        onClick={() => void handleMissedAction(entry, "requeue", "BACK")}
+                        className={actionButtonStyles.quiet}
+                      >
+                        Xếp cuối
+                      </button>
+                    </>
+                  ) : (
+                    <button
+                      disabled={!!callingEntryId}
+                      onClick={() => void handleMissedAction(entry, "requeue")}
+                      className={actionButtonStyles.quiet}
+                    >
+                      {entry.consultationPhase === "RESULT_REVIEW" ||
+                      dashboardData?.missedPolicy === "REQUEUE_BACK"
+                        ? "Xếp cuối"
+                        : "Xếp đầu"}
+                    </button>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+
+      {activeConsultationNotice && (
+        <div
+          className="fixed inset-0 z-50 grid place-items-center bg-[#17242D]/40 p-4"
+          onClick={() => setActiveConsultationNotice(null)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="active-consultation-modal-title"
+            onClick={(event) => event.stopPropagation()}
+            className="w-full max-w-md rounded-xl border border-[#D5E0E6] bg-white p-6 shadow-xl"
+          >
+            <h2 id="active-consultation-modal-title" className="text-base font-bold text-[#17242D]">
+              Ca khám chưa hoàn tất
+            </h2>
+            <p className="mt-2 text-xs leading-relaxed text-[#4D626E]">
+              {activeConsultationNotice.message}
+            </p>
+            <div className="mt-5 flex flex-wrap justify-end gap-2.5">
+              <button
+                type="button"
+                onClick={() => setActiveConsultationNotice(null)}
+                className={actionButtonStyles.secondary}
+              >
+                Đóng
+              </button>
+              <Link
+                href={`/consultation/${activeConsultationNotice.id}`}
+                className={actionButtonStyles.primary}
+              >
+                Tiếp tục khám
+              </Link>
             </div>
-          ))}
-        {!safeEntries.some((e) => e.queueStatus === "CALLED" || e.queueStatus === "MISSED") && (
-          <p className="text-xs text-[#667985] py-2">Không có lượt cần xử lý.</p>
-        )}
-      </section>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

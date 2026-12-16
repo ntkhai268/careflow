@@ -38,6 +38,10 @@ export default function LoginPage() {
       setError({ message: "Vui lòng nhập email hoặc tên đăng nhập.", type: "danger" });
       return;
     }
+    if (!password) {
+      setError({ message: "Vui lòng nhập mật khẩu.", type: "danger" });
+      return;
+    }
 
     setIsSubmitting(true);
 
@@ -60,9 +64,9 @@ export default function LoginPage() {
       <div className="text-center lg:text-left flex flex-col items-center lg:items-start">
         <HospitalAuthBrand />
 
-        <h2 className="text-xl font-bold text-[#17242D] mt-6">ĐĂNG NHẬP HỆ THỐNG</h2>
+        <h2 className="text-xl font-bold text-[#17242D] mt-6">Đăng nhập</h2>
         <p className="mt-1 text-xs text-[#4D626E]">
-          Sử dụng tài khoản Bác sĩ hoặc Nhân viên y tế được cấp để truy cập cổng nghiệp vụ
+          Sử dụng tài khoản do bệnh viện cấp.
         </p>
       </div>
 
@@ -92,7 +96,7 @@ export default function LoginPage() {
         </div>
       )}
 
-      <form onSubmit={handleValidateAndSubmit} className="space-y-4">
+      <form noValidate onSubmit={handleValidateAndSubmit} className="space-y-4">
         {/* Email or username input */}
         <div>
           <label htmlFor="email" className="mb-1.5 block text-xs font-semibold text-[#17242D]">

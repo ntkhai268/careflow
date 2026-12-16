@@ -167,11 +167,11 @@ const VoicePrescriptionPanel = forwardRef<VoiceDraftHandle, Props>(
               <div className="flex items-center gap-2">
                 <span className="inline-flex h-2 w-2 rounded-full bg-[#0277A8]" />
                 <h3 className="text-xs font-bold text-[#17242D] uppercase tracking-wider">
-                  Nhập toa bằng giọng nói AI
+                  Nhập toa bằng giọng nói
                 </h3>
               </div>
               <p className="text-[11px] text-[#4D626E] mt-0.5">
-                Đọc toa thuốc hoặc tải file âm thanh (tối đa 3 phút / 20 MiB) để tự động trích xuất dòng thuốc
+                Bản ghi tối đa 3 phút, tệp tối đa 20 MiB.
               </p>
             </div>
 
@@ -211,16 +211,16 @@ const VoicePrescriptionPanel = forwardRef<VoiceDraftHandle, Props>(
                         ? "Ghi lại"
                         : hasPrescription
                           ? "Ghi thêm vào toa nháp"
-                          : "Bật ghi âm AI"}
+                          : "Ghi âm toa"}
               </button>
 
-              <label className="cursor-pointer rounded-lg border border-[#D5E0E6] bg-white hover:bg-[#F5F8FA] px-2.5 py-1.5 text-xs font-semibold text-[#17242D] transition-colors">
-                Tải audio
+              <label className="relative cursor-pointer rounded-lg border border-[#D5E0E6] bg-white hover:bg-[#F5F8FA] px-2.5 py-1.5 text-xs font-semibold text-[#17242D] transition-colors focus-within:ring-2 focus-within:ring-[#0277A8] has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50">
+                Tải tệp âm thanh
                 <input
-                  aria-label="Tải audio"
+                  aria-label="Tải tệp âm thanh"
                   type="file"
                   accept="audio/*"
-                  className="hidden"
+                  className="sr-only"
                   disabled={
                     disabled ||
                     !!busy ||
@@ -255,7 +255,7 @@ const VoicePrescriptionPanel = forwardRef<VoiceDraftHandle, Props>(
                 }}
                 className="rounded-lg border border-[#D5E0E6] bg-white hover:bg-[#F5F8FA] px-2.5 py-1.5 text-xs font-semibold text-[#17242D] transition-colors cursor-pointer disabled:opacity-50"
               >
-                {hasPrescription ? "Nhập đoạn mới" : "Nhập transcript"}
+                {hasPrescription ? "Nhập đoạn mới" : "Nhập lời đọc"}
               </button>
 
               {inputPending && !recording && (
@@ -314,11 +314,11 @@ const VoicePrescriptionPanel = forwardRef<VoiceDraftHandle, Props>(
                   <p className="text-xs font-bold text-[#A86100]">
                     {clipDuration !== null
                       ? `Đã ghi ${formatVoiceTime(clipDuration)}`
-                      : "Đã có audio"}{" "}
+                      : "Đã tải tệp âm thanh"}{" "}
                     · Chưa thêm vào toa nháp
                   </p>
                   <p className="mt-0.5 text-[11px] text-[#A86100]">
-                    Nghe lại rồi bấm Lưu toa nháp để xử lý. Ghi lại sẽ thay đoạn chưa lưu này.
+                    Bạn có thể nghe lại trước khi lưu. Ghi lại sẽ thay đoạn chưa lưu.
                   </p>
                 </div>
               )}
@@ -353,14 +353,14 @@ const VoicePrescriptionPanel = forwardRef<VoiceDraftHandle, Props>(
               {(textMode || !!text || hasAudio) && (
                 <label className="block text-xs font-medium text-[#4D626E]">
                   {hasPrescription && !inputPending
-                    ? "Đoạn đọc đã lưu gần nhất — chỉnh thuốc bên dưới"
-                    : "Transcript đoạn mới — có thể sửa trước khi lưu"}
+                    ? "Lời đọc đã lưu"
+                    : "Lời đọc toa"}
                   <textarea
-                    aria-label="Transcript toa thuốc"
+                    aria-label="Lời đọc toa"
                     placeholder={
                       hasAudio && !text
-                        ? "Transcript sẽ hiển thị sau khi nhận dạng audio."
-                        : "Nhập lời đọc hoặc ghi âm để nhận transcript…"
+                        ? "Lời đọc sẽ hiện sau khi xử lý bản ghi."
+                        : "Nhập lời đọc toa…"
                     }
                     value={text}
                     disabled={
@@ -412,7 +412,7 @@ const VoicePrescriptionPanel = forwardRef<VoiceDraftHandle, Props>(
               {warnings.length > 0 && (
                 <details className="rounded-lg border border-[#A86100]/30 bg-[#FFEBCB] p-2.5 text-xs text-[#A86100]">
                   <summary className="cursor-pointer font-semibold">
-                    {warnings.length} đoạn cần kiểm tra trong transcript
+                    {warnings.length} đoạn cần kiểm tra trong lời đọc
                   </summary>
                   <ul className="mt-2 space-y-1.5">
                     {warnings.map((w, i) => (
@@ -436,7 +436,7 @@ const VoicePrescriptionPanel = forwardRef<VoiceDraftHandle, Props>(
                   onClick={() => void onSaveDraft()}
                   className="w-full rounded-xl bg-[#0277A8] hover:bg-[#00577E] px-4 py-2.5 text-xs font-bold text-white disabled:opacity-50 transition-colors cursor-pointer"
                 >
-                  {busy ? "ĐANG LƯU..." : "XỬ LÝ & LƯU TOA NHÁP"}
+                  {busy ? "Đang xử lý…" : hasPrescription ? "Thêm vào toa nháp" : "Tạo toa nháp"}
                 </button>
               )}
             </div>
