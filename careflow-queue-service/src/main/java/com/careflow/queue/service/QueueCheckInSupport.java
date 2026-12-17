@@ -1,5 +1,7 @@
 package com.careflow.queue.service;
 
+import com.careflow.queue.client.AppointmentCapacityClient;
+
 import com.careflow.common.constants.AppConstants;
 import com.careflow.common.exception.BusinessException;
 import com.careflow.common.exception.ResourceNotFoundException;
@@ -15,7 +17,10 @@ import com.careflow.queue.dto.QueueEntryResponse;
 import com.careflow.queue.repository.QueueEntryRepository;
 
 import java.time.Instant;
+import java.time.Duration;
 import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.format.DateTimeParseException;
 import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
@@ -27,6 +32,7 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 
 final class QueueCheckInSupport {
+    private final Supplier<AppointmentCapacityClient> capacity;
     private static final String DEFAULT_SESSION_CODE = "MORNING";
     private static final double EARTH_RADIUS_METERS = 6_371_000;
     private static final Set<QueueStatus> ACTIVE_DEPARTMENT_STATUSES = Set.of(
@@ -48,7 +54,8 @@ final class QueueCheckInSupport {
     private final Function<String, QueueConfig> roomConfigLookup;
     private final BiFunction<QueueEntry, QueueConfig, QueueEntryResponse> responseMapper;
 
-    QueueCheckInSupport(QueueEntryRepository entries,
+    QueueCheckInSupport(Supplier<AppointmentCapacityClient> capacity,
+                        QueueEntryRepository entries,
                         QueueEventService events,
                         QrTokenService qrTokens,
                         HospitalCheckInConfigService hospitalCheckInConfigService,
@@ -70,6 +77,7 @@ final class QueueCheckInSupport {
         this.configForEntry = configForEntry;
         this.roomConfigLookup = roomConfigLookup;
         this.responseMapper = responseMapper;
+        this.capacity = capacity;
     }
 
     CheckInQrResponse issueHospitalCheckInQr(LocalDate date, String session) {
@@ -96,6 +104,9 @@ final class QueueCheckInSupport {
                 || request.checkInQrToken() == null
                 || request.checkInQrToken().isBlank()) {
             throw new BusinessException(400, "Vui lòng quét QR check-in của bệnh viện");
+        }
+        if (request.queueClass() == QueueClass.PRIORITY) {
+            throw new BusinessException(403, "Lượt ưu tiên cần được nhân viên xác minh tại quầy.");
         }
         LocalDate businessDate = businessDateSupplier.get();
         QrTokenService.HospitalQrClaims claims = qrTokens.verifyHospitalQr(request.checkInQrToken());
@@ -221,6 +232,9 @@ final class QueueCheckInSupport {
         if (entry.getStatus() == QueueStatus.CANCELLED) {
             throw new BusinessException(409, "Lịch hẹn đã bị hủy");
         }
+        if (entry.getStatus() == QueueStatus.NO_SHOW) {
+            throw new BusinessException(409, "Phòng đã kết thúc tiếp nhận; lịch khám đã được ghi nhận vắng mặt.");
+        }
         if (entry.getStatus() != QueueStatus.WAITING) {
             throw new BusinessException(409, "Trạng thái lượt khám không cho phép check-in");
         }
@@ -228,7 +242,19 @@ final class QueueCheckInSupport {
             throw new BusinessException(409, "Phòng đang tạm ngừng tiếp nhận.");
         }
 
-        Instant now = Instant.now();
+        if (request.queueClass() == QueueClass.PRIORITY
+                && (request.priorityReasonCode() == null || request.priorityReasonCode().isBlank())) {
+            throw new BusinessException(400, "Lượt ưu tiên phải có lý do đã được xác minh");
+        }
+        var admission = admissionFor(entry, config);
+        Instant now = admission == null ? Instant.now() : admission.checkedInAt();
+        boolean lateCheckIn = admission == null ? isLateAppointmentCheckIn(entry, now)
+                : admission.reservationId() != null;
+        if (lateCheckIn && admission != null) {
+            roomConfigurations.requireOpenReservation(admission.reservationId());
+            entry.setCapacityReservationId(admission.reservationId());
+            entry.setScheduledStartAt(admission.scheduledStartAt());
+        }
         entry.setStatus(QueueStatus.CHECKED_IN);
         entry.setCheckedInAt(now);
         entry.setCheckedInByUserId(actorUserId);
@@ -237,31 +263,78 @@ final class QueueCheckInSupport {
         entry.setCheckInAccuracyMeters(request.accuracyMeters());
         entry.setCheckInLatitude(request.latitude());
         entry.setCheckInLongitude(request.longitude());
-        QueueClass queueClass = request.queueClass() == null ? QueueClass.NORMAL : request.queueClass();
+        boolean verifiedPriority = entry.getQueueClass() == QueueClass.PRIORITY
+                && entry.getPriorityReasonCode() != null && !entry.getPriorityReasonCode().isBlank();
+        QueueClass queueClass = verifiedPriority || request.queueClass() == QueueClass.PRIORITY
+                ? QueueClass.PRIORITY : QueueClass.NORMAL;
         if (queueClass == QueueClass.PRIORITY) {
-            if (request.priorityReasonCode() == null || request.priorityReasonCode().isBlank()) {
-                throw new BusinessException(400, "Lượt ưu tiên phải có lý do đã được xác minh");
-            }
             entry.setPriorityLevel(PriorityLevel.PRIORITY);
             entry.setQueueClass(QueueClass.PRIORITY);
-            entry.setPriorityReasonCode(request.priorityReasonCode().trim());
+            if (!verifiedPriority) entry.setPriorityReasonCode(request.priorityReasonCode().trim());
         } else {
             entry.setPriorityLevel(PriorityLevel.APPOINTMENT);
             entry.setQueueClass(QueueClass.NORMAL);
             entry.setPriorityReasonCode(null);
         }
         entry.setEligibleSinceAt(now);
+        entry.setLateCheckIn(lateCheckIn);
         entries.saveAndFlush(entry);
 
         Map<String, Object> eventData = new LinkedHashMap<>();
         eventData.put("queueClass", queueClass.name());
         eventData.put("checkedInByUserId", actorUserId);
         eventData.put("checkInMethod", checkInMethod);
+        eventData.put("lateCheckIn", lateCheckIn);
+        if (lateCheckIn && entry.getTimeSlot() != null) {
+            eventData.put("originalTimeSlot", entry.getTimeSlot());
+        }
         if (distanceMeters != null) {
             eventData.put("distanceMeters", distanceMeters);
         }
         events.append(entry, config, "PatientCheckedIn", AppConstants.RK_QUEUE_CHECKED_IN, correlationId, eventData);
         return responseMapper.apply(entry, config);
+    }
+
+    private AppointmentCapacityClient.Admission admissionFor(QueueEntry entry, QueueConfig config) {
+        if (entry.getAppointmentId() == null || capacity.get() == null) return null;
+        try {
+            var response = capacity.get().admit(entry.getAppointmentId(),
+                    new AppointmentCapacityClient.AdmissionRequest(entry.getPatientId(), entry.getId(), config.getRoomCode()));
+            var result = response == null ? null : response.getData();
+            if (result != null && result.opensAt() != null) {
+                throw new BusinessException(409, "Chưa mở check-in. Bạn có thể quét từ " + result.opensAt() + ".");
+            }
+            if (result != null && result.checkedInAt() != null
+                    && (result.reservationId() == null || result.scheduledStartAt() != null)) return result;
+        } catch (feign.FeignException error) {
+            if (error.status() == 409) {
+                throw new BusinessException(409, "Phòng đã đóng, hết suất hoặc lịch không còn hợp lệ. Vui lòng liên hệ quầy.");
+            }
+            if (error.status() == 403) throw new BusinessException(403, "Không có quyền tiếp nhận lịch này.");
+        }
+        throw new BusinessException(503, "Chưa xác minh được suất tiếp nhận. Vui lòng thử lại.");
+    }
+
+    private static boolean isLateAppointmentCheckIn(QueueEntry entry, Instant checkedInAt) {
+        if (entry.getAppointmentId() == null || entry.getScheduledStartAt() == null
+                || entry.getTimeSlot() == null || entry.getTimeSlot().isBlank()) {
+            return false;
+        }
+        String[] bounds = entry.getTimeSlot().trim().split("\\s*-\\s*", -1);
+        if (bounds.length != 2) {
+            return false;
+        }
+        try {
+            LocalTime start = LocalTime.parse(bounds[0]);
+            LocalTime end = LocalTime.parse(bounds[1]);
+            if (!end.isAfter(start)) {
+                return false;
+            }
+            Instant slotEnd = entry.getScheduledStartAt().plus(Duration.between(start, end));
+            return !checkedInAt.isBefore(slotEnd);
+        } catch (DateTimeParseException | ArithmeticException invalidTimeSlot) {
+            return false;
+        }
     }
 
     private HospitalCheckInConfigService.GeofenceSettings currentGeofence() {

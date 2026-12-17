@@ -190,6 +190,28 @@ class LabOrderServiceTest {
         assertThat(item.getPerformedByStaffId()).isEqualTo(staffId);
     }
 
+    @Test
+    void reviewWaitsForBothOrdersAndIgnoresRepeatedFinalization() {
+        var first = orderWithItem(true);
+        var second = orderWithItem(true);
+        second.setSourceQueueEntryId(first.getSourceQueueEntryId());
+        var batch = java.util.List.of(first, second);
+        for (var order : batch) {
+            order.setStatus(LabOrderStatus.IN_PROGRESS);
+            var item = order.getItems().getFirst();
+            item.setStatus(LabOrderItemStatus.COMPLETED);
+            item.setResultValue("13.4");
+            when(orders.findById(order.getId())).thenReturn(Optional.of(order));
+            when(orders.lockConsultationOrders(order.getId())).thenReturn(batch);
+        }
+        when(orders.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
+        service.finalizeOrder(first.getId(), doctorId, "LAB_TECHNICIAN", "first");
+        verify(events, never()).publishAllRequiredResultsAvailable(any());
+        service.finalizeOrder(second.getId(), doctorId, "LAB_TECHNICIAN", "last");
+        service.finalizeOrder(second.getId(), doctorId, "LAB_TECHNICIAN", "repeat");
+        verify(events, times(1)).publishAllRequiredResultsAvailable(any());
+    }
+
     private LabOrder orderWithItem(boolean required) {
         LabOrder order = new LabOrder();
         order.setId(UUID.randomUUID());

@@ -13,7 +13,13 @@ public interface PatientClient {
     @GetMapping("/{patientId}/booking-context")
     ApiResponse<BookingContext> getBookingContext(@PathVariable UUID patientId);
 
+    @GetMapping("/reception/{patientId}")
+    ApiResponse<ReceptionPatient> getReceptionMinimum(
+            @PathVariable("patientId") UUID patientId,
+            @org.springframework.web.bind.annotation.RequestParam("roomId") String roomId);
+
     record BookingContext(UUID id, UUID userId, String fullName) {}
+    record ReceptionPatient(UUID id, UUID userId, String fullName) {}
 
     @GetMapping("/{patientId}")
     ApiResponse<ClinicalProfile> getClinicalProfile(@PathVariable("patientId") UUID patientId);

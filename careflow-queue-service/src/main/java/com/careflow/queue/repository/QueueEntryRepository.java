@@ -9,18 +9,34 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDate;
+import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
 public interface QueueEntryRepository extends JpaRepository<QueueEntry, UUID> {
+    @Query("select e.queueConfigId from QueueEntry e where e.id = :id")
+    Optional<UUID> findConfigIdForCall(@Param("id") UUID id);
+
     @Query("select coalesce(max(e.sequenceNumber), 0) from QueueEntry e where e.queueConfigId = :configId and e.queueDate = :date")
     int maximumSequence(@Param("configId") UUID configId, @Param("date") LocalDate date);
     Optional<QueueEntry> findByAppointmentId(UUID appointmentId);
     Optional<QueueEntry> findByPrescriptionId(UUID prescriptionId);
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    List<QueueEntry> findAllByEarlyInvitationStatusAndEarlyInvitationExpiresAtLessThanEqual(
+            EarlyInvitationStatus status, Instant expiresAt);
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    List<QueueEntry> findByQueueConfigIdAndQueueDateAndEarlyInvitationStatusOrderByIdAsc(
+            UUID queueConfigId, LocalDate queueDate, EarlyInvitationStatus status);
+    @Query("""
+            select e from QueueEntry e where e.consultationId = :consultationId
+              and e.queueType = :queueType and e.consultationPhase = :consultationPhase
+            order by e.createdAt desc, e.id desc limit 1
+            """)
     Optional<QueueEntry> findByConsultationIdAndQueueTypeAndConsultationPhase(
             UUID consultationId, QueueType queueType, ConsultationPhase consultationPhase);
+    long countByConsultationIdAndConsultationPhase(UUID consultationId, ConsultationPhase phase);
     List<QueueEntry> findByPatientIdAndQueueTypeAndConsultationPhaseAndStatusInOrderByCreatedAtDesc(
             UUID patientId, QueueType queueType, ConsultationPhase consultationPhase,
             Collection<QueueStatus> statuses);
@@ -46,6 +62,10 @@ public interface QueueEntryRepository extends JpaRepository<QueueEntry, UUID> {
             String servicePointId, LocalDate date, Collection<QueueStatus> statuses);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
+    List<QueueEntry> findByQueueConfigIdAndQueueDateAndQueueTypeAndStatusAndAppointmentIdIsNotNullOrderBySequenceNumberAsc(
+            UUID queueConfigId, LocalDate queueDate, QueueType queueType, QueueStatus status);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<QueueEntry> findFirstById(UUID id);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
@@ -53,6 +73,8 @@ public interface QueueEntryRepository extends JpaRepository<QueueEntry, UUID> {
 
     List<QueueEntry> findByQueueConfigIdAndQueueDateAndStatusAndStartedAtIsNotNullAndCompletedAtIsNotNullOrderByCompletedAtDesc(
             UUID configId, LocalDate date, QueueStatus status, Pageable pageable);
+    List<QueueEntry> findByQueueConfigIdAndQueueDateAndStatusAndConsultationPhaseAndStartedAtIsNotNullAndCompletedAtIsNotNullOrderByCompletedAtDesc(
+            UUID configId, LocalDate date, QueueStatus status, ConsultationPhase phase, Pageable pageable);
 
     long countByQueueDate(LocalDate queueDate);
 }

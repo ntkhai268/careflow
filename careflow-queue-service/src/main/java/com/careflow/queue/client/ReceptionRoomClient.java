@@ -12,6 +12,8 @@ public interface ReceptionRoomClient {
 
     @GetMapping("/departments/{code}")
     ApiResponse<Department> department(@org.springframework.web.bind.annotation.PathVariable("code") String code);
+    @GetMapping("/departments")
+    ApiResponse<List<Department>> departments();
     @GetMapping("/services/{code}")
     ApiResponse<Service> service(@org.springframework.web.bind.annotation.PathVariable("code") String code);
     record Service(String code,boolean active){}

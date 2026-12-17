@@ -306,7 +306,8 @@ class _AppointmentTimelineCard extends StatelessWidget {
       {'key': 'COMPLETED', 'label': 'Hoàn tất', 'icon': Icons.task_alt_rounded},
     ];
 
-    if (appointment.status == 'CANCELLED') {
+    if (appointment.status == 'CANCELLED' || appointment.status == 'NO_SHOW') {
+      final noShow = appointment.status == 'NO_SHOW';
       return Container(
         width: double.infinity,
         padding: const EdgeInsets.all(AppSpacing.lg),
@@ -316,10 +317,11 @@ class _AppointmentTimelineCard extends StatelessWidget {
         ),
         child: Row(
           children: [
-            Icon(Icons.cancel_outlined, color: AppColors.error, size: 24),
+            Icon(noShow ? Icons.event_busy_rounded : Icons.cancel_outlined,
+                color: AppColors.error, size: 24),
             const SizedBox(width: AppSpacing.md),
             Text(
-              'Lịch khám đã bị hủy',
+              noShow ? 'Lịch khám đã ghi nhận vắng mặt' : 'Lịch khám đã bị hủy',
               style: TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.w600,

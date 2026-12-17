@@ -1,5 +1,112 @@
 # Lịch sử hướng dẫn sử dụng
 
+## 17/12/2026 — Kịch bản E2E Queue
+
+- Tạo phiếu HTML 29 có lưu tiến độ cục bộ, chép bước lỗi/bị chặn và tải biên bản; bao gồm đặt lịch, QR check-in, gọi/hoàn tất, check-in trễ và tiếp nhận không hẹn.
+- Bổ sung trình tự đầy đủ vào trang 03 và mục lục. Tệp HTML 28 giữ nguyên làm bộ kiểm thử rộng ngày 15/12.
+
+## 17/12/2026 — Đồng bộ phiên khám sau kết quả CLS
+
+- Sửa lỗi Consultation bị kẹt `AWAITING_CLS` sau khi Lab đã phát `AllRequiredResultsAvailable`. Consumer trước đó gọi ngược Lab qua Feign mà không có thông tin xác thực, nhận 401 và không chuyển phiên khám sang `AWAITING_REVIEW`.
+- Consumer hiện kiểm tra envelope, producer, mã phiếu xét nghiệm và lô kết quả trước khi áp dụng sự kiện. Kiểm thử xác nhận phiên chờ CLS chuyển sang chờ bác sĩ đọc kết quả mà không gọi Feign; sự kiện sai producer bị từ chối.
+- Playwright trên Docker test stack cô lập đã hoàn tất hai đợt CLS trong cùng phiên, tạo phiếu đọc kết quả đợt hai `NOI-001-R2`, và tiếp tục phiên sau khi bác sĩ gọi phiếu. Kết quả xét nghiệm là dữ liệu tổng hợp, không dùng lâm sàng.
+- Queue Maven trên PostgreSQL 16 cô lập đạt 123/123 và Common đạt 53/53, không lỗi hoặc bỏ qua. Appointment đạt 99/99, Consultation 116/116, Lab 82/82 và Notification 41/41 trên PostgreSQL, không lỗi hoặc bỏ qua. Doctor Web production build đạt. Flutter đạt 285 test, 15 test được đánh dấu bỏ qua, `flutter analyze` sạch.
+- Không xác nhận trực quan cảnh báo ETA trên Motorola vì không có cửa sổ thiết bị trong phiên điều khiển. Quét QR bằng camera vẫn được để kiểm thử sau. DB demo không bị thay đổi.
+
+## 17/12/2026 — Tiếp nhận trực tiếp qua web
+
+- Giữ nội dung tìm hồ sơ khi phòng được tải lần đầu; đổi phòng có chủ đích vẫn xóa hồ sơ đang chọn.
+- Playwright trên stack cô lập xác nhận STAFF cấp `TST-001` vào `ROOM-TST`, khung `00:30–01:00`; Queue và Appointment cùng tham chiếu một phiếu giữ suất `COMMITTED`. Đây là dữ liệu tổng hợp trong DB thử.
+- Doctor Web production Docker build và ESLint component tiếp nhận đạt. Test này không bao gồm quét QR camera hoặc UI Motorola.
+
+## 16/12/2026 — Đóng lời mời sớm khi gọi lượt khác
+
+- Khi bác sĩ gọi một lượt tư vấn, lời mời sớm chưa được phản hồi trong cùng phòng/ngày chuyển sang hết hiệu lực. Áp dụng cho cả **Gọi tiếp theo** và **Gọi đích danh**.
+- Bổ sung kịch bản kiểm tra riêng hai cách gọi và trạng thái lời mời sau khi tải lại hàng đợi.
+
+## 16/12/2026 — Đồng bộ ETA trên phiếu bệnh nhân
+
+- ETA trên phiếu dùng cùng mốc phòng rảnh với dashboard và thông báo gần lượt; tính phần còn lại của ca đang khám và các lượt đã gọi nhưng chưa bắt đầu.
+- Nếu ca hiện tại vượt thời lượng cấu hình, API trả cờ `estimateDelayed`; app báo chậm và ước lượng có thể thay đổi, không hiện “0 phút” như lời gọi.
+- JDK 21 Queue/Common trên PostgreSQL tạm biệt lập: 121/121 test đạt, không skip; Flyway xác nhận schema Queue đến V21. Ba Flutter test file hàng đợi đạt 8/8, `flutter analyze` sạch. ETA vẫn theo cấu hình, chưa hiệu chỉnh bằng dữ liệu bệnh viện.
+- Đã thay riêng image `cfui-queue`; sau khi được cho phép, reset các lượt Queue/idempotency của DB demo cục bộ và seed lại 9 lượt ngày 16/12/2026. Do Appointment/Consultation giữ trạng thái runtime, phát hiện và sửa lệch `NOI-001`/`NOI-002` chỉ trong Queue để khớp nguồn hiện có.
+- Trên Motorola, `NOI-004` sau đồng bộ hiển thị 2 người phía trước, dự kiến khoảng 30 phút và không báo chậm. Cảnh báo `estimateDelayed` đã hiện trước khi phát hiện fixture không đồng bộ nên không tính là E2E hợp lệ. QR camera chưa kiểm thử; ETA chưa hiệu chỉnh bằng dữ liệu bệnh viện.
+- Cập nhật [kết quả mong đợi](03-dat-lich-check-in.md#kết-quả-mong-đợi) và kế hoạch `.planning/queue-service/queue-system-implementation-plan.md`.
+
+## 16/12/2026 — Đồng bộ làn ưu tiên của dữ liệu mẫu
+
+- Hai lịch hẹn mẫu `NOI-001/002` không có lý do ưu tiên đã xác minh nhưng seed `priorityLevel=PRIORITY`, trong khi scheduler xếp theo `queueClass=NORMAL`. Seed nay ghi `APPOINTMENT`; regression test kiểm tra lane `NORMAL` và lý do rỗng.
+- Metadata hai phiếu trong DB demo cục bộ được cập nhật mà không đổi trạng thái lượt hoặc hồ sơ lâm sàng. `QueueDataInitializerTest` đạt 1/1 với JDK 21. Image mới đã chạy; initializer giữ nguyên 9 lượt và health trả `UP`.
+
+## 16/12/2026 — Phân bổ sức chứa đặt online và quầy
+
+- Bổ sung cách ADMIN cấu hình tổng sức chứa, giới hạn đặt online và phần dự phòng quầy theo từng khung. Quầy dùng suất dự phòng trước giờ bắt đầu; suất online chưa dùng mở cho quầy khi khung bắt đầu.
+- Hạn mức được kiểm tra dưới cùng khóa với đặt lịch và lượt trực tiếp. Giảm hạn mức online xuống dưới số lịch hiện có bị từ chối. Cấu hình JSONB cũ được đọc với sức chứa online hiện tại, cần chỉnh tại trang Admin để dành suất quầy.
+- Appointment JDK 21 đạt 99/99 test, gồm 12 test PostgreSQL tạm. Chưa chạy lại Docker E2E hoặc UI trên Motorola cho phần cấu hình mới.
+
+## 16/12/2026 — Tạm vắng và đối soát
+
+- Thêm [tạm vắng và quay lại](03-dat-lich-check-in.md#tạm-vắng), giờ cập nhật khi mất mạng, đối soát suất chưa xác nhận và kịch bản đọc kết quả lần hai.
+
+## 16/12/2026 — Gọi và đọc kết quả
+
+- Cập nhật [kiểm tra đồng thời](03-dat-lich-check-in.md#kiểm-tra-đồng-thời) cho giờ mở check-in, QR và quầy, hai bác sĩ gọi cùng phiếu và nhiều chỉ định trước khi quay lại phòng khám. Giới hạn nghiệm thu ghi ở cuối hướng dẫn.
+
+## 16/12/2026 — Tiếp nhận trễ
+
+- Cập nhật [thử lại trên máy](03-dat-lich-check-in.md#thử-lại-trên-máy) cho phiếu trễ, mời sớm, push nền. Quầy và QR kiểm tra giờ đóng, giữ suất trễ theo phòng. Appointment nhận sự kiện check-in. Đã thử qua quầy, chưa nghiệm thu camera QR trễ.
+
+## 16/12/2026 — Gọi liên tiếp
+
+- Đồng bộ mã tài khoản của hồ sơ Nguyễn Thị Mai với lịch và phiếu NOI-004 khi tạo dữ liệu mẫu mới. Bản ghi có sẵn cần đối chiếu riêng.
+- Khi chỉ còn một làn có người, gọi tiếp sẽ bỏ qua phần trống cuối vòng. Đề xuất gọi ngay chỉ xét người đến hạn. Lượt chờ đọc kết quả cũng chặn lời mời sớm.
+- Queue 92 test đạt, 16 test PostgreSQL bỏ qua. Bốn test khởi tạo dữ liệu đạt.
+
+## 16/12/2026 — Kiểm chứng Queue theo HTML 1.2
+
+- Sau khi đối soát ca cũ, bác sĩ gọi được NOI-003. Queue nhận phản hồi chốt vắng lặp từ Appointment mà không chuyển thêm tin vào hàng lỗi.
+
+- P:N:R mặc định 1:1:1; Admin bật/tắt điều chỉnh động theo phòng. Luồng trễ hẹn, mời sớm, chốt `NO_SHOW`, phân phòng/khung cho lượt trực tiếp và ước tính ETA đã nối trong source.
+- Sửa retry tiếp nhận trực tiếp để cùng `Idempotency-Key` lấy lại reservation đã giữ dù danh sách slot hiện đã rỗng. Sửa thứ tự khóa khi consumer hủy lịch để tránh deadlock với job chốt vắng.
+- PostgreSQL tạm: Queue 94/94 test, Appointment 92/92, Notification 41/41; gồm migration V20/V9/V6 và kiểm tra race check-in/hủy/NO_SHOW, race sức chứa. Queue reactor mới nhất: 90/106 test đạt, 16 test PostgreSQL bị bỏ qua; Scheduler 7/7, bảo vệ endpoint giờ đóng 5/5.
+- Đồng bộ fixture seed: `NOI-001` cùng Appointment/Consultation `IN_PROGRESS`; `NOI-002` cùng Appointment `WAITING`/`CONFIRMED`; hồ sơ lịch sử không gắn nhầm appointment hôm nay. Seed `NOI-001` có `startedAt`; test hồi quy bao gồm bản ghi cũ thiếu mốc bắt đầu.
+- Sửa lỗi hoàn tất lượt `IN_PROGRESS` thiếu `startedAt`: Queue vẫn chuyển `COMPLETED` nhưng bỏ metadata thời lượng không có căn cứ, tránh HTTP 500.
+- Docker E2E tách biệt xác nhận Admin lưu/bật/tắt trọng số động, Queue đề xuất `NOI-003`, scheduler `NOI-002` → Queue `NO_SHOW` → Appointment `NO_SHOW` → Notification `DELIVERED`, và `NOI-001` chuyển `COMPLETED` sau khi bác sĩ đối soát. Web không còn hiển thị `NOI-001` trong hàng chờ cần xử lý. Queue reactor JDK 21 có 90/106 test đạt, 16 test PostgreSQL bị bỏ qua. Chưa nghiệm thu Motorola, mời sớm, tiếp nhận trực tiếp qua UI.
+- Cụm `cfui_20261216_*` còn chạy với DB test đã dùng thử, không phải baseline sạch. AI capabilities trả 503 vì AI service chưa chạy trong cụm; nguyên nhân tách khỏi queue. Reservation `HELD` sau lỗi không xác định giữ sức chứa tới hết ngày; retry cùng khóa thử xác nhận lại. ETA chưa hiệu chỉnh theo dữ liệu thực.
+- Cập nhật [hướng dẫn đặt lịch/check-in](03-dat-lich-check-in.md) và kế hoạch kỹ thuật tại `.planning/queue-service/queue-system-implementation-plan.md`.
+
+## 16/12/2026 — Khôi phục retry lượt tiếp nhận trực tiếp
+
+- Nếu request trước đã giữ suất nhưng phản hồi lỗi đến trước khi quầy nhận được kết quả, lần gửi lại cùng `Idempotency-Key` vẫn đi tới Appointment để lấy reservation cũ; danh sách sức chứa rỗng không chặn retry.
+- Lượt mới vẫn cần Appointment xác nhận còn sức chứa khi tạo reservation. Cập nhật [hướng dẫn đặt lịch/check-in](03-dat-lich-check-in.md); kiểm thử hồi quy ở Queue Service.
+
+## 16/12/2026 — Mời khám sớm trong hàng đợi
+
+- Bác sĩ chỉ thấy đề xuất mời khi phòng rảnh và không còn lượt đến hạn ở P/N/R; hệ thống ưu tiên người trực tiếp chờ đủ 45 phút, lịch trong 10 phút tới, rồi người trực tiếp theo giờ đến.
+- Lời mời có hạn 2 phút, gửi qua Notification và mở màn hàng đợi mobile. Chấp nhận chỉ mở điều kiện gọi sớm; bác sĩ vẫn gọi chính thức. Từ chối/hết hạn giữ phiếu, vị trí và số lần gọi; không mời lại phiếu đó. Lời mời chờ tự đóng khi lịch bị hủy hoặc lượt được gọi chính thức.
+- Thêm Queue V20 và Notification V6, endpoint phản hồi có kiểm tra chủ sở hữu, audit actor gửi lời mời, nút mời trên web và chấp nhận/từ chối trên mobile. Các migration được áp dụng trong PostgreSQL tạm; Queue/Notification test đạt. Chưa nghiệm thu E2E qua app và RabbitMQ.
+
+## 16/12/2026 — Chốt vắng cuối giờ tiếp nhận
+
+- Queue đọc giờ đóng phòng từ lịch Appointment. Sau giờ này, phiếu hẹn còn `WAITING` chuyển sang `NO_SHOW`; check-in, gọi, đang khám, lỡ lượt và hủy không bị đánh dấu vắng.
+- Queue phát sự kiện qua outbox; Appointment đổi `CONFIRMED` thành `NO_SHOW`, Notification gửi tin mở đúng phiếu. Lỗi lấy lịch hoặc broker được thử lại; trạng thái Queue là nguồn xác nhận đã check-in.
+- Check-in trễ vẫn dùng phiếu và phòng cũ, được xếp theo giờ check-in như lượt trực tiếp; quyền P đã xác minh vẫn giữ. Cập nhật thiết kế HTML, DBML, SDD và [hướng dẫn đặt lịch/check-in](03-dat-lich-check-in.md). Chưa nghiệm thu runtime/E2E.
+
+## 16/12/2026 — Phân bổ suất cho lượt đến trực tiếp (đang triển khai)
+
+- Quầy chọn khoa/dịch vụ; Queue mô phỏng giờ bắt đầu theo tải hàng đợi từng phòng, Appointment chọn phương án sớm nhất rồi giữ sức chứa bằng cùng khóa slot với đặt lịch. Queue cấp phiếu `WALK_IN` sau khi giữ thành công, lưu mã reservation để retry idempotent. Không tạo lịch giả.
+- ETA tách thời lượng khám ban đầu và đọc kết quả theo phòng. Mặc định đọc kết quả 5 phút theo ví dụ HTML, Admin có thể hiệu chỉnh; đây chưa phải số đo thực tế. Schema và DBML cập nhật.
+- Màn quầy hiện phòng và khung do hệ thống chọn. Cập nhật migration Appointment V9, Queue V17/V18, hai DBML, SDD và [hướng dẫn đặt lịch/check-in](03-dat-lich-check-in.md).
+- Migration được áp dụng và kiểm thử PostgreSQL cô lập xác nhận retry idempotent, sức chứa chung và cạnh tranh đặt lịch/tiếp nhận. Chưa chạy E2E xuyên các service trong Docker demo.
+
+## 16/12/2026 — Queue P:N:R và check-in trễ (đang triển khai)
+
+- Trên nhánh `feature/khai/followup-journey` dựa trên `origin/develop` tại `8275719`, đặt P:N:R mặc định 1:1:1; Admin có thể bật/tắt điều chỉnh trọng số theo phòng. Scheduler không gọi lịch trước `scheduledStartAt`, ưu tiên lượt đã vượt ngưỡng chờ trong làn, giữ thứ tự khung cho các lượt N chưa vượt ngưỡng và ghi nhận check-in trễ bằng `late_check_in`.
+- Bác sĩ gọi khác đề xuất phải chọn lý do; Queue ghi lượt được gọi, đề xuất, policy version và snapshot trọng số. ETA lấy phần thời gian còn lại ước tính của ca đang khám.
+- Tài khoản bệnh nhân không thể tự gửi yêu cầu chuyển sang làn ưu tiên; quyền P được xác minh tại quầy.
+- Đồng bộ migration V15/V16, DBML, SDD và [hướng dẫn đặt lịch/check-in](03-dat-lich-check-in.md). Queue backend compile với JDK 21, Doctor Web typecheck và Patient Mobile analyze đạt. Chưa nghiệm thu mobile trên Motorola hoặc toàn bộ E2E.
+- Tại thời điểm ghi mục này, mời sớm, NO_SHOW cuối ngày và thời lượng đọc kết quả riêng chưa có trong source; các mục sau trong lịch sử ghi tiến độ triển khai và kiểm chứng tiếp theo.
+
 ## 16/12/2026 — Tích hợp thiết kế Doctor Web lên nhánh từ develop
 
 - Tích hợp các thay đổi giao diện từ `32aed21` và `a6fea8b` lên nhánh `feature/vi/doctor-web-integration` (tách từ `origin/develop` `b810c24`), giữ nguyên API client, xác thực và các bản sửa nghiệp vụ trên `develop`.

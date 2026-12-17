@@ -35,7 +35,7 @@ public class DataInitializer implements CommandLineRunner {
         log.info("Checking and seeding required test patient records...");
 
         Patient p1 = Patient.builder()
-                .userId(UUID.fromString("00000001-0000-0000-0000-000000000001"))
+                .userId(UUID.fromString("22222222-2222-2222-2222-222222222222"))
                 .fullName("Nguyễn Thị Mai")
                 .dateOfBirth(LocalDate.of(1981, 5, 12))
                 .gender(Gender.FEMALE)

@@ -417,7 +417,7 @@ class _BookingStep3ScreenState extends ConsumerState<BookingStep3Screen> {
                   ? 'Đã qua giờ'
                   : slot.isFull
                   ? 'Đã đầy'
-                  : '${slot.remaining} chỗ trống';
+                  : '${slot.remaining} suất đặt trước';
               return Semantics(
                 button: true,
                 enabled: isSelectable,

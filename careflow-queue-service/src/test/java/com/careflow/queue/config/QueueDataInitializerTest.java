@@ -1,7 +1,11 @@
 package com.careflow.queue.config;
 
+import com.careflow.queue.domain.QueueClass;
 import com.careflow.queue.domain.QueueConfig;
 import com.careflow.queue.domain.QueueEntry;
+import com.careflow.queue.domain.PriorityLevel;
+import com.careflow.queue.domain.QueueStatus;
+import com.careflow.queue.domain.SchedulingLane;
 import com.careflow.queue.repository.IdempotencyRecordRepository;
 import com.careflow.queue.repository.QueueConfigRepository;
 import com.careflow.queue.repository.QueueEntryRepository;
@@ -41,5 +45,28 @@ class QueueDataInitializerTest {
         assertThat(entry.getAppointmentId()).isEqualTo(UUID.fromString("a0000001-0000-0000-0000-000000000003"));
         assertThat(entry.getPatientId()).isEqualTo(UUID.fromString("f0000001-0000-0000-0000-000000000003"));
         assertThat(entry.getUserId()).isEqualTo(UUID.fromString("00000001-0000-0000-0000-000000000003"));
+
+        var activeConsultation = captured.getAllValues().stream()
+                .filter(item -> "NOI-001".equals(item.getQueueNumber()))
+                .findFirst().orElseThrow();
+        assertThat(activeConsultation.getStatus()).isEqualTo(QueueStatus.IN_PROGRESS);
+        assertThat(activeConsultation.getCheckedInAt()).isNotNull();
+        assertThat(activeConsultation.getStartedAt()).isNotNull();
+        assertThat(activeConsultation.getPriorityLevel()).isEqualTo(PriorityLevel.APPOINTMENT);
+        assertThat(activeConsultation.getQueueClass()).isEqualTo(QueueClass.NORMAL);
+        assertThat(activeConsultation.getSchedulingLane()).isEqualTo(SchedulingLane.NORMAL);
+        assertThat(activeConsultation.getPriorityReasonCode()).isNull();
+
+        var qrCheckInCandidate = captured.getAllValues().stream()
+                .filter(item -> "NOI-002".equals(item.getQueueNumber()))
+                .findFirst().orElseThrow();
+        assertThat(qrCheckInCandidate.getAppointmentId()).isEqualTo(UUID.fromString("a0000001-0000-0000-0000-000000000002"));
+        assertThat(qrCheckInCandidate.getStatus()).isEqualTo(QueueStatus.WAITING);
+        assertThat(qrCheckInCandidate.getCheckedInAt()).isNull();
+        assertThat(qrCheckInCandidate.getPriorityLevel()).isEqualTo(PriorityLevel.APPOINTMENT);
+        assertThat(qrCheckInCandidate.getQueueClass()).isEqualTo(QueueClass.NORMAL);
+        assertThat(qrCheckInCandidate.getSchedulingLane()).isEqualTo(SchedulingLane.NORMAL);
+        assertThat(qrCheckInCandidate.getPriorityReasonCode()).isNull();
+
     }
 }

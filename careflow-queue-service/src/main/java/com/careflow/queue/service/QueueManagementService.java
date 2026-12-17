@@ -6,6 +6,7 @@ import com.careflow.common.exception.ResourceNotFoundException;
 import com.careflow.common.security.PatientOwnershipClient;
 import com.careflow.queue.client.DirectoryClient;
 import com.careflow.queue.domain.ConsultationPhase;
+import com.careflow.queue.domain.EarlyInvitationStatus;
 import com.careflow.queue.domain.IdempotencyRecord;
 import com.careflow.queue.domain.MissedPolicy;
 import com.careflow.queue.domain.PriorityLevel;
@@ -51,6 +52,7 @@ import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.HexFormat;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -79,8 +81,19 @@ public class QueueManagementService {
     private static final Set<QueueStatus> SERVING_STATUSES = EnumSet.of(
             QueueStatus.CALLED, QueueStatus.IN_PROGRESS);
 
+    public record WalkInEstimateRequest(String roomId, String timeSlot, Instant scheduledStartAt) {}
+    public record WalkInStartEstimate(String roomId, String timeSlot, Instant estimatedStartAt) {}
+
+    private record RoomQueueSnapshot(QueueConfig config,
+                                     List<QueueEntry> waiting,
+                                     Instant firstStart,
+                                     int nextSequence) {}
+
     @Autowired
     private PatientOwnershipClient currentOwners;
+
+    @Autowired
+    private com.careflow.queue.client.AppointmentCapacityClient appointmentCapacity;
 
     @Autowired
     private QueueRoomConfigurationService roomConfigurations;
@@ -174,6 +187,7 @@ public class QueueManagementService {
                         geofenceRadiusMeters,
                         geofenceMaxAccuracyMeters);
         this.checkInSupport = new QueueCheckInSupport(
+                () -> this.appointmentCapacity,
                 entries,
                 events,
                 qrTokens,
@@ -245,20 +259,21 @@ public class QueueManagementService {
                     "Cập nhật chính sách theo phòng tại /api/queues/rooms/{roomId}/config với phiên bản hiện tại.");
         }
         QueueConfig config = configs.findByDepartmentId(departmentId).orElseGet(QueueConfig::new);
-        boolean schedulingChanged = config.getId() != null
-                && (config.getPriorityRatioN() != request.priorityRatioN()
-                || config.getNormalRatioM() != request.normalRatioM());
+        boolean schedulerConfigurationChanged = config.getPriorityRatioN() != 1
+                || config.getNormalRatioM() != 1
+                || config.isDynamicWeightsEnabled();
         config.setDepartmentId(departmentId);
         config.setDepartmentNameSnapshot(request.departmentName().trim());
         config.setQueuePrefix(request.queuePrefix().trim().toUpperCase(Locale.ROOT));
         config.setRoomCode(request.roomCode());
-        config.setPriorityRatioN(request.priorityRatioN());
-        config.setNormalRatioM(request.normalRatioM());
+        config.setPriorityRatioN(1);
+        config.setNormalRatioM(1);
+        config.setDynamicWeightsEnabled(false);
         config.setAvgConsultationMinutes(request.avgConsultationMinutes());
         config.setNearTurnThreshold(request.nearTurnThreshold());
         config.setMissedPolicy(request.missedPolicy());
         config.setActive(request.active());
-        if (config.getSchedulerDate() == null || schedulingChanged) {
+        if (config.getSchedulerDate() == null || schedulerConfigurationChanged) {
             config.resetScheduler(businessDate());
         }
         return QueueConfigResponse.from(configs.save(config));
@@ -283,6 +298,19 @@ public class QueueManagementService {
                                            String idempotencyKey,
                                            String correlationId,
                                            String verifiedPatientName) {
+        return manualIntake(request, actorUserId, idempotencyKey, correlationId,
+                verifiedPatientName, null, null, null);
+    }
+
+    @Transactional
+    public QueueEntryResponse manualIntake(ManualIntakeRequest request,
+                                           UUID actorUserId,
+                                           String idempotencyKey,
+                                           String correlationId,
+                                           String verifiedPatientName,
+                                           String timeSlot,
+                                           Instant scheduledStartAt,
+                                           UUID capacityReservationId) {
         if (actorUserId == null) {
             throw new BusinessException(401, "Thiếu người tiếp nhận đã xác thực");
         }
@@ -306,7 +334,10 @@ public class QueueManagementService {
                     request.priorityLevel(),
                     config.getRoomCode(),
                     request.serviceCode(),
-                    actorUserId);
+                    actorUserId,
+                    timeSlot,
+                    scheduledStartAt,
+                    capacityReservationId);
         }
         Optional<QueueEntryResponse> replay = replay(
                 COMMAND_MANUAL_INTAKE, config.getId(), normalizedKey, requestFingerprint);
@@ -324,6 +355,15 @@ public class QueueManagementService {
                 QueueStatus.CHECKED_IN);
         entry.setPatientNameSnapshot(verifiedPatientName);
         entry.setServiceCode(request.serviceCode() == null ? "GENERAL_CONSULTATION" : request.serviceCode());
+        if (capacityReservationId != null) {
+            roomConfigurations.requireOpenReservation(capacityReservationId);
+            if (timeSlot == null || scheduledStartAt == null) {
+                throw new BusinessException(400, "Thiếu thông tin suất tiếp nhận đã giữ.");
+            }
+            entry.setTimeSlot(timeSlot);
+            entry.setScheduledStartAt(scheduledStartAt);
+            entry.setCapacityReservationId(capacityReservationId);
+        }
         Instant now = Instant.now();
         entry.setCheckedInAt(now);
         entry.setCheckedInByUserId(actorUserId);
@@ -487,7 +527,11 @@ public class QueueManagementService {
                 active.schedulerVersion(),
                 active.missedPolicy(),
                 active.maxCallAttempts(),
-                active.receptionActive());
+                active.receptionActive(),
+                active.recommendationReason(),
+                active.cyclePlan(),
+                active.cycleReason(),
+                active.dynamicWeightsEnabled());
     }
 
     @Transactional(readOnly = true)
@@ -616,11 +660,11 @@ public class QueueManagementService {
         Map<UUID, QueueEntry> waitingById = new HashMap<>();
         waiting.forEach(entry -> waitingById.put(entry.getId(), entry));
         Instant now = Instant.now();
-        int currentWorkload = serving.isEmpty() ? 0 : config.getAvgConsultationMinutes();
+        Instant nextDecisionAt = roomAvailableAt(now, serving, config);
         List<ConsultationQueueScheduler.ScheduledEntry> schedule = ConsultationQueueScheduler.schedule(
                 waiting,
-                config.getLastServedLane(),
-                now.plus(Duration.ofMinutes(currentWorkload)),
+                config,
+                nextDecisionAt,
                 config.getAvgConsultationMinutes());
         List<QueueEntryResponse> response = new ArrayList<>();
         serving.forEach(entry -> response.add(response(entry, config, 0, 0)));
@@ -632,9 +676,11 @@ public class QueueManagementService {
             response.add(response(entry, config, position, wait));
         }
         QueueEntryResponse recommendedNext = null;
-        QueueEntry recommended = ConsultationQueueScheduler.next(waiting, config.getLastServedLane());
+        String recommendationReason = null;
+        QueueEntry recommended = ConsultationQueueScheduler.previewNext(waiting, config, nextDecisionAt);
         if (recommended != null) {
             recommendedNext = response(recommended, config, 1, 0);
+            recommendationReason = recommendationReason(recommended, config, nextDecisionAt);
         }
         List<QueueEntryResponse> priorityQueue = lane(response, SchedulingLane.PRIORITY);
         List<QueueEntryResponse> normalQueue = lane(response, SchedulingLane.NORMAL);
@@ -656,7 +702,11 @@ public class QueueManagementService {
                 config.getVersion(),
                 config.getMissedPolicy(),
                 MAX_CALL_ATTEMPTS,
-                config.isActive());
+                config.isActive(),
+                recommendationReason,
+                config.getSchedulerCyclePlan(),
+                config.getSchedulerCycleReason(),
+                config.isDynamicWeightsEnabled());
     }
 
     @Transactional
@@ -698,13 +748,16 @@ public class QueueManagementService {
         List<QueueEntry> waiting = entries
                 .findByQueueConfigIdAndQueueDateAndStatusInOrderByEligibleSinceAtAscSequenceNumberAsc(
                         config.getId(), date, Set.of(QueueStatus.CHECKED_IN, QueueStatus.QUEUED));
-        QueueEntry candidate = ConsultationQueueScheduler.next(waiting, config.getLastServedLane());
-        if (candidate == null) {
+        Instant now = Instant.now();
+        ConsultationQueueScheduler.Selection selection = ConsultationQueueScheduler.next(waiting, config, now);
+        if (selection == null) {
             recordEmptyCommand(COMMAND_CALL_NEXT, config.getId(), normalizedKey, requestFingerprint);
             return Optional.empty();
         }
-        config.setLastServedLane(candidate.getSchedulingLane());
-        candidate.markCalled(calledByUserId, Instant.now());
+        QueueEntry candidate = selection.entry();
+        config.recordLaneCall(selection.lane(), now);
+        closePendingEarlyInvitations(config, date, candidate.getQueueType(), now);
+        candidate.markCalled(calledByUserId, now);
         entries.saveAndFlush(candidate);
         configs.save(config);
         events.append(
@@ -713,12 +766,21 @@ public class QueueManagementService {
                 "PatientCalled",
                 AppConstants.RK_QUEUE_CALLED,
                 correlationId,
-                Map.of(
-                        "callAttempt", candidate.getCallAttempts(),
-                        "calledByUserId", calledByUserId));
+                schedulerCallDetails(config, selection.lane(), candidate.getCallAttempts(),
+                        calledByUserId, false));
         recordCommand(COMMAND_CALL_NEXT, config.getId(), normalizedKey, requestFingerprint, candidate);
         appendNearTurnEvents(config, date, correlationId);
         return Optional.of(response(candidate, config));
+    }
+
+    private void closePendingEarlyInvitations(QueueConfig config, LocalDate date,
+                                               QueueType calledQueueType, Instant calledAt) {
+        if (config == null || calledQueueType != QueueType.CONSULTATION) {
+            return;
+        }
+        entries.findByQueueConfigIdAndQueueDateAndEarlyInvitationStatusOrderByIdAsc(
+                        config.getId(), date, EarlyInvitationStatus.PENDING)
+                .forEach(entry -> entry.closePendingEarlyInvitation(calledAt));
     }
 
     @Transactional
@@ -726,38 +788,98 @@ public class QueueManagementService {
                                    UUID calledByUserId,
                                    String idempotencyKey,
                                    String correlationId) {
+        lockRoomForCall(entryId);
+        return callInternal(entryId, calledByUserId, idempotencyKey, correlationId, null);
+    }
+
+    private void lockRoomForCall(UUID entryId) {
+        // Acquire locks before assignment checks load a potentially stale entity into Hibernate.
+        entries.findConfigIdForCall(entryId).ifPresent(configId -> {
+            configs.findByIdForUpdate(configId)
+                    .orElseThrow(() -> new ResourceNotFoundException("QueueConfig", "id", configId));
+            var entry = requireEntryForUpdate(entryId);
+            if (!configId.equals(entry.getQueueConfigId())) {
+                throw new BusinessException(409, "Phiếu đã chuyển phòng. Vui lòng tải lại hàng đợi.");
+            }
+        });
+    }
+
+    @Transactional
+    private QueueEntryResponse callInternal(UUID entryId,
+                                            UUID calledByUserId,
+                                            String idempotencyKey,
+                                            String correlationId,
+                                            String manualOverrideReasonCode) {
         String normalizedKey = requireIdempotencyKey(idempotencyKey);
-        String requestFingerprint = fingerprint(entryId, calledByUserId);
+        String requestFingerprint = fingerprint(entryId, calledByUserId, manualOverrideReasonCode);
         Optional<QueueEntryResponse> replay = replay(
                 COMMAND_CALL_ENTRY, entryId, normalizedKey, requestFingerprint);
         if (replay.isPresent()) {
             return replay.get();
         }
 
+        QueueEntry snapshot = entries.findFirstById(entryId)
+                .orElseThrow(() -> new ResourceNotFoundException("QueueEntry", "id", entryId));
+        QueueConfig config = configFor(snapshot);
+        if (config != null) {
+            UUID configId = config.getId();
+            config = configs.findByIdForUpdate(configId)
+                    .orElseThrow(() -> new ResourceNotFoundException("QueueConfig", "id", configId));
+        }
         QueueEntry entry = requireEntryForUpdate(entryId);
         if (!entry.isWaitingForCall()) {
             throw invalidTransition(entry, QueueStatus.CALLED);
         }
-        QueueConfig config = configFor(entry);
+        Instant now = Instant.now();
+        if (!ConsultationQueueScheduler.isCallEligible(entry, now)) {
+            throw new BusinessException(409, "Chưa đến khung giờ được phân bổ cho lượt khám này.");
+        }
+        if (!Objects.equals(snapshot.getQueueConfigId(), entry.getQueueConfigId())) {
+            throw new BusinessException(409, "Phiếu hàng đợi đã được chuyển sang cấu hình khác. Hãy tải lại.");
+        }
         if (config != null && !config.isActive()) {
             throw new BusinessException(409, "Phòng đang tạm ngừng gọi lượt mới.");
         }
-        entry.markCalled(calledByUserId, Instant.now());
+        SchedulingLane lane = entry.getSchedulingLane();
+        QueueEntry recommended = null;
+        if (config != null && lane != null) {
+            List<QueueEntry> waiting = entries
+                    .findByQueueConfigIdAndQueueDateAndStatusInOrderByEligibleSinceAtAscSequenceNumberAsc(
+                            config.getId(), entry.getQueueDate(), Set.of(QueueStatus.CHECKED_IN, QueueStatus.QUEUED));
+            if (entry.getQueueType() == QueueType.CONSULTATION) {
+                recommended = ConsultationQueueScheduler.previewNext(waiting, config, now);
+                if (recommended == null || !entry.getId().equals(recommended.getId())) {
+                    if (manualOverrideReasonCode == null || manualOverrideReasonCode.isBlank()) {
+                        throw new BusinessException(400, "Cần chọn lý do khi gọi khác lượt hệ thống đề xuất.");
+                    }
+                } else if (manualOverrideReasonCode != null && !manualOverrideReasonCode.isBlank()) {
+                    throw new BusinessException(400, "Lý do chỉ áp dụng khi gọi khác lượt đề xuất.");
+                }
+                if (manualOverrideReasonCode != null
+                        && !Set.of("CLINICAL_URGENCY", "PATIENT_REQUEST", "OPERATIONAL")
+                        .contains(manualOverrideReasonCode)) {
+                    throw new BusinessException(400, "Lý do gọi khác đề xuất không hợp lệ.");
+                }
+            }
+            ConsultationQueueScheduler.markManualSelection(waiting, config, lane, now);
+            config.recordLaneCall(lane, now);
+        }
+        closePendingEarlyInvitations(config, entry.getQueueDate(), entry.getQueueType(), now);
+        entry.markCalled(calledByUserId, now);
         entries.saveAndFlush(entry);
-        if (config != null && entry.getSchedulingLane() != null) {
-            config.setLastServedLane(entry.getSchedulingLane());
+        if (config != null) {
             configs.save(config);
         }
-        events.append(
-                entry,
-                config,
-                "PatientCalled",
-                AppConstants.RK_QUEUE_CALLED,
-                correlationId,
-                Map.of(
-                        "callAttempt", entry.getCallAttempts(),
-                        "calledByUserId", calledByUserId,
-                        "selectedByActor", true));
+        Map<String, Object> callDetails = config == null || lane == null
+                ? new LinkedHashMap<>(Map.of("callAttempt", entry.getCallAttempts(),
+                        "calledByUserId", calledByUserId, "selectedByActor", true))
+                : new LinkedHashMap<>(schedulerCallDetails(
+                        config, lane, entry.getCallAttempts(), calledByUserId, true));
+        if (entry.getQueueType() == QueueType.CONSULTATION) {
+            callDetails.put("recommendedEntryId", recommended == null ? null : recommended.getId());
+            callDetails.put("manualOverrideReasonCode", manualOverrideReasonCode);
+        }
+        events.append(entry, config, "PatientCalled", AppConstants.RK_QUEUE_CALLED, correlationId, callDetails);
         recordCommand(COMMAND_CALL_ENTRY, entryId, normalizedKey, requestFingerprint, entry);
         if (config != null) {
             appendNearTurnEvents(config, entry.getQueueDate(), correlationId);
@@ -771,8 +893,19 @@ public class QueueManagementService {
                                    String role,
                                    String idempotencyKey,
                                    String correlationId) {
+        return call(entryId, calledByUserId, role, idempotencyKey, correlationId, null);
+    }
+
+    @Transactional
+    public QueueEntryResponse call(UUID entryId,
+                                   UUID calledByUserId,
+                                   String role,
+                                   String idempotencyKey,
+                                   String correlationId,
+                                   String manualOverrideReasonCode) {
+        lockRoomForCall(entryId);
         accessValidator.requireEntryAssignmentAccess(entryId, calledByUserId, role, this::configFor);
-        return call(entryId, calledByUserId, idempotencyKey, correlationId);
+        return callInternal(entryId, calledByUserId, idempotencyKey, correlationId, manualOverrideReasonCode);
     }
 
     @Transactional
@@ -842,14 +975,16 @@ public class QueueManagementService {
             throw invalidTransition(entry, requeuedStatus);
         }
         boolean back = resolveRequeueBackPosition(entry, config, request);
+        Instant returnedAt = Instant.now();
         Instant eligibleSinceAt;
         if (back) {
-            eligibleSinceAt = Instant.now();
+            eligibleSinceAt = returnedAt;
         } else {
             QueueEntry first = firstCandidate(config, entry.getQueueDate(), entry.getSchedulingLane());
             eligibleSinceAt = first == null ? Instant.now() : first.getEligibleSinceAt().minusSeconds(1);
         }
         entry.markRequeued(requeuedStatus, eligibleSinceAt);
+        entry.setRequeuedAt(returnedAt);
         entries.saveAndFlush(entry);
         events.append(
                 entry,
@@ -933,7 +1068,9 @@ public class QueueManagementService {
                 "QueueEntryCompleted",
                 AppConstants.RK_QUEUE_COMPLETED,
                 correlationId,
-                Map.of("serviceMinutes", consultationMinutes(entry)));
+                entry.getStartedAt() == null
+                        ? Map.of()
+                        : Map.of("serviceMinutes", consultationMinutes(entry)));
         return response(entry, config);
     }
 
@@ -1092,6 +1229,11 @@ public class QueueManagementService {
             return existing.get();
         }
 
+        return newResultReview(consultationId, patientId, sourceQueueEntryId, queuedAt, 1);
+    }
+
+    public QueueEntry newResultReview(UUID consultationId, UUID patientId, UUID sourceQueueEntryId,
+                                      Instant queuedAt, long round) {
         QueueEntry source = resolveInitialConsultationEntry(consultationId, sourceQueueEntryId);
         if (!source.getPatientId().equals(patientId)) {
             throw new BusinessException(422, "patientId không khớp lượt khám ban đầu");
@@ -1118,7 +1260,7 @@ public class QueueManagementService {
         review.setQueueClass(null);
         review.setQueueDate(LocalDate.ofInstant(queuedAt, businessZone));
         review.setSequenceNumber(source.getSequenceNumber());
-        review.setQueueNumber(source.getQueueNumber() + "-R");
+        review.setQueueNumber(source.getQueueNumber() + "-R" + (round == 1 ? "" : round));
         review.setPriorityLevel(PriorityLevel.APPOINTMENT);
         review.setStatus(QueueStatus.QUEUED);
         review.setEligibleSinceAt(queuedAt);
@@ -1213,6 +1355,66 @@ public class QueueManagementService {
         return result;
     }
 
+    public List<String> activeRoomCodes(UUID departmentId) {
+        return roomConfigurations == null
+                ? configs.findAllByDepartmentIdOrderByRoomCodeAsc(departmentId).stream()
+                        .filter(QueueConfig::isActive).map(QueueConfig::getRoomCode).toList()
+                : roomConfigurations.activeRoomCodes(departmentId);
+    }
+
+    public List<WalkInStartEstimate> estimateWalkInStartTimes(List<WalkInEstimateRequest> requests) {
+        if (requests == null || requests.isEmpty()) return List.of();
+        LocalDate date = businessDate();
+        Instant now = Instant.now();
+        Map<String, RoomQueueSnapshot> snapshots = new HashMap<>();
+        for (WalkInEstimateRequest request : requests) {
+            snapshots.computeIfAbsent(request.roomId(), roomId -> {
+                QueueConfig config = configs.findByRoomCodeAndActiveTrue(roomId)
+                        .orElseThrow(() -> new ResourceNotFoundException("Active QueueConfig", "roomId", roomId));
+                List<QueueEntry> waiting = entries
+                        .findByQueueConfigIdAndQueueDateAndStatusInOrderByEligibleSinceAtAscSequenceNumberAsc(
+                                config.getId(), date, Set.of(QueueStatus.CHECKED_IN, QueueStatus.QUEUED));
+                List<QueueEntry> serving = entries
+                        .findByQueueConfigIdAndQueueDateAndStatusInOrderByEligibleSinceAtAscSequenceNumberAsc(
+                                config.getId(), date, SERVING_STATUSES);
+                Instant firstStart = roomAvailableAt(now, serving, config);
+                return new RoomQueueSnapshot(config, waiting, firstStart,
+                        entries.maximumSequence(config.getId(), date) + 1);
+            });
+        }
+
+        return requests.stream().map(request -> {
+            RoomQueueSnapshot snapshot = snapshots.get(request.roomId());
+            QueueEntry candidate = new QueueEntry();
+            candidate.setId(UUID.randomUUID());
+            candidate.setQueueConfigId(snapshot.config().getId());
+            candidate.setDepartmentId(snapshot.config().getDepartmentId());
+            candidate.setQueueType(QueueType.CONSULTATION);
+            candidate.setConsultationPhase(ConsultationPhase.INITIAL);
+            candidate.setQueueClass(QueueClass.NORMAL);
+            candidate.setQueueDate(date);
+            candidate.setSequenceNumber(snapshot.nextSequence());
+            candidate.setQueueNumber("WALK-IN-ESTIMATE");
+            candidate.setPriorityLevel(PriorityLevel.WALK_IN);
+            candidate.setStatus(QueueStatus.CHECKED_IN);
+            candidate.setTimeSlot(request.timeSlot());
+            candidate.setScheduledStartAt(request.scheduledStartAt());
+            candidate.setCheckedInAt(now);
+            candidate.setEligibleSinceAt(now);
+            List<QueueEntry> waitingWithCandidate = new ArrayList<>(snapshot.waiting());
+            waitingWithCandidate.add(candidate);
+            Instant estimated = ConsultationQueueScheduler.schedule(
+                            waitingWithCandidate, snapshot.config(), snapshot.firstStart(),
+                            snapshot.config().getAvgConsultationMinutes()).stream()
+                    .filter(scheduled -> candidate.getId().equals(scheduled.entryId()))
+                    .map(ConsultationQueueScheduler.ScheduledEntry::projectedStartAt)
+                    .findFirst()
+                    .orElseThrow(() -> new BusinessException(409,
+                            "Không thể ước tính thời gian tiếp nhận tại phòng đang chọn."));
+            return new WalkInStartEstimate(request.roomId(), request.timeSlot(), estimated);
+        }).toList();
+    }
+
     public QueueConfig requireEntryConfigForEvent(QueueEntry entry) {
         return requireLockedEntryConfig(entry);
     }
@@ -1287,18 +1489,19 @@ public class QueueManagementService {
         }
         Integer position = null;
         Integer wait = entry.getEstimatedWaitMinutes();
+        boolean estimateDelayed = false;
         if (entry.isWaitingForCall()) {
             List<QueueEntry> active = entries.findByQueueConfigIdAndQueueDateAndStatusInOrderByEligibleSinceAtAscSequenceNumberAsc(
                     config.getId(), entry.getQueueDate(), Set.of(QueueStatus.CHECKED_IN, QueueStatus.QUEUED));
             Instant now = Instant.now();
-            int currentConsultation = entries.existsByQueueConfigIdAndQueueDateAndStatusIn(
-                    config.getId(), entry.getQueueDate(), SERVING_STATUSES)
-                    ? config.getAvgConsultationMinutes()
-                    : 0;
+            List<QueueEntry> serving = entries
+                    .findByQueueConfigIdAndQueueDateAndStatusInOrderByEligibleSinceAtAscSequenceNumberAsc(
+                            config.getId(), entry.getQueueDate(), SERVING_STATUSES);
+            estimateDelayed = hasActiveConsultationOverrun(now, serving, config);
             List<ConsultationQueueScheduler.ScheduledEntry> schedule = ConsultationQueueScheduler.schedule(
                     active,
-                    config.getLastServedLane(),
-                    now.plus(Duration.ofMinutes(currentConsultation)),
+                    config,
+                    roomAvailableAt(now, serving, config),
                     config.getAvgConsultationMinutes());
             int index = -1;
             for (int candidateIndex = 0; candidateIndex < schedule.size(); candidateIndex++) {
@@ -1315,7 +1518,7 @@ public class QueueManagementService {
             position = 0;
             wait = 0;
         }
-        return QueueEntryResponse.from(entry, QueueConfigResponse.from(config), position, wait);
+        return QueueEntryResponse.from(entry, QueueConfigResponse.from(config), position, wait, estimateDelayed);
     }
 
     private QueueEntryResponse response(QueueEntry entry, QueueConfig config, Integer position, Integer wait) {
@@ -1330,20 +1533,43 @@ public class QueueManagementService {
                 .toList();
     }
 
+    private String recommendationReason(QueueEntry entry, QueueConfig config, Instant decisionAt) {
+        Instant eligibleSince = ConsultationQueueScheduler.waitFrom(entry);
+        SchedulingLane lane = entry.getSchedulingLane();
+        int threshold = lane == null ? config.getNormalWaitThresholdMinutes() : switch (lane) {
+            case PRIORITY -> config.getPriorityWaitThresholdMinutes();
+            case NORMAL -> config.getNormalWaitThresholdMinutes();
+            case RESULT_REVIEW -> config.getResultWaitThresholdMinutes();
+        };
+        if (eligibleSince != null
+                && Duration.between(eligibleSince, decisionAt).toSeconds() >= threshold * 60L) {
+            return "Đã chờ ít nhất " + threshold + " phút trong làn này";
+        }
+        if (lane == SchedulingLane.PRIORITY) {
+            return "Quyền ưu tiên đã được xác minh";
+        }
+        if (lane == SchedulingLane.RESULT_REVIEW) {
+            return "Đã đủ kết quả cần thiết";
+        }
+        if (entry.getAppointmentId() != null && !entry.isLateCheckIn()) {
+            return "Lịch hẹn đã đến khung và người bệnh đã check-in";
+        }
+        return "Xếp theo thời điểm đủ điều kiện và chờ trong hàng đợi";
+    }
+
     private void appendNearTurnEvents(QueueConfig config, LocalDate date, String correlationId) {
         List<QueueEntry> waiting = entries.findByQueueConfigIdAndQueueDateAndStatusInOrderByEligibleSinceAtAscSequenceNumberAsc(
                 config.getId(), date, Set.of(QueueStatus.CHECKED_IN, QueueStatus.QUEUED));
         Map<UUID, QueueEntry> byId = new HashMap<>();
         waiting.forEach(entry -> byId.put(entry.getId(), entry));
         Instant now = Instant.now();
-        int currentWorkload = entries.existsByQueueConfigIdAndQueueDateAndStatusIn(
-                config.getId(), date, SERVING_STATUSES)
-                ? config.getAvgConsultationMinutes()
-                : 0;
+        List<QueueEntry> serving = entries
+                .findByQueueConfigIdAndQueueDateAndStatusInOrderByEligibleSinceAtAscSequenceNumberAsc(
+                        config.getId(), date, SERVING_STATUSES);
         List<ConsultationQueueScheduler.ScheduledEntry> schedule = ConsultationQueueScheduler.schedule(
                 waiting,
-                config.getLastServedLane(),
-                now.plus(Duration.ofMinutes(currentWorkload)),
+                config,
+                roomAvailableAt(now, serving, config),
                 config.getAvgConsultationMinutes());
         int limit = Math.min(config.getNearTurnThreshold(), schedule.size());
         for (int index = 0; index < limit; index++) {
@@ -1368,6 +1594,70 @@ public class QueueManagementService {
     private int projectedWaitMinutes(Instant now, Instant projectedStartAt) {
         long seconds = Math.max(0, Duration.between(now, projectedStartAt).getSeconds());
         return Math.toIntExact((seconds + 59) / 60);
+    }
+
+    private Instant roomAvailableAt(Instant now, List<QueueEntry> serving, QueueConfig config) {
+        Instant availableAt = now;
+        List<QueueEntry> active = serving.stream()
+                .filter(entry -> entry.getStatus() == QueueStatus.IN_PROGRESS
+                        || entry.getStatus() == QueueStatus.CALLED)
+                .sorted(Comparator
+                        .comparingInt((QueueEntry entry) -> entry.getStatus() == QueueStatus.IN_PROGRESS ? 0 : 1)
+                        .thenComparing(entry -> {
+                            Instant statusAt = entry.getStatus() == QueueStatus.IN_PROGRESS
+                                    ? entry.getStartedAt()
+                                    : entry.getCalledAt();
+                            return statusAt != null ? statusAt : entry.getCreatedAt();
+                        }, Comparator.nullsLast(Comparator.naturalOrder()))
+                        .thenComparingInt(QueueEntry::getSequenceNumber))
+                .toList();
+        for (QueueEntry entry : active) {
+            Duration duration = Duration.ofMinutes(estimatedMinutes(entry, config));
+            if (entry.getStatus() == QueueStatus.IN_PROGRESS && entry.getStartedAt() != null) {
+                Instant estimatedFinish = entry.getStartedAt().plus(duration);
+                if (estimatedFinish.isAfter(availableAt)) {
+                    availableAt = estimatedFinish;
+                }
+            } else {
+                availableAt = availableAt.plus(duration);
+            }
+        }
+        return availableAt;
+    }
+
+    private boolean hasActiveConsultationOverrun(Instant now, List<QueueEntry> serving, QueueConfig config) {
+        return serving.stream()
+                .filter(entry -> entry.getQueueType() == QueueType.CONSULTATION
+                        && entry.getStatus() == QueueStatus.IN_PROGRESS
+                        && entry.getStartedAt() != null)
+                .anyMatch(entry -> now.isAfter(
+                        entry.getStartedAt().plus(Duration.ofMinutes(estimatedMinutes(entry, config)))));
+    }
+
+    private int estimatedMinutes(QueueEntry entry, QueueConfig config) {
+        return entry.getConsultationPhase() == ConsultationPhase.RESULT_REVIEW
+                ? config.getAvgResultReviewMinutes()
+                : config.getAvgConsultationMinutes();
+    }
+
+    private Map<String, Object> schedulerCallDetails(QueueConfig config,
+                                                      SchedulingLane lane,
+                                                      int callAttempt,
+                                                      UUID calledByUserId,
+                                                      boolean selectedByActor) {
+        Map<String, Object> details = new LinkedHashMap<>();
+        details.put("callAttempt", callAttempt);
+        details.put("calledByUserId", calledByUserId);
+        details.put("selectedByActor", selectedByActor);
+        details.put("selectedLane", lane.name());
+        details.put("cyclePlan", config.getSchedulerCyclePlan());
+        details.put("cyclePolicyVersion", config.getSchedulerCyclePolicyVersion());
+        details.put("cycleReason", config.getSchedulerCycleReason());
+        details.put("dynamicWeightsEnabledForCycle", config.isSchedulerCycleDynamicEnabled());
+        details.put("priorityWaitRatio", config.getSchedulerCyclePriorityWaitRatio());
+        details.put("normalWaitRatio", config.getSchedulerCycleNormalWaitRatio());
+        details.put("resultWaitRatio", config.getSchedulerCycleResultWaitRatio());
+        return details;
     }
 
     private String requireIdempotencyKey(String idempotencyKey) {
@@ -1450,17 +1740,28 @@ public class QueueManagementService {
     }
 
     private void updateAverage(QueueConfig config, LocalDate date) {
-        List<QueueEntry> completed = entries
-                .findByQueueConfigIdAndQueueDateAndStatusAndStartedAtIsNotNullAndCompletedAtIsNotNullOrderByCompletedAtDesc(
-                        config.getId(), date, QueueStatus.COMPLETED, PageRequest.of(0, 20));
-        if (!completed.isEmpty()) {
-            int average = (int) Math.round(completed.stream()
-                    .mapToLong(this::consultationMinutes)
-                    .average()
-                    .orElse(config.getAvgConsultationMinutes()));
-            config.setAvgConsultationMinutes(Math.max(1, average));
+        List<QueueEntry> consultations = entries
+                .findByQueueConfigIdAndQueueDateAndStatusAndConsultationPhaseAndStartedAtIsNotNullAndCompletedAtIsNotNullOrderByCompletedAtDesc(
+                        config.getId(), date, QueueStatus.COMPLETED, ConsultationPhase.INITIAL, PageRequest.of(0, 20));
+        List<QueueEntry> reviews = entries
+                .findByQueueConfigIdAndQueueDateAndStatusAndConsultationPhaseAndStartedAtIsNotNullAndCompletedAtIsNotNullOrderByCompletedAtDesc(
+                        config.getId(), date, QueueStatus.COMPLETED, ConsultationPhase.RESULT_REVIEW, PageRequest.of(0, 20));
+        if (!consultations.isEmpty()) {
+            config.setAvgConsultationMinutes(averageDuration(consultations, config.getAvgConsultationMinutes()));
+        }
+        if (!reviews.isEmpty()) {
+            config.setAvgResultReviewMinutes(averageDuration(reviews, config.getAvgResultReviewMinutes()));
+        }
+        if (!consultations.isEmpty() || !reviews.isEmpty()) {
             configs.save(config);
         }
+    }
+
+    private int averageDuration(List<QueueEntry> entries, int fallback) {
+        return Math.max(1, (int) Math.round(entries.stream()
+                .mapToLong(this::consultationMinutes)
+                .average()
+                .orElse(fallback)));
     }
 
     private long consultationMinutes(QueueEntry entry) {

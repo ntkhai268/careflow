@@ -12,11 +12,13 @@ import DatePicker from "@/components/ui/DatePicker";
 export default function WalkInReception({
   roomId,
   departmentCode,
+  allowedDepartmentCodes,
   onIssued,
 }: {
   roomId: string;
   departmentCode: string;
-  onIssued: () => void;
+  allowedDepartmentCodes: string[];
+  onIssued: (roomId: string) => void;
 }) {
   const [departments, setDepartments] = useState<DepartmentItem[]>([]);
   const [services, setServices] = useState<{ code: string; name: string; active: boolean }[]>([]);
@@ -24,6 +26,7 @@ export default function WalkInReception({
   const [results, setResults] = useState<ReceptionPatient[]>([]);
   const [selected, setSelected] = useState<ReceptionPatient | null>(null);
   const [service, setService] = useState("");
+  const [selectedDepartmentCode, setSelectedDepartmentCode] = useState(departmentCode);
   const [creating, setCreating] = useState(false);
   const [name, setName] = useState("");
   const [dob, setDob] = useState("");
@@ -37,6 +40,7 @@ export default function WalkInReception({
   const [createSubmitted, setCreateSubmitted] = useState(false);
 
   const command = useRef<{ fingerprint: string; key: string } | null>(null);
+  const previousRoomId = useRef(roomId);
   const keyFor = (body: unknown) => {
     const fingerprint = JSON.stringify(body);
     if (command.current?.fingerprint !== fingerprint) {
@@ -66,6 +70,11 @@ export default function WalkInReception({
   }, []);
 
   useEffect(() => {
+    if (previousRoomId.current === roomId) return;
+    const hadPreviousRoom = previousRoomId.current !== "";
+    previousRoomId.current = roomId;
+    if (!hadPreviousRoom) return;
+
     setResults([]);
     setSelected(null);
     setQuery("");
@@ -88,7 +97,9 @@ export default function WalkInReception({
     }
   };
 
-  const department = departments.find((d) => d.code === departmentCode && d.isActive !== false);
+  const department = departments.find((d) =>
+    d.code === selectedDepartmentCode && d.isActive !== false && allowedDepartmentCodes.includes(d.code)
+  );
   const searchError = query.trim().length < 3 ? "Nhập ít nhất 3 ký tự để tìm hồ sơ." : "";
   const nameError = !name.trim() ? "Nhập họ tên người bệnh." : "";
   const cardError = card && !/^[0-9]{12}$/.test(card) ? "Nhập đúng 12 chữ số căn cước." : "";
@@ -287,7 +298,15 @@ export default function WalkInReception({
         </p>
       )}
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] md:items-end">
+        <HandoverPicker
+          label="Chuyên khoa"
+          value={selectedDepartmentCode}
+          options={departments
+            .filter((item) => item.isActive !== false && item.id && allowedDepartmentCodes.includes(item.code))
+            .map((item) => ({ value: item.code, label: item.name }))}
+          onChange={setSelectedDepartmentCode}
+        />
         <HandoverPicker
           label="Dịch vụ khám"
           value={service}
@@ -303,20 +322,23 @@ export default function WalkInReception({
             const body = {
               patientId: selected.id,
               departmentId: department.id,
-              roomId,
+              roomId: undefined,
               serviceCode: service,
               priorityLevel: "WALK_IN" as const,
             };
             void perform(async () => {
               const r = await receptionApi.intake(body, keyFor(body));
-              setMessage(`Đã cấp số ${r.data.queueNumber} tại ${r.data.roomCode}.`);
-              onIssued();
+              setMessage(`Đã cấp số ${r.data.queueNumber} · ${r.data.roomCode} · khung ${r.data.timeSlot || "hiện tại"}.`);
+              onIssued(r.data.roomCode);
             });
           }}
         >
           Cấp số khám không hẹn
         </button>
       </div>
+      <p className="-mt-2 text-[11px] text-[#667985] md:col-span-3">
+        Hệ thống tự chọn phòng và khung giờ còn sức chứa trong các phòng bạn được phân công.
+      </p>
 
       <ProfileLinkReception
         roomId={roomId}

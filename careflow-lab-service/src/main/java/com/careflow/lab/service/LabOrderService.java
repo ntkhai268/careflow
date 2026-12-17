@@ -201,6 +201,7 @@ public class LabOrderService {
     public LabOrderResponse finalizeOrder(UUID id, UUID actorUserId, String actorRole, String correlationId) {
         requireRole(actorRole, RESULT_FINALIZE_ROLES);
         requireActor(actorUserId);
+        var batch = orders.lockConsultationOrders(id);
         LabOrder order = requireOrder(id);
         access.requireTechnician(order, actorUserId, actorRole,
                 LabAccessService.isPublished(order) ? Set.of("IN_PROGRESS", "COMPLETED") : Set.of("IN_PROGRESS"),
@@ -220,8 +221,14 @@ public class LabOrderService {
         }
         order.setStatus(LabOrderStatus.RESULT_AVAILABLE);
         LabOrder saved = orders.save(order);
-        events.publishAllRequiredResultsAvailable(resultsEnvelope(saved, correlationId));
+        if (readyForReview(batch)) {
+            events.publishAllRequiredResultsAvailable(resultsEnvelope(saved, batch, correlationId));
+        }
         return LabOrderResponse.from(saved);
+    }
+
+    private boolean readyForReview(List<LabOrder> batch) {
+        return batch.stream().allMatch(item -> item.isPublished() || item.getStatus() == LabOrderStatus.CANCELLED);
     }
 
     @Transactional
@@ -244,6 +251,7 @@ public class LabOrderService {
     public LabOrderResponse cancel(UUID id, UUID actorUserId, String actorRole) {
         requireRole(actorRole, CLINICAL_COMMAND_ROLES);
         requireActor(actorUserId);
+        var batch = orders.lockConsultationOrders(id);
         LabOrder order = requireOrder(id);
         access.requireDoctorOrder(order, actorUserId, actorRole);
         if (order.getStatus() == LabOrderStatus.CANCELLED) {
@@ -254,7 +262,14 @@ public class LabOrderService {
         }
         order.setStatus(LabOrderStatus.CANCELLED);
         order.cancelOrderedItems();
-        return LabOrderResponse.from(orders.save(order));
+        var saved = orders.save(order);
+        if (readyForReview(batch)) {
+            batch.stream().filter(item -> item.getStatus() == LabOrderStatus.RESULT_AVAILABLE
+                            && item.getSourceQueueEntryId() != null)
+                    .findFirst().ifPresent(item -> events.publishAllRequiredResultsAvailable(
+                            resultsEnvelope(item, batch, id.toString())));
+        }
+        return LabOrderResponse.from(saved);
     }
 
     private UUID verifiedSource(LabConsultationClient.Context context) {
@@ -286,6 +301,7 @@ public class LabOrderService {
         requireRole(role, CLINICAL_COMMAND_ROLES);
         requireActor(actor);
 
+        var batch = orders.lockConsultationOrders(id);
         LabOrder order = requireOrder(id);
         LabConsultationClient.Context context = access.requireConsultation(
                 order.getConsultationId(), order.getPatientId(), actor, role, false);
@@ -299,8 +315,8 @@ public class LabOrderService {
             order.recordSourceVerification(source, actor, Instant.now());
             orders.save(order);
         }
-        if (order.isPublished()) {
-            events.publishAllRequiredResultsAvailable(resultsEnvelope(order, correlationId));
+        if (order.isPublished() && readyForReview(batch)) {
+            events.publishAllRequiredResultsAvailable(resultsEnvelope(order, batch, correlationId));
         }
         return LabOrderResponse.from(order);
     }
@@ -324,8 +340,13 @@ public class LabOrderService {
         return envelope("LabOrderReadyForExecution", order, correlationId, payload);
     }
 
-    private EventEnvelope resultsEnvelope(LabOrder order, String correlationId) {
+    private EventEnvelope resultsEnvelope(LabOrder order, List<LabOrder> batch, String correlationId) {
         Map<String, Object> payload = basePayload(order);
+        // Stable across replay and manual synchronization of any order in the same set.
+        String published = batch.stream().filter(LabOrder::isPublished).map(item -> item.getId().toString())
+                .sorted().collect(java.util.stream.Collectors.joining(","));
+        String key = order.getConsultationId() + ":" + published;
+        payload.put("reviewBatchId", UUID.nameUUIDFromBytes(key.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
         payload.put("resultAvailableAt", Instant.now());
         return envelope("AllRequiredResultsAvailable", order, correlationId, payload);
     }

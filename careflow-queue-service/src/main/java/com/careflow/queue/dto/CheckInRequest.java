@@ -1,6 +1,7 @@
 package com.careflow.queue.dto;
 
 import com.careflow.queue.domain.QueueClass;
+import jakarta.validation.constraints.Size;
 
 import java.util.UUID;
 
@@ -9,7 +10,7 @@ public record CheckInRequest(
         String ticketCode,
         String roomId,
         QueueClass queueClass,
-        String priorityReasonCode,
+        @Size(max = 50) String priorityReasonCode,
         UUID appointmentId,
         String checkInQrToken,
         Double latitude,

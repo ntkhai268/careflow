@@ -17,5 +17,7 @@ public record QueueDashboardResponse(
         List<QueueEntryResponse> resultReviewQueue,
         QueueEntryResponse recommendedNext,
         SchedulingLane lastServedLane,
-        long schedulerVersion, com.careflow.queue.domain.MissedPolicy missedPolicy, int maxCallAttempts, boolean receptionActive) {
+        long schedulerVersion, com.careflow.queue.domain.MissedPolicy missedPolicy, int maxCallAttempts,
+        boolean receptionActive, String recommendationReason, String cyclePlan, String cycleReason,
+        boolean dynamicWeightsEnabled) {
 }

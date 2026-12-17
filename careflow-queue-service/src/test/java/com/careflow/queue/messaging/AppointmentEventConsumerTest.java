@@ -5,6 +5,7 @@ import com.careflow.common.exception.BusinessException;
 import com.careflow.queue.domain.QueueConfig;
 import com.careflow.queue.domain.QueueEntry;
 import com.careflow.queue.repository.ProcessedEventRepository;
+import com.careflow.queue.repository.QueueConfigRepository;
 import com.careflow.queue.repository.QueueEntryRepository;
 import com.careflow.queue.service.QueueEventService;
 import com.careflow.queue.service.QueueManagementService;
@@ -31,6 +32,7 @@ import static org.mockito.Mockito.*;
 class AppointmentEventConsumerTest {
     @Mock ProcessedEventRepository processedEvents;
     @Mock QueueEntryRepository entries;
+    @Mock QueueConfigRepository configs;
     @Mock QueueManagementService queueService;
     @Mock QueueEventService events;
     @Mock JdbcTemplate jdbc;
@@ -40,7 +42,18 @@ class AppointmentEventConsumerTest {
 
     @BeforeEach
     void setUp() {
-        consumer = new AppointmentEventConsumer(processedEvents, entries, queueService, events, jdbc);
+        consumer = new AppointmentEventConsumer(processedEvents, entries, queueService, events, jdbc, configs);
+    }
+
+    @Test
+    void repeatedNoShowAcknowledgementDoesNotChangeQueue() {
+        UUID id = UUID.randomUUID();
+        var event = new EventEnvelope(UUID.randomUUID(), "AppointmentNoShow", 1, id, 1,
+                Instant.now(), "appointment-service", "trace-1",
+                objectMapper.createObjectNode().put("appointmentId", id.toString()));
+        consumer.consume(event);
+        consumer.consume(event);
+        verifyNoInteractions(entries, processedEvents, queueService, events, jdbc, configs);
     }
 
     @Test

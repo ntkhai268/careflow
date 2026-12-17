@@ -49,7 +49,7 @@ class DataInitializerSafetyTest {
 
     @Test
     void existingPatientWithSameUserIdKeepsItsStableDatabaseId() {
-        UUID seededUserId = UUID.fromString("00000001-0000-0000-0000-000000000001");
+        UUID seededUserId = UUID.fromString("22222222-2222-2222-2222-222222222222");
         UUID existingId = UUID.fromString("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa");
         Patient existing = new Patient();
         existing.setId(existingId);

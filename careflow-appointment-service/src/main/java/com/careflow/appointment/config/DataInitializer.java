@@ -41,11 +41,11 @@ public class DataInitializer implements CommandLineRunner {
         long countToday = appointmentRepository.count();
         if (countToday == 0) {
             appointmentRepository.deleteAll();
-            log.info("Cleared old duplicate appointments. Seeding clean 6 distinct patients for today ({}) with status CHECKED_IN...", today);
+            log.info("Cleared old duplicate appointments. Seeding clean 6 distinct patients for today ({})...", today);
 
             Appointment a1 = Appointment.builder()
                     .patientId(UUID.fromString("f0000001-0000-0000-0000-000000000004"))
-                    .ownerUserId(UUID.fromString("f0000001-0000-0000-0000-000000000004"))
+                    .ownerUserId(UUID.fromString("00000001-0000-0000-0000-000000000004"))
                     .patientName("Phạm Đức Anh")
                     .department(Department.NOI_TONG_QUAT)
                     .departmentId(UUID.fromString("de000001-0000-0000-0000-000000000001"))
@@ -55,7 +55,7 @@ public class DataInitializer implements CommandLineRunner {
                     .doctorName("BS. Nguyễn Văn An")
                     .appointmentDate(today)
                     .timeSlot("08:00-08:30")
-                    .status(AppointmentStatus.CHECKED_IN)
+                    .status(AppointmentStatus.IN_PROGRESS)
                     .reason("Sốt cao, đau họng 2 ngày (Đã thanh toán tạm ứng khám)")
                     .queueNumber("001")
                     .build();
@@ -63,7 +63,7 @@ public class DataInitializer implements CommandLineRunner {
 
             Appointment a2 = Appointment.builder()
                     .patientId(UUID.fromString("f0000001-0000-0000-0000-000000000005"))
-                    .ownerUserId(UUID.fromString("f0000001-0000-0000-0000-000000000005"))
+                    .ownerUserId(UUID.fromString("00000001-0000-0000-0000-000000000005"))
                     .patientName("Võ Thị Lan")
                     .department(Department.NOI_TONG_QUAT)
                     .departmentId(UUID.fromString("de000001-0000-0000-0000-000000000001"))
@@ -73,7 +73,7 @@ public class DataInitializer implements CommandLineRunner {
                     .doctorName("BS. Nguyễn Văn An")
                     .appointmentDate(today)
                     .timeSlot("08:30-09:00")
-                    .status(AppointmentStatus.CHECKED_IN)
+                    .status(AppointmentStatus.CONFIRMED)
                     .reason("Tái khám đái tháo đường, kiểm tra huyết áp (Đã thanh toán tạm ứng khám)")
                     .queueNumber("002")
                     .build();
@@ -81,7 +81,7 @@ public class DataInitializer implements CommandLineRunner {
 
             Appointment a3 = Appointment.builder()
                     .patientId(UUID.fromString("f0000001-0000-0000-0000-000000000003"))
-                    .ownerUserId(UUID.fromString("f0000001-0000-0000-0000-000000000003"))
+                    .ownerUserId(UUID.fromString("00000001-0000-0000-0000-000000000003"))
                     .patientName("Lê Thị Hoa")
                     .department(Department.NOI_TONG_QUAT)
                     .departmentId(UUID.fromString("de000001-0000-0000-0000-000000000001"))
@@ -99,7 +99,7 @@ public class DataInitializer implements CommandLineRunner {
 
             Appointment a4 = Appointment.builder()
                     .patientId(UUID.fromString("f0000001-0000-0000-0000-000000000001"))
-                    .ownerUserId(UUID.fromString("f0000001-0000-0000-0000-000000000001"))
+                    .ownerUserId(UUID.fromString("22222222-2222-2222-2222-222222222222"))
                     .patientName("Nguyễn Thị Mai")
                     .department(Department.NOI_TONG_QUAT)
                     .departmentId(UUID.fromString("de000001-0000-0000-0000-000000000001"))
@@ -117,7 +117,7 @@ public class DataInitializer implements CommandLineRunner {
 
             Appointment a5 = Appointment.builder()
                     .patientId(UUID.fromString("f0000001-0000-0000-0000-000000000002"))
-                    .ownerUserId(UUID.fromString("f0000001-0000-0000-0000-000000000002"))
+                    .ownerUserId(UUID.fromString("00000001-0000-0000-0000-000000000002"))
                     .patientName("Trần Văn Hùng")
                     .department(Department.NOI_TONG_QUAT)
                     .departmentId(UUID.fromString("de000001-0000-0000-0000-000000000001"))
@@ -135,7 +135,7 @@ public class DataInitializer implements CommandLineRunner {
 
             Appointment a6 = Appointment.builder()
                     .patientId(UUID.fromString("f0000001-0000-0000-0000-000000000006"))
-                    .ownerUserId(UUID.fromString("f0000001-0000-0000-0000-000000000006"))
+                    .ownerUserId(UUID.fromString("00000001-0000-0000-0000-000000000006"))
                     .patientName("Đặng Hoàng Long")
                     .department(Department.NOI_TONG_QUAT)
                     .departmentId(UUID.fromString("de000001-0000-0000-0000-000000000001"))
@@ -152,7 +152,7 @@ public class DataInitializer implements CommandLineRunner {
             a6.setId(UUID.fromString("a0000001-0000-0000-0000-000000000009"));
 
             List.of(a1, a2, a3, a4, a5, a6).forEach(this::insertFixture);
-            log.info("Successfully seeded 6 confirmed patients waiting for examination.");
+            log.info("Successfully seeded 6 appointments with demo lifecycle states.");
         }
     }
 

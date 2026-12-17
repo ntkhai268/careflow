@@ -43,6 +43,7 @@ Table public.appointment_room_schedules {
   updated_at timestamptz [not null]
   note: '''
 CHECK ((version > 0))
+-- definition.windows[].capacity is the total slot capacity; onlineCapacity is the online booking cap. Missing onlineCapacity in legacy JSON means the existing total capacity.
 CREATE UNIQUE INDEX appointment_room_schedules_pkey ON public.appointment_room_schedules USING btree (room_id)
 '''
 }
@@ -59,6 +60,7 @@ Table public.appointment_schedule_revisions {
   }
   note: '''
 FOREIGN KEY (room_id) REFERENCES appointment_room_schedules(room_id)
+-- definition.windows[].capacity is the total slot capacity; onlineCapacity is the online booking cap. Missing onlineCapacity in legacy JSON means the existing total capacity.
 CREATE UNIQUE INDEX appointment_schedule_revisions_pkey ON public.appointment_schedule_revisions USING btree (room_id, version)
 CREATE INDEX idx_schedule_effective ON public.appointment_schedule_revisions USING btree (room_id, effective_from, version DESC)
 '''
@@ -69,6 +71,35 @@ Table public.appointment_slot_locks {
   created_at timestamptz [not null]
   note: '''
 CREATE UNIQUE INDEX appointment_slot_locks_pkey ON public.appointment_slot_locks USING btree (slot_key)
+'''
+}
+
+Table public.appointment_walk_in_reservations {
+  reservation_id uuid [pk]
+  created_by_user_id uuid [not null]
+  idempotency_key varchar(128) [not null]
+  request_fingerprint varchar(64) [not null]
+  department_id uuid [not null]
+  department_code varchar(50) [not null]
+  patient_id uuid [not null]
+  service_code varchar(50) [not null]
+  room_id varchar(50) [not null]
+  room_display_name varchar(150) [not null]
+  service_date date [not null]
+  time_slot varchar(20) [not null]
+  scheduled_start_at timestamptz [not null]
+  expires_at timestamptz [not null]
+  status varchar(20) [not null]
+  queue_entry_id uuid
+  created_at timestamptz [not null]
+  updated_at timestamptz [not null]
+  note: '''
+CHECK ((status)::text = ANY ((ARRAY['HELD'::character varying, 'COMMITTED'::character varying, 'RELEASED'::character varying])::text[]))
+CHECK ((expires_at >= scheduled_start_at))
+CREATE UNIQUE INDEX uq_walk_in_reservation_actor_key ON public.appointment_walk_in_reservations USING btree (created_by_user_id, idempotency_key)
+CREATE INDEX idx_walk_in_reservation_capacity ON public.appointment_walk_in_reservations USING btree (room_id, service_date, time_slot, status, expires_at)
+CREATE UNIQUE INDEX uq_walk_in_reservation_queue_entry ON public.appointment_walk_in_reservations USING btree (queue_entry_id) WHERE (queue_entry_id IS NOT NULL)
+-- patient_id and queue_entry_id reference other services; no cross-database FK
 '''
 }
 
@@ -99,6 +130,7 @@ Table public.appointments {
   quoted_currency varchar(3)
   price_effective_at timestamptz
   note: '''
+Appointment status also includes NO_SHOW, set only after the room's scheduled reception close when Queue has no check-in record for the visit.
 CHECK ((quoted_amount >= 0))
 CREATE UNIQUE INDEX appointments_pkey ON public.appointments USING btree (id)
 CREATE INDEX idx_appointment_patient ON public.appointments USING btree (patient_id)

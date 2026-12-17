@@ -203,6 +203,19 @@ public class NotificationService {
                     "Vui lòng theo dõi lượt được xếp lại hoặc liên hệ nhân viên.",
                     "OPEN_QUEUE",
                     firstId(payload, "entryId", "queueEntryId"));
+            case "AppointmentNoShow" -> new Template(
+                    NotificationType.QUEUE_NO_SHOW,
+                    "Lịch khám ghi nhận vắng mặt",
+                    "Phòng đã kết thúc tiếp nhận hôm nay và chưa ghi nhận check-in cho phiếu "
+                            + queueNumber + ".",
+                    "OPEN_QUEUE",
+                    firstId(payload, "entryId", "queueEntryId"));
+            case "QueueEarlyInvitationOffered" -> new Template(
+                    NotificationType.QUEUE_EARLY_INVITATION,
+                    "Có thể khám sớm",
+                    "Phòng " + room + " đang trống. Bạn có thể chấp nhận hoặc từ chối lời mời trong hàng đợi.",
+                    "OPEN_QUEUE",
+                    firstId(payload, "entryId", "queueEntryId"));
             case "LabOrderCreated" -> new Template(
                     NotificationType.LAB_ORDER_CREATED,
                     "Có chỉ định cận lâm sàng",

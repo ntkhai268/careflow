@@ -35,19 +35,31 @@ public class LabResultEventConsumer {
     @Transactional
     public void consume(EventEnvelope envelope) {
         validateEnvelope(envelope);
-        ProcessedEventId eventId = new ProcessedEventId(envelope.eventId(), CONSUMER);
-        if (processedEvents.existsById(eventId)) return;
-
+        var delivery = new ProcessedEventId(envelope.eventId(), CONSUMER);
+        if (processedEvents.existsById(delivery)) return;
         JsonNode payload = envelope.payload();
         UUID consultationId = requiredUuid(payload, "consultationId");
-        if (entries.findByConsultationIdAndQueueTypeAndConsultationPhase(
-                consultationId, QueueType.CONSULTATION, ConsultationPhase.RESULT_REVIEW).isEmpty()) {
-            QueueEntry review = queueService.createResultReviewEntry(
-                    consultationId,
-                    requiredUuid(payload, "patientId"),
-                    optionalUuid(payload, "sourceQueueEntryId"),
-                    envelope.occurredAt());
+        UUID batchId = optionalUuid(payload, "reviewBatchId");
+        UUID sourceId = optionalUuid(payload, "sourceQueueEntryId");
+        if (batchId != null) {
+            if (sourceId == null || entries.findFirstById(sourceId).isEmpty()) {
+                throw new BusinessException(422, "Không xác định được lượt gốc cho đợt xét nghiệm.");
+            }
+        }
+        ProcessedEventId eventId = batchId == null ? delivery
+                : new ProcessedEventId(batchId, CONSUMER + ".batch");
+        if (batchId != null && processedEvents.existsById(eventId)) return;
+        var last = entries.findByConsultationIdAndQueueTypeAndConsultationPhase(
+                consultationId, QueueType.CONSULTATION, ConsultationPhase.RESULT_REVIEW);
+        if (last.isEmpty()) {
+            QueueEntry review = queueService.createResultReviewEntry(consultationId,
+                    requiredUuid(payload, "patientId"), sourceId, envelope.occurredAt());
             entries.saveAndFlush(review);
+        } else if (batchId != null && last.get().getStatus() == QueueStatus.COMPLETED) {
+            long round = entries.countByConsultationIdAndConsultationPhase(
+                    consultationId, ConsultationPhase.RESULT_REVIEW) + 1;
+            entries.saveAndFlush(queueService.newResultReview(consultationId,
+                    requiredUuid(payload, "patientId"), sourceId, envelope.occurredAt(), round));
         }
 
         ProcessedEvent processed = new ProcessedEvent();

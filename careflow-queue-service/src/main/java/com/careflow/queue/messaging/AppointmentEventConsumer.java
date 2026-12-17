@@ -6,6 +6,7 @@ import com.careflow.common.exception.BusinessException;
 import com.careflow.queue.config.RabbitMqConfig;
 import com.careflow.queue.domain.*;
 import com.careflow.queue.repository.ProcessedEventRepository;
+import com.careflow.queue.repository.QueueConfigRepository;
 import com.careflow.queue.repository.QueueEntryRepository;
 import com.careflow.queue.service.QueueEventService;
 import com.careflow.queue.service.QueueManagementService;
@@ -32,14 +33,17 @@ public class AppointmentEventConsumer {
     private final QueueManagementService queueService;
     private final QueueEventService events;
     private final JdbcTemplate jdbc;
+    private final QueueConfigRepository configs;
 
     public AppointmentEventConsumer(ProcessedEventRepository processedEvents, QueueEntryRepository entries,
-                                    QueueManagementService queueService, QueueEventService events, JdbcTemplate jdbc) {
+                                    QueueManagementService queueService, QueueEventService events, JdbcTemplate jdbc,
+                                    QueueConfigRepository configs) {
         this.processedEvents = processedEvents;
         this.entries = entries;
         this.queueService = queueService;
         this.events = events;
         this.jdbc = jdbc;
+        this.configs = configs;
     }
 
     @RabbitListener(queues = RabbitMqConfig.APPOINTMENT_QUEUE)
@@ -47,6 +51,8 @@ public class AppointmentEventConsumer {
     public void consume(EventEnvelope envelope) {
         validateEnvelope(envelope);
         UUID appointmentId = requiredUuid(envelope.payload(), "appointmentId");
+        // Appointment echoes Queue's no-show decision through the appointment.* binding.
+        if ("AppointmentNoShow".equals(envelope.eventType())) return;
         jdbc.queryForList("SELECT pg_advisory_xact_lock(hashtextextended(?,0))",
                 "queue-appointment:" + appointmentId);
         ProcessedEventId eventId = new ProcessedEventId(envelope.eventId(), CONSUMER);
@@ -98,11 +104,17 @@ public class AppointmentEventConsumer {
         UUID appointmentId = requiredUuid(envelope.payload(), "appointmentId");
         jdbc.update("INSERT INTO queue.appointment_cancellations(appointment_id,cancellation_event_id) "
                 + "VALUES (?,?) ON CONFLICT(appointment_id) DO NOTHING", appointmentId, envelope.eventId());
-        QueueEntry snapshot = entries.findByAppointmentId(appointmentId).orElse(null);
-        if (snapshot == null || !java.util.Set.of(QueueStatus.WAITING,QueueStatus.CHECKED_IN,QueueStatus.CALLED,QueueStatus.MISSED).contains(snapshot.getStatus())) return;
-        QueueConfig config = queueService.requireEntryConfigForEvent(snapshot);
+        UUID configId = jdbc.query("SELECT queue_config_id FROM queue.queue_entries WHERE appointment_id=?",
+                resultSet -> resultSet.next() ? resultSet.getObject(1, UUID.class) : null, appointmentId);
+        if (configId == null) return;
+        QueueConfig config = configs.findByIdForUpdate(configId)
+                .orElseThrow(() -> new BusinessException(409, "Không tìm thấy cấu hình phòng của lượt khám"));
         QueueEntry entry = entries.findFirstByAppointmentId(appointmentId).orElse(null);
-        if (entry == null || !java.util.Set.of(QueueStatus.WAITING,QueueStatus.CHECKED_IN,QueueStatus.CALLED,QueueStatus.MISSED).contains(entry.getStatus())) return;
+        if (entry == null || !java.util.Set.of(QueueStatus.WAITING,QueueStatus.CHECKED_IN,QueueStatus.CALLED,QueueStatus.MISSED,QueueStatus.NO_SHOW).contains(entry.getStatus())) return;
+        if (!config.getId().equals(entry.getQueueConfigId())) {
+            throw new BusinessException(409, "Cấu hình phòng của lượt khám đã thay đổi; hãy thử lại sự kiện");
+        }
+        entry.closePendingEarlyInvitation(Instant.now());
         entry.setStatus(QueueStatus.CANCELLED);
         entry.setCancelledAt(Instant.now());
         entries.saveAndFlush(entry);

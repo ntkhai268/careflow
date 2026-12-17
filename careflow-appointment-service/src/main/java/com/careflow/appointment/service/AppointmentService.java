@@ -9,17 +9,22 @@ import com.careflow.appointment.client.dto.ServicePriceResponse;
 import com.careflow.appointment.dto.request.CreateAppointmentRequest;
 import com.careflow.appointment.dto.request.CreateFollowUpRequest;
 import com.careflow.appointment.dto.request.UpdateAppointmentStatusRequest;
+import com.careflow.appointment.dto.request.WalkInReservationRequest;
+import com.careflow.appointment.dto.request.WalkInSlotPreference;
 import com.careflow.appointment.dto.response.AppointmentResponse;
 import com.careflow.appointment.dto.response.AssignmentAccessResponse;
 import com.careflow.appointment.dto.response.ClinicalContextResponse;
 import com.careflow.appointment.dto.response.RoomAssignmentResponse;
 import com.careflow.appointment.dto.response.TimeSlotAvailabilityResponse;
+import com.careflow.appointment.dto.response.WalkInReservationResponse;
+import com.careflow.appointment.dto.response.WalkInCapacityOptionResponse;
 import com.careflow.appointment.mapper.AppointmentMapper;
 import com.careflow.appointment.model.Appointment;
 import com.careflow.appointment.model.AppointmentStatus;
 import com.careflow.appointment.model.Department;
 import com.careflow.appointment.repository.AppointmentRepository;
 import com.careflow.appointment.repository.AppointmentSlotLockRepository;
+import com.careflow.appointment.repository.WalkInReservationRepository;
 import com.careflow.common.constants.AppConstants;
 import com.careflow.common.dto.ApiResponse;
 import com.careflow.common.exception.BusinessException;
@@ -44,10 +49,14 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.HexFormat;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 
 @Service
 @Slf4j
@@ -78,15 +87,27 @@ public class AppointmentService {
     private final DirectoryClient directoryClient;
     private final PatientClient patientClient;
     private final AppointmentSlotLockRepository appointmentSlotLockRepository;
+    private final WalkInReservationRepository walkInReservationRepository;
     private final AppointmentConsultationClient consultations;
     private final RoomScheduleService schedules;
     private final AppointmentCommandStore commands;
     private final RoomSlotAllocationPolicy allocationPolicy;
 
+    @org.springframework.beans.factory.annotation.Autowired
+    private ReservationReconciliation reconciliation;
+
     @Value("${appointment.max-appointments-per-slot:5}")
     private int maxAppointmentsPerSlot = 5;
 
+    @Value("${appointment.early-check-in-minutes:30}")
+    private int earlyCheckInMinutes = 30;
+
     private final Map<String, AppointmentResponse> idempotencyStore = new ConcurrentHashMap<>();
+
+    private record ValidatedWalkInRequest(Department department,
+                                          ServicePriceResponse service,
+                                          List<String> roomIds) {
+    }
 
     public AppointmentService(AppointmentRepository appointmentRepository,
                               AppointmentEventService appointmentEvents,
@@ -98,7 +119,6 @@ public class AppointmentService {
                 appointmentSlotLockRepository, consultations, null, null);
     }
 
-    @Autowired
     public AppointmentService(AppointmentRepository appointmentRepository,
                               AppointmentEventService appointmentEvents,
                               DirectoryClient directoryClient,
@@ -107,11 +127,26 @@ public class AppointmentService {
                               AppointmentConsultationClient consultations,
                               RoomScheduleService schedules,
                               AppointmentCommandStore commands) {
+        this(appointmentRepository, appointmentEvents, directoryClient, patientClient,
+                appointmentSlotLockRepository, consultations, schedules, commands, null);
+    }
+
+    @Autowired
+    public AppointmentService(AppointmentRepository appointmentRepository,
+                              AppointmentEventService appointmentEvents,
+                              DirectoryClient directoryClient,
+                              PatientClient patientClient,
+                              AppointmentSlotLockRepository appointmentSlotLockRepository,
+                              AppointmentConsultationClient consultations,
+                              RoomScheduleService schedules,
+                              AppointmentCommandStore commands,
+                              WalkInReservationRepository walkInReservationRepository) {
         this.appointmentRepository = appointmentRepository;
         this.appointmentEvents = appointmentEvents;
         this.directoryClient = directoryClient;
         this.patientClient = patientClient;
         this.appointmentSlotLockRepository = appointmentSlotLockRepository;
+        this.walkInReservationRepository = walkInReservationRepository;
         this.consultations = Objects.requireNonNull(consultations);
         this.schedules = schedules;
         this.commands = commands;
@@ -120,7 +155,295 @@ public class AppointmentService {
                 appointmentSlotLockRepository,
                 directoryClient,
                 schedules,
-                () -> maxAppointmentsPerSlot);
+                () -> maxAppointmentsPerSlot,
+                walkInReservationRepository);
+    }
+
+    @Transactional
+    public Admission admit(UUID appointmentId, UUID patientId, UUID entryId, String roomId,
+                           UUID actor, String role) {
+        return admitAt(appointmentId, patientId, entryId, roomId, actor, role, Clock.system(HOSPITAL_ZONE));
+    }
+
+    @Transactional
+    Admission admitAt(UUID appointmentId, UUID patientId, UUID entryId, String roomId,
+                      UUID actor, String role, Clock clock) {
+        var booking = appointmentRepository.findByIdForUpdate(appointmentId)
+                .orElseThrow(() -> new BusinessException(409, "Không tìm thấy lịch tiếp nhận."));
+        UUID owner = booking.getOwnerUserId();
+        if (!(AppConstants.ROLE_STAFF.equals(role) || AppConstants.ROLE_ADMIN.equals(role)
+                || (AppConstants.ROLE_PATIENT.equals(role) && actor.equals(owner)))) {
+            throw new BusinessException(403, "Không có quyền tiếp nhận lịch này.");
+        }
+        Instant now = clock.instant();
+        var local = now.atZone(HOSPITAL_ZONE);
+        LocalDate date = local.toLocalDate();
+        if (!date.equals(booking.getAppointmentDate()) || !roomId.equals(booking.getRoomId())
+                || !patientId.equals(booking.getPatientId()) || booking.getStatus() != AppointmentStatus.CONFIRMED) {
+            throw new BusinessException(409, "Lịch không còn phù hợp để tiếp nhận.");
+        }
+        LocalTime closes = schedules.closingTime(roomId, date);
+        if (closes == null || !local.toLocalTime().isBefore(closes)) {
+            throw new BusinessException(409, "Phòng đã đóng tiếp nhận.");
+        }
+        String window = normalizeTimeSlot(booking.getTimeSlot());
+        var opens = date.atTime(LocalTime.parse(window.substring(0, 5)))
+                .minusMinutes(Math.max(0, earlyCheckInMinutes));
+        if (local.toLocalDateTime().isBefore(opens)) {
+            return new Admission(null, null, null, opens.toLocalTime().toString());
+        }
+        LocalTime end = LocalTime.parse(window.substring(6));
+        if (local.toLocalTime().isBefore(end)) return new Admission(now, null, null);
+
+        // Serialize retries by appointment, even when the QR and desk actors differ.
+        String key = "late:" + appointmentId;
+        var previous = walkInReservationRepository.findByRequestKeyForUpdate(owner, key);
+        if (previous.isPresent()) {
+            var held = previous.get();
+            if (!entryId.equals(walkInReservationRepository.queueEntryId(held.reservationId()))
+                    || !Set.of("HELD", "COMMITTED").contains(held.status())) {
+                throw new BusinessException(409, "Suất đã gắn với phiếu khác.");
+            }
+            return new Admission(now, held.reservationId(), held.scheduledStartAt());
+        }
+        var department = booking.getDepartment();
+        var slot = allocationPolicy.resolveWalkInAssignment(department, date, Set.of(roomId), List.of(), now);
+        UUID id = UUID.randomUUID();
+        String service = booking.getServiceCode() == null ? "GENERAL_CONSULTATION" : booking.getServiceCode();
+        walkInReservationRepository.insert(id, owner, key, walkInFingerprint(patientId, department, service, date),
+                slot.assignment().departmentId(), department.name(), patientId, service, roomId,
+                slot.assignment().roomDisplayName(), date, slot.timeSlot(), slot.scheduledStartAt(),
+                date.plusDays(1).atStartOfDay(HOSPITAL_ZONE).toInstant());
+        walkInReservationRepository.linkPending(id, entryId);
+        return new Admission(now, id, slot.scheduledStartAt());
+    }
+
+    public record Admission(Instant checkedInAt, UUID reservationId, Instant scheduledStartAt, String opensAt) {
+        Admission(Instant checkedInAt, UUID reservationId, Instant scheduledStartAt) {
+            this(checkedInAt, reservationId, scheduledStartAt, null);
+        }
+    }
+
+    @Transactional
+    public WalkInReservationResponse reserveWalkIn(WalkInReservationRequest request,
+                                                   UUID actorUserId,
+                                                   String role,
+                                                   String idempotencyKey) {
+        if (walkInReservationRepository == null || appointmentSlotLockRepository == null) {
+            throw new BusinessException(503, "Chức năng giữ suất tiếp nhận chưa sẵn sàng.");
+        }
+        if (idempotencyKey == null || idempotencyKey.isBlank() || idempotencyKey.length() > 128) {
+            throw new BusinessException(400, "Idempotency-Key không hợp lệ.");
+        }
+        ValidatedWalkInRequest validated = validateWalkInRequest(request, actorUserId, role);
+        LocalDate serviceDate = request.serviceDate();
+        Department department = validated.department();
+        ServicePriceResponse service = validated.service();
+        List<String> roomIds = validated.roomIds();
+
+        String fingerprint = walkInFingerprint(request.patientId(), department, service.code(), serviceDate);
+        walkInReservationRepository.lockRequest(actorUserId, idempotencyKey);
+        var previous = walkInReservationRepository.findByRequestKeyForUpdate(actorUserId, idempotencyKey);
+        if (previous.isPresent()) {
+            WalkInReservationResponse reservation = previous.get();
+            if (!reservation.patientId().equals(request.patientId())
+                    || !reservation.departmentCode().equals(department.name())
+                    || !reservation.serviceCode().equals(service.code())
+                    || !reservation.serviceDate().equals(serviceDate)
+                    || reservation.status().equals("RELEASED")) {
+                throw new BusinessException(409, "Khóa yêu cầu đã được dùng cho một yêu cầu tiếp nhận khác.");
+            }
+            if (reservation.status().equals("HELD") && !reservation.expiresAt().isAfter(Instant.now())) {
+                throw new BusinessException(409, "Giữ chỗ tiếp nhận đã hết hạn. Hãy tạo yêu cầu mới.");
+            }
+            if (!roomIds.contains(reservation.roomId())) {
+                throw new BusinessException(403, "Không còn quyền tiếp nhận tại phòng đã được giữ.");
+            }
+            if (!walkInReservationRepository.matchesFingerprint(actorUserId, idempotencyKey, fingerprint)) {
+                throw new BusinessException(409, "Khóa yêu cầu đã được dùng với thông tin phân bổ khác.");
+            }
+            return reservation;
+        }
+
+        RoomSlotAllocationPolicy.WalkInAssignment selection = allocationPolicy.resolveWalkInAssignment(
+                department, serviceDate, Set.copyOf(roomIds), request.preferences(), Instant.now());
+        RoomSlotAllocationPolicy.DirectoryAssignment assignment = selection.assignment();
+        Instant expiresAt = serviceDate.plusDays(1).atStartOfDay(HOSPITAL_ZONE).toInstant();
+        UUID reservationId = UUID.randomUUID();
+        walkInReservationRepository.insert(
+                reservationId, actorUserId, idempotencyKey, fingerprint,
+                assignment.departmentId(), department.name(), request.patientId(), service.code(),
+                assignment.roomId(), assignment.roomDisplayName(), serviceDate, selection.timeSlot(),
+                selection.scheduledStartAt(), expiresAt);
+        return walkInReservationRepository.findByIdForUpdate(reservationId)
+                .orElseThrow(() -> new BusinessException(500, "Không lưu được suất tiếp nhận."));
+    }
+
+    @Transactional(readOnly = true)
+    public List<WalkInCapacityOptionResponse> walkInCapacityOptions(WalkInReservationRequest request,
+                                                                    UUID actorUserId,
+                                                                    String role) {
+        ValidatedWalkInRequest validated = validateWalkInRequest(request, actorUserId, role);
+        return allocationPolicy.walkInCapacityOptions(
+                        validated.department(), request.serviceDate(), Set.copyOf(validated.roomIds()), Instant.now())
+                .stream()
+                .map(option -> new WalkInCapacityOptionResponse(
+                        option.assignment().roomId(), option.assignment().roomDisplayName(), option.timeSlot(),
+                        option.scheduledStartAt(), option.slotEndAt(), option.remaining(), option.capacity()))
+                .toList();
+    }
+
+    private ValidatedWalkInRequest validateWalkInRequest(WalkInReservationRequest request,
+                                                         UUID actorUserId,
+                                                         String role) {
+        if (actorUserId == null || role == null) {
+            throw new BusinessException(401, "Thiếu phiên đăng nhập tiếp nhận.");
+        }
+        if (!AppConstants.ROLE_STAFF.equals(role) && !AppConstants.ROLE_ADMIN.equals(role)) {
+            throw new BusinessException(403, "Không có quyền giữ suất tiếp nhận.");
+        }
+        LocalDate serviceDate = LocalDate.now(HOSPITAL_ZONE);
+        if (request == null || !serviceDate.equals(request.serviceDate())) {
+            throw new BusinessException(409, "Chỉ cấp lượt trực tiếp cho ngày tiếp nhận hiện tại.");
+        }
+        Department department = parseDepartment(request.departmentCode());
+        if (directoryClient == null) {
+            throw new BusinessException(503, "Không thể xác minh khoa tiếp nhận.");
+        }
+        ServicePriceResponse service = requireActiveService(request.serviceCode());
+        List<String> roomIds = request.allowedRoomIds().stream()
+                .filter(Objects::nonNull)
+                .map(String::trim)
+                .filter(id -> !id.isBlank())
+                .distinct()
+                .sorted()
+                .toList();
+        if (roomIds.isEmpty() || roomIds.size() > 40) {
+            throw new BusinessException(400, "Danh sách phòng tiếp nhận không hợp lệ.");
+        }
+        verifyDepartmentActive(department);
+        if (AppConstants.ROLE_STAFF.equals(role)) {
+            for (String roomId : roomIds) {
+                if (!allocationPolicy.hasStaffRoomAccess(actorUserId, roomId)) {
+                    throw new BusinessException(403, "Không được phân công một trong các phòng tiếp nhận đã chọn.");
+                }
+            }
+        }
+        verifyReceptionPatient(request.patientId(), roomIds.getFirst());
+        return new ValidatedWalkInRequest(department, service, roomIds);
+    }
+
+    @Transactional
+    public WalkInReservationResponse commitWalkInReservation(UUID reservationId,
+                                                             UUID actorUserId,
+                                                             String role,
+                                                             UUID queueEntryId) {
+        requireWalkInReservationActor(actorUserId, role);
+        if (queueEntryId == null) {
+            throw new BusinessException(400, "Thiếu mã lượt hàng đợi.");
+        }
+        WalkInReservationResponse reservation = walkInReservationRepository.findByIdForUpdate(reservationId)
+                .orElseThrow(() -> new ResourceNotFoundException("WalkInReservation", "id", reservationId));
+        if (!actorUserId.equals(walkInReservationRepository.createdBy(reservationId))) {
+            throw new BusinessException(403, "Không được cập nhật suất tiếp nhận này.");
+        }
+        if ("COMMITTED".equals(reservation.status())) {
+            if (!queueEntryId.equals(walkInReservationRepository.queueEntryId(reservationId))) {
+                throw new BusinessException(409, "Suất tiếp nhận đã gắn với lượt khác.");
+            }
+            return reservation;
+        }
+        if (!"HELD".equals(reservation.status()) || !reservation.expiresAt().isAfter(Instant.now())) {
+            throw new BusinessException(409, "Suất tiếp nhận không còn hiệu lực.");
+        }
+        walkInReservationRepository.commit(reservationId, actorUserId, queueEntryId);
+        return walkInReservationRepository.findByIdForUpdate(reservationId)
+                .orElseThrow(() -> new ResourceNotFoundException("WalkInReservation", "id", reservationId));
+    }
+
+    private ServicePriceResponse requireActiveService(String serviceCode) {
+        try {
+            var response = directoryClient.getServicePrice(serviceCode);
+            ServicePriceResponse service = response == null || response.getStatus() != 200
+                    ? null : response.getData();
+            if (service == null || !serviceCode.equals(service.code()) || !service.active()) {
+                throw new BusinessException(409, "Dịch vụ tiếp nhận không hoạt động.");
+            }
+            return service;
+        } catch (FeignException error) {
+            throw new BusinessException(error.status() == 404 ? 409 : 503,
+                    "Không thể xác minh dịch vụ tiếp nhận.");
+        }
+    }
+
+    private void verifyReceptionPatient(UUID patientId, String roomId) {
+        try {
+            var response = patientClient.getReceptionMinimum(patientId, roomId);
+            var patient = response == null || response.getStatus() != 200 ? null : response.getData();
+            if (patient == null || !patientId.equals(patient.id())
+                    || patient.fullName() == null || patient.fullName().isBlank()) {
+                throw new BusinessException(404, "Hồ sơ bệnh nhân không tồn tại hoặc không thể tiếp nhận.");
+            }
+        } catch (FeignException error) {
+            int status = error.status() == 404 ? 404 : error.status() == 403 ? 403 : 503;
+            throw new BusinessException(status, "Không thể xác minh hồ sơ bệnh nhân tiếp nhận.");
+        }
+    }
+
+    private void verifyDepartmentActive(Department department) {
+        try {
+            var response = directoryClient.getDepartmentByCode(department.name());
+            var item = response == null || response.getStatus() != 200 ? null : response.getData();
+            if (item == null || item.getId() == null || !Boolean.TRUE.equals(item.getIsActive())) {
+                throw new BusinessException(409, "Chuyên khoa tiếp nhận không hoạt động.");
+            }
+        } catch (FeignException error) {
+            throw new BusinessException(error.status() == 404 ? 409 : 503,
+                    "Không thể xác minh chuyên khoa tiếp nhận.");
+        }
+    }
+
+    private String walkInFingerprint(UUID patientId,
+                                     Department department,
+                                     String serviceCode,
+                                     LocalDate date) {
+        String value = patientId + "|" + department.name() + "|" + serviceCode + "|" + date;
+        try {
+            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256")
+                    .digest(value.getBytes(StandardCharsets.UTF_8)));
+        } catch (NoSuchAlgorithmException impossible) {
+            throw new IllegalStateException("SHA-256 is required", impossible);
+        }
+    }
+
+    private void requireWalkInReservationActor(UUID actorUserId, String role) {
+        if (actorUserId == null || role == null) {
+            throw new BusinessException(401, "Thiếu phiên đăng nhập tiếp nhận.");
+        }
+        if (!AppConstants.ROLE_STAFF.equals(role) && !AppConstants.ROLE_ADMIN.equals(role)) {
+            throw new BusinessException(403, "Không có quyền cập nhật suất tiếp nhận.");
+        }
+    }
+
+    @Transactional
+    public void releaseWalkInReservation(UUID reservationId, UUID actorUserId, String role) {
+        requireWalkInReservationActor(actorUserId, role);
+        WalkInReservationResponse reservation = walkInReservationRepository.findByIdForUpdate(reservationId)
+                .orElseThrow(() -> new ResourceNotFoundException("WalkInReservation", "id", reservationId));
+        if (!actorUserId.equals(walkInReservationRepository.createdBy(reservationId))) {
+            throw new BusinessException(403, "Không được cập nhật suất tiếp nhận này.");
+        }
+        if ("COMMITTED".equals(reservation.status())) {
+            throw new BusinessException(409, "Suất đã gắn với phiếu hàng đợi và không thể giải phóng.");
+        }
+        if ("HELD".equals(reservation.status())) {
+            if (!reconciliation.reconcile(reservationId)) {
+                throw new BusinessException(503, "Chưa đối soát được phiếu. Suất vẫn được giữ.");
+            }
+            if (walkInReservationRepository.queueEntryId(reservationId) != null) {
+                throw new BusinessException(409, "Suất đã gắn với phiếu hàng đợi.");
+            }
+        }
     }
 
     /**
@@ -514,7 +837,8 @@ public class AppointmentService {
         if (oldStatus == AppointmentStatus.COMPLETED && newStatus == AppointmentStatus.COMPLETED) {
             return AppointmentMapper.toResponse(appointment);
         }
-        if (oldStatus == AppointmentStatus.CONFIRMED && newStatus == AppointmentStatus.COMPLETED) {
+        if ((oldStatus == AppointmentStatus.CONFIRMED || oldStatus == AppointmentStatus.CHECKED_IN)
+                && newStatus == AppointmentStatus.COMPLETED) {
             requireCompletedConsultation(appointment);
         } else if (!oldStatus.canTransitionTo(newStatus)) {
             throw new BusinessException(400,

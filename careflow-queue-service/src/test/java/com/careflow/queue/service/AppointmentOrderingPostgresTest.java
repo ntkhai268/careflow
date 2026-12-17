@@ -24,14 +24,17 @@ class AppointmentOrderingPostgresTest {
     private AnnotationConfigApplicationContext context;
     private JdbcTemplate jdbc;
     private AppointmentEventConsumer consumer;
+    private QueueManagementService queues;
+    private QueueNoShowService noShows;
 
     @Configuration
     @Import(RoomQueuePostgresTest.Config.class)
     static class Config {
         @Bean
         AppointmentEventConsumer consumer(ProcessedEventRepository processed, QueueEntryRepository entries,
-                                          QueueManagementService queues, QueueEventService events, JdbcTemplate jdbc) {
-            return new AppointmentEventConsumer(processed, entries, queues, events, jdbc);
+                                          QueueManagementService queues, QueueEventService events, JdbcTemplate jdbc,
+                                          com.careflow.queue.repository.QueueConfigRepository configs) {
+            return new AppointmentEventConsumer(processed, entries, queues, events, jdbc, configs);
         }
     }
 
@@ -40,6 +43,8 @@ class AppointmentOrderingPostgresTest {
         context = new AnnotationConfigApplicationContext(Config.class);
         jdbc = context.getBean(JdbcTemplate.class);
         consumer = context.getBean(AppointmentEventConsumer.class);
+        queues = context.getBean(QueueManagementService.class);
+        noShows = context.getBean(QueueNoShowService.class);
     }
 
     @AfterAll
@@ -128,6 +133,42 @@ class AppointmentOrderingPostgresTest {
     }
 
     @Test
+    void concurrentNoShowAndCancellationCannotLeaveAnActiveTicket() throws Exception {
+        UUID appointment = UUID.randomUUID();
+        var tx = new org.springframework.transaction.support.TransactionTemplate(
+                context.getBean(org.springframework.transaction.PlatformTransactionManager.class));
+        UUID configId = tx.execute(status -> {
+            var config = queues.requireScheduledRoom("R2-ROOM-01", RoomQueuePostgresTest.DEPT);
+            var entry = queues.createAppointmentEntry(config, queues.businessDate(), java.time.LocalTime.of(9, 0),
+                    "09:00-09:30", "NOI_TONG_QUAT", "Synthetic room", appointment,
+                    UUID.randomUUID(), RoomQueuePostgresTest.OWNER);
+            context.getBean(QueueEntryRepository.class).saveAndFlush(entry);
+            return config.getId();
+        });
+
+        var cancelled = event(appointment, "AppointmentCancelled");
+        var gate = new CyclicBarrier(2);
+        var pool = Executors.newFixedThreadPool(2);
+        try {
+            var outcomes = pool.invokeAll(java.util.List.<Callable<Void>>of(
+                    () -> { gate.await(); noShows.markWaitingAppointmentsNoShow(configId, queues.businessDate()); return null; },
+                    () -> { gate.await(); consumer.consume(cancelled); return null; }));
+            outcomes.forEach(outcome -> assertThatCode(outcome::get).doesNotThrowAnyException());
+        } finally {
+            pool.shutdownNow();
+        }
+
+        String status = jdbc.queryForObject("SELECT status FROM queue.queue_entries WHERE appointment_id=?",
+                String.class, appointment);
+        assertThat(status).isIn("CANCELLED", "NO_SHOW");
+        assertThat(count("queue.queue_entries WHERE appointment_id=? AND status IN ('WAITING','CHECKED_IN','CALLED')", appointment)).isZero();
+        int noShowEvents = jdbc.queryForObject("SELECT count(*) FROM queue.outbox_events WHERE aggregate_id=(SELECT id FROM queue.queue_entries WHERE appointment_id=?) AND event_type='QueueEntryNoShow'", Integer.class, appointment);
+        assertThat(noShowEvents).isBetween(0, 1);
+        if (status.equals("NO_SHOW")) assertThat(noShowEvents).isEqualTo(1);
+        assertThat(count("queue.processed_events")).isEqualTo(1);
+    }
+
+    @Test
     void cancellationSurvivesConsumerAndPersistenceContextRestart() {
         UUID appointment = UUID.randomUUID();
         consumer.consume(event(appointment, "AppointmentCancelled"));
@@ -148,5 +189,9 @@ class AppointmentOrderingPostgresTest {
 
     private int count(String table) {
         return jdbc.queryForObject("SELECT count(*) FROM " + table, Integer.class);
+    }
+
+    private int count(String table, Object parameter) {
+        return jdbc.queryForObject("SELECT count(*) FROM " + table, Integer.class, parameter);
     }
 }
