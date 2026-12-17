@@ -336,10 +336,10 @@ export default function StaffCheckinPage() {
       <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-12">
         <div className="xl:col-span-7">
           <WalkInReception
-            key={roomId}
             roomId={roomId}
             departmentCode={rooms.find((r) => r.id === roomId)?.departmentCode || ""}
-            onIssued={() => void fetchRoomQueue()}
+            allowedDepartmentCodes={[...new Set(rooms.map((room) => room.departmentCode))]}
+            onIssued={(assignedRoomId) => setRoomId(assignedRoomId)}
           />
         </div>
 

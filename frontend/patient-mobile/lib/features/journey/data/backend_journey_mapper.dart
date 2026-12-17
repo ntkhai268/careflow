@@ -507,6 +507,8 @@ Map<String, dynamic> _queueMap(queue_models.PatientQueueStatus queue) => {
   'queueStatus': queue.status,
   'effectivePosition': queue.position,
   'estimatedWaitMinutes': queue.estimatedWaitMinutes,
+  'lateCheckIn': queue.lateCheckIn,
+  'timeSlot': queue.timeSlot,
   'checkedInAt': queue.checkedInAt?.toIso8601String(),
   'calledAt': queue.calledAt?.toIso8601String(),
   'startedAt': queue.startedAt?.toIso8601String(),

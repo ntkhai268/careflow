@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CareFlow | Điều phối hàng đợi khám ngoại trú</title>
+<style>
+:root{--ink:#112f46;--navy:#0b2d45;--sub:#405d6e;--teal:#006859;--line:#ccdcdf;--ice:#eff5f8;--mint:#e3f5ef;--gold:#8c4a10;--sand:#fff2dc;--plum:#533d83;--lav:#f0edfb}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:#dce6eb;color:var(--ink);font:14.8px/1.43 "Segoe UI",Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+main{margin:auto;max-width:794px}
+.page{background:white;width:100%;padding:35px 46px 30px;margin:24px 0;min-height:1121px;display:flex;flex-direction:column;box-shadow:0 7px 28px #1b424a16;scroll-margin-top:10px}
+header,footer,.flex{display:flex;justify-content:space-between;align-items:center;gap:8px}
+header,footer{font-size:12px;letter-spacing:.45px;font-weight:600;color:var(--sub)}
+header{border-bottom:1px solid var(--line);padding-bottom:13px}
+footer{margin-top:auto;padding-top:12px;border-top:1px solid var(--line)}
+.logo{font-size:17px;color:var(--ink);display:inline-flex;align-items:center;gap:9px;font-weight:750;letter-spacing:-.45px}
+.cross{width:21px;height:21px;background:#0a8d7f;display:inline-block;clip-path:polygon(32% 0,68% 0,68% 32%,100% 32%,100% 68%,68% 68%,68% 100%,32% 100%,32% 68%,0 68%,0 32%,32% 32%)}
+.folio{color:var(--teal);font-variant-numeric:tabular-nums;white-space:nowrap}
+article{padding:20px 0 13px}
+.kicker,.cap{color:var(--teal);font-size:12px;font-weight:750;letter-spacing:1.45px;text-transform:uppercase}
+h1,h2,h3,h4,p{margin:0}
+h1,h2,h3,h4{letter-spacing:-.026em;line-height:1.2}
+h1{font-size:45px;line-height:1.09;font-weight:750;letter-spacing:-1.7px;margin:12px 0 15px}
+h2{font-size:30px;margin:7px 0 10px}
+h3{font-size:19px;margin:17px 0 8px}
+h4{font-size:16px;margin:0 0 4px}
+p+p{margin-top:8px}
+.lead{font-size:16px;line-height:1.43;color:var(--sub);margin-bottom:19px}
+a{color:inherit;text-decoration:none}
+a:hover{color:var(--teal);text-decoration:underline}
+strong,b{font-weight:700}
+b{color:var(--teal)}
+time{font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}
+code{font:600 .87em Consolas,monospace;overflow-wrap:anywhere;letter-spacing:-.12px}
+table{width:100%;border-collapse:collapse;font-size:14.2px;line-height:1.36;margin:10px 0 13px}
+th{text-align:left;background:var(--navy);color:#fff;font-weight:600;font-size:13px;vertical-align:middle}
+th,td{padding:8px 11px}
+td{border-bottom:1px solid var(--line);vertical-align:top}
+tbody tr:nth-child(even){background:#f4f8fa}
+td:first-child{font-weight:650}
+tr.high{background:var(--mint)!important}
+th:first-child{border-radius:7px 0 0 0}th:last-child{border-radius:0 7px 0 0}
+.tight td,.tight th{padding:6px 10px}
+.small,.note{font-size:13.5px;color:var(--sub);line-height:1.42}
+.note{margin-top:7px}
+.box{padding:14px 17px;border-radius:9px;background:var(--ice);margin:14px 0 0}
+.box.mint{background:var(--mint);color:#144b43}
+.box.sand{background:var(--sand);color:#65390e}
+.box.navy,.navy{background:var(--navy);color:#fff}
+.box.navy b,.navy .cap,.navy b{color:#87e5cf}
+.box h4{margin-bottom:5px}
+.box p{line-height:1.43}
+.pair,.tri,.toc{display:grid;gap:12px;grid-template-columns:1fr 1fr}
+.tri{grid-template-columns:1fr 1fr 1fr}
+.pair>.box,.tri>.box{margin:0}
+.pair,.tri{margin-top:14px}
+.chip{display:inline-block;font-size:12px;letter-spacing:.3px;font-weight:700;padding:3px 9px;color:var(--teal);background:var(--mint);border-radius:5px;white-space:nowrap}
+.chip.sand{color:var(--gold);background:var(--sand)}
+.chip.ice{color:var(--ink);background:var(--ice)}
+.chip.lav{color:var(--plum);background:var(--lav)}
+figure{margin:15px 0}
+svg{width:100%;height:auto;display:block}
+figcaption{color:var(--sub);font-size:13px;margin-top:7px}
+.toc{gap:0 24px;margin-top:12px}
+.toc a{padding:7px 0;border-bottom:1px solid var(--line);display:flex;align-items:baseline;gap:10px;font-size:14px;font-weight:600}
+.toc b{font-variant-numeric:tabular-nums}
+.flow{display:flex;align-items:stretch;gap:7px;margin:12px 0}
+.flow div{flex:1;display:flex;align-items:center;justify-content:center;padding:10px 7px;text-align:center;font-weight:650;line-height:1.3;background:var(--ice);border-radius:6px;font-size:14px}
+.flow div:last-child{background:var(--mint);color:var(--teal)}
+.arr{color:var(--teal);align-self:center;font-size:19px}
+.step{display:grid;grid-template-columns:32px 1fr;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);align-items:start}
+.step:last-child{border:0}
+.index{background:var(--ice);color:var(--teal);width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:bold;font-variant-numeric:tabular-nums}
+.step p{font-size:14.2px}
+.step strong{display:block;margin-bottom:2px}
+.seq{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.seq span{width:48px;font-weight:700;border-radius:6px;background:var(--mint);color:var(--teal);font-size:16px;text-align:center;padding:8px}
+.seq span.p{background:var(--sand);color:var(--gold)}
+.seq span.r{background:var(--lav);color:var(--plum)}
+.seq i{font-size:13px;color:var(--sub);font-style:normal}
+code.block{display:block;padding:12px 16px;border-radius:8px;background:var(--ice);font-weight:500;line-height:1.65;white-space:pre-wrap}
+.hero{margin:20px 0 17px;background:var(--navy);padding:22px;border-radius:15px;color:white}
+.hero .clock{font-size:48px;font-weight:700;letter-spacing:-2px;line-height:1.2;color:#9df1d9}
+.hero p{color:#dfedf4}.hero p b{color:#94efda}
+.hero .choice{background:#16465b;padding:12px;border-radius:8px}
+.hero .yes{background:#a6eedb;color:var(--navy)}
+.hero .yes b{color:#0a5b50}
+.hero h3{margin:0 0 6px;font-size:22px}
+.hero .pair{margin:15px 0}
+.hero .choice strong{display:block;font-size:17px}
+.hero .choice span{font-size:14px}
+button,select,input{font:inherit;accent-color:var(--teal)}
+button,select{cursor:pointer;background:#fff;color:var(--ink);border:1px solid #b1cdd0;border-radius:7px;padding:7px 11px}
+.demo{padding:18px;background:var(--ice);margin:18px 0;border-radius:12px}
+.demo label{display:block;padding:6px 0}
+.demo output{display:block;font-size:16px;border-top:1px solid #bed1d9;margin-top:10px;padding-top:10px}
+.demo input[type=range]{vertical-align:middle;width:42%}
+.bar{display:flex;justify-content:space-between;padding:9px 14px;gap:8px;margin-top:20px;align-items:center;font-size:14px}
+.bar select{flex:1;max-width:65%}
+.bar button{background:var(--navy);color:#fff}
+footer a{color:var(--teal)}
+@media screen and (max-width:740px){
+body{font-size:16px}.page{min-height:0;margin:10px auto;padding:21px 5vw;box-shadow:none}
+header{font-size:11px}header .logo{font-size:16px}footer{font-size:11px}h1{font-size:35px}h2{font-size:27px}
+article{padding:20px 0}.pair,.tri,.toc{grid-template-columns:1fr}
+.flow{flex-direction:column;gap:4px}.arr{transform:rotate(90deg)}
+th,td{padding:8px 6px;overflow-wrap:anywhere}.tight td,.tight th{padding:7px 5px}
+table{font-size:14px}th{font-size:12px}.chip{white-space:normal}
+.wide{overflow:auto} .wide table,.wide svg{min-width:575px}.wide table{margin:0}
+.hero{padding:15px}.hero .flex{display:block}.hero .clock{margin-bottom:10px}
+.seq span{width:38px}.seq{gap:6px}.step{gap:9px}
+}
+#p09 .box,#p11 .box,#p12 .box{padding:11px 13px}#p12 .step{padding:6px 0}#p09 h3,#p11 h3,#p12 h3{margin-top:14px}#p02 td,#p04 td,#p09 td,#p11 td,#p12 td{padding:6px 10px} @page{size:A4;margin:0}
+@media print{
+html{scroll-behavior:auto}body{background:white}main{max-width:none}
+.page{margin:0;min-height:0;height:296.8mm;width:210mm;break-after:page;box-shadow:none}
+.page:last-child{break-after:auto}.screen{display:none!important}
+}
+#weights .minutes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#weights input[type=number]{display:block;width:100%;box-sizing:border-box;padding:8px;border:1px solid #bad1dc;border-radius:6px;color:inherit;font-size:16px;margin:5px 0}
+#weights input[type=checkbox]{accent-color:#008778}
+</style>
+</head>
+<body>
+<main>
+<div class="screen bar"><select id="jump" aria-label="Chọn phần"></select><button onclick="window.print()">In báo cáo</button></div>
+<section class="page" id="p01" data-name="01 · Tổng quan">
+<header><a class="logo" href="#p01"><span class="cross"></span>CareFlow</a><span>ĐIỀU PHỐI NGOẠI TRÚ &nbsp; / &nbsp; BẢN ĐỀ XUẤT</span></header>
+<article><div class="kicker">Thiết kế nghiệp vụ  /  Phiên bản 1.2</div><h1>Điều phối hàng đợi<br>khám ngoại trú</h1><p class="lead">Từ lúc bệnh nhân giữ chỗ đến lúc nhận kết quả, ai được gọi tiếp theo, vì sao và hệ thống giải thích quyết định đó thế nào?</p>
+
+<div class="hero">
+<div class="flex" style="justify-content:flex-start;gap:24px"><div class="clock">07:54</div><div><h3>Phòng khám vừa trống.</h3><p>Còn 6 phút trước khung tiếp theo. Bác sĩ nên mời ai?</p></div></div>
+<div class="pair">
+<div class="choice yes"><strong>D · Đã đặt trước</strong><span>Hẹn 08:00, có mặt lúc 07:45</span></div>
+<div class="choice"><strong>X · Đến trực tiếp</strong><span>Được xếp khung 08:00, chờ từ 07:15</span></div>
+</div>
+<p><b>Đề xuất mời D sớm</b> nếu cả ba làn đã hết lượt đến hạn và D sẵn sàng. X đã chờ 39 phút. Nếu X chờ đủ 45 phút, đề xuất đổi sang X. Xem cách tính ở trang 08.</p>
+</div>
+<p>CareFlow tách ba quyết định. <b>Giữ chỗ</b> trả lời phòng nào còn suất. <b>Tiếp nhận</b> xác nhận ai đang có mặt. <b>Điều phối</b> chọn một người đủ điều kiện mỗi khi bác sĩ sẵn sàng. Số trên phiếu giúp nhận diện lượt và được giữ khi thứ tự thay đổi.</p>
+<h3>Bản đồ nội dung</h3>
+<div class="toc"><a href="#p01"><b>01</b>Tổng quan</a><a href="#p02"><b>02</b>Đã có và đề xuất</a><a href="#p03"><b>03</b>Sơ đồ hành trình</a><a href="#p04"><b>04</b>Phân bổ khung giờ</a><a href="#p05"><b>05</b>Điều kiện check-in</a><a href="#p06"><b>06</b>Luân phiên ba làn</a><a href="#p07"><b>07</b>Thứ tự và chờ lâu</a><a href="#p08"><b>08</b>Tình huống 07:54</a><a href="#p09"><b>09</b>Bác sĩ và lỡ lượt</a><a href="#p10"><b>10</b>Xét nghiệm và quầy thuốc</a><a href="#p11"><b>11</b>Thời gian chờ và thông báo</a><a href="#p12"><b>12</b>Microservices và đồng bộ</a><a href="#p13"><b>13</b>Kiểm thử và đo lường</a><a href="#p14"><b>14</b>Câu hỏi phản biện</a></div>
+<div class="box mint"><h4>Phạm vi tài liệu</h4><p>Đây là phương án thiết kế cho CareFlow. Các mã người bệnh, giờ, tỷ lệ và kết quả tình huống đều là ví dụ giả lập. Trang 02 phân biệt chức năng hiện có với các phần cần triển khai và kiểm chứng.</p></div>
+</article>
+<footer><a href="#p01">CareFlow &nbsp; / &nbsp; Mục lục</a><span>16.12.2026</span><span class="folio">01 &nbsp; / &nbsp; 14</span></footer>
+</section>
+<section class="page" id="p02" data-name="02 · Đã có và đề xuất">
+<header><a class="logo" href="#p01"><span class="cross"></span>CareFlow</a><span>ĐIỀU PHỐI NGOẠI TRÚ &nbsp; / &nbsp; BẢN ĐỀ XUẤT</span></header>
+<article><div class="kicker">02  /  Phạm vi</div><h2>Hệ thống sẽ thay đổi gì?</h2><p class="lead">Một lịch đã xác nhận bảo đảm hệ thống giữ suất theo chính sách. Thời điểm bác sĩ bắt đầu khám phụ thuộc tiến độ thực tế, người đã đến và thứ tự điều phối.</p>
+
+<div class=""><table class="tight"><thead><tr><th style="width:20%">Nghiệp vụ</th><th style="width:38%">Đã có trên bản đối chiếu</th><th style="width:42%">Đề xuất bổ sung</th></tr></thead><tbody><tr><td>Đặt trước</td><td>Chọn khoa, khung giờ, kiểm tra sức chứa theo phòng và khóa suất khi đặt.</td><td>Giới hạn suất đặt trước, dùng chung sức chứa với người đến quầy.</td></tr><tr><td>Tiếp nhận</td><td>Bệnh nhân quét QR bệnh viện hoặc nhân viên duyệt. Có cấp số trực tiếp theo phòng.</td><td>Kiểm tra thời hạn ở máy chủ trên mọi đường tiếp nhận. Tự đề xuất phòng cho người không hẹn.</td></tr><tr><td>Thứ tự gọi</td><td>Luân phiên ba làn. Trong làn, xét thời điểm đủ điều kiện rồi số thứ tự.</td><td>Xét khung đã phân, quyền đặt trước, thời gian chờ và trọng số từng làn.</td></tr><tr><td>Quyền bác sĩ</td><td>Có nút gọi tiếp theo và gọi từng dòng đủ điều kiện.</td><td>Hiện lý do đề xuất, ghi nhận việc gọi khác thứ tự, mời sớm có thể từ chối.</td></tr><tr><td>Vắng mặt</td><td>Có gọi lại, đánh dấu lỡ lượt và xếp lại theo chính sách phòng.</td><td>Phân biệt đến trễ và không đến. Chốt lịch vắng khi hết ngày tiếp nhận.</td></tr><tr><td>Dự báo</td><td>Cập nhật trung bình từ tối đa 20 lượt hoàn tất gần nhất của phòng trong ngày.</td><td>Tách thời lượng khám và đọc kết quả. Tính phần thời gian còn lại của ca đang phục vụ.</td></tr><tr><td>Liên thông</td><td>Có hành trình khám, chỉ định, phiếu xét nghiệm, lượt đọc kết quả và quầy thuốc.</td><td>Đối soát lệch trạng thái, theo dõi thời gian chờ và đo hiệu quả chính sách mới.</td></tr></tbody></table></div>
+<h3>Ba giới hạn cần nhớ</h3>
+<div><div class="step"><span class="index">1</span><p><strong>Chỉ xét khám ngoại trú</strong>Làn ưu tiên dựa trên lý do đã xác minh theo quy định bệnh viện. Quy trình cấp cứu nằm ngoài thuật toán này.</p></div><div class="step"><span class="index">2</span><p><strong>Tính theo từng phòng và buổi</strong>Mỗi phòng mẫu có một bác sĩ phục vụ từng người. Quản trị viên cấu hình lịch, sức chứa, chế độ trọng số động, thời hạn và quy tắc xếp lại theo phòng. Thay đổi có phiên bản và thời điểm áp dụng.</p></div><div class="step"><span class="index">3</span><p><strong>Tách mô phỏng khỏi kết quả đo</strong>Các trang sau mô tả hệ thống dự kiến. Để đánh giá hiệu quả, cần dùng cùng dữ liệu đầu vào và so sánh các phương án ở trang 13.</p></div></div>
+<p class="note">Mốc đối chiếu mã nguồn CareFlow <code>19b8a44</code>. Các giới hạn và quy tắc mới trong báo cáo chưa được nghiệm thu trên hệ thống chạy thật.</p>
+</article>
+<footer><a href="#p01">CareFlow &nbsp; / &nbsp; Mục lục</a><span>16.12.2026</span><span class="folio">02 &nbsp; / &nbsp; 14</span></footer>
+</section>
+<section class="page" id="p03" data-name="03 · Sơ đồ hành trình">
+<header><a class="logo" href="#p01"><span class="cross"></span>CareFlow</a><span>ĐIỀU PHỐI NGOẠI TRÚ &nbsp; / &nbsp; BẢN ĐỀ XUẤT</span></header>
+<article><div class="kicker">03  /  Hành trình</div><h2>Từ đăng ký đến hoàn tất</h2><p class="lead">Hai cách vào viện cùng dẫn đến một hàng đợi phòng khám. Mỗi công đoạn có trạng thái và mã lượt riêng để truy vết khi bệnh nhân di chuyển giữa các điểm phục vụ.</p>
+
+<figure><div class="wide"><svg viewBox="0 0 690 359" style="font-family:Segoe UI, Arial, sans-serif" role="img" aria-label="Hình 1. Đi thẳng tới kết luận nếu đủ thông tin. Khi có chỉ định, bệnh nhân quay lại qua làn đọc kết quả."><defs><marker id="arr359" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#608390"/></marker></defs><rect x="0" y="0" width="329" height="53" fill="#0b2d45" rx="8"/><text x="164.5" y="22.5" font-size="15.5" fill="#ffffff" font-weight="700" text-anchor="middle">Có lịch hẹn</text><text x="164.5" y="42.5" font-size="13.5" fill="#ffffff" font-weight="450" text-anchor="middle">Giữ suất tới hết khung giờ</text><rect x="361" y="0" width="329" height="53" fill="#0b2d45" rx="8"/><text x="525.5" y="22.5" font-size="15.5" fill="#ffffff" font-weight="700" text-anchor="middle">Đến trực tiếp</text><text x="525.5" y="42.5" font-size="13.5" fill="#ffffff" font-weight="450" text-anchor="middle">Có hoặc chưa có hồ sơ</text><path d="M164 53V73" stroke="#608390" fill="none" stroke-width="1.8" marker-end="url(#arr359)"/><path d="M525 53V73" stroke="#608390" fill="none" stroke-width="1.8" marker-end="url(#arr359)"/><rect x="0" y="75" width="329" height="55" fill="#eff5f8" rx="8"/><text x="164.5" y="98.5" font-size="15.5" fill="#112f46" font-weight="700" text-anchor="middle">Xác nhận đã đến</text><text x="164.5" y="118.5" font-size="13.5" fill="#112f46" font-weight="450" text-anchor="middle">Quét QR hoặc duyệt tại quầy</text><rect x="361" y="75" width="329" height="55" fill="#eff5f8" rx="8"/><text x="525.5" y="98.5" font-size="15.5" fill="#112f46" font-weight="700" text-anchor="middle">Chọn suất và cấp số</text><text x="525.5" y="118.5" font-size="13.5" fill="#112f46" font-weight="450" text-anchor="middle">Xác nhận ngay tại quầy</text><path d="M164 130V146H345V162" stroke="#608390" fill="none" stroke-width="1.8" marker-end="url(#arr359)"/><path d="M525 130V146H345V162" stroke="#608390" fill="none" stroke-width="1.8" marker-end="url(#arr359)"/><rect x="117" y="164" width="456" height="55" fill="#e3f5ef" rx="8"/><text x="345" y="187.5" font-size="15.5" fill="#006859" font-weight="700" text-anchor="middle">Hàng đợi phòng khám</text><text x="345" y="207.5" font-size="13.5" fill="#006859" font-weight="450" text-anchor="middle">Xét điều kiện, chọn làn, chọn người, bác sĩ gọi</text><path d="M345 219V236" stroke="#608390" fill="none" stroke-width="1.8" marker-end="url(#arr359)"/><rect x="241" y="238" width="208" height="48" fill="#0b2d45" rx="8"/><text x="345" y="267" font-size="15.5" fill="#ffffff" font-weight="700" text-anchor="middle">Khám ban đầu</text><path d="M241 262H113V302" stroke="#608390" fill="none" stroke-width="1.8" marker-end="url(#arr359)"/><path d="M449 262H578V302" stroke="#608390" fill="none" stroke-width="1.8" marker-end="url(#arr359)"/><rect x="0" y="304" width="226" height="54" fill="#f0edfb" rx="8"/><text x="113" y="327" font-size="15.5" fill="#533d83" font-weight="700" text-anchor="middle">Cần xét nghiệm</text><text x="113" y="347" font-size="13.5" fill="#533d83" font-weight="450" text-anchor="middle">Thực hiện tại điểm CLS</text><rect x="249" y="304" width="192" height="54" fill="#f0edfb" rx="8"/><text x="345" y="327" font-size="15.5" fill="#533d83" font-weight="700" text-anchor="middle">Đọc kết quả</text><text x="345" y="347" font-size="13.5" fill="#533d83" font-weight="450" text-anchor="middle">Mở lại ca gốc</text><rect x="464" y="304" width="226" height="54" fill="#e3f5ef" rx="8"/><text x="577" y="327" font-size="15.5" fill="#006859" font-weight="700" text-anchor="middle">Kết luận</text><text x="577" y="347" font-size="13.5" fill="#006859" font-weight="450" text-anchor="middle">Toa và tái khám nếu có</text><path d="M226 331H247" stroke="#608390" fill="none" stroke-width="1.8" marker-end="url(#arr359)"/><path d="M441 331H462" stroke="#608390" fill="none" stroke-width="1.8" marker-end="url(#arr359)"/></svg></div><figcaption>Hình 1. Đi thẳng tới kết luận nếu đủ thông tin. Khi có chỉ định, bệnh nhân quay lại qua làn đọc kết quả.</figcaption></figure>
+<h3>Bốn khái niệm dễ nhầm</h3>
+<div class=""><table class=""><thead><tr><th style="width:25%">Đối tượng</th><th style="width:75%">Ý nghĩa trong một lần khám</th></tr></thead><tbody><tr><td>Lịch hẹn</td><td>Giữ một suất ở phòng và khung giờ cụ thể. Người đến trực tiếp có thể có phân bổ sức chứa mà không cần tạo lịch hẹn giả.</td></tr><tr><td>Phiếu hàng đợi</td><td>Đại diện cho một lượt tại một điểm phục vụ. Ví dụ NOI-012 là mã ổn định, còn vị trí chờ có thể thay đổi.</td></tr><tr><td>Phiên khám</td><td>Hồ sơ bác sĩ xử lý. Bệnh nhân có thể đi xét nghiệm rồi trở về cùng phiên. Kết thúc một lượt phục vụ chưa đồng nghĩa đóng phiên.</td></tr><tr><td>Hẹn tái khám</td><td>Lịch mới cho ngày khác, có liên kết tới phiên gốc. Khi chưa có phiên mới, lịch này không hiển thị toa hoặc xét nghiệm cũ như kết quả mới.</td></tr></tbody></table></div>
+<div class="box mint"><h4>Ví dụ</h4><p>Một người có thể có một lịch, một phiên khám và bốn lượt phục vụ gồm khám ban đầu, xét nghiệm, đọc kết quả và nhận thuốc. Thống kê phải phân biệt số người, số phiên và số lượt.</p></div>
+</article>
+<footer><a href="#p01">CareFlow &nbsp; / &nbsp; Mục lục</a><span>16.12.2026</span><span class="folio">03 &nbsp; / &nbsp; 14</span></footer>
+</section>
+<section class="page" id="p04" data-name="04 · Phân bổ khung giờ">
+<header><a class="logo" href="#p01"><span class="cross"></span>CareFlow</a><span>ĐIỀU PHỐI NGOẠI TRÚ &nbsp; / &nbsp; BẢN ĐỀ XUẤT</span></header>
+<article><div class="kicker">04  /  Sức chứa</div><h2>Ai tìm phòng và khung giờ?</h2><p class="lead">Với người đến trực tiếp, hệ thống tự phân phòng và khung giờ. Bệnh nhân chỉ cần xem số thứ tự, nơi chờ và giờ dự kiến được gọi.</p>
+
+<div><div class="step"><span class="index">1</span><p><strong>Lọc phòng phù hợp</strong>Dựa vào cơ sở, chuyên khoa, dịch vụ, lịch bác sĩ, buổi làm việc và trạng thái đang tiếp nhận. Nếu lượt đang hoạt động trùng khoa trong ngày, xử lý lượt cũ trước.</p></div><div class="step"><span class="index">2</span><p><strong>Tìm khung khả dụng</strong>Xét các khung còn nhận trong ngày. Loại khung đầy hoặc đã đóng. Tách số suất đã giữ, suất còn trống và phần năng lực dự phòng.</p></div><div class="step"><span class="index">3</span><p><strong>Xếp theo thời gian có thể phục vụ</strong>Ước tính lúc bắt đầu từ ca hiện tại và số lượt phía trước. Chọn dự kiến sớm nhất. Nếu bằng nhau, ưu tiên khung sớm hơn, sau đó mã phòng để kết quả nhất quán.</p></div><div class="step"><span class="index">4</span><p><strong>Xác nhận và cấp số</strong>Khóa và kiểm tra lại suất lúc cấp số. Nếu suất cuối đã có người nhận, tính lại trước khi cấp phiếu. Sau khi cấp, hệ thống giữ nguyên phòng.</p></div></div>
+<h3>Ví dụ tại quầy lúc 07:40</h3>
+<p>ROOM-02 đã phân 2 trong 3 suất. Một người đã khám xong, một người dự kiến xong lúc 07:50. Người mới chờ khoảng 10 phút.</p>
+<div class="wide"><table class="tight"><thead><tr><th style="width:22%">Phòng</th><th style="width:24%">07:30 - 08:00</th><th style="width:24%">08:00 - 08:30</th><th style="width:30%">Dự kiến bắt đầu khám</th></tr></thead><tbody><tr><td>ROOM-01</td><td>3 / 3</td><td>2 / 3</td><td>08:10</td></tr><tr class="high"><td>ROOM-02</td><td>2 / 3</td><td>3 / 3</td><td>07:50 · Đề xuất</td></tr><tr><td>ROOM-03</td><td>3 / 3</td><td>1 / 3</td><td>08:00</td></tr></tbody></table></div>
+<div class="pair"><div class="box mint"><h4>Sức chứa kế hoạch</h4><p>30 phút chia 10 phút/lượt cho 3 suất lý thuyết. Ví dụ giới hạn 2 lượt hẹn online, dự phòng 1 suất tại quầy. Khi khung bắt đầu, phần online còn trống có thể chuyển cho quầy.</p></div><div class="box "><h4>Năng lực thực tế</h4><p>Nếu ROOM-02 còn chỗ nhưng bị trễ đến 08:20, ROOM-03 lúc 08:00 là lựa chọn tốt hơn. Khám nhanh vài ca chưa đủ căn cứ tự tăng hạn mức đã cấu hình.</p></div></div>
+<div class="box sand"><h4>Khi hết chỗ hoặc cần đổi phòng</h4><p>Hết chỗ thì đề xuất buổi khác. Sau khi cấp số, hệ thống không tự đổi phòng. Nếu cần chuyển, nhân viên có quyền phải xác nhận và thông báo cho bệnh nhân.</p></div>
+</article>
+<footer><a href="#p01">CareFlow &nbsp; / &nbsp; Mục lục</a><span>16.12.2026</span><span class="folio">04 &nbsp; / &nbsp; 14</span></footer>
+</section>
+<section class="page" id="p05" data-name="05 · Điều kiện check-in">
+<header><a class="logo" href="#p01"><span class="cross"></span>CareFlow</a><span>ĐIỀU PHỐI NGOẠI TRÚ &nbsp; / &nbsp; BẢN ĐỀ XUẤT</span></header>
+<article><div class="kicker">05  /  Tiếp nhận</div><h2>Đến trễ vẫn quét QR</h2>
+<p class="lead">Ví dụ lịch 07:00 - 07:30. Từ đúng 07:30, bệnh nhân mất quyền ưu tiên theo lịch. Khi bệnh viện còn tiếp nhận và còn suất, họ vẫn quét QR như bình thường.</p>
+<figure><div class="wide"><svg viewBox="0 0 690 99" role="img" aria-label="Hết quyền ưu tiên theo lịch từ 07:30. Vẫn có thể check-in nếu còn tiếp nhận."><rect x="0" y="31" width="128" height="37" rx="5" fill="#e6eff3"/><text x="64.0" y="55" text-anchor="middle" fill="#112f46" font-size="15" font-weight="650">Chưa mở</text><rect x="132" y="31" width="146" height="37" rx="5" fill="#b8ebdf"/><text x="205.0" y="55" text-anchor="middle" fill="#112f46" font-size="15" font-weight="650">Đến sớm</text><rect x="282" y="31" width="144" height="37" rx="5" fill="#83d8c3"/><text x="354.0" y="55" text-anchor="middle" fill="#112f46" font-size="15" font-weight="650">Đúng giờ</text><rect x="430" y="31" width="260" height="37" rx="5" fill="#ffdfaf"/><text x="560.0" y="55" text-anchor="middle" fill="#112f46" font-size="15" font-weight="650">Đến trễ · Vẫn quét QR</text><text x="130" y="20" text-anchor="middle" font-weight="700" font-size="15" fill="#112f46">06:30</text><text x="280" y="20" text-anchor="middle" font-weight="700" font-size="15" fill="#112f46">07:00</text><text x="428" y="20" text-anchor="middle" font-weight="700" font-size="15" fill="#112f46">07:30</text><text x="279" y="90" text-anchor="middle" font-size="14" fill="#006859">Giữ ưu tiên theo lịch</text><text x="560" y="90" text-anchor="middle" font-size="14" fill="#8c4a10">Xếp như người đến trực tiếp</text></svg></div><figcaption>Hình 2. Mốc phân loại là giờ check-in thành công trên máy chủ. Các dải không theo tỷ lệ thời gian.</figcaption></figure>
+<table class="tight"><thead><tr><th style="width:30%">Giờ tại bệnh viện</th><th>Hệ thống xử lý thế nào?</th></tr></thead><tbody>
+<tr><td>Trước 06:30</td><td>Chưa mở check-in. App báo giờ có thể quét. Mốc mở sớm 30 phút là cấu hình minh họa.</td></tr>
+<tr><td>06:30 đến trước 07:00</td><td>Quét thành công là vào hàng ngay. Giữ khung 07:00, có thể nhận lời mời sớm nếu phòng trống.</td></tr>
+<tr><td>07:00 đến trước 07:30</td><td>Giữ ưu tiên theo lịch. Người quét lúc 07:25 vẫn đúng hạn nếu bác sĩ gọi sau 07:30.</td></tr>
+<tr class="high"><td>Từ 07:30</td><td>Vẫn quét QR bằng phiếu cũ, giữ nguyên phòng. Mất thứ tự của khung hẹn và xếp theo giờ check-in như lượt trực tiếp; quyền ưu tiên P đã xác minh vẫn được giữ.</td></tr>
+<tr><td>Đã đóng tiếp nhận hoặc hết suất trong ngày</td><td>Thông báo rõ lý do chưa thể tiếp nhận. Không báo thành công hoặc cấp phiếu trùng. Quầy xử lý riêng người đã có mặt nhưng chưa xếp được suất.</td></tr>
+</tbody></table>
+<div class="box mint"><h4>Thông báo trên điện thoại</h4><p>“Bạn đã đến trễ giờ hẹn. Phiếu và phòng được giữ nguyên; lượt được xếp theo thời điểm check-in. Quyền ưu tiên đã xác minh vẫn được giữ.”</p><p>App mở hàng đợi như bình thường. Bệnh nhân không cần đăng ký lại hay xác nhận thêm.</p></div>
+<h3>Ví dụ cùng một lịch hẹn</h3>
+<div class="pair"><div class="box"><h4>Quét lúc 07:25</h4><p>Vào hàng ngay, không chờ quầy duyệt. Nếu bác sĩ gọi lúc 09:15, người bệnh đã chờ 110 phút và vẫn được ghi nhận đến đúng hạn.</p></div>
+<div class="box"><h4>Quét lúc 08:15</h4><p>Phiếu và phòng vẫn giữ theo lịch 07:00. Khi check-in trễ, thứ tự của khung 07:00 không còn được bảo đảm; Queue xét theo giờ check-in như lượt trực tiếp. Ưu tiên P đã được xác minh vẫn giữ nguyên.</p></div></div>
+<p class="note"><b>Quy tắc chung.</b> Quét QR hợp lệ tại viện hoặc nhân viên duyệt đều áp dụng cùng mốc giờ. Nếu hết khung mà bệnh nhân chưa đến, lịch vẫn là CONFIRMED. Chỉ chốt NO_SHOW lúc kết thúc tiếp nhận trong ngày nếu chưa đến và chưa hủy.</p>
+</article>
+<footer><a href="#p01">CareFlow &nbsp; / &nbsp; Mục lục</a><span>16.12.2026</span><span class="folio">05 &nbsp; / &nbsp; 14</span></footer>
+</section>
+<section class="page" id="p06" data-name="06 · Luân phiên ba làn">
+<header><a class="logo" href="#p01"><span class="cross"></span>CareFlow</a><span>ĐIỀU PHỐI NGOẠI TRÚ &nbsp; / &nbsp; BẢN ĐỀ XUẤT</span></header>
+<article><div class="kicker">06  /  Thuật toán</div><h2>Chọn làn phục vụ</h2><p class="lead">Tại mỗi phòng, trước hết lọc những người đủ điều kiện. Sau đó chọn làn, rồi mới chọn người trong làn. Mỗi lần bấm gọi thành công chỉ ghi nhận một quyết định.</p>
+
+<figure><div class="wide"><svg viewBox="0 0 690 168" style="font-family:Segoe UI, Arial, sans-serif" role="img" aria-label="Hình 3. P, N, R là ba làn khám. Tình trạng có hẹn là một thuộc tính của lượt trong N."><defs><marker id="arr168" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#608390"/></marker></defs><rect x="0" y="0" width="218" height="61" fill="#fff2dc" rx="8"/><text x="109" y="26.5" font-size="15.5" fill="#8c4a10" font-weight="700" text-anchor="middle">P · Ưu tiên</text><text x="109" y="46.5" font-size="13.5" fill="#8c4a10" font-weight="450" text-anchor="middle">Lý do đã xác minh</text><rect x="236" y="0" width="218" height="61" fill="#e3f5ef" rx="8"/><text x="345" y="26.5" font-size="15.5" fill="#006859" font-weight="700" text-anchor="middle">N · Thông thường</text><text x="345" y="46.5" font-size="13.5" fill="#006859" font-weight="450" text-anchor="middle">Có hẹn và trực tiếp</text><rect x="472" y="0" width="218" height="61" fill="#f0edfb" rx="8"/><text x="581" y="26.5" font-size="15.5" fill="#533d83" font-weight="700" text-anchor="middle">R · Đọc kết quả</text><text x="581" y="46.5" font-size="13.5" fill="#533d83" font-weight="450" text-anchor="middle">Đã đủ kết quả cần thiết</text><path d="M109 61V80H345V99" stroke="#608390" fill="none" stroke-width="1.8" marker-end="url(#arr168)"/><path d="M345 61V99" stroke="#608390" fill="none" stroke-width="1.8" marker-end="url(#arr168)"/><path d="M581 61V80H345V99" stroke="#608390" fill="none" stroke-width="1.8" marker-end="url(#arr168)"/><rect x="89" y="101" width="512" height="62" fill="#0b2d45" rx="8"/><text x="345" y="128" font-size="15.5" fill="#ffffff" font-weight="700" text-anchor="middle">Luân phiên ba làn</text><text x="345" y="148" font-size="13.5" fill="#ffffff" font-weight="450" text-anchor="middle">Chọn một người và hiển thị lý do đề xuất</text></svg></div><figcaption>Hình 3. P, N, R là ba làn khám. Tình trạng có hẹn là một thuộc tính của lượt trong N.</figcaption></figure>
+<h3>Mặc định 1:1:1</h3>
+<p>Mỗi vòng gọi lần lượt một người ở P, N và R. Bỏ qua làn trống, không cộng dồn lượt. Nếu cả ba làn trống, xét mời sớm theo mục 07.</p>
+<div class="seq" style="margin:10px 0"><span class="p">P1</span><i>→</i><span class="n">N1</span><i>→</i><span class="r">R1</span><i>→</i><span class="p">P2</span><i>→</i><span class="n">N2</span><i>→</i><span class="r">R2</span></div>
+<p class="note">Hai vòng khi cả ba làn đều có người. N1 và N2 là hai người được gọi liên tiếp trong làn N. Cả hai đều có thể có hẹn hoặc đến trực tiếp.</p>
+<h3>Điều chỉnh trọng số</h3>
+<p>Admin bật hoặc tắt theo phòng. <b>Mặc định tắt.</b> Thay đổi áp dụng từ đầu vòng kế tiếp, không gián đoạn ca đang khám.</p>
+<table class="tight"><thead><tr><th>Chế độ</th><th>Điều kiện đầu vòng</th><th>P : N : R</th></tr></thead><tbody>
+<tr><td>Tắt</td><td>Mọi mức chờ</td><td>1 : 1 : 1</td></tr>
+<tr><td>Bật</td><td>Chưa làn nào đạt ngưỡng</td><td>1 : 1 : 1</td></tr>
+<tr><td>Bật</td><td>P, N hoặc R được thêm một lượt</td><td>2:1:1, 1:2:1 hoặc 1:1:2</td></tr>
+</tbody></table>
+<p>Mỗi vòng bắt đầu từ 1:1:1. Khi bật, chia thời gian chờ lâu nhất của người đủ điều kiện trong mỗi làn cho ngưỡng tương ứng. Chỉ làn có tỷ số cao nhất và đạt từ 1 trở lên được thêm một lượt. Nếu hòa, chọn làn lâu nhất chưa được gọi, rồi xét theo thứ tự P, N, R.</p>
+<div class="box mint"><b>Ví dụ với ngưỡng thử nghiệm</b><br>P chờ 10/15 ≈ 0,67, N chờ 60/45 ≈ 1,33 và R chờ 35/20 = 1,75 (phút chờ / ngưỡng phút). R có tỷ số cao nhất. Khi bật, vòng này gọi P1 → N1 → R1 → R2 nếu đủ người.</div>
+<div class="demo screen" id="weights">
+<b>Mô phỏng một phòng</b>
+<label><input id="dynamic" type="checkbox"> Điều chỉnh trọng số động</label>
+<p class="note">Nhập số phút chờ lâu nhất. Để trống nếu làn không có người. Giả sử mỗi làn có dữ liệu đều đủ hai người và cùng thời điểm gọi gần nhất.</p>
+<div class="minutes"><label>P · Ưu tiên<input type="number" min="0" value="10"></label><label>N · Thường<input type="number" min="0" value="60"></label><label>R · Kết quả<input type="number" min="0" value="35"></label></div>
+<output aria-live="polite"></output>
+</div>
+</article>
+<footer><a href="#p01">CareFlow &nbsp; / &nbsp; Mục lục</a><span>16.12.2026</span><span class="folio">06 &nbsp; / &nbsp; 14</span></footer>
+</section>
+<section class="page" id="p07" data-name="07 · Thứ tự và chờ lâu">
+<header><a class="logo" href="#p01"><span class="cross"></span>CareFlow</a><span>ĐIỀU PHỐI NGOẠI TRÚ &nbsp; / &nbsp; BẢN ĐỀ XUẤT</span></header>
+<article><div class="kicker">07  /  Thứ tự</div><h2>Chọn người trong làn</h2><p class="lead">Câu hỏi quyết định là ai đã đủ điều kiện tại thời điểm phòng trống. Việc giữ chỗ trước chưa đưa người vắng mặt vào danh sách được gọi.</p>
+
+<div><div class="step"><span class="index">1</span><p><strong>Lọc theo điểm phục vụ và trạng thái</strong>Giữ người đã tiếp nhận, đang chờ tại đúng phòng, đủ điều kiện theo giờ hoặc đã sẵn sàng đọc kết quả. Loại lượt đã gọi, lỡ lượt, đang phục vụ, đã hủy hoặc đã kết thúc.</p></div><div class="step"><span class="index">2</span><p><strong>Xét thời gian chờ trong làn đã chọn</strong>Kể cả khi tắt chế độ động, người chờ đủ ngưỡng vẫn được xét trước (Aging). Nếu nhiều người cùng đạt ngưỡng, chọn người chờ lâu nhất.</p></div><div class="step"><span class="index">3</span><p><strong>Xét quy tắc thông thường</strong>Trong P và R, ai đủ điều kiện trước được gọi trước. Trong N, xét khung phục vụ đã phân, khung cũ trước khung mới. Cùng khung, người đặt trước đến đúng hạn đứng trước người đến trực tiếp hoặc đã trễ.</p></div><div class="step"><span class="index">4</span><p><strong>Phân xử khi vẫn bằng nhau</strong>So thời điểm đủ điều kiện, sau đó số thứ tự nội bộ và cuối cùng mã lượt. Cùng dữ liệu, trạng thái chu kỳ và thời điểm phải tạo cùng một đề xuất.</p></div></div>
+<p style="margin-top:10px"><b>Thử xếp thứ tự.</b> Trong làn N, X thuộc khung 07:30, D hẹn 08:00 và Y đến trực tiếp được phân khung 08:00. Lúc 08:05, cả ba có mặt và chưa ai chạm ngưỡng chờ. Thứ tự là X → D → Y. Nếu Y đã chờ đủ 45 phút còn hai người kia chưa đủ, thứ tự là Y → X → D.</p><h3>Tính thời gian chờ từ đâu?</h3>
+<p>Người đúng hạn tính từ mốc muộn hơn giữa giờ đến và giờ hẹn. Người đến trễ hoặc đến trực tiếp tính từ khi được tiếp nhận tại viện. Người đọc kết quả tính từ khi đủ điều kiện trở về. Loại trừ thời gian chủ động tạm vắng.</p>
+<div class="box mint"><h4>Khi không còn ai đến hạn</h4><p>Mở danh sách mời sớm cho người đã có mặt và đồng ý sẵn sàng. Trong N, xét người trực tiếp chờ đủ 45 phút trước, rồi người có hẹn trong 10 phút tới, cuối cùng là người trực tiếp sẵn sàng theo thứ tự đến. Không mời người chưa có mặt.</p></div>
+<div class="box sand"><h4>Hai điều kiện bảo vệ</h4><p>Chỉ mời sớm khi cả ba làn đều hết lượt đến hạn. Ngưỡng chờ giúp ưu tiên trong tập đang xét, không tự chuyển người sang làn P. Khi đã tới giờ, một người chờ lâu có thể được ưu tiên hơn người hẹn còn trong hạn.</p></div>
+<p class="note">Người chọn rời viện và quay lại vào khung đã phân không tham gia danh sách mời sớm trong thời gian vắng mặt. Không dùng 45 phút như cam kết thời gian chờ tối đa.</p>
+</article>
+<footer><a href="#p01">CareFlow &nbsp; / &nbsp; Mục lục</a><span>16.12.2026</span><span class="folio">07 &nbsp; / &nbsp; 14</span></footer>
+</section>
+<section class="page" id="p08" data-name="08 · Tình huống 07:54">
+<header><a class="logo" href="#p01"><span class="cross"></span>CareFlow</a><span>ĐIỀU PHỐI NGOẠI TRÚ &nbsp; / &nbsp; BẢN ĐỀ XUẤT</span></header>
+<article><div class="kicker">08  /  Tình huống</div><h2>Còn 6 phút, bác sĩ mời ai?</h2><p class="lead">A, B và C đã khám xong. Giả sử phòng không còn người đủ điều kiện đến hạn ở bất kỳ làn nào. D và X cùng được phân khung 08:00 - 08:30 và đều đang có mặt.</p>
+
+<figure><div class="wide"><svg viewBox="0 0 690 139" style="font-family:Segoe UI, Arial, sans-serif" role="img" aria-label="Hình 4. Thời lượng 10 phút/lượt chỉ dùng lập kế hoạch. Không chấm dứt phiên theo đồng hồ."><defs><marker id="arr139" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#608390"/></marker></defs><text x="0" y="17" font-size="14" fill="#405d6e" font-weight="600" text-anchor="start">Thực tế của khung 07:30 - 08:00</text><rect x="0" y="33" width="158" height="49" fill="#c6e7e0" rx="5"/><text x="79" y="63" font-size="15" fill="#112f46" font-weight="600" text-anchor="middle">A · 7 phút</text><rect x="161" y="33" width="181" height="49" fill="#a8dace" rx="5"/><text x="251.5" y="63" font-size="15" fill="#112f46" font-weight="600" text-anchor="middle">B · 8 phút</text><rect x="345" y="33" width="204" height="49" fill="#81ccbd" rx="5"/><text x="447" y="63" font-size="15" fill="#112f46" font-weight="600" text-anchor="middle">C · 9 phút</text><rect x="552" y="33" width="138" height="49" fill="#ffdfad" rx="5"/><text x="621" y="63" font-size="15" fill="#112f46" font-weight="600" text-anchor="middle">Còn 6 phút</text><text x="0" y="106" font-size="15" fill="#405d6e" font-weight="700" text-anchor="start">07:30</text><text x="160" y="106" font-size="15" fill="#405d6e" font-weight="700" text-anchor="middle">07:37</text><text x="344" y="106" font-size="15" fill="#405d6e" font-weight="700" text-anchor="middle">07:45</text><text x="550" y="106" font-size="15" fill="#006859" font-weight="700" text-anchor="middle">07:54</text><text x="690" y="106" font-size="15" fill="#405d6e" font-weight="700" text-anchor="end">08:00</text><text x="0" y="134" font-size="14" fill="#405d6e" font-weight="500" text-anchor="start">Tổng thời lượng đã dùng = 7 + 8 + 9 = 24 phút.</text></svg></div><figcaption>Hình 4. Thời lượng 10 phút/lượt chỉ dùng lập kế hoạch. Không chấm dứt phiên theo đồng hồ.</figcaption></figure>
+<div class="pair"><div class="box mint"><h4>D · Có hẹn 08:00</h4><p>Đến 07:45. Đã có mặt 9 phút. Còn 6 phút tới giờ hẹn, nằm trong cửa sổ mời sớm 10 phút.</p></div><div class="box "><h4>X · Đến trực tiếp</h4><p>Chờ tại quầy từ 07:15. Đã chờ 39 phút, chưa đạt ngưỡng 45 phút. X sẵn sàng khám trước giờ được phân.</p></div></div>
+<h3>Chỉ thay một điều kiện</h3>
+<div class=""><table class="tight"><thead><tr><th style="width:40%">Tình huống tại 07:54</th><th style="width:60%">Đề xuất và lý do</th></tr></thead><tbody><tr class="high"><td>D và X như trên</td><td>Mời D. Nếu D nhận lời, bác sĩ có thể bắt đầu ngay.</td></tr><tr><td>X thuộc khung 07:30</td><td>Gọi X. Đây là lượt còn tồn của khung hiện tại.</td></tr><tr><td>X đã đợi liên tục từ 07:09</td><td>Mời X. Đúng 45 phút nên ngưỡng đã có hiệu lực.</td></tr><tr><td>D chưa có mặt hoặc từ chối</td><td>Mời X nếu X sẵn sàng. Giữ quyền hẹn của D.</td></tr><tr><td>D hẹn 08:10, X vẫn sẵn sàng</td><td>Mời X. Còn 16 phút tới giờ của D, vượt giới hạn mời sớm.</td></tr><tr><td>Không ai sẵn sàng</td><td>Chưa gọi. Đánh giá lại khi có người đến hoặc tới mốc giờ.</td></tr></tbody></table></div>
+<div class="screen demo" id="sim">
+<div class="flex"><h4>Thử quyết định lúc 07:54</h4><button id="defaultSim" type="button">Đặt lại</button></div>
+<label>Thời gian X đã chờ &nbsp;<input type="range" id="wait" min="0" max="85" value="39"> <b id="mins">39 phút</b></label>
+<label>Giờ hẹn của D &nbsp;<select id="when"><option value="6">08:00</option><option value="16">08:10</option></select></label>
+<label><input type="checkbox" id="due"> X thuộc khung 07:30 và đã tới lượt</label>
+<label><input type="checkbox" id="readyX" checked> X có mặt, sẵn sàng khám</label>
+<label><input type="checkbox" id="readyD" checked> D có mặt, sẵn sàng khám sớm</label>
+<output id="decision" aria-live="polite"></output>
+<p class="note">Mô phỏng riêng D và X, không có người khác. Thời gian chờ là của X. Trang này không gửi dữ liệu tới bệnh viện.</p>
+</div>
+<div class="box navy"><h4>Nếu bác sĩ khám chậm thì sao?</h4><p>Khi A, B, C lần lượt mất 18, 14 và 13 phút, phòng sẽ trống lúc 08:15. C vẫn được giữ lượt khi qua 08:00. Khi phòng trống, tính lại từ hàng thực tế. Nếu X vẫn chờ từ 07:15, X đã chờ 60 phút và được xét trước D trong N.</p></div><h3>Nếu D nhận lời lúc 07:54</h3><p>Giả sử D khám 12 phút, đến 08:06 mới xong. X đã đợi 51 phút và được ưu tiên trong lần chọn tiếp theo của làn N. Việc X chạm mốc 45 phút lúc 08:00 không làm gián đoạn phiên của D.</p>
+</article>
+<footer><a href="#p01">CareFlow &nbsp; / &nbsp; Mục lục</a><span>16.12.2026</span><span class="folio">08 &nbsp; / &nbsp; 14</span></footer>
+</section>
+<section class="page" id="p09" data-name="09 · Bác sĩ và lỡ lượt">
+<header><a class="logo" href="#p01"><span class="cross"></span>CareFlow</a><span>ĐIỀU PHỐI NGOẠI TRÚ &nbsp; / &nbsp; BẢN ĐỀ XUẤT</span></header>
+<article><div class="kicker">09  /  Quyền điều phối</div><h2>Đề xuất, mời sớm và gọi số</h2><p class="lead">Bác sĩ thấy các lượt của phòng được phân công cùng lý do chọn từng người. Hệ thống kiểm tra lại dữ liệu khi bác sĩ xác nhận gọi.</p>
+
+<div class=""><table class="tight"><thead><tr><th style="width:23%">Thao tác</th><th style="width:32%">Khi áp dụng</th><th style="width:45%">Kết quả</th></tr></thead><tbody><tr><td>Gọi tiếp theo</td><td>Bác sĩ đồng ý để hệ thống chọn.</td><td>Tính lại tại thời điểm gọi. Nếu đề xuất đang xem đã thay đổi, làm mới và nêu lý do.</td></tr><tr><td>Gọi đích danh</td><td>Bác sĩ chọn một lượt đủ điều kiện trong phòng.</td><td>Nếu khác đề xuất, chọn lý do. Vẫn phải kiểm tra trạng thái, quyền và phòng đang mở.</td></tr><tr><td>Mời sớm</td><td>Còn thời gian trống, bệnh nhân chưa tới giờ. Lời mời có hiệu lực 2 phút.</td><td>Chỉ tính khi chấp nhận; bác sĩ vẫn gọi chính thức. Từ chối hoặc hết hạn thì giữ phiếu và dừng mời sớm.</td></tr></tbody></table></div>
+<h3>Ví dụ bác sĩ chọn người khác</h3>
+<div class="box mint"><h4>Đề xuất NOI-012 · Bác sĩ chọn NOI-015</h4><p>Hệ thống lưu người thao tác, giờ, phòng, mã lượt đề xuất và mã đã chọn, phiên bản chính sách cùng lý do. Ví dụ quầy vừa báo người được đề xuất đang tạm vắng. Gọi khác thứ tự không tự đánh dấu người đó đã lỡ lượt.</p></div>
+<p class="note">Gọi khác đề xuất vẫn trừ một lượt của làn thực tế nếu còn hạn mức. Giữ nguyên tiến độ chu kỳ. Gọi lại cùng mã không tiêu hao thêm hạn mức.</p>
+<h3>Khi người bệnh vắng mặt</h3>
+<div class="flow"><div>Đã tiếp nhận</div><span class="arr">→</span><div>Gọi lần 1</div><span class="arr">→</span><div>Gọi lại 2 lần</div><span class="arr">→</span><div>Lỡ lượt</div><span class="arr">→</span><div>Xếp lại</div></div>
+<div class=""><table class="tight"><thead><tr><th style="width:32%">Tình trạng</th><th style="width:68%">Cách phân biệt và xử lý</th></tr></thead><tbody><tr><td>Đã hủy · CANCELLED</td><td>Lịch bị hủy theo quy trình. Phiếu không được kích hoạt lại bằng sự kiện xác nhận đến muộn.</td></tr><tr><td>Không đến · NO_SHOW</td><td>Hết ngày tiếp nhận, chưa có mặt và chưa hủy. Người đã check-in trễ hoặc đang chờ bác sĩ không thuộc nhóm này.</td></tr><tr><td>Lỡ lượt · MISSED</td><td>Đã được tiếp nhận và gọi đủ số lần nhưng vắng. Khi quay lại, xếp đầu, cuối hoặc cho nhân viên chọn theo cấu hình. Lượt đọc kết quả về cuối làn.</td></tr></tbody></table></div>
+<div class="box sand"><h4>Giữ quyền của bệnh nhân</h4><p>Mời sớm không tính vào số lần gọi nếu bệnh nhân chưa nhận lời. Xếp lại giữ mã phiếu và giờ đến ban đầu để thống kê. Tính lại thời gian chờ ưu tiên từ lúc quay lại.</p></div>
+</article>
+<footer><a href="#p01">CareFlow &nbsp; / &nbsp; Mục lục</a><span>16.12.2026</span><span class="folio">09 &nbsp; / &nbsp; 14</span></footer>
+</section>
+<section class="page" id="p10" data-name="10 · Xét nghiệm và quầy thuốc">
+<header><a class="logo" href="#p01"><span class="cross"></span>CareFlow</a><span>ĐIỀU PHỐI NGOẠI TRÚ &nbsp; / &nbsp; BẢN ĐỀ XUẤT</span></header>
+<article><div class="kicker">10  /  Hành trình nhiều chặng</div><h2>Từ xét nghiệm về phòng khám</h2><p class="lead">Một phiên có thể gồm nhiều lượt phục vụ. Khi bác sĩ gửi chỉ định cận lâm sàng (CLS), người bệnh rời hàng chờ khám ban đầu để tới điểm thực hiện.</p>
+
+<figure><div class="wide"><svg viewBox="0 0 690 265" style="font-family:Segoe UI, Arial, sans-serif" role="img" aria-label="Hình 5. Ví dụ một phiên có xét nghiệm và toa. Chỉ định đã hủy hợp lệ không còn là điều kiện chờ."><defs><marker id="arr265" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#608390"/></marker></defs><rect x="0" y="0" width="210" height="55" fill="#0b2d45" rx="8"/><text x="105" y="23.5" font-size="15.5" fill="#ffffff" font-weight="700" text-anchor="middle">Bác sĩ chỉ định</text><text x="105" y="43.5" font-size="13.5" fill="#ffffff" font-weight="450" text-anchor="middle">Phiên K01</text><path d="M210 27H238" stroke="#608390" fill="none" stroke-width="1.8" marker-end="url(#arr265)"/><rect x="240" y="0" width="208" height="55" fill="#eff5f8" rx="8"/><text x="344" y="23.5" font-size="15.5" fill="#112f46" font-weight="700" text-anchor="middle">Chờ CLS</text><text x="344" y="43.5" font-size="13.5" fill="#112f46" font-weight="450" text-anchor="middle">Giữ nguyên K01</text><path d="M448 27H478" stroke="#608390" fill="none" stroke-width="1.8" marker-end="url(#arr265)"/><rect x="480" y="0" width="210" height="55" fill="#f0edfb" rx="8"/><text x="585" y="23.5" font-size="15.5" fill="#533d83" font-weight="700" text-anchor="middle">Điểm xét nghiệm</text><text x="585" y="43.5" font-size="13.5" fill="#533d83" font-weight="450" text-anchor="middle">Có lượt thực hiện riêng</text><path d="M585 55V99" stroke="#608390" fill="none" stroke-width="1.8" marker-end="url(#arr265)"/><rect x="480" y="101" width="210" height="56" fill="#f0edfb" rx="8"/><text x="585" y="125" font-size="15.5" fill="#533d83" font-weight="700" text-anchor="middle">Đủ kết quả?</text><text x="585" y="145" font-size="13.5" fill="#533d83" font-weight="450" text-anchor="middle">Đối chiếu các chỉ định</text><path d="M480 129H450" stroke="#608390" fill="none" stroke-width="1.8" marker-end="url(#arr265)"/><rect x="240" y="101" width="208" height="56" fill="#e3f5ef" rx="8"/><text x="344" y="125" font-size="15.5" fill="#006859" font-weight="700" text-anchor="middle">Chờ đọc kết quả</text><text x="344" y="145" font-size="13.5" fill="#006859" font-weight="450" text-anchor="middle">Một lượt R tại phòng gốc</text><path d="M240 129H212" stroke="#608390" fill="none" stroke-width="1.8" marker-end="url(#arr265)"/><rect x="0" y="101" width="210" height="56" fill="#0b2d45" rx="8"/><text x="105" y="125" font-size="15.5" fill="#ffffff" font-weight="700" text-anchor="middle">Bác sĩ mở lại K01</text><text x="105" y="145" font-size="13.5" fill="#ffffff" font-weight="450" text-anchor="middle">Xác nhận đã đọc</text><path d="M105 157V207" stroke="#608390" fill="none" stroke-width="1.8" marker-end="url(#arr265)"/><rect x="0" y="209" width="210" height="55" fill="#e3f5ef" rx="8"/><text x="105" y="232.5" font-size="15.5" fill="#006859" font-weight="700" text-anchor="middle">Kết luận</text><text x="105" y="252.5" font-size="13.5" fill="#006859" font-weight="450" text-anchor="middle">Hoàn tất K01 khi đủ điều kiện</text><path d="M210 236H238" stroke="#608390" fill="none" stroke-width="1.8" marker-end="url(#arr265)"/><rect x="240" y="209" width="208" height="55" fill="#eff5f8" rx="8"/><text x="344" y="232.5" font-size="15.5" fill="#112f46" font-weight="700" text-anchor="middle">Có toa đã ký</text><text x="344" y="252.5" font-size="13.5" fill="#112f46" font-weight="450" text-anchor="middle">Lượt quầy thuốc riêng</text><path d="M448 236H478" stroke="#608390" fill="none" stroke-width="1.8" marker-end="url(#arr265)"/><rect x="480" y="209" width="210" height="55" fill="#eff5f8" rx="8"/><text x="585" y="232.5" font-size="15.5" fill="#112f46" font-weight="700" text-anchor="middle">Đối chiếu và cấp</text><text x="585" y="252.5" font-size="13.5" fill="#112f46" font-weight="450" text-anchor="middle">Ghi nhận một lần</text><text x="583" y="84" font-size="13" fill="#405d6e" font-weight="550" text-anchor="middle">Trả kết quả</text><text x="345" y="86" font-size="13" fill="#006859" font-weight="550" text-anchor="middle">Khi đã đủ điều kiện</text><text x="580" y="180" font-size="13" fill="#533d83" font-weight="550" text-anchor="middle">Chưa đủ thì tiếp tục chờ CLS</text></svg></div><figcaption>Hình 5. Ví dụ một phiên có xét nghiệm và toa. Chỉ định đã hủy hợp lệ không còn là điều kiện chờ.</figcaption></figure>
+<h3>Điểm phải giữ nhất quán</h3>
+<div><div class="step"><span class="index">1</span><p><strong>Có nhiều chỉ định</strong>Ví dụ hai chỉ định bắt buộc, một đã phát hành và một còn chờ. Phòng khám chưa tạo lượt đọc. Khi đủ điều kiện, chỉ có một lượt đọc cho đợt đó dù nhận sự kiện lặp.</p></div><div class="step"><span class="index">2</span><p><strong>Quay lại đúng nơi</strong>Mang theo mã phiên, lượt gốc và điểm phục vụ. Bệnh nhân không phải đặt lịch hoặc quét QR lại để đọc kết quả. Điều này cũng áp dụng với người không hẹn.</p></div><div class="step"><span class="index">3</span><p><strong>Không bắt buộc có toa</strong>Bác sĩ có thể kết thúc ca đủ điều kiện mà không kê thuốc. Khi có toa nháp cần xử lý trước khi đóng. Chỉ toa đã ký mới đi vào hàng đợi cấp thuốc.</p></div><div class="step"><span class="index">4</span><p><strong>Không trộn thông tin giữa các lượt</strong>Lượt phòng xét nghiệm và quầy thuốc có thể có số khác. Lịch tái khám dùng mã riêng. Bàn giao đổi bác sĩ phụ trách, giữ phiên và tác giả chỉ định cũ.</p></div></div>
+<div class="box mint"><h4>Nếu kết quả đã có mà chưa thấy lượt đọc</h4><p>Đối soát theo đúng phiên và đợt chỉ định trước khi tạo bù. Không chọn ca gần nhất chỉ dựa vào mã bệnh nhân. Với toa thuốc, xác nhận cấp phát đã hoàn tất thì yêu cầu lặp phải trả lại kết quả cũ.</p></div>
+</article>
+<footer><a href="#p01">CareFlow &nbsp; / &nbsp; Mục lục</a><span>16.12.2026</span><span class="folio">10 &nbsp; / &nbsp; 14</span></footer>
+</section>
+<section class="page" id="p11" data-name="11 · Thời gian chờ và thông báo">
+<header><a class="logo" href="#p01"><span class="cross"></span>CareFlow</a><span>ĐIỀU PHỐI NGOẠI TRÚ &nbsp; / &nbsp; BẢN ĐỀ XUẤT</span></header>
+<article><div class="kicker">11  /  Dự báo</div><h2>Còn bao lâu tới lượt?</h2><p class="lead">Giờ gọi dự kiến (ETA) được tính theo thứ tự bác sĩ sẽ thấy. Vị trí có thể đổi khi bác sĩ gọi đích danh, có người quay lại hoặc hệ thống đổi trọng số.</p>
+
+<div class="box navy"><h4>Cách tính cho một phòng, một bác sĩ</h4><p>Thời gian chờ = phần còn lại của ca hiện tại + thời lượng dự kiến của các lượt đứng trước + khoảng trống phải đợi đến giờ đủ điều kiện.</p></div>
+<h3>Ví dụ lúc 08:36 · Chế độ động tăng lượt N (1:2:1)</h3>
+<figure><div class="wide"><svg viewBox="0 0 690 112" style="font-family:Segoe UI, Arial, sans-serif" role="img" aria-label="Hình 6. Dự kiến chờ 4 + 10 + 10 + 10 + 5 = 39 phút. Giờ gọi minh họa là 09:15."><defs><marker id="arr112" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#608390"/></marker></defs><rect x="0" y="27" width="68" height="42" fill="#e4e9ee" rx="5"/><text x="34" y="53" font-size="15" fill="#112f46" font-weight="600" text-anchor="middle">4′</text><rect x="71" y="27" width="172" height="42" fill="#ffe3b9" rx="5"/><text x="157" y="53" font-size="15" fill="#112f46" font-weight="600" text-anchor="middle">P · 10′</text><rect x="246" y="27" width="172" height="42" fill="#a6ded2" rx="5"/><text x="332" y="53" font-size="15" fill="#112f46" font-weight="600" text-anchor="middle">N · 10′</text><rect x="421" y="27" width="172" height="42" fill="#a6ded2" rx="5"/><text x="507" y="53" font-size="15" fill="#112f46" font-weight="600" text-anchor="middle">N · 10′</text><rect x="596" y="27" width="92" height="42" fill="#ded8f9" rx="5"/><text x="642" y="53" font-size="15" fill="#112f46" font-weight="600" text-anchor="middle">R · 5′</text><text x="0" y="16" font-size="13" fill="#405d6e" font-weight="600" text-anchor="start">Ca đang khám</text><text x="688" y="16" font-size="13" fill="#405d6e" font-weight="600" text-anchor="end">4 lượt phía trước</text><text x="0" y="95" font-size="14" fill="#112f46" font-weight="650" text-anchor="start">08:36</text><text x="70" y="95" font-size="14" fill="#112f46" font-weight="650" text-anchor="middle">08:40</text><text x="245" y="95" font-size="14" fill="#112f46" font-weight="650" text-anchor="middle">08:50</text><text x="420" y="95" font-size="14" fill="#112f46" font-weight="650" text-anchor="middle">09:00</text><text x="595" y="95" font-size="14" fill="#112f46" font-weight="650" text-anchor="middle">09:10</text><text x="689" y="95" font-size="14" fill="#112f46" font-weight="650" text-anchor="end">09:15</text></svg></div><figcaption>Hình 6. Dự kiến chờ 4 + 10 + 10 + 10 + 5 = 39 phút. Giờ gọi minh họa là 09:15.</figcaption></figure>
+<div class="pair"><div class="box mint"><h4>Nếu bác sĩ khám nhanh</h4><p>Ca hiện tại chỉ cần thêm 1 phút thay vì 4. Nếu các lượt sau giữ nguyên, giờ gọi mới là 09:12. Cập nhật ngay khi ca kết thúc.</p></div><div class="box sand"><h4>Nếu bác sĩ khám lâu</h4><p>Nếu đã qua mốc dự kiến mà ca vẫn mở, báo đang chậm và tăng độ bất định. Không báo đến lượt chỉ vì đồng hồ đếm về 0. Chờ tín hiệu gọi chính thức.</p></div></div>
+<h3>Thông tin trên điện thoại</h3>
+<div class="box "><h4>NOI-012 · Phòng 01</h4><p>Còn khoảng 4 lượt trước bạn. Dự kiến được gọi khoảng 09:15. Cập nhật lúc 08:36. Vui lòng theo dõi thông báo khi đến lượt.</p></div>
+<div class=""><table class="tight"><thead><tr><th style="width:31%">Sự kiện</th><th style="width:69%">Kết quả dự kiến trên app</th></tr></thead><tbody><tr><td>Tiếp nhận hoặc gần lượt</td><td>Hiện phòng và số hiện tại. Gửi nhắc khi đi qua ngưỡng cấu hình. Không lặp cùng một nhắc do tải lại.</td></tr><tr><td>Mời sớm hoặc gọi số</td><td>Hiển thị rõ lời mời tùy chọn hay lời gọi chính thức. Mở đúng hàng đợi, lấy lại trạng thái mới nhất.</td></tr><tr><td>Kết quả, toa, tái khám</td><td>Mở tài nguyên tương ứng sau kiểm tra quyền. Khi mất mạng, hiển thị lần cập nhật gần nhất và tải bù khi kết nối lại.</td></tr></tbody></table></div>
+<p class="note">Tách mẫu theo loại lượt, phòng và bác sĩ khi đủ dữ liệu. Nếu thiếu, dùng cấu hình phòng. Chỉ hiển thị khoảng dự báo khi đã đo sai số. Thông báo đẩy cần thiết bị đã đăng ký và cấp quyền.</p>
+</article>
+<footer><a href="#p01">CareFlow &nbsp; / &nbsp; Mục lục</a><span>16.12.2026</span><span class="folio">11 &nbsp; / &nbsp; 14</span></footer>
+</section>
+<section class="page" id="p12" data-name="12 · Microservices và đồng bộ">
+<header><a class="logo" href="#p01"><span class="cross"></span>CareFlow</a><span>ĐIỀU PHỐI NGOẠI TRÚ &nbsp; / &nbsp; BẢN ĐỀ XUẤT</span></header>
+<article><div class="kicker">12  /  Kiến trúc</div><h2>Dữ liệu do dịch vụ nào giữ?</h2><p class="lead">Mỗi dịch vụ chịu trách nhiệm cho một nhóm quyết định. Khi hai màn hình chưa đồng bộ, cần xác định nguồn nào có thẩm quyền với từng trạng thái.</p>
+
+<div class=""><table class="tight"><thead><tr><th style="width:32%">Thành phần</th><th style="width:68%">Trách nhiệm trong thiết kế đích</th></tr></thead><tbody><tr><td>Gateway, Identity, Directory</td><td>Xác thực, kiểm tra vai trò, phòng được phân, danh mục dịch vụ, bác sĩ và điểm phục vụ. Từng dịch vụ vẫn kiểm tra quyền trên tài nguyên.</td></tr><tr><td>Patient</td><td>Quản lý hồ sơ và quyền liên kết. Hàng đợi chỉ dùng thông tin cần để đối chiếu đúng người.</td></tr><tr><td>Appointment</td><td>Nguồn dữ liệu cho lịch và sức chứa. Cấp hoặc trả suất cho cả hai hình thức. Lượt trực tiếp có mã phân bổ riêng, không cần lịch hẹn giả.</td></tr><tr><td>Queue</td><td>Nguồn dữ liệu cho sự có mặt, đủ điều kiện, đóng phiếu vắng mặt, vị trí và lần gọi. Lưu trạng thái chu kỳ, phiên bản chính sách và lý do điều chỉnh.</td></tr><tr><td>Consultation, Lab, Prescription</td><td>Quản lý phiên khám, chỉ định và toa. Phát sự kiện khi đủ điều kiện chuyển chặng. EMR giữ hồ sơ lâm sàng.</td></tr><tr><td>Notification, Analytics</td><td>Nhận sự kiện để thông báo và tổng hợp. Khi báo cáo còn chậm, xem độ mới dữ liệu và đối soát theo mã đối tượng.</td></tr></tbody></table></div>
+<h3>Ví dụ khi tiếp nhận thành công</h3>
+<div class="flow"><div>Queue ghi nhận<br>đã đến</div><span class="arr">→</span><div>Lưu sự kiện<br>cùng giao dịch</div><span class="arr">→</span><div>RabbitMQ<br>chuyển sự kiện</div><span class="arr">→</span><div>Các dịch vụ<br>cập nhật</div></div>
+<p>Cơ chế Outbox lưu thay đổi và sự kiện trong cùng một giao dịch cục bộ. Bên nhận ghi nhận mã sự kiện đã xử lý, kiểm tra phiên bản và bỏ qua bản lặp. Nếu chưa đồng bộ, trạng thái chờ cập nhật phải phân biệt được với thao tác thất bại.</p>
+<h3>Ba tranh chấp cần giải quyết</h3>
+<div><div class="step"><span class="index">1</span><p><strong>Hai người tranh suất cuối</strong>Appointment khóa theo phòng, ngày, khung và kiểm tra lại hạn mức. Chỉ một yêu cầu nhận suất. Nếu cấp phiếu thất bại, đối soát trước khi giải phóng suất giữ tạm.</p></div><div class="step"><span class="index">2</span><p><strong>Check-in lúc đóng tiếp nhận trong ngày</strong>Queue kiểm tra giờ và trạng thái dưới cùng khóa lượt cho QR, duyệt tại quầy và tác vụ đóng. Chỉ một kết quả hợp lệ. Không tự kết luận vắng từ dữ liệu Appointment chưa đồng bộ.</p></div><div class="step"><span class="index">3</span><p><strong>Hai bác sĩ cùng gọi</strong>Khóa lựa chọn theo phòng rồi kiểm tra lại lượt. Gửi lại cùng mã thao tác trả kết quả cũ. Gọi đích danh cũng phải kiểm tra quyền.</p></div></div>
+</article>
+<footer><a href="#p01">CareFlow &nbsp; / &nbsp; Mục lục</a><span>16.12.2026</span><span class="folio">12 &nbsp; / &nbsp; 14</span></footer>
+</section>
+<section class="page" id="p13" data-name="13 · Kiểm thử và đo lường">
+<header><a class="logo" href="#p01"><span class="cross"></span>CareFlow</a><span>ĐIỀU PHỐI NGOẠI TRÚ &nbsp; / &nbsp; BẢN ĐỀ XUẤT</span></header>
+<article><div class="kicker">13  /  Đánh giá</div><h2>Chứng minh thuật toán hoạt động</h2><p class="lead">Trước hết kiểm tra các quy tắc không được vi phạm. Sau đó mới so sánh tốc độ, mức công bằng và độ chính xác dự báo. Bảng này là tiêu chí nghiệm thu dự kiến.</p>
+
+<div class=""><table class="tight"><thead><tr><th style="width:10%">Mã</th><th style="width:36%">Tình huống giả lập</th><th style="width:54%">Điều kiện đạt</th></tr></thead><tbody><tr><td>Q01</td><td>QR và quầy tiếp nhận cùng lúc</td><td>Một lượt, một thời điểm đến, không cấp số trùng.</td></tr><tr><td>Q02</td><td>Quét lúc 22:09 sau giờ đóng</td><td>Báo đã đóng tiếp nhận. Chỉ chốt vắng khi chưa đến hết ngày và chưa hủy.</td></tr><tr><td>Q03</td><td>Hẹn 07:00 - 07:30. Thử hai lượt riêng.</td><td>07:25 vào hàng đúng hạn. Đúng 07:30 vẫn quét, báo trễ, tự xếp lại và giữ phiếu cũ nếu còn suất.</td></tr><tr><td>Q04</td><td>Cùng tranh suất cuối ở một phòng</td><td>Chỉ một phân bổ hợp lệ. Bên còn lại được đề xuất suất khác.</td></tr><tr><td>Q05</td><td>07:54, X chờ 39 rồi 45 phút</td><td>Khi các điều kiện khác giữ nguyên, chuyển từ mời D sang mời X. D từ chối mời sớm không bị ghi lỡ lượt.</td></tr><tr><td>Q06</td><td>Tắt → bật → tắt, R vượt ngưỡng cao nhất</td><td>Ba chu kỳ đủ người lần lượt là PNR, PNRR, PNR. Nếu P trống thì bỏ qua P.</td></tr><tr><td>Q07</td><td>Gọi lại và xếp lại lượt lỡ</td><td>Đủ số lần quy định, giữ mã, chỉ có một dòng chờ sau khi trở lại.</td></tr><tr><td>Q08</td><td>Hai chỉ định, sự kiện kết quả lặp</td><td>Chưa đủ kết quả thì chưa quay lại. Khi đủ, có một lượt đọc đúng phiên cho đợt đó.</td></tr><tr><td>Q09</td><td>Hai bác sĩ chọn cùng phiếu</td><td>Chỉ một lần gọi đầu tiên thành công. Lần còn lại nhận trạng thái mới.</td></tr><tr><td>Q10</td><td>Mất kết nối khi chốt lịch vắng</td><td>Khi khôi phục, lịch đã tiếp nhận không bị đóng nhầm. Lịch đã hủy không sinh lại phiếu.</td></tr></tbody></table></div>
+<h3>Thiết kế thí nghiệm</h3>
+<p>So sánh FIFO (đến trước phục vụ trước), tỷ lệ cố định 1:1:1 và chế độ động. Dùng cùng giờ đến, thời lượng từng ca, loại lượt, số bác sĩ, lỡ lượt và quy tắc đủ điều kiện. Tách thử nghiệm gọi hoàn toàn tự động khỏi kịch bản bác sĩ can thiệp.</p>
+<div class="box mint"><h4>Đọc số liệu theo từng nhóm</h4><p>Thử nhiều lần với cùng dữ liệu cho 100, 500 và 1.000 lượt. Báo cáo thời gian chờ trung vị, P95, lâu nhất, số chưa được phục vụ, tỷ lệ đúng khung và sai số dự báo. Công bố riêng kết quả của người có hẹn, trực tiếp và đọc kết quả.</p></div>
+<p class="note">P95 là mốc thời gian mà 95% lượt đo không vượt quá. Cần so thêm từng nhóm bệnh nhân.</p>
+</article>
+<footer><a href="#p01">CareFlow &nbsp; / &nbsp; Mục lục</a><span>16.12.2026</span><span class="folio">13 &nbsp; / &nbsp; 14</span></footer>
+</section>
+<section class="page" id="p14" data-name="14 · Câu hỏi phản biện">
+<header><a class="logo" href="#p01"><span class="cross"></span>CareFlow</a><span>ĐIỀU PHỐI NGOẠI TRÚ &nbsp; / &nbsp; BẢN ĐỀ XUẤT</span></header>
+<article><div class="kicker">14  /  Ôn tập</div><h2>Sáu câu hỏi phản biện</h2><p class="lead">Dùng từng câu để kiểm tra xem nhóm có giải thích được cả tình huống bình thường lẫn ngoại lệ. Khi bảo vệ, phân biệt kết quả nhóm đã đo với cách thiết kế dự kiến.</p>
+
+<div><div class="step"><span class="index">1</span><p><strong>Đặt trước có bảo đảm đúng phút không?</strong>Hệ thống giữ suất và xét trước trong cùng khung khi đến đúng hạn. Ca khám kéo dài, lượt tồn, chính sách chờ lâu và quyền ưu tiên có thể làm thay đổi giờ gọi.</p></div><div class="step"><span class="index">2</span><p><strong>Tại sao người đến trực tiếp có thể được gọi trước?</strong>Người đó có thể thuộc khung cũ, đã chờ qua ngưỡng, hoặc là người duy nhất sẵn sàng. Báo cáo phải chỉ ra điều kiện cụ thể thay vì chỉ nêu số thứ tự.</p></div><div class="step"><span class="index">3</span><p><strong>Nếu bác sĩ chọn người khác, thuật toán còn tác dụng gì?</strong>Thuật toán đưa ra thứ tự mặc định, dự báo và lý do. Quyền can thiệp giải quyết ngoại lệ. Nhật ký cho phép xem tần suất gọi khác đề xuất và thời gian chờ của người bị ảnh hưởng.</p></div><div class="step"><span class="index">4</span><p><strong>Trọng số động có bảo đảm không ai chờ mãi?</strong>Không thể hứa thời gian tối đa nếu lượng người đến vượt năng lực kéo dài, phòng dừng hoặc bác sĩ liên tục can thiệp. Cần theo dõi lượt tồn, giới hạn tiếp nhận và điều phối thêm phòng.</p></div><div class="step"><span class="index">5</span><p><strong>Tính tỷ lệ không đến ra sao?</strong>Chốt cuối ngày. Đến trễ vẫn tính là đã đến. Ví dụ 100 lịch xác nhận, 10 lịch hủy hợp lệ trước hạn, 80 người đến và 10 không đến. Tỷ lệ vắng là 10 / 90 = 11,11%. Tách riêng lỡ lượt.</p></div><div class="step"><span class="index">6</span><p><strong>Nếu dịch vụ thông báo ngừng hoạt động thì sao?</strong>Queue vẫn lưu trạng thái và sự kiện. Ứng dụng có thể tải lại dữ liệu được phép xem. Khi gửi bù cần kiểm tra tính còn hiệu lực để tránh mời người đã khám xong.</p></div></div>
+<h3>Đối chiếu mã nguồn</h3>
+<p class="small">CareFlow · nhánh <code>feature/khai/followup-journey</code> · mốc <code>19b8a44</code>. Tên tệp bên dưới giúp nhóm kiểm tra hành vi hiện có. Nội dung đề xuất không phải cam kết phát hành.</p>
+<div class=""><table class="tight"><thead><tr><th style="width:24%">Dịch vụ</th><th style="width:76%">Tệp và nội dung</th></tr></thead><tbody><tr><td>Appointment</td><td><code>RoomSlotAllocationPolicy.java</code> · sức chứa và khóa suất. <code>AppointmentStatus.java</code> · vòng đời lịch.</td></tr><tr><td>Queue</td><td><code>QueueCheckInSupport.java</code> · tiếp nhận. <code>ConsultationQueueScheduler.java</code> · luân phiên. <code>QueueManagementService.java</code> · gọi số và thời gian trung bình.</td></tr><tr><td>Web và mobile</td><td><code>dashboard/queue/page.tsx</code> · gọi tự động và đích danh. <code>backend_journey_repository.dart</code> · tải dữ liệu theo phiên của từng lịch.</td></tr></tbody></table></div>
+</article>
+<footer><a href="#p01">CareFlow &nbsp; / &nbsp; Mục lục</a><span>16.12.2026</span><span class="folio">14 &nbsp; / &nbsp; 14</span></footer>
+</section></main>
+<script>
+const jump=document.getElementById("jump");
+document.querySelectorAll(".page").forEach(p=>jump.add(new Option(p.dataset.name,p.id)));
+jump.onchange=()=>{location.hash=jump.value};
+const follow=()=>{jump.value=location.hash.slice(1)||"p01"};
+window.addEventListener("hashchange",follow);
+follow();
+const el=id=>document.getElementById(id);
+function update(){
+  const d=el("readyD").checked && Number(el("when").value)<=10;
+  const x=el("readyX").checked;
+  const wait=Number(el("wait").value);
+  el("mins").textContent=wait+" phút";
+  el("decision").textContent=x && el("due").checked ? "Gọi X. Khung 07:30 đã đến hạn, nên chưa xét mời sớm." :
+    x && wait>=45 ? "Mời X. Người đến trực tiếp đã chờ đủ ngưỡng 45 phút." :
+    d ? "Mời D. Còn 6 phút tới giờ hẹn, không còn lượt đến hạn hoặc ai chờ đủ ngưỡng." :
+    x ? "Mời X. D chưa sẵn sàng hoặc chưa tới cửa sổ mời sớm." :
+    "Chưa gọi. Không có ứng viên sẵn sàng và đủ điều kiện.";
+}
+el("sim").oninput=update;
+el("defaultSim").onclick=()=>{
+  el("readyD").checked=el("readyX").checked=true;
+  el("due").checked=false;el("when").value="6";el("wait").value="39";update()
+};
+update();
+</script>
+<script>
+(() => {
+  const panel = document.getElementById('weights');
+  const fields = [...panel.querySelectorAll('input[type=number]')];
+  const result = panel.querySelector('output');
+  function previewCycle() {
+    const scores = fields.map((field, i) => field.value === '' ? -1 : field.valueAsNumber / [15,45,20][i]);
+    if (fields.some(field => !field.validity.valid)) {
+      result.textContent = 'Nhập số phút nguyên từ 0 trở lên hoặc để trống.';
+      return;
+    }
+    const highest = Math.max(...scores);
+    const extra = panel.querySelector('#dynamic').checked && highest >= 1 ? scores.indexOf(highest) : -1;
+    const weights = scores.map((_, i) => i === extra ? 2 : 1);
+    const calls = scores.flatMap((score, i) => score < 0 ? [] : Array.from({length:weights[i]}, (_, j) => 'PNR'[i] + (j + 1)));
+    result.textContent = calls.length ? 'Vòng kế tiếp · ' + weights.join(':') + ' · ' + calls.join(' → ') : 'Cả ba làn trống. Xét mời sớm theo mục 07.';
+  }
+  panel.addEventListener('input', previewCycle);
+  previewCycle();
+})();
+</script>
+</body>
+</html>

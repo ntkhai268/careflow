@@ -86,19 +86,19 @@ public class QueueDataInitializer implements CommandLineRunner {
 
         Instant now = Instant.now();
 
-        // Patient 1 (Bệnh nhân A - Phạm Đức Anh): Lượt hẹn CHƯA CHECK-IN (WAITING) để Staff quét/nhập QR test luồng E2E
+        // Patient 1 (Phạm Đức Anh): Queue and appointment are already in progress with the seeded clinical session.
         createQueueEntry(config, deptId,
                 UUID.fromString("a0000001-0000-0000-0000-000000000001"),
                 UUID.fromString("f0000001-0000-0000-0000-000000000004"),
                 UUID.fromString("00000001-0000-0000-0000-000000000004"),
-                today, 1, "NOI-001", PriorityLevel.PRIORITY, QueueStatus.WAITING, null);
+                today, 1, "NOI-001", PriorityLevel.APPOINTMENT, QueueStatus.IN_PROGRESS, now.minusSeconds(900));
 
-        // Patient 2: Làn Đọc kết quả CLS (PRIORITY)
+        // Patient 2 (Võ Thị Lan): confirmed appointment waiting for QR/staff check-in.
         createQueueEntry(config, deptId,
                 UUID.fromString("a0000001-0000-0000-0000-000000000002"),
                 UUID.fromString("f0000001-0000-0000-0000-000000000005"),
                 UUID.fromString("00000001-0000-0000-0000-000000000005"),
-                today, 2, "NOI-002", PriorityLevel.PRIORITY, QueueStatus.CHECKED_IN, now.minusSeconds(1500));
+                today, 2, "NOI-002", PriorityLevel.APPOINTMENT, QueueStatus.WAITING, null);
 
         // Patient 3: Làn Khám thông thường (APPOINTMENT)
         createQueueEntry(config, deptId,
@@ -111,7 +111,7 @@ public class QueueDataInitializer implements CommandLineRunner {
         createQueueEntry(config, deptId,
                 UUID.fromString("a0000001-0000-0000-0000-000000000007"),
                 UUID.fromString("f0000001-0000-0000-0000-000000000001"),
-                UUID.fromString("00000001-0000-0000-0000-000000000001"),
+                UUID.fromString("22222222-2222-2222-2222-222222222222"),
                 today, 4, "NOI-004", PriorityLevel.APPOINTMENT, QueueStatus.CHECKED_IN, now.minusSeconds(900));
 
         // Patient 5: Làn Vãng lai (WALK_IN)
@@ -156,6 +156,9 @@ public class QueueDataInitializer implements CommandLineRunner {
         entry.setPriorityLevel(priority);
         entry.setStatus(status);
         entry.setCheckedInAt(checkInTime);
+        if (status == QueueStatus.IN_PROGRESS) {
+            entry.setStartedAt(checkInTime);
+        }
         QueueEntry saved = entryRepository.save(entry);
         if (status == QueueStatus.WAITING && qrTokenService != null) {
             String token = qrTokenService.issue(saved);

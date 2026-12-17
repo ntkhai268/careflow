@@ -25,7 +25,7 @@ import java.util.UUID;
 public class QueueRoomConfigurationService {
     private static final String ROOM_ID_PATTERN = "[A-Za-z0-9][A-Za-z0-9_-]{0,49}";
     private static final int DEFAULT_MAX_CALL_ATTEMPTS = 3;
-    private static final String SCHEDULER_POLICY = "ROUND_ROBIN_PRIORITY_NORMAL_RESULT_REVIEW";
+    private static final String SCHEDULER_POLICY = "ROUND_ROBIN_PNR_OPTIONAL_DYNAMIC_WEIGHT";
 
     private final QueueConfigRepository configs;
     private final ReceptionRoomClient directory;
@@ -47,8 +47,28 @@ public class QueueRoomConfigurationService {
             @Min(1) @Max(240) int avgConsultationMinutes,
             @Min(1) @Max(20) int nearTurnThreshold,
             @NotNull MissedPolicy missedPolicy,
-            boolean active
-    ) {}
+            boolean active,
+            boolean dynamicWeightsEnabled,
+            @Min(1) @Max(240) int priorityWaitThresholdMinutes,
+            @Min(1) @Max(240) int normalWaitThresholdMinutes,
+            @Min(1) @Max(240) int resultWaitThresholdMinutes,
+            @Min(1) @Max(240) int avgResultReviewMinutes
+    ) {
+        public Policy(long expectedVersion, int avgConsultationMinutes, int nearTurnThreshold,
+                      MissedPolicy missedPolicy, boolean active, boolean dynamicWeightsEnabled,
+                      int priorityWaitThresholdMinutes, int normalWaitThresholdMinutes,
+                      int resultWaitThresholdMinutes) {
+            this(expectedVersion, avgConsultationMinutes, nearTurnThreshold, missedPolicy, active,
+                    dynamicWeightsEnabled, priorityWaitThresholdMinutes, normalWaitThresholdMinutes,
+                    resultWaitThresholdMinutes, 5);
+        }
+
+        public Policy(long expectedVersion, int avgConsultationMinutes, int nearTurnThreshold,
+                      MissedPolicy missedPolicy, boolean active) {
+            this(expectedVersion, avgConsultationMinutes, nearTurnThreshold, missedPolicy, active,
+                    false, 15, 45, 20, 5);
+        }
+    }
 
     public record View(
             QueueConfigResponse config,
@@ -105,6 +125,7 @@ public class QueueRoomConfigurationService {
         result.setQueuePrefix(template == null ? defaultPrefix : template.getQueuePrefix());
         if (template != null) {
             result.setAvgConsultationMinutes(template.getAvgConsultationMinutes());
+            result.setAvgResultReviewMinutes(template.getAvgResultReviewMinutes());
             result.setNearTurnThreshold(template.getNearTurnThreshold());
             result.setMissedPolicy(template.getMissedPolicy());
         }
@@ -123,9 +144,14 @@ public class QueueRoomConfigurationService {
             throw new BusinessException(409, "Cấu hình phòng đã thay đổi. Hãy tải lại.");
         }
         config.setAvgConsultationMinutes(request.avgConsultationMinutes());
+        config.setAvgResultReviewMinutes(request.avgResultReviewMinutes());
         config.setNearTurnThreshold(request.nearTurnThreshold());
         config.setMissedPolicy(request.missedPolicy());
         config.setActive(request.active());
+        config.setDynamicWeightsEnabled(request.dynamicWeightsEnabled());
+        config.setPriorityWaitThresholdMinutes(request.priorityWaitThresholdMinutes());
+        config.setNormalWaitThresholdMinutes(request.normalWaitThresholdMinutes());
+        config.setResultWaitThresholdMinutes(request.resultWaitThresholdMinutes());
         config.setPolicyVersion(config.getPolicyVersion() + 1);
         configs.saveAndFlush(config);
         try {
@@ -142,9 +168,47 @@ public class QueueRoomConfigurationService {
         return view(config);
     }
 
+    private void lockReservation(UUID id) {
+        jdbc.queryForList("SELECT pg_advisory_xact_lock(hashtextextended(?,0))", "queue-reservation:" + id);
+    }
+
+    public void requireOpenReservation(UUID id) {
+        lockReservation(id);
+        if (Boolean.TRUE.equals(jdbc.queryForObject("""
+                SELECT EXISTS (SELECT 1 FROM queue.processed_events
+                  WHERE event_id=? AND consumer_name='capacity-reconciliation')
+                """, Boolean.class, id))) {
+            throw new BusinessException(409, "Suất đã được giải phóng. Vui lòng tiếp nhận lại.");
+        }
+    }
+
+    @Transactional
+    @org.springframework.amqp.rabbit.annotation.RabbitListener(queuesToDeclare =
+            @org.springframework.amqp.rabbit.annotation.Queue("queue.capacity.reconcile"))
+    public String reconcileReservation(String reservation) {
+        UUID id = UUID.fromString(reservation);
+        lockReservation(id);
+        var entries = jdbc.queryForList("SELECT id FROM queue.queue_entries WHERE capacity_reservation_id=?",
+                UUID.class, id);
+        if (!entries.isEmpty()) return entries.getFirst().toString();
+        // Persist the negative decision before replying. A delayed intake must not use this slot.
+        jdbc.update("""
+                INSERT INTO queue.processed_events(event_id, consumer_name, event_type, processed_at)
+                VALUES (?, 'capacity-reconciliation', 'ReservationNotUsed', now()) ON CONFLICT DO NOTHING
+                """, id);
+        return "UNUSED";
+    }
+
     public void lockPatient(UUID patient, UUID department, LocalDate date) {
         String lockKey = "queue-patient:" + patient + ":" + department + ":" + date;
         jdbc.queryForList("SELECT pg_advisory_xact_lock(hashtextextended(?,0))", lockKey);
+    }
+
+    public List<String> activeRoomCodes(UUID departmentId) {
+        return configs.findAllByDepartmentIdOrderByRoomCodeAsc(departmentId).stream()
+                .filter(QueueConfig::isActive)
+                .map(QueueConfig::getRoomCode)
+                .toList();
     }
 
     public void lockServicePoint(String servicePointId, LocalDate date) {

@@ -105,6 +105,7 @@ class Appointment {
       case 'COMPLETED':
         return AppColors.success;
       case 'CANCELLED':
+      case 'NO_SHOW':
         return AppColors.error;
       default:
         return AppColors.textSecondary;
@@ -125,6 +126,7 @@ class Appointment {
       case 'COMPLETED':
         return AppColors.successLight;
       case 'CANCELLED':
+      case 'NO_SHOW':
         return AppColors.errorLight;
       default:
         return AppColors.background;
@@ -146,6 +148,8 @@ class Appointment {
         return Icons.task_alt_rounded;
       case 'CANCELLED':
         return Icons.cancel_outlined;
+      case 'NO_SHOW':
+        return Icons.event_busy_rounded;
       default:
         return Icons.help_outline_rounded;
     }
@@ -207,7 +211,9 @@ class AppointmentTimeSlot {
       timeSlot: json['timeSlot'] as String,
       bookedCount: (json['bookedCount'] as num?)?.toInt() ?? 0,
       capacity: (json['capacity'] as num?)?.toInt() ?? 0,
-      remaining: (json['remaining'] as num?)?.toInt() ?? 0,
+      remaining: (json['onlineRemaining'] as num?)?.toInt()
+          ?? (json['remaining'] as num?)?.toInt()
+          ?? 0,
       available: json['available'] as bool? ?? false,
       unavailableReason: json['unavailableReason'] as String?,
     );

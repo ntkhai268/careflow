@@ -66,6 +66,18 @@ public class AppointmentEventService {
                         "roomId", appointment.getRoomId()));
     }
 
+    public void noShow(Appointment appointment, UUID queueEntryId, String queueNumber, String correlationId) {
+        Map<String, Object> payload = new LinkedHashMap<>();
+        payload.put("appointmentId", appointment.getId());
+        payload.put("patientId", appointment.getPatientId());
+        payload.put("userId", appointment.getOwnerUserId());
+        payload.put("queueEntryId", queueEntryId);
+        payload.put("queueNumber", queueNumber);
+        payload.put("roomId", appointment.getRoomId());
+        append(appointment, "AppointmentNoShow", AppConstants.RK_APPOINTMENT_NO_SHOW,
+                correlationId, payload);
+    }
+
     private void append(Appointment appointment, String eventType, String routingKey,
                         String correlationId, Map<String, Object> payload) {
         UUID eventId = UUID.randomUUID();

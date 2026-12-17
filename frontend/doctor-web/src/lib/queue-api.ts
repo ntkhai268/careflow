@@ -12,13 +12,19 @@ export interface QueueEntry {
   queueDate: string;
   queueNumber: string;
   priorityLevel: "APPOINTMENT" | "PRIORITY" | "EMERGENCY" | "WALK_IN" | "RESULT_REVIEW";
-  queueStatus: "WAITING" | "TICKET_ISSUED" | "QUEUED" | "CHECKED_IN" | "CALLED" | "IN_PROGRESS" | "COMPLETED" | "MISSED" | "CANCELLED";
+  queueStatus: "WAITING" | "TICKET_ISSUED" | "QUEUED" | "CHECKED_IN" | "CALLED" | "IN_PROGRESS" | "COMPLETED" | "MISSED" | "CANCELLED" | "NO_SHOW";
   effectivePosition: number | null;
   estimatedWaitMinutes: number | null;
   callAttempts: number;
   missedCount: number;
   calledByUserId: string | null;
-  scheduledStartAt: string;
+  scheduledStartAt: string | null;
+  timeSlot?: string | null;
+  lateCheckIn?: boolean;
+  callEligible?: boolean;
+  callEligibilityReason?: string | null;
+  earlyInvitationStatus?: "NOT_OFFERED" | "PENDING" | "ACCEPTED" | "DECLINED" | "EXPIRED";
+  earlyInvitationExpiresAt?: string | null;
   checkedInAt: string | null;
   calledAt: string | null;
   startedAt: string | null;
@@ -49,7 +55,21 @@ export interface QueueDashboardResponse {
   missedPolicy: "REQUEUE_FRONT" | "REQUEUE_BACK" | "REQUIRE_MANUAL";
   maxCallAttempts: number;
   receptionActive: boolean;
+  recommendationReason: string | null;
+  cyclePlan: string;
+  cycleReason: string;
+  dynamicWeightsEnabled: boolean;
 }
+
+export interface EarlyInvitationCandidate {
+  entryId: string;
+  queueNumber: string;
+  patientName: string | null;
+  waitMinutes: number;
+  reason: string;
+}
+
+export type ManualQueueCallReason = "CLINICAL_URGENCY" | "PATIENT_REQUEST" | "OPERATIONAL";
 
 export interface ServicePointQueueResponse {
   servicePointId: string;
@@ -100,11 +120,21 @@ export interface HospitalCheckInConfigRequest {
 }
 
 export const queueApi = {
+  completionEntries: (consultationId: string, patientId: string, initialEntryId: string) =>
+    api.get<Array<{ entryId: string; phase: string; status: string }>>(
+      `/api/queues/consultations/${consultationId}/completion-entries?${new URLSearchParams({ patientId, initialEntryId })}`
+    ),
   getRoomReception: (roomId: string) =>
     api.get<QueueDashboardResponse>(`/api/queues/rooms/${roomId}/reception`),
 
   getRoomActive: (roomId: string) =>
     api.get<QueueDashboardResponse>(`/api/queues/rooms/${roomId}/active`),
+
+  getEarlyInvitationCandidate: (roomId: string) =>
+    api.get<EarlyInvitationCandidate | null>(`/api/queues/rooms/${roomId}/early-invitation-candidate`),
+
+  inviteEarly: (roomId: string, entryId: string) =>
+    api.post<QueueEntry>(`/api/queues/rooms/${roomId}/entries/${entryId}/early-invitation`, {}),
 
   callNextInRoom: (roomId: string) =>
     api.post<QueueEntry>(`/api/queues/rooms/${roomId}/call-next`, {}),
@@ -123,8 +153,9 @@ export const queueApi = {
   checkIn: (data: CheckInRequest) =>
     api.post<QueueEntry>(`/api/queues/check-in`, data),
 
-  callEntry: (entryId: string) =>
-    api.post<QueueEntry>(`/api/queues/entries/${entryId}/call`, {}),
+  callEntry: (entryId: string, overrideReasonCode?: ManualQueueCallReason) =>
+    api.post<QueueEntry>(`/api/queues/entries/${entryId}/call`,
+      overrideReasonCode ? { overrideReasonCode } : {}),
 
   recallEntry: (entryId: string) =>
     api.post<QueueEntry>(`/api/queues/entries/${entryId}/recall`, {}),

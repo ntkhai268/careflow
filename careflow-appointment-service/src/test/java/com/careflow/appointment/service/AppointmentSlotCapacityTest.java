@@ -97,6 +97,8 @@ class AppointmentSlotCapacityTest {
                 any(), any(), anyString(), any())).thenReturn(false);
         when(appointmentRepository.countByRoomIdAndAppointmentDateAndTimeSlotAndStatusNot(
                 ROOM_ID, date, "07:30-08:00", AppointmentStatus.CANCELLED)).thenReturn(5L);
+        when(slotLockRepository.findBySlotKeyForUpdate(anyString())).thenAnswer(invocation ->
+                Optional.of(AppointmentSlotLock.builder().slotKey(invocation.getArgument(0)).build()));
 
         CreateAppointmentRequest request = request(date, "7:30 - 8:00");
 

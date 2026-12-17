@@ -1,5 +1,7 @@
 # Hướng dẫn sử dụng CareFlow
 
+**E2E Queue** · Mở [phiếu HTML tương tác 29](29-kiem-thu-e2e-queue.html) để đánh dấu bước, ghi chú và tải biên bản. Xem [trang 03](03-dat-lich-check-in.md#kich-ban-e2e-thu-cong) để đọc hướng dẫn chi tiết. Tệp [phiếu 28](28-kiem-thu-thu-cong.html) là bộ kiểm tra rộng tạo ngày 15/12.
+
 **Demo Windows và Android:** xem [Docker và Motorola](27-docker-demo-windows-android.md). Đây là môi trường thử cục bộ, chưa nghiệm thu toàn bộ E2E.
 
 Đây là **nơi duy nhất quản lý hướng dẫn sử dụng và trình diễn end-to-end**. Bắt đầu ở đây; cập nhật nội dung tại thư mục này khi chức năng thay đổi. README của service và các đường dẫn cũ chỉ dẫn về đây. Contract kỹ thuật và báo cáo kiểm thử vẫn thuộc thư mục chuyên môn của chúng.
@@ -53,6 +55,7 @@ Biên bản bàn giao source cập nhật24/10: [R6/R7 và toa giọng nói](../
 | 24 | [Trợ lý lâm sàng R6](24-tro-ly-lam-sang-r6.md) | Nguồn có duyệt, lịch sử và giới hạn chuyên môn |
 | 25 | [Nghiệm thu và bàn giao R7](25-nghiem-thu-va-ban-giao-r7.md) | Phiên bản21, kiểm thử, phục hồi và các điều kiện còn mở |
 | 26 | [Voice và Docker trên Mac](26-voice-va-docker.md) | Mở lại container AI/worker GPU, đóng gói artifact và giới hạn phép đo |
+| 29 | [Phiếu E2E Queue 1.2](29-kiem-thu-e2e-queue.html) | Đánh dấu luồng hẹn, QR, hàng đợi, check-in trễ và tiếp nhận không hẹn |
 | — | [Lịch sử cập nhật](CHANGELOG.md) | Xem thay đổi của hướng dẫn |
 
 ## Luồng tổng thể

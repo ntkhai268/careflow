@@ -96,12 +96,10 @@ class QueueRoomAssignmentTest {
                 eq("CALL_ENTRY"), eq(entry.getId()), eq("idempotency-1")))
                 .thenReturn(Optional.empty());
         when(entries.findFirstById(entry.getId())).thenReturn(Optional.of(entry));
+        when(configs.findByIdForUpdate(config.getId())).thenReturn(Optional.of(config));
         when(entries.findByQueueConfigIdAndQueueDateAndStatusInOrderByEligibleSinceAtAscSequenceNumberAsc(
                 eq(config.getId()), any(LocalDate.class), anyCollection()))
-                .thenReturn(List.of());
-        when(entries.existsByQueueConfigIdAndQueueDateAndStatusIn(
-                eq(config.getId()), any(LocalDate.class), anyCollection()))
-                .thenReturn(false);
+                .thenReturn(List.of(entry));
 
         assertThat(service.call(entry.getId(), doctorUserId, "DOCTOR", "idempotency-1", "trace-1"))
                 .extracting(response -> response.queueStatus())

@@ -12,6 +12,7 @@ export const RECEPTION_STATUS_LABELS: Record<string, string> = {
   COMPLETED: "Hoàn tất",
   MISSED: "Lỡ lượt",
   CANCELLED: "Đã hủy",
+  NO_SHOW: "Không đến",
 };
 
 const STATUS_COLORS: Record<string, string> = {
@@ -26,6 +27,7 @@ const STATUS_COLORS: Record<string, string> = {
   COMPLETED: "text-success",
   MISSED: "text-danger",
   CANCELLED: "text-danger",
+  NO_SHOW: "text-danger",
 };
 
 export const PRIORITY_LABELS: Record<string, string> = {

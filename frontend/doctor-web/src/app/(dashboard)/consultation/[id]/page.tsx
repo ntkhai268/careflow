@@ -530,18 +530,23 @@ export default function ConsultationPage({ params }: { params: Promise<{ id: str
 
   const executeWaitForResults = async () => {
     if (!consultation) return;
-    await consultationApi.waitForResults(consultationId);
-    setConsultation((current) => (current ? { ...current, status: "AWAITING_CLS" } : current));
     let initial = consultation.queueEntryId;
     if (!initial && consultation.appointmentId) {
       initial = (await queueApi.getTicket(consultation.appointmentId)).data.ticketId;
     }
     if (!initial) {
       throw new Error(
-        "Đã chuyển chờ CLS nhưng chưa xác định được lượt để đóng. Tải lại ca khám rồi thử tiếp tục chờ CLS."
+        "Chưa xác định được lượt khám gốc. Vui lòng tải lại ca khám."
       );
     }
-    await queueApi.completeEntry(initial);
+    const { data } = await queueApi.completionEntries(consultationId, consultation.patientId, initial);
+    const active = data.filter((entry) => entry.status === "IN_PROGRESS");
+    if (active.length !== 1) {
+      throw new Error("Chưa xác định được lượt đang khám. Vui lòng kiểm tra lại hàng đợi.");
+    }
+    await consultationApi.waitForResults(consultationId);
+    setConsultation((current) => (current ? { ...current, status: "AWAITING_CLS" } : current));
+    await queueApi.completeEntry(active[0].entryId);
   };
 
   const executeCompleteConsultation = async () => {

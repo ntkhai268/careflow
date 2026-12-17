@@ -147,11 +147,13 @@ public class QueueController {
             @RequestHeader(AppConstants.HEADER_USER_ID) UUID userId,
             @RequestHeader(AppConstants.HEADER_USER_ROLE) String role,
             @RequestHeader(value = AppConstants.HEADER_IDEMPOTENCY_KEY, required = false) String idempotencyKey,
-            @RequestHeader(value = AppConstants.HEADER_CORRELATION_ID, required = false) String correlationId) {
+            @RequestHeader(value = AppConstants.HEADER_CORRELATION_ID, required = false) String correlationId,
+            @Valid @RequestBody(required = false) ManualQueueCallRequest request) {
         requireAnyRole(role, AppConstants.ROLE_DOCTOR, AppConstants.ROLE_STAFF,
                 AppConstants.ROLE_LAB_TECHNICIAN, AppConstants.ROLE_ADMIN);
         return ApiResponse.success("Đã gọi bệnh nhân", queueService.call(
-                entryId, userId, role, idempotencyKey, correlationId));
+                entryId, userId, role, idempotencyKey, correlationId,
+                request == null ? null : request.overrideReasonCode()));
     }
 
     @GetMapping("/service-points/{servicePointId}/active")

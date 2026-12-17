@@ -59,6 +59,9 @@ public class QueueEntry {
     @Column(name = "service_code", length = 50)
     private String serviceCode;
 
+    @Column(name = "capacity_reservation_id")
+    private UUID capacityReservationId;
+
     @Column(name = "user_id")
     private UUID userId;
 
@@ -100,6 +103,9 @@ public class QueueEntry {
     @Column(name = "time_slot", length = 20)
     private String timeSlot;
 
+    @Column(name = "late_check_in", nullable = false)
+    private boolean lateCheckIn;
+
     @Column(name = "room_display_name_snapshot", length = 150)
     private String roomDisplayNameSnapshot;
 
@@ -130,6 +136,29 @@ public class QueueEntry {
     @Column(name = "eligible_since_at")
     private Instant eligibleSinceAt;
 
+    @Column(name = "away_since")
+    private Instant awaySince;
+
+    @Column(name = "requeued_at")
+    private Instant requeuedAt;
+
+    public boolean canChangePresence(Instant now) {
+        return queueType == QueueType.CONSULTATION && consultationPhase == ConsultationPhase.INITIAL
+                && isWaitingForCall() && scheduledStartAt != null && now.isBefore(scheduledStartAt)
+                && earlyInvitationStatus == EarlyInvitationStatus.NOT_OFFERED;
+    }
+
+    public void changePresence(boolean present, Instant now) {
+        if (!canChangePresence(now)) {
+            throw new BusinessException(409, "Chỉ thay đổi trạng thái có mặt trước khung giờ và khi chưa có lời mời.");
+        }
+        if (!present && awaySince == null) awaySince = now;
+        if (present && awaySince != null) {
+            if (eligibleSinceAt != null) eligibleSinceAt = eligibleSinceAt.plus(java.time.Duration.between(awaySince, now));
+            awaySince = null;
+        }
+    }
+
     @Column(name = "called_at")
     private Instant calledAt;
 
@@ -150,6 +179,25 @@ public class QueueEntry {
 
     @Column(name = "cancelled_at")
     private Instant cancelledAt;
+
+    @Column(name = "no_show_at")
+    private Instant noShowAt;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "early_invitation_status", nullable = false)
+    private EarlyInvitationStatus earlyInvitationStatus = EarlyInvitationStatus.NOT_OFFERED;
+
+    @Column(name = "early_invitation_sent_at")
+    private Instant earlyInvitationSentAt;
+
+    @Column(name = "early_invitation_by_user_id")
+    private UUID earlyInvitationByUserId;
+
+    @Column(name = "early_invitation_expires_at")
+    private Instant earlyInvitationExpiresAt;
+
+    @Column(name = "early_invitation_responded_at")
+    private Instant earlyInvitationRespondedAt;
 
     @Column(name = "missed_count", nullable = false)
     private int missedCount;
@@ -198,6 +246,7 @@ public class QueueEntry {
     }
 
     public void markCalled(UUID actorUserId, Instant calledTime) {
+        closePendingEarlyInvitation(calledTime);
         status = QueueStatus.CALLED;
         calledAt = calledTime;
         calledByUserId = actorUserId;
@@ -241,5 +290,40 @@ public class QueueEntry {
     public void markCompleted(Instant completedTime) {
         status = QueueStatus.COMPLETED;
         completedAt = completedTime;
+    }
+
+    public void markNoShow(Instant noShowTime) {
+        status = QueueStatus.NO_SHOW;
+        noShowAt = noShowTime;
+    }
+
+    public void offerEarlyInvitation(UUID actorUserId, Instant sentAt, Instant expiresAt) {
+        earlyInvitationStatus = EarlyInvitationStatus.PENDING;
+        earlyInvitationByUserId = actorUserId;
+        earlyInvitationSentAt = sentAt;
+        earlyInvitationExpiresAt = expiresAt;
+        earlyInvitationRespondedAt = null;
+    }
+
+    public void respondToEarlyInvitation(boolean accepted, Instant respondedAt) {
+        earlyInvitationStatus = accepted ? EarlyInvitationStatus.ACCEPTED : EarlyInvitationStatus.DECLINED;
+        earlyInvitationRespondedAt = respondedAt;
+    }
+
+    public boolean expireEarlyInvitationIfDue(Instant now) {
+        if (earlyInvitationStatus != EarlyInvitationStatus.PENDING
+                || earlyInvitationExpiresAt == null
+                || earlyInvitationExpiresAt.isAfter(now)) {
+            return false;
+        }
+        closePendingEarlyInvitation(now);
+        return true;
+    }
+
+    public void closePendingEarlyInvitation(Instant closedAt) {
+        if (earlyInvitationStatus == EarlyInvitationStatus.PENDING) {
+            earlyInvitationStatus = EarlyInvitationStatus.EXPIRED;
+            earlyInvitationRespondedAt = closedAt;
+        }
     }
 }

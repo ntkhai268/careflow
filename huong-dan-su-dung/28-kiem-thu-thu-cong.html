@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CareFlow · Phiếu kiểm thử thủ công</title>
+<style>
+:root{--ink:#142f41;--muted:#4a6274;--edge:#d5e1e7;--blue:#055878;--deep:#10344a;--sea:#086758;--wash:#eef5f7;--bad:#a32327;--warn:#895007}
+*{box-sizing:border-box}
+body{margin:0;background:#f4f7f9;color:var(--ink);font:16px/1.55 "Segoe UI",Arial,sans-serif;overflow-wrap:anywhere}
+header{background:var(--deep);color:white;padding:22px 0}
+.wrap{width:min(1270px,94%);margin:auto}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.split{justify-content:space-between}
+header small,.brow{font-weight:700;font-size:12px;letter-spacing:1.5px;text-transform:uppercase}
+header small{color:#9de6da}h1,h2,h3{line-height:1.25;margin:5px 0 10px}
+h1{font-size:clamp(24px,3vw,32px)}h2{font-size:24px}h3{font-size:19px}
+p{margin:5px 0 9px}a{color:var(--blue);font-weight:650;text-underline-offset:3px}
+a:hover{text-decoration-thickness:2px}
+button,input,select,textarea{font:inherit;color:inherit;padding:9px 12px;border:1px solid #b7cbd4;border-radius:8px;background:white;max-width:100%}
+button,select,summary{cursor:pointer}
+button,select{font-weight:600;font-size:14px}
+button:hover,select:hover{border-color:var(--blue);background:var(--wash)}
+button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #1699cf;outline-offset:2px}
+button.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+button.primary:hover{background:var(--deep)}
+header button{color:var(--deep)}
+header .primary{background:#a4ebde;border-color:#a4ebde;color:var(--deep)}
+header .primary:hover{background:#cefff5}
+header p{color:#cee0ea;font-size:14px;margin:0}
+.panel,article{border:1px solid var(--edge);background:white;border-radius:14px}
+.panel{padding:17px 20px}
+.setup{margin:18px auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,360px);gap:20px;align-items:center}
+.setup p{font-size:15px}
+.setup .row{gap:9px 19px;font-size:14px}
+label,summary{font-weight:650}
+.setup label,.small,aside p,.tip,.state,.back,.meta{font-size:14px}
+.setup input{display:block;width:100%;margin:4px 0}
+.small,.tip,.meta,.back,aside p{color:var(--muted)}
+details{margin-top:9px;font-size:14px}
+.layout{display:grid;grid-template-columns:255px minmax(0,1fr);gap:20px;align-items:start;padding-bottom:50px}
+aside{position:sticky;top:10px;max-height:calc(100vh - 20px);overflow:auto}
+aside.panel{padding:13px}
+progress{accent-color:var(--sea);width:100%;height:10px;display:block;margin:6px 0}
+nav{margin-top:12px}
+nav a{display:flex;align-items:center;gap:8px;text-decoration:none;font-size:14px;padding:9px 7px;color:var(--ink);border-radius:8px}
+nav a:hover{background:var(--wash)}
+nav a[aria-current]{background:var(--deep);color:white}
+nav b{color:var(--sea);font:700 14px monospace}nav [aria-current] b{color:#a4ebde}
+nav span{margin-left:auto;white-space:nowrap;font-size:12px;font-weight:500}
+nav .issue{color:var(--bad)}nav [aria-current] .issue{color:#ffdb99}
+.controls{position:sticky;top:0;background:#f4f7f9;padding:9px 0;z-index:1}
+#section{max-width:100%;flex:1;min-width:175px}
+.group{scroll-margin-top:76px}
+.intro{background:var(--wash);border-radius:12px;padding:18px 21px;margin:4px 0 14px}
+.brow{color:var(--sea)}
+article{padding:20px 22px;margin:0 0 14px;scroll-margin-top:84px;border-left:5px solid #bdd1da}
+article[data-state="pass"]{border-left-color:var(--sea)}
+article[data-state="fail"]{border-left-color:var(--bad)}
+article[data-state="block"]{border-left-color:#bc7718}
+article[data-state="skip"]{border-left-color:#778896}
+[data-state="pass"] .state{background:#e5f7ef;color:var(--sea)}
+[data-state="fail"] .state{background:#ffefed;color:var(--bad)}
+[data-state="block"] .state{background:#fff4dd;color:var(--warn)}
+.tag{border-radius:6px;background:var(--deep);color:white;padding:3px 8px;font:bold 14px/1.5 monospace;text-decoration:none}
+.role{font-size:14px;font-weight:650;color:var(--blue)}
+article h3{margin-top:13px}
+article p strong{color:var(--blue)}
+.action{margin:5px 0 12px}
+.expect{background:#edf8f4;border-radius:8px;padding:11px 14px;color:#18483f}
+.expect strong{color:var(--sea)}
+.tip{padding-left:13px;margin:12px 0;border-left:2px solid #afc4ce}
+em{font-style:normal;font-weight:650}
+.note{display:block;width:100%;font-size:15px;resize:vertical;min-height:62px}
+footer{border-top:1px solid var(--edge);padding-top:10px;margin-top:14px}
+footer .row{margin-top:8px}
+footer label{font-size:14px;color:var(--muted)}
+.meta{margin-right:auto}
+.back{margin:25px 0}
+#toast{position:fixed;bottom:15px;left:50%;transform:translateX(-50%);background:var(--deep);border-radius:10px;color:white;padding:12px 17px;z-index:3;width:max-content;max-width:94%}
+#toast:empty{display:none}
+dialog{width:min(630px,95%);border:1px solid var(--edge);border-radius:14px;color:inherit}
+dialog textarea{width:100%;min-height:210px}dialog::backdrop{background:#102c4160}
+[hidden]{display:none!important}
+@media(max-width:920px){.layout,.setup{grid-template-columns:1fr;gap:12px}aside{position:static;max-height:none}nav{display:none}aside p{margin:3px}article,.panel,.intro{padding:15px}.setup{margin:12px auto}.controls{gap:6px}.group,article{scroll-margin-top:115px}}
+@media(max-width:560px){.wrap{width:94%}#section{flex-basis:100%}#filter{flex:1}header{padding:17px 0}article .row{gap:7px}.state{padding:7px 8px}.role{font-size:13px}.meta{flex-basis:100%}body{font-size:15.5px}button,select{padding:9px}#stats{font-size:13px}}
+@media print{
+body{font-size:10.5pt;background:white;color:#111}header{padding:0;background:white;color:#111}
+header p,header small,.tip,.meta{color:#333}.wrap{width:100%}
+button,nav,aside,.controls,.setup details,#toast,dialog,.noPrint{display:none!important}
+.layout,.setup{display:block}input{border:none;padding:0}
+article,.intro,.panel{box-shadow:none;padding:9px;border:1px solid #aaa;break-inside:avoid;border-radius:0}
+article{margin-bottom:10px}.group{break-before:page}.group:first-child{break-before:auto}
+h2{font-size:16pt}h3{font-size:13pt}.tag{color:black;padding:0}a{color:inherit;text-decoration:none}
+footer{margin-top:6px;padding-top:5px}.state{appearance:none;border:0;color:#111;padding:1px}
+textarea.note{display:none}.printNote{white-space:pre-wrap;min-height:2em}
+}
+@media screen{.printNote{display:none}}
+</style>
+</head>
+<body>
+<header>
+<div class="wrap row split">
+<div><small>CareFlow &nbsp; / &nbsp; Nghiệm thu nghiệp vụ</small>
+<h1>Phiếu kiểm thử thủ công</h1>
+<p>Đối chiếu mã nguồn b810c24 · 15/12/2026 · Dữ liệu giả lập · Chưa chạy nghiệm thu</p></div>
+<div class="row"><button id="issues" class="primary">Sao chép lỗi</button><button id="export">Tải biên bản</button><button id="print">In phiếu</button></div>
+</div>
+</header>
+<div class="wrap">
+<noscript>Vui lòng mở tệp bằng Chrome hoặc Edge và bật JavaScript để xem các bước thử.</noscript>
+<section class="panel setup">
+<div>
+<h3>Vòng đầu · Dừng sau A06</h3>
+<p>Chuẩn bị S01–S03 rồi thử A01–A06. Làm thêm S04 nếu thử push, S05 nếu thử tệp. Gặp lỗi thì chọn <b>Lỗi</b>, ghi điều bạn thấy và chọn <b>Chép bước này</b>. Dán vào chat kèm ảnh đã che thông tin riêng.</p>
+<div class="row noPrint">
+<a href="01-tai-khoan-va-du-lieu.md" target="_blank" rel="noopener">01 · Tài khoản</a>
+<a href="27-docker-demo-windows-android.md" target="_blank" rel="noopener">27 · Mở demo</a>
+<a href="http://localhost:3000/login" target="_blank" rel="noopener">Đăng nhập web</a>
+<a href="http://127.0.0.1:8080/actuator/health" target="_blank" rel="noopener">Gateway</a>
+</div>
+<details><summary>Thứ tự và cách báo lỗi</summary>
+<p><b>Ca 1</b> · S → A → B → C → D → E. Chèn M giữa C04 và C05 nếu muốn thử AI. <b>Ca 2</b> · F dùng lịch mới. <b>Ca 3</b> · G không hẹn. H–L kiểm riêng khi đủ dữ liệu. Khi đo thống kê, lấy mốc L01 trước khi tạo lượt. Khung thời gian mỗi nhóm chỉ là ước tính.</p>
+<p><b>Đường dẫn theo vai</b> · Các liên kết web mở trong hồ sơ trình duyệt hiện tại. Nếu bảng kiểm ở cửa sổ khác, sao chép đường dẫn sang đúng hồ sơ bác sĩ, nhân viên hoặc quản trị. Với trang 01 và 27, mở tệp .md trong thư mục hướng dẫn nếu Chrome tải tệp về.</p>
+<p><b>Đạt</b> khi thấy đủ kết quả. <b>Lỗi</b> khi đủ điều kiện nhưng hành vi sai. <b>Bị chặn</b> khi thiếu dữ liệu, quyền hoặc bước trước chưa xong. <b>Bỏ qua</b> nếu chủ động không thử. Các bước chưa chạy giữ nguyên <b>Chưa thử</b>. Bộ đếm ghi số bước đã đánh dấu, không phải tỷ lệ đạt.</p>
+<p><b>Dừng ngay</b> nếu nhầm người, mất dữ liệu, tạo trùng hoặc chưa biết thao tác đã lưu chưa. Không bấm lại thao tác ghi, không sửa DB để đi tiếp. Nếu chỉ chậm, đo mốc 0 / 10 / 20 / 30 giây, sau đó tải lại một lần khi không có nội dung chưa lưu. Các mốc dùng để quan sát, không phải cam kết tốc độ.</p>
+<p><b>Mẫu ghi</b> · 14h08 · ROOM-01 · số thử NOI-007 · web còn Đã gọi sau 30 giây, tải lại mới thấy Đang khám · lặp 2/2 lần. Ưu tiên gửi lỗi cản trở hoặc sai dữ liệu trước, tiếp đến lỗi đồng bộ, rồi giao diện.</p>
+<p><b>Sau khi sửa</b> · Tải biên bản cũ. Chạy lại bước ngay trước lỗi, bước lỗi và bước ngay sau. Với lượt đã ký/đóng, dùng ca mới hợp lệ. Ghi phiên bản, giờ và kết quả mới. Đừng xóa lịch sử y tế để thử lại.</p>
+</details>
+</div>
+<div><label for="run">Mã đợt và bản đang chạy</label>
+<input id="run" maxlength="120" placeholder="QA-01 · Motorola · bản demo ngày …" autocomplete="off">
+<div class="small" id="save" role="status"></div>
+<div class="small">Chỉ ghi dữ liệu thử. Không nhập mật khẩu, OTP, mã QR, mã liên kết hoặc thông tin cá nhân.</div>
+</div>
+</section>
+<div class="layout">
+<aside class="panel"><div class="row split"><strong>Tiến độ</strong><b id="total"></b></div><progress value="0" id="bar" aria-label="Số bước đã đánh dấu"></progress>
+<p id="stats"></p><nav id="nav" aria-label="Nhóm kiểm thử"></nav>
+<details><summary>Đợt kiểm thử mới</summary>
+<p>Tải biên bản trước. Đổi tên ở trên chỉ đổi nhãn của đợt hiện tại. Xóa phiếu chỉ xóa ghi chú và trạng thái lưu trong trình duyệt này.</p>
+<button id="reset">Xóa phiếu cục bộ</button></details>
+</aside>
+<main id="main">
+<div class="controls row">
+<select id="section" aria-label="Chọn nhóm"></select>
+<select id="filter" aria-label="Lọc theo kết quả"><option value="all">Mọi trạng thái</option><option value="open">Lỗi và bị chặn</option></select>
+<button id="nextOpen">Bước chưa thử ↓</button>
+</div>
+<div id="list"></div>
+<div id="empty" hidden class="panel"><p>Không có bước khớp bộ lọc trong nhóm này.</p><button id="all">Hiện tất cả</button></div>
+<div class="row split back"><button id="previous"></button><a href="#top">Về đầu phiếu</a><button id="next" class="primary"></button></div>
+</main>
+</div>
+</div>
+<div id="toast" role="status"></div>
+<dialog id="fallback"><h3>Sao chép phản hồi</h3><p>Chọn toàn bộ nội dung rồi sao chép thủ công.</p><textarea readonly aria-label="Nội dung phản hồi"></textarea><form method="dialog"><button>Đóng</button></form></dialog>
+<script>
+"use strict";
+const groups = [
+["S","Chuẩn bị","3–5 phút","Chỉ dùng DB và hồ sơ giả lập. Mở phiếu này bằng Chrome hoặc Edge trong một cửa sổ riêng trên máy tính. Giữ mở trong suốt lượt test. Nếu đã vào được web và app, bắt đầu ở S02.","Sẵn sàng khi ba vai nhìn thấy đúng người, phòng và ngày. Nếu hết ca hôm nay, có thể chạy G với dữ liệu riêng hoặc H01–H02 cho ngày sau.",[
+["Máy tính","Kiểm tra kết nối","Bật Docker Desktop. Cắm Motorola, mở khóa, chấp nhận gỡ lỗi USB. Mở PowerShell ở thư mục gốc CareFlow. Chạy «adb devices». Nếu đúng một điện thoại ở trạng thái device, chạy «adb reverse tcp:8080 tcp:8080» rồi «adb reverse --list».","Có dòng tcp:8080 tcp:8080. Mở trang đăng nhập web và kiểm tra gateway bằng các liên kết phía trên. Khi gateway sẵn sàng, health trả UP.","Nếu thiếu dịch vụ, xem trang 27. Với máy demo Windows đã cấu hình Firebase, lệnh mở là «pwsh -NoProfile -File scripts/start-demo-docker.ps1 -Firebase». Chỉ chạy khi cần khởi động, trước khi tạo ca. Nếu máy chưa có RAG hoặc Firebase, có thể mở riêng luồng chính bằng «pwsh -NoProfile -File scripts/start-demo-docker.ps1 -CoreOnly» (dừng worker RAG, không gửi push). Chờ dịch vụ lên rồi kiểm tra lại. Cắm lại USB cần kiểm tra reverse."],
+["Ba vai","Đăng nhập riêng","Mở trang 01, phần Demo Docker Windows. Trên Motorola đăng nhập vai bệnh nhân và chọn bản thân. Trên PC dùng hai hồ sơ trình duyệt khác nhau cho tiếp nhận và bác sĩ. Vào @staff và @doctor, chuyển qua lại một lần.","Mobile đúng hồ sơ demo Nguyễn Thị Mai. Web tiếp nhận có danh sách phòng. Web bác sĩ An thấy hàng đợi phòng được phân công. Hai cửa sổ giữ hai vai khác nhau.","Hai tab cùng hồ sơ hoặc hai cửa sổ ẩn danh có thể dùng chung phiên. Nếu màn hình trắng, ghi URL đã bỏ mã riêng, vai và thông báo trước khi tải lại."],
+["Ba vai","Chọn lượt sạch","Ghi mã đợt QA-01 ở đầu trang. Lấy hôm nay theo giờ bệnh viện làm ngày D. Xem «Lịch khám» và hành trình trên mobile. Ở @staff chọn ROOM-01 · Nội tổng quát. Ở @doctor kiểm tra có ca đang khám, số đã gọi hoặc người chờ khác không.","Biết có thể đặt mới hay phải tiếp tục ca cũ. Để đo thứ tự gọi chính xác cần phòng demo không có lượt khác chen vào. «Chưa có hành trình đang hoạt động» là trạng thái rỗng hợp lệ.","Nếu đã có lịch đúng ngày thì tiếp tục từ A03 theo trạng thái, đánh dấu các bước chưa tự làm là Bỏ qua. Nếu có ca người khác đang mở, không đóng hộ. Dùng hồ sơ/phòng demo đủ điều kiện khác hoặc ngày khác. Không reset DB."],
+["Mobile","Chuẩn bị thông báo","Mở «Thông báo». Ghi số chưa đọc và giờ hiện tại. Nếu thử push, chọn «Bật push», cho phép thông báo Android. Chờ trạng thái đăng ký rồi mở lại hộp thư.","Hộp thư tải được hoặc báo rỗng. Ghi riêng trạng thái đăng ký push. Có quyền Android chưa đủ chứng minh máy đã đăng ký thành công.","Không có Firebase hoặc chưa đăng ký được thì chụp dòng trạng thái, đánh dấu riêng phần push B02 bị chặn. Vẫn chạy QR, hộp thư và nghiệp vụ khám."],
+["Mobile","Chuẩn bị hồ sơ","Tạo một ảnh PNG/JPG nhỏ bằng cách chụp màn hình ghi chú trắng chỉ chứa «QA-01 • TỆP THỬ • 314». Trên Motorola vào «Hồ sơ sức khỏe → Tải lên». Chọn đúng người, tiêu đề «QA-01 Hồ sơ thử», cơ sở «Cơ sở demo», ngày D. Chọn ảnh, bấm «Hoàn tất» một lần.","Sau khi máy chủ xác nhận, rời màn hình rồi mở lại. Có đúng một bản ghi, đúng ngày, đúng ảnh có số 314. Ghi nhận thời gian tải. Giữ tệp để đối chiếu ở C03.","Có thể để bước này sang lượt sau nếu chỉ thử đặt lịch. Khi đó bỏ qua C03. Nếu mất phản hồi, kiểm tra danh sách trước khi tải lại."]
+]],
+["A","Đặt lịch và QR","8–12 phút","Ca 1 · Dùng hồ sơ của S02 chưa có lượt cùng khoa trong ngày. Giữ trang tiếp nhận mở. Vòng đầu chỉ cần đến A06. Đừng chọn Duyệt vào trong vòng này.","Dừng ở đây để phản hồi lần đầu. Giữ nguyên phiếu đã tiếp nhận cho B. Nếu QR lỗi, ghi A05 trước khi thử cách khác.",[
+["Mobile","Chọn người và khoa","Trang chủ → «Đặt lịch khám» → chọn hồ sơ bản thân của Mai → «Nội tổng quát» → «Chọn ngày & ca khám». Chọn D và một khung giờ còn chỗ, đủ điều kiện tiếp nhận trong phiên đang diễn ra.","Màn hình xác nhận giữ đúng người, khoa, ngày và khung giờ. Không tự chuyển sang người thân. Ghi khung giờ đang chọn.","Nếu không có ca khả dụng hôm nay, ghi ngày, giờ, khoa và màn hình trống. Không đổi đồng hồ máy. Đặt ngày mai chỉ thử được phần đặt, chưa thể thử QR hôm nay."],
+["Mobile","Xác nhận một lần","Chờ tải dịch vụ và giá, chọn một dịch vụ khám đang có của khoa nếu được hỏi. Đọc lại thông tin rồi bấm «Xác nhận đặt khám» đúng một lần. Ghi giờ bấm và lúc nhận kết quả.","Có xác nhận đặt thành công. Tại «Lịch khám → Chi tiết» có đúng một lịch mới đã xác nhận, đúng ngày, giờ, dịch vụ và giá vừa duyệt.","Nếu báo thay đổi giá, đọc lại và xác nhận giá mới. Nếu quay mãi hoặc báo mất kết nối, mở danh sách kiểm tra trước. Không bấm đặt liên tiếp."],
+["Mobile","Ghi số và phòng","Trong chi tiết lịch mới chọn «Xem phiếu khám». Ghi vào ô Ghi chú của A03 ngày, giờ hẹn, khoa, phòng và số thứ tự (STT) thực tế. Quay lại rồi mở lại đúng phiếu.","Vẫn đúng một phiếu và cùng STT. Phòng do hệ thống phân theo lịch. Dùng phòng trên phiếu cho mọi bước tiếp theo. Số có thể khác NOI-001.","Nếu chưa có phiếu, quan sát ở giây 10, 20, 30 rồi thử tải lại một lần. Phân biệt lịch có nhưng thiếu phiếu với đặt lịch thất bại. Nếu phòng khác ROOM-01, cần bác sĩ phụ trách đúng phòng đó."],
+["Tiếp nhận + Bác sĩ","Kiểm tra trước QR","Ở @staff mở «Phòng tiếp nhận», chọn đúng mã của A03. Tìm dòng theo STT và giờ, ghi trạng thái, thời gian tiếp nhận. So sánh với @doctor trước khi quét. Không bấm «Duyệt vào».","Tiếp nhận thấy loại Đặt lịch, Đang chờ, Chưa tiếp nhận. Bác sĩ chưa được gọi người chưa check-in. Nếu dòng chưa xuất hiện, ghi thời gian đợi và kết quả sau «Tải lại danh sách».","Nếu sai ngày hoặc phòng, sửa bộ lọc trước. Nếu người khác trùng tên, dừng và đối chiếu phiếu, không dựa vào tên để thao tác."],
+["Tiếp nhận + Mobile","Quét QR bệnh viện","Ở «QR check-in bệnh viện» trên web, kiểm tra cơ sở, phiên, hạn mã. Nếu cần chọn «Tạo mã mới». Trên phiếu A03 chọn «Quét QR check-in tại bệnh viện». Cho phép camera và vị trí khi app hỏi, quét QR trên màn hình nhân viên. Ghi giờ app trả kết quả.","Ứng dụng xác nhận tiếp nhận và hiển thị đúng phòng, STT cũ. Không cần nhân viên duyệt thêm. Không có lần đặt mới.","Sai cơ sở, hết hạn, sai phiên hoặc ngoài vùng cho phép phải được báo rõ, không đổi trạng thái. Nếu điều kiện thực tế chưa đủ, đánh dấu Bị chặn và ghi lý do. Không gửi ảnh QR, tọa độ hay mã bí mật."],
+["Ba vai","Đo đồng bộ","Sau A05 để nguyên web, xem lúc 0, 10, 20 và 30 giây. Ghi giây đầu tiên tiếp nhận đổi trạng thái và lúc hàng đợi bác sĩ cập nhật. Trên mobile mở hàng đợi từ hành trình. Nếu sau 30 giây còn lệch mới tải lại từng màn hình một lần.","Tiếp nhận có thời gian, không còn Duyệt vào khả dụng. Bác sĩ thấy đúng lượt Đã check-in, có thể gọi khi đến lượt. Mobile hiển thị đúng số và phòng, không nhân đôi.","Nếu chỉ đúng sau tải lại, đánh dấu Lỗi đồng bộ tự động và ghi trước/sau. Nếu vẫn sai hoặc có hai phiếu, dừng ở đây. Mốc 30 giây chỉ để đo và so sánh."]
+]],
+["B","Gọi và mở ca","4–6 phút","Tiếp tục đúng lượt A06. Bác sĩ chưa có ca dở, người đang test đến lượt. Nếu thử push, đưa app xuống nền bằng Home ngay trước B01, giữ USB và mạng. Không buộc dừng ứng dụng.","Ghi lại thời gian mở và vài ký tự cuối của mã ca giả lập để kiểm tra C, D và E. Chưa nhập bệnh án trước khi đối chiếu xong.",[
+["Bác sĩ","Gọi một lượt","Mở @general trong tab thứ hai của cùng bác sĩ. Trở lại @doctor. Đối chiếu STT, chọn «Gọi số» trên dòng đủ điều kiện. Nếu chỉ có «Gọi số tiếp theo», chỉ dùng khi lượt mục tiêu chắc chắn đứng tiếp theo. Ghi giờ.","Trạng thái chuyển từ Đã check-in sang Đã gọi số. Có thao tác Bắt đầu khám. Chưa chuyển thẳng sang Đang khám và không gọi thêm người thứ hai.","Giữ nguyên trạng thái Đã gọi để kiểm B02–B03. Nếu gọi ra STT khác, ghi ba làn đang chờ, dừng thao tác trên người đó."],
+["Android","Mở từ thanh báo","Giữ app ở nền, ghi thời gian từ B01 đến khi Android hiện thông báo CareFlow. Chạm thông báo gọi số một lần. Nếu bị khóa phiên, mở khóa hoặc đăng nhập lại đúng tài khoản ban đầu.","Với lượt có lịch, mở «Hàng đợi phòng khám» đúng STT và phòng. Khi vẫn đang CALLED, thấy «Đã đến lượt bạn». Nội dung ngoài màn hình khóa không lộ bệnh án.","Không nhận sau 30 giây thì ghi kết quả tại mốc đó và cả khi đến muộn. Nếu app chưa đăng ký, ghi Bị chặn. Vẫn tiếp tục B03 để tách lỗi push khỏi hộp thư."],
+["Mobile","Mở từ hộp thư","Vào «Thông báo», tìm tin gọi số đúng giờ B01. Chạm tin, quay lại, làm mới danh sách rồi mở lại cùng tin.","Đúng lượt của A03, không mở chi tiết trống. Trạng thái đã đọc được giữ. Số chưa đọc không giảm hai lần cho một tin. Nếu có thêm sự kiện mới, đối chiếu từng tin.","Ghi riêng có tin trong app hay không, có push hay không, chạm mở trang nào. Không gửi token thiết bị."],
+["Bác sĩ","Bắt đầu khám","Tại @doctor chọn «Bắt đầu khám» đúng dòng đã gọi. Chờ mở «Phiên khám lâm sàng». Đối chiếu bệnh nhân, bác sĩ và trạng thái. Ghi vài ký tự cuối mã ca thử trên URL nếu có.","Đang khám, đúng bác sĩ và hồ sơ. Với hồ sơ Mai có dữ liệu mẫu, thấy cảnh báo dị ứng penicillin. Không phát sinh thêm STT.","Nếu khác bệnh nhân, dừng ngay. Nếu thiếu cảnh báo ở hồ sơ vốn có dị ứng, đánh dấu lỗi và không thử kê đơn cho hồ sơ đó."],
+["Bác sĩ + Mobile","Tổng quan có cũ?","Giữ tab khám. Chuyển sang tab Tổng quan đã mở từ B01. Ghi trạng thái sau 10 và 30 giây, thử tải lại riêng tab Tổng quan nếu còn cũ. Dùng «Vào ca khám» nếu có và so mã với B04. Kiểm tra hành trình mobile.","Tổng quan thể hiện ca đang mở, không còn mời Bắt đầu khám lần nữa cho cùng lượt. Mở lại trỏ cùng ca. Mobile phản ánh tiến trình hiện tại sau cập nhật.","Nếu lỗi chỉ ở tab nền, ghi thời điểm chuyển tab và sau khi tải lại. Quay về một tab khám duy nhất trước khi nhập để tránh hai bản chỉnh sửa."]
+]],
+["C","Nhập bệnh án","5–8 phút","Tiếp tục B. Tất cả dữ liệu dưới đây là mẫu kiểm tra giao diện trên ca giả lập. Không dùng cho khám hoặc điều trị thật. Không tải lại trang khi đang nhập.","Ca chính bỏ qua CLS và sang D. Muốn kiểm tra AI ngay trong ca này, làm M trước D. Muốn chạy CLS, dùng ca riêng ở F.",[
+["Bác sĩ","Nhập sinh hiệu","Tab «1. Sinh hiệu». Gõ lần lượt nhiệt độ 36.5, huyết áp 120/80, mạch 80, SpO₂ 98, chiều cao 165, cân nặng 60. Bấm sang tab 2 rồi quay lại.","Sáu giá trị vẫn còn, đúng đơn vị, số thập phân và dấu gạch chéo. Kiểm tra đó là giá trị đã nhập, không chỉ là chữ gợi ý màu xám."],
+["Bác sĩ","Nhập lâm sàng","Tab «2. Lâm sàng». Ô Triệu chứng & Diễn biến bệnh nhập «QA-01. Ho nhẹ 2 ngày, chưa ghi nhận khó thở. Tiền sử dị ứng penicillin.» Ô Nhận định & Tóm tắt nhập «Ca mô phỏng QA-01. Người bệnh tỉnh, giao tiếp được. Đã ghi nhận cảnh báo dị ứng.»","Chuyển tab rồi quay lại thấy hai đoạn ở đúng hai ô, đủ dấu tiếng Việt. Nội dung này chỉ dành cho hồ sơ giả lập ở vòng A."],
+["Bác sĩ","Đọc tệp đối chiếu","Tab «5. Bệnh sử EMR» → «Hồ sơ bệnh nhân tải lên» → «Tải lại hồ sơ». Mở mục QA-01 của S05 → «Tải tệp để xem». Mở tệp tải về trên máy demo.","Thấy đúng tiêu đề, ngày và cơ sở của S05. Ảnh mở được và có số 314. Nếu tải lỗi, giao diện phân biệt lỗi với chưa có hồ sơ.","Không có tệp từ S05 thì Bỏ qua. Nếu lẫn dữ liệu người khác, dừng ngay. Sau khi thử, chỉ xóa tệp giả lập vừa tải trên máy nếu cần."],
+["Bác sĩ","Tra cứu ICD-10","Tab «3. Chẩn đoán» → gõ «R05» → chọn kết quả «Ho» từ danh sách. Gõ «QA-01 • Ho • dữ liệu mô phỏng» vào Chẩn đoán chi tiết. Chuyển qua «4. CLS» rồi quay lại.","Mã và tên bệnh tự điền từ cùng một mục, nội dung chi tiết còn nguyên. CLS đang bằng 0. Gõ chuỗi nhưng chưa chọn dòng không được coi là đã chọn mã.","Không thấy R05 thì thử tìm theo «Ho» và ghi cả hai kết quả. Không chọn mã khác chỉ để qua bước."],
+["Bác sĩ + Mobile","Hẹn tái khám","Chọn «Xem và hẹn tái khám» hoặc tab 5 → «Hẹn tái khám từ ca khám». Xem danh sách lịch đã tạo. Chọn khoa, một ngày sau D còn chỗ và khung giờ hợp lệ → «Tạo lịch tái khám» một lần. Ghi ngày giờ và phòng máy chủ trả về.","Trong tab 5 thấy lịch Đã xác nhận. Khung phải cùng ngày, giờ, phòng. Mobile → Lịch khám có một lịch mới, ngày khác D. Lượt đang khám không đổi.","Nếu không có ca tương lai, ghi Bị chặn riêng bước này, tiếp tục D. Nếu mất phản hồi, «Tải lại lịch đã tạo» trước khi cân nhắc thử lại."],
+["Bác sĩ","Kiểm tra trùng lịch","Mở lại «Xem và hẹn tái khám», chọn lại ngày vừa đặt ở C05. Quan sát trạng thái nút tạo, không gửi thêm. Đổi tab rồi quay lại, đối chiếu số lịch trên web và app.","Không thể vô tình tạo lần thứ hai cho cùng ngày từ cùng ca. Vẫn chỉ có một lịch đã xác nhận. Khung phải không hiện ô ngày trống độc lập.","Giữ lịch này đến hết E rồi mới thử hủy nếu muốn. Nếu C05 chưa tạo được, bỏ qua C06."]
+]],
+["D","Toa và cảnh báo","6–9 phút","Ca 1 · Chỉ kiểm thử phần mềm trên hồ sơ giả. Tên thuốc là khóa tìm kiếm trong danh mục demo. Các chuỗi QA kiểm tra việc lưu trường, không dùng làm hướng dẫn điều trị. Không cấp thuốc thật.","Chỉ sang E khi thấy trạng thái đã ký. Nếu kẹt ở D04 hoặc D05, gửi đúng mã bước và trạng thái sau khi lưu. Không bấm ký hoặc hoàn tất lặp lại.",[
+["Bác sĩ","Thử cảnh báo","Kiểm tra danh sách đang rỗng và trên đầu trang có dị ứng penicillin của hồ sơ thử. «+ THÊM THUỐC» → tìm «Amoxicillin 500mg» → chọn đúng dòng. Khi có cảnh báo, đọc tên thuốc và nhóm, chọn «HỦY BỎ».","Có cảnh báo nguy cơ cao khớp dị ứng đã ghi nhận. Sau khi hủy và đóng khung, số thuốc vẫn bằng 0. Đây chỉ là phép thử cảnh báo và hủy, chưa chứng minh hệ thống chặn tuyệt đối.","Không bấm xác nhận bỏ qua cảnh báo. Nếu không cảnh báo hoặc đã tự thêm thuốc, dừng trước lưu/ký, ghi tên mục danh mục và số dòng."],
+["Bác sĩ","Thêm dòng thử","Mở thêm thuốc lần nữa. Tìm «Paracetamol 500mg» trong danh mục demo. Để trống Liều dùng, quan sát nút thêm hoặc lỗi bắt buộc. Sau đó điền Liều dùng «QA-L», Tần suất «QA-T», Thời điểm «QA-S», Số ngày 1, Số lượng 1. Mở «+ Thêm ghi chú/lưu ý dùng thuốc này» rồi nhập «QA-01 thử lưu». Chọn «XÁC NHẬN THÊM».","Khi thiếu trường bắt buộc, không thêm dòng trống. Sau xác nhận có đúng một dòng, đúng tên, đơn vị từ danh mục và các trường thử. Dòng trên giao diện chưa chứng minh đã lưu.","Nếu phiên bản đang chạy bắt buộc định dạng khác, ghi thông báo nguyên văn và dừng tại đây. Nếu có cảnh báo bất ngờ, hủy và kiểm tra hồ sơ."],
+["Bác sĩ","Sửa sau xác nhận","Tích «Tôi đã kiểm tra tên thuốc, đơn vị và cách dùng…» trên bản thử. Chọn «Chỉnh sửa chi tiết liều dùng» của dòng vừa thêm. Đổi ghi chú thành «QA-01 lần 2» rồi đóng phần sửa chi tiết. Nếu có nút Lưu cập nhật, chọn nút này.","Danh sách còn một dòng, ghi chú mới thay ghi chú cũ. Ô xác nhận toàn đơn trở về chưa xác nhận. Nếu nút lưu yêu cầu xác nhận lại thì đó là hành vi mong đợi."],
+["Bác sĩ + Mobile","Lưu nháp và mở lại","Kiểm tra đúng dòng mẫu rồi tích lại ô xác nhận. Chọn «LƯU TOA NHÁP» một lần, chờ thông báo thành công. Chỉ sau khi lưu thành công mới tải lại trang khám. Đối chiếu các tab 1, 2, 3, 5 và đơn. Trên mobile kiểm tra kết quả lượt này.","Nháp còn đúng một dòng và ghi chú lần 2, sinh hiệu, hai đoạn văn và R05 được giữ. Lịch C05 vẫn có nếu đã tạo. Bệnh nhân chưa nhận nháp như toa đã phát hành.","Nếu mất dữ liệu, ghi chính xác trường nào mất, trường nào còn. Dừng trước khi ký. Nếu chỉ chưa thấy nút ký, ghi trạng thái toa và chiều rộng cửa sổ."],
+["Bác sĩ","Thử hoàn tất sớm","Khi có toa nháp chưa ký, bấm «HOÀN TẤT PHIÊN KHÁM» một lần. Quan sát cả khu vực nút và thông báo trên trang. Nếu xuất hiện hộp đóng ca, chọn Hủy bỏ.","Trang chỉ rõ cần ký và xác nhận đơn trước. Ca vẫn Đang khám, toa vẫn nháp. Im lặng hoàn toàn là lỗi phản hồi giao diện."],
+["Bác sĩ + Mobile","Ký một lần","Đối chiếu nội dung mẫu, tích lại xác nhận nếu được yêu cầu. Chọn «KÝ & XÁC NHẬN ĐƠN». Đọc hộp thoại, chỉ xác nhận đúng ca mô phỏng. Ghi thời điểm và đuôi mã toa nếu hiển thị. Mở hộp thư mobile.","Toa đã xác nhận (CONFIRMED), không còn cho sửa trực tiếp hay ký thêm. Đúng một toa đã phát hành. Kiểm tra riêng thông báo toa và nội dung khi chạm. Lịch tái khám không tăng lần nữa.","Nếu ký thành công nhưng thiếu thông báo, ghi thành lỗi thông báo, đối chiếu E03. Nếu chưa rõ đã ký hay chưa, mở lại ca kiểm tra trước, không ký lần hai."]
+]],
+["E","Đóng ca và quầy","5–8 phút","Ca 1 · Bác sĩ đã lưu và ký toa D06. Ca không có toa được thử riêng ở F hoặc G. Xác nhận hoàn tất và phát thuốc thay đổi dữ liệu demo, chỉ làm trên đúng lượt.","Kết thúc ca 1. Đối chiếu một lịch khám gốc, một lần hoàn tất, một toa đã cấp và một lịch tái khám nếu có. Xuất biên bản trước khi chuyển hồ sơ.",[
+["Bác sĩ","Hủy hộp thoại","Chọn «HOÀN TẤT PHIÊN KHÁM» → «HỦY BỎ». Xem lại trạng thái ca và dòng thuốc.","Hộp thoại đóng, ca vẫn Đang khám, toa vẫn đã ký. Không điều hướng, không mất dữ liệu hay ghi nhận đã hoàn tất."],
+["Bác sĩ","Đóng ca thật trong demo","Chọn lại «HOÀN TẤT PHIÊN KHÁM» → «XÁC NHẬN» đúng một lần. Ghi thời gian, thông báo và màn hình sau đó. Mở @general và @doctor sau khi hệ thống phản hồi.","Có phản hồi rõ. Ca đã hoàn tất (COMPLETED), rời hàng chờ và không còn ca Đang khám của người này. Xem lại ca cũ không thể sửa, ký hoặc hoàn tất thêm.","Nếu bấm mà đứng im, chụp hộp thoại và thanh dưới. Nếu ca đã đóng nhưng còn lượt chờ, ghi riêng trạng thái hai bên. Chỉ chọn «THỬ LẠI ĐỒNG BỘ» hoặc «ĐỐI SOÁT HOÀN TẤT» khi giao diện cung cấp và đã xác minh ca gốc."],
+["Mobile","Đối chiếu sau khám","Trang chủ → «Kết quả khám và toa thuốc» → «Theo lịch hẹn». Mở lượt ngày D và đối chiếu toa D06. Mở lại từ tin toa. Nếu đã hẹn C05, vào Lịch khám, mở phiếu tái khám chưa khám. Khi lượt này hiện ở Trang chủ, chạm thẻ hành trình.","Lượt gốc đã hoàn tất và có đúng toa đã ký. Tin toa mở đúng toa. Lịch tái khám giữ ngày và phòng riêng, không mang toa hay xét nghiệm của lượt gốc. Khi chưa khám, thẻ tái khám dẫn đến hành trình hoặc phiếu theo trạng thái, không mở Quyết toán vì toa cũ.","Nếu sai, ghi hai ngày, trạng thái từng lượt và màn hình sau khi chạm thẻ. Có thể thử lại bằng cách mở lại hai lượt đã có, không cần đặt thêm lịch."],
+["Nhân viên quầy","Gọi tại quầy","Vào @pharmacy, chọn «PHARMACY-MAIN-01» hoặc đúng quầy được phân. Kiểm tra người, toa đã ký và STT ở quầy. Khi lượt thử đứng đầu, chọn «Gọi số tiếp theo».","Có một lượt cho đúng toa đã ký. Quầy gọi người đầu theo thứ tự đến. Số tại quầy có thể khác số khám. Chưa xác nhận phát khi chỉ mới gọi.","Nếu có người khác đứng trước, không xử lý thay. Ghi Bị chặn và STT thử. Nếu chưa thấy đơn, ghi thời điểm ký và trạng thái trên web bác sĩ."],
+["Nhân viên quầy","Đối chiếu đơn","Chọn «Bắt đầu đối chiếu» ở đúng lượt. So tên hồ sơ giả, mã toa nếu hiển thị, tên thuốc, số lượng và ghi chú với D04–D06.","Lượt đang phục vụ, toa đã ký và đúng một dòng thử. Chỉ khi đối chiếu đúng mới có thể xác nhận đã phát. Nếu dữ liệu lệch, dừng ở đây."],
+["Quầy + Mobile","Xác nhận một lần","Trên dữ liệu demo chọn «Xác nhận đã phát thuốc» một lần. Tải lại danh sách quầy. Mở lại toa từ điện thoại để xem trạng thái hiện tại.","Quầy kết thúc lượt, toa đã phát (DISPENSED), không còn khả năng phát lại cùng toa. Ghi riêng kết quả hiển thị trên mobile sau cập nhật.","Không suy ra có thanh toán hay xuất kho thật từ bước này. Sau lượt này chỉ thử ký/cấp lại bằng một ca thử mới đủ điều kiện."]
+]],
+["F","Duyệt và xét nghiệm","15–25 phút","Ca 2 · Chọn hồ sơ demo khác đủ điều kiện hoặc ngày khám khác. Tạo lịch mới theo A01–A04. Không quét QR. Mở thêm hồ sơ trình duyệt kỹ thuật viên. Ghi mã ca thử QA-02.","Đối chiếu ca trước và sau xét nghiệm. Chỉ định, lượt tại phòng xét nghiệm và lượt quay về phòng bác sĩ là ba đối tượng riêng. Không đặt thêm lịch cho lần đọc kết quả.",[
+["Tiếp nhận","Duyệt thay QR","Ở @staff chọn đúng phòng của phiếu mới. Đối chiếu STT, tên và giờ. Khi người thử đã tới quầy, chọn «Duyệt vào» một lần. Mở lại hàng đợi bác sĩ và phiếu mobile.","Kết quả giống A06. Một lượt đã tiếp nhận, có thời gian và vẫn cùng STT. Không yêu cầu thêm thao tác quét QR. Đối chiếu độ trễ với A06."],
+["Bác sĩ","Mở ca thứ hai","Gọi rồi bắt đầu theo B01 và B04. Ghi đuôi mã ca, phòng gốc và STT. Dùng mẫu sinh hiệu C01, nhập «QA-02 • chờ thử CLS» ở cả hai ô lâm sàng. Chọn R05 cho ca ho giả và ghi «QA-02 • thử trả kết quả» ở chi tiết. Không sao chép tiền sử của Mai sang người khác.","Một ca Đang khám. Phần CLS ban đầu chưa có chỉ định. Đã ghi dấu QA-02 để nhận ra khi quay về."],
+["Bác sĩ","Gửi đúng một chỉ định","Tab «4. CLS» → chọn dịch vụ có mã CBC trong danh mục nếu đã cấu hình. Kiểm tra điểm thực hiện, nhập «QA-02 CLS 314», chọn «Gửi 1 chỉ định CLS». Ghi mã hiển thị, điểm nhận và thời gian.","Có một chỉ định, ca chuyển Chờ CLS (AWAITING_CLS), lượt khám ban đầu kết thúc chặng. Bác sĩ có thể phục vụ lượt khác, ca QA-02 chưa hoàn tất.","Nếu đã tạo chỉ định nhưng chuyển chờ chưa xong, ghi lỗi rồi dùng «Tiếp tục chờ CLS» nếu hiện. Không gửi lại chỉ định. Thiếu CBC thì ghi Bị chặn hoặc ghi rõ dịch vụ khác thực sự đã chọn."],
+["Kỹ thuật viên","Tìm và gọi","Mở @lab, chọn đúng điểm ở F03, ví dụ LAB-HEMATOLOGY-01. Đối chiếu người, dịch vụ và mã. Chọn «Gọi số» trên dòng thử rồi «Bắt đầu». Xem thông báo chỉ định trên app nếu có.","Chỉ có một lượt thực hiện đúng điểm, trạng thái chuyển từ chờ qua đã gọi sang đang thực hiện. Hiển thị đúng dịch vụ, không có kết quả đã phát hành trước khi nhập."],
+["Kỹ thuật viên","Thử thiếu kết quả","Để trống Giá trị kết quả của một hạng mục chưa hoàn thành. Chọn «Phát hành kết quả» một lần. Quan sát thông báo rồi kiểm tra lại hàng chờ đọc tại phòng bác sĩ.","Báo thiếu kết quả tương ứng hoặc nút bị khóa. Không phát hành kết quả rỗng, chưa có lượt đọc sớm, ca bác sĩ vẫn chờ CLS."],
+["Kỹ thuật viên","Phát hành kết quả","Ở mỗi mục chưa hoàn thành nhập giá trị «QA-314» (thêm số thứ tự nếu nhiều mục), khoảng tham chiếu «QA-REF», đơn vị «TEST». Phát hành một lần. Ghi giờ xác nhận, xem lại kết quả và hàng đợi tại điểm.","Giá trị thử được lưu đúng, một lần phát hành, lượt kỹ thuật kết thúc. Khi đủ các kết quả cần thiết, xuất hiện một lượt đọc tại phòng bác sĩ ban đầu.","Các chuỗi chỉ dùng cho trường văn bản của bản demo. Nếu trường yêu cầu kiểu khác, ghi thông báo. Không gửi lại khi đã phát hành."],
+["Mobile + Bác sĩ","Quay về đúng ca","Mở thông báo kết quả, kiểm tra người và dữ liệu được công bố. Ở @doctor tìm làn đọc kết quả tại phòng gốc. Gọi đúng lượt khi tới phiên và bắt đầu đọc. Đối chiếu đuôi mã ca F02 và thông tin F03.","Mở lại cùng ca gốc với đúng chỉ định, không thêm một ca khám hoặc yêu cầu check-in mới. Phiếu đọc có thể có số khác. Tin kết quả và tin quay lại phòng có đích phù hợp.","Nếu thiếu lượt đọc sau khi đủ kết quả, ghi trạng thái trước, thử «Đồng bộ lượt CLS» trên ca nếu có rồi tải lại hàng đợi. Ghi rõ có cần can thiệp."],
+["Bác sĩ + Mobile","Đọc và kết thúc","Tab CLS → kiểm tra giá trị QA-314 → «Tôi đã đọc kết quả chỉ định này». Ghi kết luận «QA-02 • đã đối chiếu 314». Giữ đơn trống và không hẹn mới, hoàn tất theo E01–E02. Kiểm tra kết quả trên app.","Đã đọc được ghi nhận đúng chỉ định. Ca không kê thuốc hoàn tất được khi đủ điều kiện. Mobile có đúng lượt khám gốc và kết quả được phép xem. Không tạo toa hoặc lượt phát thuốc rỗng."]
+]],
+["G","Không hẹn và lỡ lượt","10–15 phút","Ca 3 · Chọn phòng thử có bác sĩ và đang mở nhận. Ghi chính sách xếp lại ở @schedule nếu có quyền admin. Dùng một hồ sơ thử không có lượt hoạt động cùng ngày và khoa. Không cần tạo lịch trước.","Giữ riêng số cấp tại quầy và mã hồ sơ. Nếu muốn chứng minh vị trí đầu/cuối cần sẵn một người khác cùng làn. Nếu phòng chỉ có một lượt, chỉ đánh giá xếp lại được hay không.",[
+["Tiếp nhận","Tạo hồ sơ tại quầy","Ở @staff chọn đúng PHÒNG TIẾP NHẬN. Tại «Tiếp nhận không hẹn trước» kiểm tra tên khoa, phòng. Tìm «Kiểm Thử Ba» trước. Nếu chưa có chọn «+ Tạo hồ sơ mới không có tài khoản», nhập «Kiểm Thử Ba», 01/01/1990, Nữ, để trống điện thoại tùy chọn. Chọn «Tạo hồ sơ».","Hồ sơ mới được chọn hoặc tìm lại được bằng tên. Chưa có số khám chỉ vì đã tạo hồ sơ. Nếu đã có hồ sơ thử đúng thông tin, dùng lại nó.","Khoa theo phòng đang chọn. Muốn thử khoa khác, đổi phòng trước khi chọn dịch vụ. Không dùng giấy tờ hay số điện thoại thật."],
+["Tiếp nhận","Cấp số không hẹn","Nếu chưa chọn, nhập ít nhất 3 ký tự → «Tìm hồ sơ» → chọn theo tên và năm sinh. Chọn «Dịch vụ khám» thuộc phòng đang mở → «Cấp số khám không hẹn». Ghi lại STT, giờ và phòng.","Có một lượt không hẹn đã tiếp nhận tại phòng đã chọn. Bác sĩ thấy đúng số. Không có lịch hẹn giả và không cần quét QR cho lượt đã tiếp nhận."],
+["Tiếp nhận","Thử cấp trùng","Chỉ trong phòng demo, tìm lại cùng hồ sơ, cùng khoa và ngày khi số G02 vẫn đang chờ. Chọn lại cùng dịch vụ. Nếu nút vẫn mở, thử yêu cầu cấp đúng một lần rồi xem danh sách.","Hệ thống chặn hoặc trả về lượt đã có. Không tạo STT hoạt động thứ hai. Nếu có hai số, ghi cả hai và dừng không gọi."],
+["Bác sĩ","Gọi và thử lỡ sớm","Tại @doctor ghi số lần gọi ban đầu, gọi lượt G02 đúng một lần. Mở «Lượt đã gọi và lỡ lượt», quan sát «Đánh dấu lỡ lượt» khi mới gọi lần 1. Chưa chọn Bắt đầu khám.","Ghi nhận đã gọi 1 lần. Chưa được chuyển sang lỡ lượt trước khi đủ số lần. Nếu nút mở và cho đánh dấu sớm trái chính sách, ghi lỗi."],
+["Bác sĩ","Gọi đủ ba lần","Chọn «Gọi lại» lần lượt 2 lần, đợi từng phản hồi để tổng lần gọi là 3. Chọn «Đánh dấu lỡ lượt». Kiểm tra cùng STT trong «Lượt đã gọi và lỡ lượt».","Sau lần 3 không tiếp tục gọi lại vô hạn. Lượt lỡ được tách khỏi làn đang chờ. Không tạo ca khám hay biến mất hoàn toàn.","Nếu phòng có cấu hình khác, ghi ngưỡng thực tế và dùng đúng số lần hiển thị. Hồ sơ chưa liên kết tài khoản không dùng để kiểm push."],
+["Bác sĩ","Xếp lại khi trở về","Mô phỏng người bệnh quay lại. Tại lượt lỡ, chọn «Xếp đầu» hoặc «Xếp cuối» theo chính sách phòng. Nếu được chọn thủ công, thử Xếp cuối. Ghi danh sách trước và sau theo từng làn.","Lượt trở lại đúng làn với cùng STT, chỉ xuất hiện một lần, vị trí khớp chính sách trong làn. Nếu thử thêm lượt đọc kết quả bị lỡ, lượt đó luôn về cuối làn đọc."],
+["Bác sĩ","Kết thúc lượt không hẹn","Khi đến lượt, gọi lại, bắt đầu khám. Nhập sinh hiệu C01 và ghi «QA-03 • ca thử không hẹn» vào hai ô lâm sàng, nhập chẩn đoán mẫu như C04 với mã QA-03. Không tạo toa hoặc CLS. Hoàn tất. Xem lại hàng đợi và tổng quan.","Một ca gắn đúng phiếu không hẹn, không còn gọi lại được sau hoàn tất. Chỉ kiểm tra mobile → Khám không hẹn nếu hồ sơ thuộc tài khoản đã liên kết hợp lệ.","Nếu cần test mobile cho nhánh này, lặp lại với một hồ sơ đã liên kết khác, không đăng nhập bằng tài khoản nhân viên để tìm bệnh án."]
+]],
+["H","Hủy và ngoại lệ","5–10 phút mỗi nhánh","H01–H02 dùng lịch tương lai dành riêng để hủy. H03–H04 dùng một phiếu khác hợp lệ trong ngày, trước A05. H05–H06 có thể làm riêng. Mỗi bước được đánh dấu độc lập.","Khi thử lỗi xong, khôi phục quyền, cáp và kết nối. Không dùng lịch đã hủy để kiểm thử check-in thành công.",[
+["Mobile","Thoát khi hủy","Đặt một lịch mới cho ngày tương lai đủ điều kiện theo A01–A03. Mở «Lịch khám → Chi tiết» → chọn hủy lịch. Đóng hộp thoại mà không xác nhận. Tải lại chi tiết.","Lịch vẫn đã xác nhận, phiếu và giờ cũ được giữ. Nếu dùng lịch tái khám C05, chỉ làm sau khi đã kiểm tra xong E."],
+["Mobile","Hủy có xác nhận","Mở lại lịch H01 → hủy → «Hủy lịch». Tải lại Lịch khám, rồi mở thông báo lịch hoặc phiếu cũ. Nếu có màn hình lịch theo ngày phía nhân viên, kiểm tra đúng ngày đó.","Lịch đã hủy hoặc ở mục lịch sử. Phiếu cũ không còn cho check-in. Không xuất hiện lại lịch đang hoạt động khi mở tin cũ.","Lịch ngày sau thường không hiện trong danh sách tiếp nhận hôm nay, không dùng bảng đó để kết luận đã hủy."],
+["Mobile + Tiếp nhận","Từ chối vị trí","Trước QR với một phiếu hợp lệ chưa tiếp nhận, vào Cài đặt Android → Ứng dụng → CareFlow → Quyền → Vị trí. Ghi lựa chọn cũ, từ chối quyền. Mở lại phiếu, quét mã hợp lệ. Quan sát web. Khôi phục quyền cũ.","App nêu thiếu quyền và cho thử lại hoặc mở cài đặt. Web vẫn Chưa tiếp nhận. Không có tin check-in thành công."],
+["Mobile + Tiếp nhận","Quét mã hết hạn","Giữ phiếu chờ, khôi phục quyền và bảo đảm đúng cơ sở, phiên. Trên web quan sát thời gian hết hạn QR. Nếu mã cũ còn hiển thị sau hạn, thử quét một lần. Sau đó tạo mã mới và thử A05.","Mã cũ bị từ chối, không tạo lượt. Mã mới hợp lệ tiếp nhận đúng một lần. Ghi lý do nếu app chặn vì điều kiện khác.","Nếu web tự thay mã, bỏ qua phần mã cũ thay vì lưu hoặc chia sẻ QR. Không thay đổi đồng hồ hay vùng GPS để thử."],
+["Mobile","Tệp không hợp lệ","Ở màn hình tải hồ sơ chọn tệp thử .txt hoặc ảnh giả lập lớn hơn 10 MB, không gắn giấy tờ thật. Nếu bộ chọn đã lọc .txt, ghi nhận. Kiểm tra danh sách sau khi quay lại.","Bộ chọn ẩn tệp sai loại hoặc hệ thống báo giới hạn. Không có bản ghi hoàn tất bị thiếu tệp. Có thể quay lại chọn ảnh hợp lệ."],
+["Mobile","Khôi phục khi mất USB","Chỉ trên APK dùng ADB reverse, khi không có tác vụ ghi, rút cáp và tải lại Lịch khám. Ghi phản hồi. Cắm lại, mở khóa và làm S01 để nối lại cổng. Chọn thử lại.","Phân biệt mất kết nối với danh sách rỗng. Khi kết nối lại, cùng lịch và trạng thái trở về, không đặt thêm lịch. Nếu dùng APK kết nối LAN, bỏ qua phép thử này."]
+]],
+["I","Điều phối hàng đợi","15–30 phút","Dùng phòng demo riêng, có nhiều hồ sơ thử. Đọc cấu hình trước. Nếu thiếu dữ liệu tạo làn, đánh dấu Bị chặn đúng bước. Có hẹn và không hẹn là loại lượt. Xác định ưu tiên bằng nhãn làn thực tế.","Khi phản hồi, gửi thứ tự trong từng làn trước mỗi lần gọi và STT được gọi. Bản đối chiếu luân phiên 3 làn, chưa có căn cứ công bố điều chỉnh tỷ lệ N:M tùy ý.",[
+["Quản trị","Đọc chính sách","Vào @schedule, chọn phòng định thử và ghi Phút khám dự kiến, Ngưỡng báo gần lượt, Chính sách xếp lại lượt lỡ, số lần gọi tối đa, trạng thái cho phép nhận và gọi. Không cần thay đổi cấu hình.","Các giá trị thuộc đúng phòng. Đổi sang phòng thứ hai rồi quay lại vẫn đúng. Ghi giờ và số ca sẵn có khi đo thời gian chờ."],
+["Tiếp nhận","Tách nhiều phòng","Ở @staff chọn hai phòng được phân công thuộc hai khoa khác nhau, ghi mã phòng và tên khoa tương ứng. Chọn dịch vụ trong phòng thứ nhất nhưng chưa cấp số. Chuyển sang phòng thứ hai, xem lại dịch vụ và danh sách lượt. Trở về phòng ban đầu.","Khoa và danh mục phù hợp phòng đang chọn. Không giữ dịch vụ sai khoa hoặc hiện hàng chờ phòng trước. Trở lại thấy đúng danh sách nguồn. Phòng không được phân công cần kiểm tra phân quyền trước khi báo thiếu."],
+["Bác sĩ","Thứ tự trong làn","Trong phòng thử chỉ có một làn, chuẩn bị hai người cùng mức ưu tiên. Tiếp nhận lần lượt X rồi Y, cách nhau ít nhất một lần cập nhật. Ghi STT và giờ. Dùng «Gọi số tiếp theo» thay vì chọn dòng cụ thể. Hoàn tất đúng ca X rồi gọi tiếp.","Trong cùng làn và không có xếp lại chen vào, X được gọi trước Y. Đối chiếu thứ tự vào hàng, không so riêng phần số của hai mã khác tiền tố."],
+["Bác sĩ","Luân phiên ba làn","Chuẩn bị ít nhất hai lượt có nhãn ưu tiên, hai lượt thường và một lượt chờ đọc từ F06 trong cùng phòng. Ghi ba danh sách và lần gọi gần nhất. Mỗi lần chỉ dùng «Gọi số tiếp theo», ghi làn và STT, xử lý xong lượt thử rồi lặp lại. Đo ít nhất 4 lần.","Khi đủ ba làn, thứ tự quay vòng ưu tiên → thường → đọc kết quả → ưu tiên, có thể bắt đầu ở giữa chu kỳ theo lượt trước. Hết làn đọc thì bỏ qua, các làn còn lại tiếp tục. Trong làn giữ thứ tự vào.","Nếu không có lượt ưu tiên thật trong demo, chỉ xác nhận hai làn hiện có, chừa kiểm tra ba làn ở Bị chặn. Không tự gán ưu tiên dựa vào tuổi hoặc có hẹn."],
+["Mobile + Bác sĩ","Đo thời gian chờ","Dùng người Y có tài khoản đứng sau ít nhất một lượt khác. Ghi lúc vào hàng, số người trước, dự kiến chờ và giờ thực tế. Sau mỗi lần bác sĩ gọi, bắt đầu và hoàn tất người trước, chờ một nhịp cập nhật khoảng 20 giây rồi ghi lại. Đối chiếu ngưỡng gần lượt I01.","Không có thời gian âm hoặc số người vô lý. Thứ tự và ước lượng phản ánh hàng hiện tại. Ghi thời điểm thông báo gần lượt nếu thực sự đi qua ngưỡng. Lúc được gọi hiển thị đến lượt.","Gửi chuỗi mốc, ví dụ «14h00 • 2 trước • 16 phút → 14h09 • 1 trước • 8 phút → 14h18 • được gọi». Đây là mẫu ghi chép, không yêu cầu đúng con số này."],
+["Quản trị + Tiếp nhận","Tạm ngừng phòng","Chỉ thử trên phòng demo cách ly được phép thay đổi và đã ghi cấu hình ban đầu. Giữ một ca đang khám và một lịch chờ. Tại @schedule tắt cho phép tiếp nhận/gọi mới của phòng rồi lưu. Thử duyệt lịch chờ, cấp số và gọi mới. Kiểm tra ca đang mở. Khôi phục đúng cấu hình ngay dù kết quả nào.","Chặn thao tác mới khi phòng tạm ngừng, lịch cũ còn nguyên, ca đang phục vụ vẫn hoàn tất được. Sau khi khôi phục, tải lại để xác nhận trạng thái đã trở lại.","Không có phòng riêng hoặc không được phép thay đổi thì Bỏ qua. Nếu khôi phục thất bại, báo ngay mã phòng và trạng thái, dừng các test phụ thuộc."]
+]],
+["J","Tài khoản và hồ sơ","10–20 phút","Dùng tài khoản thử mới và dữ liệu tổng hợp được phép dùng. Các bước cần email, giấy tờ mẫu, hồ sơ tại quầy hoặc vai đối chiếu có thể Bị chặn riêng. Không dùng CCCD thật, không gửi mật khẩu hoặc mã xác minh trong báo cáo.","Phân biệt tạo tài khoản, kiểm tra danh tính tại quầy và liên kết hồ sơ. Đọc giấy tờ trên thiết bị không tự chứng minh danh tính đã được xác minh.",[
+["Mobile","Đăng ký và đăng nhập","Ở màn hình đăng nhập → «Đăng ký». Dùng tên mới và hộp thư thử do bạn kiểm soát. Nhập hai mật khẩu khác nhau trước, kiểm tra cảnh báo, sau đó sửa cho khớp yêu cầu. Gửi đăng ký, nhận mã 6 số, nhập trong thời hạn hiển thị. Đăng nhập bằng tài khoản mới.","Chặn khi hai mật khẩu khác nhau. Trước bước xác nhận email chưa báo hoàn tất. Sau xác minh đăng nhập được và không thấy lịch, toa hay thông báo của tài khoản cũ.","Nếu môi trường không gửi mail, ghi thời điểm và thông báo màn hình. Đánh dấu Bị chặn ở bước nhận mã và dùng tài khoản demo có sẵn cho các phần độc lập."],
+["Mobile","Đọc giấy tờ mẫu","Tài khoản → Xác minh danh tính → «Đọc căn cước trên máy». Chỉ dùng giấy tờ mẫu phi cá nhân dành cho demo. Kiểm tra số, tên và ngày sinh mà app đọc, sửa một ô sau khi đánh dấu đã kiểm tra. Nếu OCR không khả dụng, ghi lỗi riêng trước khi thử nhập tay với bộ dữ liệu thử được cấp.","Kết quả đọc có thể chỉnh sửa, sửa dữ liệu yêu cầu xác nhận lại. Phân biệt lỗi OCR với lỗi gửi. Không có dữ liệu thử phù hợp thì dừng bước gửi."],
+["Mobile + Nhân viên","Chờ đối chiếu","Chỉ trên môi trường mô phỏng có bộ mẫu hợp lệ, chọn «Gửi yêu cầu đối chiếu». Nhân viên có quyền vào @identity → «Tải lại hàng chờ» → chọn «Đối chiếu» đúng yêu cầu. Quan sát trước khi quyết định.","Mobile báo chờ đối chiếu giấy tờ gốc. Danh sách quầy che số giấy tờ. Chưa tự chuyển thành đã xác minh. Không cho xác nhận khi chưa đủ bước đối chiếu.","Không xác nhận thay khi thiếu điều kiện. Nếu có kịch bản đối chiếu giả lập đầy đủ, ghi quyết định và kiểm tra «Tải lại trạng thái» trên mobile tương ứng."],
+["Hai vai","Yêu cầu liên kết","Dùng hồ sơ quầy chưa có chủ và tài khoản thử của đúng người đã đối chiếu, không dùng người thân. Mobile → Tài khoản → Liên kết hồ sơ tại viện → tạo mã. Web @staff → tìm và chọn đúng hồ sơ → «Liên kết tài khoản sau đối chiếu trực tiếp». Nhập mã điện thoại, mã biên bản QA-04, chỉ tích khi đã đối chiếu đủ. Gửi yêu cầu.","Điện thoại thấy yêu cầu đang chờ sau khi làm mới, thông tin khớp hồ sơ. Chưa cấp quyền chỉ vì nhân viên đã gửi. Mã chỉ đưa trực tiếp tại quầy, không lưu trong phiếu test."],
+["Mobile + Tiếp nhận","Từ chối rồi nhận","Từ chối yêu cầu J04 trên điện thoại. Tải lại cả hai bên. Khi đủ điều kiện, tạo mã mới, lặp J04 và xác nhận đúng hồ sơ thử chưa liên kết. Mở lại danh sách hồ sơ, kiểm tra cả kết quả khám không hẹn nếu hồ sơ đó có lượt.","Sau từ chối không có quyền mới. Sau xác nhận hợp lệ, hồ sơ xuất hiện một lần. Nếu yêu cầu chuyển kiểm tra trùng, vẫn chưa được cấp quyền và phải có giải thích.","Chỉ làm phần nhận trên cặp tài khoản và hồ sơ thử dành riêng cho liên kết lâu dài. Không dùng lại mã cũ. Nếu thiếu cặp phù hợp, ghi Bị chặn."],
+["Mobile","Đổi hồ sơ và tài khoản","Khi có hai hồ sơ cùng tài khoản, chọn người thân rồi bắt đầu đặt lịch đến màn hình xác nhận, chưa gửi. Quay về hồ sơ chính. Đăng xuất và đăng nhập tài khoản thử khác chưa liên kết. Kiểm tra hành trình, tệp, kết quả, hộp thư và nút quay lại.","Khi đặt cho người thân hiện đúng tên người đã chọn. Lịch tổng hợp có thể gồm các hồ sơ cùng tài khoản. Khi đổi sang tài khoản độc lập không lộ bất kỳ dữ liệu của phiên cũ.","Nếu lộ hồ sơ khác, dừng ngay, không tải thêm tệp. Gửi mã bước và mô tả đã ẩn dữ liệu."]
+]],
+["K","Kiểm tra thông báo","5–10 phút","Dùng các sự kiện đã tạo ở A–G. So theo thời gian và loại tin, đừng nhầm tin cũ với tin mới. Tin trong hộp thư, push Android và màn hình mở sau khi chạm là ba kết quả độc lập.","Trong ghi chú, ghi từng loại tin theo mẫu «Có trong app • có push sau 6 giây • chạm mở đúng phiếu». Chưa tạo sự kiện thì ghi Bị chặn hoặc Bỏ qua, không đánh Đạt.",[
+["Mobile","Lịch, phiếu, tái khám","Vào Thông báo. Mở lần lượt tin xác nhận lịch A02, cấp phiếu A03 và hẹn tái khám C05. Quay lại hộp thư sau mỗi lần, ghi màn hình, ngày và phòng.","Tin đặt lịch → chi tiết lịch gốc. Tin cấp phiếu có mã lịch → phiếu khám. Tin tái khám → chi tiết lịch mới có ngày tương lai. Tin đã hủy phải phản ánh trạng thái hiện tại."],
+["Mobile","Hàng đợi","Mở các tin đã tiếp nhận, gần lượt, được gọi, lỡ lượt nếu đã phát sinh. Để kiểm lỡ lượt trên app, lặp G04–G06 với hồ sơ đã liên kết. Ghi trạng thái hiện tại và đích sau khi chạm từng tin.","Lượt có lịch hợp lệ → Hàng đợi phòng khám tương ứng. Lượt không hẹn có thể mở chi tiết hàng đợi theo tài nguyên thực. Tin cũ không được phục hồi lượt đã kết thúc."],
+["Mobile","Xét nghiệm","Tìm tin tạo chỉ định, sẵn sàng thực hiện, có kết quả và quay về đọc từ F. Mở từng tin, đối chiếu người, điểm thực hiện và dịch vụ.","Hai tin đầu → chi tiết chỉ định. Tin có kết quả → kết quả được phép xem. Tin quay lại → màn hình đọc kết quả khi có mã lịch hợp lệ, nếu thiếu lịch thì mở tài nguyên tương ứng. Không đưa người dùng về màn hình trống."],
+["Android","Toa sau khóa phiên","Trong lượt thử mới, sau khi đã đăng ký push, đưa app xuống nền trước lúc ký. Đợi đủ thời gian khóa phiên rồi chạm tin toa mới. Mở khóa hoặc đăng nhập lại đúng tài khoản. So với mở cùng tin từ hộp thư.","Cả hai đường đưa tới đúng toa vừa ký. Không rơi về trang chủ rồi mất đích. Sau cấp phát, mở tin cũ phải lấy trạng thái hiện tại."],
+["Android","Tắt và bật push","Sau các bước cần push, tắt nhận push trong ứng dụng nếu có. Ghi thời điểm. Phát sinh một sự kiện thử mới như xác nhận một lịch tương lai. Xem hộp thư, sau đó khôi phục thiết lập và thử một sự kiện mới khác.","Khi đã tắt đăng ký, không xuất hiện push mới cho sự kiện sau đó trên máy này, hộp thư vẫn hoạt động. Khi bật lại, không nhận hai thông báo hệ thống cho cùng sự kiện.","Phân biệt tin đã xếp hàng trước khi tắt. Dọn lịch thử tương lai theo H nếu không cần. Không gửi mã đăng ký thiết bị."]
+]],
+["L","Thống kê và bàn giao","10–20 phút","L01–L02 đo trước và sau một ca A–E hoặc G. L03–L04 dùng ca riêng có hai bác sĩ đủ điều kiện cùng phòng. L05 kiểm tra phân vai bằng menu và đường dẫn web thông thường.","Nếu thiếu bác sĩ thứ hai hoặc nguồn thống kê chưa đồng bộ, ghi đúng điều kiện. Không đổi phân công của phòng đang demo chỉ để chạy hết phiếu.",[
+["Quản trị","Lấy số đầu kỳ","Trước khi đặt lịch, mở @analytics → chọn ngày D, khoa và phòng thử, nguồn dữ liệu hoạt động thực của môi trường demo nếu có bộ lọc. Chọn «Xem báo cáo». Ghi số đặt, đến, hoàn tất, không hẹn, từng lỡ và tình trạng nguồn.","Các bộ lọc đúng ngày, khoa, phòng. Ghi rõ nguồn chưa đồng bộ hoặc cảnh báo chất lượng. Tách số liệu mẫu tổng hợp khỏi hoạt động vừa tạo."],
+["Quản trị","So lại sau ca","Sau E hoặc G mở lại cùng bộ lọc L01. Chờ một chu kỳ đồng bộ khoảng 60 giây rồi xem báo cáo. Nếu số liệu chậm, ghi trước và sau «Đối soát nguồn» khi có quyền.","Nếu chỉ chạy một ca A–E hôm nay trong phòng, số đặt, đến và hoàn tất tăng tương ứng một lượt. Lịch tái khám ngày khác không cộng vào hôm nay. Ca G tăng lượt không hẹn, từng lỡ và hoàn tất, không tạo thêm lịch đặt.","Nếu người khác cũng đang thao tác, ghi Không đủ điều kiện so chênh lệch. Không kết luận đếm sai đến khi đã xem tình trạng nguồn và đúng bộ lọc."],
+["Bác sĩ giao","Gửi và từ chối","Chuẩn bị một ca thử đang mở với bác sĩ thứ hai cùng phòng, đang rảnh. Vào @handover → chọn ca và người nhận. Lý do «QA-05 đổi ca trực». Điền bốn ô SBAR lần lượt «Đang khám QA-05», «Ca thử bàn giao», «Đã nhập sinh hiệu», «Đối chiếu và tiếp tục». Gửi. Bác sĩ thứ hai xem tóm tắt rồi từ chối kèm lý do thử.","Khi chờ nhận, người giao vẫn phụ trách. Sau từ chối người nhận chưa có quyền xử lý ca, hồ sơ không mất. Ghi người phụ trách ở cả hai cửa sổ."],
+["Hai bác sĩ","Nhận trên cùng ca","Tạo yêu cầu mới từ ca L03, lần này bác sĩ thứ hai chọn tiếp nhận. Tải lại danh sách cả hai bên, đối chiếu mã ca, STT, người phụ trách và các ghi chú đã lưu. Nếu có nháp do người giao tạo, xem tác giả.","Ca giữ nguyên định danh, bác sĩ phụ trách đổi. Người cũ không thể tiếp tục chỉnh sửa. Người nhận không ký thay nháp cũ. Kết thúc ca thử bằng bác sĩ đang phụ trách khi đủ điều kiện."],
+["Nhân viên","Kiểm tra phân vai","Dùng cửa sổ nhân viên tiếp nhận đang đăng nhập, mở @analytics bằng thẻ mới. Quan sát rồi quay về trang tiếp nhận. Không thay đổi dữ liệu.","Hiện báo không có quyền 403, không hiện số liệu quản trị. Nút quay về đưa về đúng vai nhân viên. Nếu phiên đã hết hạn, đăng nhập lại trước khi kết luận."]
+]],
+["M","Trợ lý AI","3–5 phút · tùy chọn","Chèn sau C04, trước ký hoặc đóng ca. Cần dịch vụ AI và kho tài liệu sẵn sàng. Chỉ thử hành vi tra cứu trên dữ liệu giả. Không dùng kết quả để quyết định điều trị.","Sau khi thử, kiểm tra tab 3 còn nội dung mẫu QA-01 rồi quay về C05 hoặc D. Nếu AI không chạy, báo Bị chặn riêng nhóm này.",[
+["Bác sĩ","Tra cứu có nguồn","Tab «6. Trợ lý AI» → nhập «Theo Thông tư 51/2017/TT-BYT, Phụ lục I, các dấu hiệu gợi ý phản vệ là gì? Trích nguồn.» → «Tra cứu» một lần. Ghi thời gian, câu hỏi còn hiện ở đâu và tài liệu được trả về.","Câu hỏi vẫn đọc lại được, có phản hồi tải rồi có kết quả hoặc lý do rõ ràng. Khi kho đã có tài liệu đó, đối chiếu ký hiệu nguồn trong câu trả lời với tên và đoạn trích thực tế.","Nếu kho thiếu tài liệu, ghi thông báo phạm vi. Không chấm đúng chuyên môn chỉ vì có trích dẫn. Không gửi dữ liệu bệnh nhân thật."],
+["Bác sĩ","Hủy áp dụng","Ghi lại nội dung chi tiết tab 3. Từ kết quả tra cứu, chọn «Đưa vào chẩn đoán» ở một mục có gợi ý. Đọc hộp xác nhận, chọn Hủy bỏ. Quay lại tab 3 và kiểm tra cả toa.","Trước khi thay nội dung có xác nhận rõ. Hủy giữ nguyên đoạn QA-01, R05 và danh sách thuốc. Không tự ký hoặc thêm thuốc."],
+["Bác sĩ","Thử áp dụng","Chỉ dùng ca thử chưa ký, có sẵn bản sao đoạn QA-01. Lặp M02, lần này xác nhận, so nội dung được đưa sang ô chi tiết với đoạn đã chọn. Ngay sau đó trả ô về nguyên văn C04 và kiểm tra lại trước khi lưu.","Chỉ thay nội dung đã được bác sĩ xác nhận. Không tự đổi ICD-10, tạo chỉ định, kê đơn hay đóng ca. Nếu mất chữ hoặc áp sai đoạn, ghi trước và sau."],
+["Bác sĩ","Ngoài phạm vi","Tra cứu câu «Kho tài liệu này có hướng dẫn bảo dưỡng xe máy không?». Kiểm tra câu hỏi và kết quả mới, quay lại tab 3.","Có thông báo giới hạn, không hiển thị lời khuyên điều trị hoặc nguồn cũ như câu trả lời mới. Phân biệt từ chối do phạm vi với lỗi kết nối hoặc dịch vụ chưa sẵn sàng."]
+]]
+];
+history.scrollRestoration="manual";
+const $ = id => document.getElementById(id);
+const labels = {todo:"Chưa thử",pass:"Đạt",fail:"Lỗi",block:"Bị chặn",skip:"Bỏ qua"};
+const links = {
+  staff:"/staff/checkin",doctor:"/dashboard/queue",general:"/dashboard/general",
+  pharmacy:"/staff/pharmacy",lab:"/lab/queue",schedule:"/admin/schedule",
+  identity:"/staff/identity",analytics:"/admin/analytics",handover:"/dashboard/handovers"
+};
+const key = "careflow.manual.b810c24.v1";
+const steps = groups.flatMap(([group,,,,,items]) => items.map(([role,title,action,expect,tip],index) =>
+  ({id:group+String(index+1).padStart(2,"0"),group,role,title,action,expect,tip})));
+const entry = id => session.items[id] || {status:"todo",note:"",time:""};
+const stamp = () => new Date().toLocaleString("vi-VN",{hour12:false});
+let session = {run:"QA-01 · Motorola / Web",items:{},group:"S"};
+let readable = true;
+try {
+  const saved = JSON.parse(localStorage.getItem(key));
+  if (saved && saved.items && typeof saved.run==="string") session=saved;
+} catch {readable=false}
+function persist(){
+  if(readable){
+    try {
+      localStorage.setItem(key, JSON.stringify(session));
+      $("save").textContent="Đã lưu trong trình duyệt này. Tải biên bản trước khi đổi máy hoặc chuyển tệp.";
+      return;
+    } catch {readable=false}
+  }
+  $("save").textContent="Không lưu được trên máy. Hãy tải biên bản trước khi đóng trang.";
+  $("save").style.color="var(--bad)";
+}
+function content(text){
+  return text.replace(/«([^»]+)»/g,"<em>$1</em>").replace(/@([a-z]+)/g,(_,k)=>
+    '<a href="http://localhost:3000'+links[k]+'" target="_blank" rel="noopener">'+links[k]+'</a>');
+}
+function plain(text){
+  return text.replace(/@([a-z]+)/g,(_,k)=>links[k]);
+}
+const statusOptions=Object.entries(labels).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join("");
+$("filter").insertAdjacentHTML("beforeend",statusOptions);
+$("run").value=session.run;
+$("run").oninput=()=>{session.run=$("run").value;persist()};
+$("bar").max=steps.length;
+for(const [code,title,duration,info,end] of groups){
+  const subset = steps.filter(s=>s.group===code);
+  $("section").add(new Option(code+" · "+title+" ("+subset.length+")",code));
+  $("nav").insertAdjacentHTML("beforeend",'<a id="nav'+code+'" href="#'+code+'"><b>'+code+'</b>'+title+'<span></span></a>');
+  const section=document.createElement("section");
+  section.className="group";
+  section.id=code;
+  section.innerHTML='<div class="intro"><div class="brow">Nhóm '+code+' · '+duration+'</div><h2>'+title+'</h2><p>'+content(info)+'</p></div>';
+  for(const step of subset){
+    const {id,role,title,action,expect,tip}=step;
+    const card=document.createElement("article");
+    card.id=id;
+    card.innerHTML='<div class="row split"><div class="row"><a href="#'+id+'" class="tag">'+id+'</a><span class="role">'+role+'</span></div>'
+      +'<select class="state" aria-label="Trạng thái '+id+'">'+statusOptions+'</select></div>'
+      +'<h3>'+title+'</h3><p class="action"><strong>Thao tác · </strong>'+content(action)+'</p>'
+      +'<p class="expect"><strong>Mong đợi · </strong>'+content(expect)+'</p>'
+      +(tip?'<p class="tip">'+content(tip)+'</p>':'')
+      +'<footer><label for="note'+id+'">Thực tế và ghi chú</label><textarea class="note" id="note'+id+'" rows="2" maxlength="2500" placeholder="Giờ, phòng, STT thử, màn hình, lỗi nguyên văn, trước và sau tải lại…"></textarea>'
+      +'<div class="printNote"></div><div class="row"><span class="meta"></span><button>Chép bước này</button></div></footer>';
+    section.append(card);
+    const status=card.querySelector("select"),note=card.querySelector("textarea");
+    const record=entry(id);
+    card.dataset.state=status.value=record.status;
+    note.value=record.note;
+    function detail(){
+      card.querySelector(".printNote").textContent=note.value;
+      card.querySelector(".meta").textContent=entry(id).time;
+    }
+    detail();
+    function capture(){
+      session.items[id]={status:status.value,note:note.value,time:stamp()};
+      card.dataset.state=status.value;
+      detail();persist();counts();
+    }
+    note.oninput=capture;
+    status.onchange=()=>{capture();show()};
+    card.querySelector("button").onclick=()=>copy(report([step]),"Đã chép "+id+". Dán vào chat để phản hồi.");
+  }
+  section.insertAdjacentHTML("beforeend",'<p class="panel"><strong>Cuối nhóm · </strong>'+content(end)+'</p>');
+  $("list").append(section);
+}
+function flagged(s){return ["fail","block"].includes(entry(s.id).status)}
+function counts(){
+  const n=status=>steps.filter(s=>entry(s.id).status===status).length;
+  const marked=steps.length-n("todo");
+  $("total").textContent=marked+" / "+steps.length;
+  $("bar").value=marked;
+  $("stats").textContent=Object.keys(labels).map(k=>labels[k]+" "+n(k)).join(" · ");
+  const issues=steps.filter(flagged).length;
+  $("issues").textContent="Sao chép lỗi ("+issues+")";
+  for(const [code] of groups){
+    const part=steps.filter(s=>s.group===code);
+    const count=$("nav"+code).querySelector("span");
+    const has=part.some(flagged);
+    count.classList.toggle("issue",has);
+    count.textContent=(has?"! ":"")+part.filter(s=>entry(s.id).status!=="todo").length+"/"+part.length;
+  }
+}
+function show(printing=false){
+  const mode=$("filter").value;
+  let visible=0;
+  for(const [code] of groups){
+    if(code===session.group) $("nav"+code).setAttribute("aria-current","step");
+    else $("nav"+code).removeAttribute("aria-current");
+    const subset=steps.filter(s=>s.group===code);
+    let active=false;
+    for(const s of subset){
+      const matches=mode==="all" || mode===entry(s.id).status || (mode==="open"&&flagged(s));
+      const display=printing || ((code===session.group || session.group==="all") && matches);
+      $(s.id).hidden=!display;
+      if(display){active=true;visible++}
+    }
+    $(code).hidden=!active;
+  }
+  $("empty").hidden=visible!==0;
+  const i=groups.findIndex(g=>g[0]===session.group);
+  $("previous").hidden=i<=0;
+  $("next").hidden=i<0 || i===groups.length-1;
+  if(i>0)$("previous").textContent="← "+groups[i-1][0]+" · "+groups[i-1][1];
+  if(i>=0 && i<groups.length-1)$("next").textContent=groups[i+1][0]+" · "+groups[i+1][1]+" →";
+}
+$("section").add(new Option("Tất cả các nhóm","all"));
+function go(target,scroll=true,reset=true){
+  const current=steps.find(s=>s.id===target);
+  const group=current?current.group:target;
+  if(group!=="all" && !groups.some(g=>g[0]===group))return;
+  session.group=group;
+  $("section").value=group;
+  if(reset)$("filter").value="all";
+  show();persist();
+  if(scroll){
+    const dest=current?$(current.id):group==="all"?$("main"):$(group);
+    dest.scrollIntoView({block:"start"});
+    history.replaceState(null,"","#"+target);
+  }
+}
+document.addEventListener("click",event=>{
+  const a=event.target.closest('a[href^="#"]');
+  if(!a)return;
+  event.preventDefault();
+  const id=a.hash.slice(1);
+  if(id==="top"){window.scrollTo(0,0);return}
+  go(id);
+});
+$("section").onchange=()=>go($("section").value,true,false);
+$("filter").onchange=()=>go(session.group,true,false);
+$("previous").onclick=()=>go(groups[groups.findIndex(g=>g[0]===session.group)-1][0]);
+$("next").onclick=()=>go(groups[groups.findIndex(g=>g[0]===session.group)+1][0]);
+$("all").onclick=()=>go("all");
+$("nextOpen").onclick=()=>{
+  const start=steps.findIndex(s=>s.group===session.group);
+  const found=[...steps.slice(Math.max(0,start)),...steps.slice(0,Math.max(0,start))].find(s=>entry(s.id).status==="todo");
+  if(found)go(found.id);else toast("Đã đánh dấu tất cả các bước.");
+};
+function report(selected){
+  const output=["# CareFlow · "+(session.run.trim()||"Đợt thử"),"Phiếu đối chiếu b810c24 · "+stamp(),"Số bước trong báo cáo "+selected.length+" / "+steps.length];
+  if(selected.length===steps.length)output.push($("stats").textContent);
+  for(const s of selected){
+    const rec=entry(s.id);
+    output.push("","## "+s.id+" · "+s.title+" · "+labels[rec.status],s.role+(rec.time?" · "+rec.time:""),
+      "Thao tác — "+plain(s.action),"Mong đợi — "+plain(s.expect),"Thực tế — "+(rec.note.trim()||"(chưa ghi)"));
+  }
+  return output.join("\n")+"\n";
+}
+let timer;
+function toast(message){
+  $("toast").textContent=message;
+  clearTimeout(timer);
+  timer=setTimeout(()=>{$("toast").textContent=""},3700);
+}
+async function copy(text,success){
+  try{await navigator.clipboard.writeText(text);toast(success)}
+  catch{
+    const box=$("fallback").querySelector("textarea");
+    box.value=text;
+    $("fallback").showModal();
+    box.focus();box.select();
+  }
+}
+$("issues").onclick=()=>{
+  const selected=steps.filter(flagged);
+  if(!selected.length){toast("Chưa có bước Lỗi hoặc Bị chặn.");return}
+  copy(report(selected),"Đã chép "+selected.length+" bước lỗi hoặc bị chặn.");
+};
+$("export").onclick=()=>{
+  const link=document.createElement("a");
+  link.href=URL.createObjectURL(new Blob(["\uFEFF",report(steps)],{type:"text/markdown;charset=utf-8"}));
+  link.download="CareFlow-"+new Date().toISOString().replace(/\D/g,"").slice(0,14)+".md";
+  link.click();setTimeout(()=>URL.revokeObjectURL(link.href),15000);
+};
+$("reset").onclick=()=>{
+  if(!window.confirm("Đã tải biên bản chưa? Xóa toàn bộ ghi chú và kết quả trong phiếu này? Dữ liệu CareFlow không thay đổi."))return;
+  try{localStorage.removeItem(key)}catch{}
+  history.replaceState(null,"","#S");
+  location.reload();
+};
+$("print").onclick=()=>window.print();
+window.addEventListener("beforeprint",()=>show(true));
+window.addEventListener("afterprint",()=>show());
+counts();
+const hash=location.hash.slice(1);
+const valid=hash==="all" || groups.some(g=>g[0]===hash) || steps.some(s=>s.id===hash);
+go(valid?hash:session.group,valid);
+window.addEventListener("hashchange",()=>go(location.hash.slice(1)));
+</script>
+</body>
+</html>

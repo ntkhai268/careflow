@@ -238,22 +238,22 @@ public class ConsultationService {
     }
 
     @Transactional
-    public ConsultationResponse markWaitingForReview(UUID id, UUID patientId) {
+    public ConsultationResponse markAwaitingReviewFromLabEvent(
+            UUID id, UUID patientId, UUID labOrderId, UUID reviewBatchId) {
         Consultation consultation = findConsultationOrThrow(id);
         if (patientId == null || !consultation.getPatientId().equals(patientId)) {
             throw new BusinessException(403, "Patient identity does not match this consultation");
         }
+        if (labOrderId == null || reviewBatchId == null) {
+            throw new BusinessException(422, "Lab result event is missing its order or review batch");
+        }
         if (consultation.getStatus() != ConsultationStatus.AWAITING_CLS) {
             return consultationMapper.toResponse(consultation);
         }
-        var orders = labOrders(consultation);
-        if (!orders.isEmpty() && orders.stream().allMatch(
-                order -> java.util.Set.of("RESULT_AVAILABLE", "REVIEWED", "CANCELLED").contains(order.status()))) {
-            consultation.setStatus(ConsultationStatus.AWAITING_REVIEW);
-            consultation = consultationRepository.save(consultation);
-            log.info("Consultation {} transitioned from AWAITING_CLS to AWAITING_REVIEW", id);
-        }
-        return consultationMapper.toResponse(consultation);
+        consultation.setStatus(ConsultationStatus.AWAITING_REVIEW);
+        Consultation saved = consultationRepository.save(consultation);
+        log.info("Consultation {} transitioned from AWAITING_CLS to AWAITING_REVIEW", id);
+        return consultationMapper.toResponse(saved);
     }
 
     @Transactional

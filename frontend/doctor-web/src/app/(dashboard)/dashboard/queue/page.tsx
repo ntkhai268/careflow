@@ -3,7 +3,7 @@
 import { useCallback, useRef, useState, useEffect } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useRouter } from "next/navigation";
-import { queueApi, QueueEntry, QueueDashboardResponse } from "@/lib/queue-api";
+import { queueApi, QueueEntry, QueueDashboardResponse, ManualQueueCallReason, EarlyInvitationCandidate } from "@/lib/queue-api";
 import { consultationApi, type ConsultationResponse } from "@/lib/consultation-api";
 import { patientApi } from "@/lib/patient-api";
 import { appointmentApi } from "@/lib/appointment-api";
@@ -35,6 +35,11 @@ export default function DashboardQueuePage() {
     id: string;
     message: string;
   } | null>(null);
+  const [pendingManualCall, setPendingManualCall] = useState<QueueEntry | null>(null);
+  const [manualCallReasonCode, setManualCallReasonCode] = useState<ManualQueueCallReason | "">("");
+  const [earlyInvitationCandidate, setEarlyInvitationCandidate] = useState<EarlyInvitationCandidate | null>(null);
+  const [isInvitingEarly, setIsInvitingEarly] = useState(false);
+  const [earlyInvitationNotice, setEarlyInvitationNotice] = useState("");
 
   const [roomId, setRoomId] = useState<string | null>(null);
   const [laneFilter, setLaneFilter] = useState<"ALL" | NonNullable<QueueEntry["schedulingLane"]>>("ALL");
@@ -45,8 +50,12 @@ export default function DashboardQueuePage() {
     if (!background) setIsLoading(true);
     setFetchError(null);
     try {
-      const res = await queueApi.getRoomActive(targetRoomId);
+      const [res, candidate] = await Promise.all([
+        queueApi.getRoomActive(targetRoomId),
+        queueApi.getEarlyInvitationCandidate(targetRoomId).catch(() => ({ data: null })),
+      ]);
       setDashboardData(res.data ?? null);
+      setEarlyInvitationCandidate(candidate.data ?? null);
     } catch {
       setFetchError("Không thể tải dữ liệu hàng đợi khám. Vui lòng thử lại.");
       setDashboardData(null);
@@ -54,6 +63,22 @@ export default function DashboardQueuePage() {
       setIsLoading(false);
     }
   }, []);
+
+  const inviteEarly = async () => {
+    if (!roomId || !earlyInvitationCandidate) return;
+    setIsInvitingEarly(true);
+    setEarlyInvitationNotice("");
+    try {
+      await queueApi.inviteEarly(roomId, earlyInvitationCandidate.entryId);
+      setEarlyInvitationNotice(`Đã gửi lời mời khám sớm cho số ${earlyInvitationCandidate.queueNumber}. Bệnh nhân cần chấp nhận; đây chưa phải lệnh gọi khám.`);
+      await loadQueue(roomId, true);
+    } catch (error: unknown) {
+      setErrorMessage(getErrorMessage(error, "Không thể gửi lời mời khám sớm."));
+      await loadQueue(roomId, true);
+    } finally {
+      setIsInvitingEarly(false);
+    }
+  };
 
   useEffect(() => {
     if (!dashboardData?.entries.length) return;
@@ -138,6 +163,15 @@ export default function DashboardQueuePage() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [activeConsultationNotice]);
 
+  useEffect(() => {
+    if (!pendingManualCall) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setPendingManualCall(null);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [pendingManualCall]);
+
   const handleCallNext = async () => {
     if (!user || !roomId) return;
     setIsCallingNext(true);
@@ -176,8 +210,15 @@ export default function DashboardQueuePage() {
     }
   };
 
-  const handleCallEntry = async (entry: QueueEntry) => {
+  const handleCallEntry = async (entry: QueueEntry, overrideReasonCode?: ManualQueueCallReason) => {
     if (!user || !roomId) return;
+    const isWaiting = entry.queueStatus === "CHECKED_IN" || entry.queueStatus === "QUEUED";
+    const isRecommended = dashboardData?.recommendedNext?.entryId === entry.entryId;
+    if (isWaiting && !isRecommended && !overrideReasonCode) {
+      setManualCallReasonCode("");
+      setPendingManualCall(entry);
+      return;
+    }
     setCallingEntryId(entry.entryId);
     setErrorMessage("");
     setActiveConsultationNotice(null);
@@ -204,7 +245,7 @@ export default function DashboardQueuePage() {
       }
 
       if (entry.queueStatus === "CHECKED_IN" || entry.queueStatus === "QUEUED") {
-        await queueApi.callEntry(entry.entryId);
+        await queueApi.callEntry(entry.entryId, isRecommended ? undefined : overrideReasonCode);
         await loadQueue(roomId);
         return;
       }
@@ -270,11 +311,7 @@ export default function DashboardQueuePage() {
 
   const safeEntries = dashboardData?.entries ?? [];
   const recommended = dashboardData?.recommendedNext;
-  const hasCallableEntry =
-    dashboardData?.receptionActive !== false &&
-    safeEntries.some(
-      (entry) => entry.queueStatus === "CHECKED_IN" || entry.queueStatus === "QUEUED"
-    );
+  const hasCallableEntry = dashboardData?.recommendedNext != null && dashboardData.receptionActive !== false;
   const actionLabel = (status: QueueEntry["queueStatus"]) => {
     if (status === "CALLED") return "Bắt đầu khám";
     if (status === "IN_PROGRESS") return "Vào khám";
@@ -313,6 +350,18 @@ export default function DashboardQueuePage() {
 
   return (
     <div className="space-y-5 text-[#17242D]">
+      {earlyInvitationCandidate && dashboardData?.receptionActive !== false && (
+        <section className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#B8DCEB] bg-[#F0F8FB] px-5 py-4" aria-label="Mời khám sớm">
+          <div>
+            <p className="text-sm font-bold text-[#123247]">Có thể mời khám sớm · Số {earlyInvitationCandidate.queueNumber}{earlyInvitationCandidate.patientName ? ` · ${earlyInvitationCandidate.patientName}` : ""}</p>
+            <p className="mt-1 text-xs text-[#4D626E]">{earlyInvitationCandidate.reason} ({earlyInvitationCandidate.waitMinutes} phút chờ). Phòng đang trống; lời mời có hiệu lực 2 phút, chưa phải lệnh gọi khám.</p>
+          </div>
+          <button type="button" onClick={() => void inviteEarly()} disabled={isInvitingEarly} className={actionButtonStyles.compact}>
+            {isInvitingEarly ? "Đang gửi…" : "Mời khám sớm"}
+          </button>
+        </section>
+      )}
+      {earlyInvitationNotice && <p role="status" className="rounded-lg bg-[#EAF7F0] px-4 py-2 text-xs text-[#176B45]">{earlyInvitationNotice}</p>}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <QueuePanel
           title="Hàng đợi khám cần xử lý"
@@ -368,7 +417,8 @@ export default function DashboardQueuePage() {
                 {isLoading ? "Đang tải hàng đợi…" : fetchError || (query ? "Không tìm thấy lượt phù hợp." : "Chưa có bệnh nhân trong làn này.")}
               </QueueTableMessage>
             ) : visibleRows.map(({ entry, lane }) => {
-              const canCall = entry.queueStatus === "CHECKED_IN" || entry.queueStatus === "QUEUED";
+              const isWaiting = entry.queueStatus === "CHECKED_IN" || entry.queueStatus === "QUEUED";
+              const canCall = isWaiting && entry.callEligible !== false;
               const isCalled = entry.queueStatus === "CALLED";
               const canRecall = entry.callAttempts < 3;
               return (
@@ -386,13 +436,19 @@ export default function DashboardQueuePage() {
                   <td className="whitespace-nowrap px-3 py-3 font-mono text-[#4D626E]">{visitTime(entry.checkedInAt || entry.scheduledStartAt)}</td>
                   <td className="px-3 py-3">
                     <QueueStatusDot status={entry.queueStatus} callAttempts={entry.callAttempts} />
+                    {isWaiting && entry.callEligible === false && (
+                      <p className="mt-1 text-[10px] text-[#7A5A00]">Chưa đến khung giờ</p>
+                    )}
+                    {entry.lateCheckIn && (
+                      <p className="mt-1 text-[10px] font-semibold text-[#9A3412]">Đã check-in trễ</p>
+                    )}
                   </td>
                   <td className="px-4 py-3 text-right">
                     <div className="inline-grid min-w-24 gap-1.5 align-top">
                       <button
                         type="button"
                         onClick={() => void handleCallEntry(entry)}
-                        disabled={isCallingNext || !!callingEntryId || (canCall && dashboardData?.receptionActive === false)}
+                        disabled={isCallingNext || !!callingEntryId || (isWaiting && !canCall) || (canCall && dashboardData?.receptionActive === false)}
                         className={`${actionButtonStyles.compact} whitespace-nowrap`}
                       >
                         {callingEntryId === entry.entryId ? "Đang xử lý…" : actionLabel(entry.queueStatus)}
@@ -416,7 +472,7 @@ export default function DashboardQueuePage() {
 
           <footer className="flex shrink-0 flex-wrap items-center justify-end gap-x-3 gap-y-2 rounded-b-xl border-t border-[#D5E0E6] bg-[#F5F8FA] px-4 py-3 sm:px-5">
             {recommended && (
-              <p className="mr-auto text-xs text-[#4D626E]"><span className="font-semibold">Tiếp theo</span> · {recommended.queueNumber} · {nameOf(recommended)}</p>
+              <p className="mr-auto text-xs text-[#4D626E]"><span className="font-semibold">Đề xuất gọi</span> · {recommended.queueNumber} · {nameOf(recommended)} · {dashboardData?.recommendationReason || "Theo luân phiên P:N:R"} · chu kỳ {dashboardData?.cyclePlan || "PNR"} · trọng số động {dashboardData?.dynamicWeightsEnabled ? "bật" : "tắt"}</p>
             )}
             <QueueCallButton onClick={handleCallNext} pending={isCallingNext} disabled={!!callingEntryId || isLoading || !hasCallableEntry} />
           </footer>
@@ -508,6 +564,75 @@ export default function DashboardQueuePage() {
             ))}
           </ul>
         </details>
+      )}
+
+      {pendingManualCall && (
+        <div
+          className="fixed inset-0 z-50 grid place-items-center bg-[#17242D]/40 p-4"
+          onClick={() => setPendingManualCall(null)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="manual-call-modal-title"
+            onClick={(event) => event.stopPropagation()}
+            className="w-full max-w-md rounded-xl border border-[#D5E0E6] bg-white p-6 shadow-xl"
+          >
+            <h2 id="manual-call-modal-title" className="text-base font-bold text-[#17242D]">
+              Gọi khác lượt đề xuất
+            </h2>
+            <p className="mt-2 text-xs leading-relaxed text-[#4D626E]">
+              Gọi {pendingManualCall.queueNumber} · {nameOf(pendingManualCall)} trước lượt hệ thống đề xuất. Chọn lý do để lưu vào nhật ký điều phối.
+            </p>
+            <fieldset className="mt-4 space-y-2 text-xs">
+              <legend className="mb-2 font-semibold">Lý do gọi</legend>
+              {([
+                ["CLINICAL_URGENCY", "Cần xử lý lâm sàng sớm"],
+                ["PATIENT_REQUEST", "Theo yêu cầu bệnh nhân"],
+                ["OPERATIONAL", "Điều phối vận hành"],
+              ] as const).map(([code, label]) => (
+                <label key={code} className="flex cursor-pointer items-center gap-2 rounded-lg border border-[#D5E0E6] p-2.5">
+                  <input
+                    type="radio"
+                    name="manual-call-reason"
+                    value={code}
+                    checked={manualCallReasonCode === code}
+                    onChange={() => setManualCallReasonCode(code)}
+                  />
+                  <span>{label}</span>
+                </label>
+              ))}
+            </fieldset>
+            <p className="mt-3 text-[11px] leading-relaxed text-[#667985]">
+              Lý do được lưu cùng lượt được gọi và lượt hệ thống đề xuất; thao tác này không thay đổi quyền ưu tiên của bệnh nhân.
+            </p>
+            <div className="mt-5 flex justify-end gap-2.5">
+              <button
+                type="button"
+                onClick={() => setPendingManualCall(null)}
+                className={actionButtonStyles.secondary}
+              >
+                Hủy
+              </button>
+              <button
+                type="button"
+                disabled={!manualCallReasonCode || !!callingEntryId}
+                onClick={() => {
+                  const entry = pendingManualCall;
+                  if (!entry || !manualCallReasonCode) return;
+                  const reason = dashboardData?.recommendedNext?.entryId === entry.entryId
+                    ? undefined
+                    : manualCallReasonCode;
+                  setPendingManualCall(null);
+                  void handleCallEntry(entry, reason);
+                }}
+                className={actionButtonStyles.primary}
+              >
+                Gọi lượt này
+              </button>
+            </div>
+          </div>
+        </div>
       )}
 
       {activeConsultationNotice && (

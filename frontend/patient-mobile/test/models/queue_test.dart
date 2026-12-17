@@ -18,6 +18,7 @@ void main() {
 
       expect(queue.roomCode, 'LAB-HEMATOLOGY-01');
       expect(queue.servicePointId, 'LAB-HEMATOLOGY-01');
+      expect(queue.estimateDelayed, isFalse);
     },
   );
 }

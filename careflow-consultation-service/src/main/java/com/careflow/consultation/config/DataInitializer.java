@@ -36,7 +36,7 @@ public class DataInitializer implements CommandLineRunner {
                     started_at, completed_at, version, created_at, updated_at
                 ) VALUES (
                     ?, ?, 'Phạm Đức Anh', ?, 'BS. CKI Nguyễn Văn An', 'NOI_TONG_QUAT', 'Khoa Nội Tổng Quát',
-                    ?, 38.2, '110/70', 95, 98, 110.0, 18.5,
+                    NULL, 38.2, '110/70', 95, 98, 110.0, 18.5,
                     'Sốt 38.2C, ho hắng nhẹ, đau họng khi nuốt 2 ngày',
                     'Họng đỏ, sưng nhẹ 2 amydal, phổi thông khí rõ không rale',
                     'J00', 'Viêm mũi họng cấp (cảm thường)', 'Viêm mũi họng cấp / Sốt siêu vi', 'COMPLETED',
@@ -45,8 +45,7 @@ public class DataInitializer implements CommandLineRunner {
                 """,
                 c1Id,
                 UUID.fromString("f0000001-0000-0000-0000-000000000004"),
-                UUID.fromString("d0000001-0000-0000-0000-000000000001"),
-                UUID.fromString("a0000001-0000-0000-0000-000000000001")
+                UUID.fromString("d0000001-0000-0000-0000-000000000001")
             );
             log.info("Seeded historical completed consultation for Phạm Đức Anh via JdbcTemplate");
         }
@@ -62,7 +61,7 @@ public class DataInitializer implements CommandLineRunner {
                     started_at, completed_at, version, created_at, updated_at
                 ) VALUES (
                     ?, ?, 'Nguyễn Thị Mai', ?, 'BS. CKI Nguyễn Văn An', 'NOI_TONG_QUAT', 'Khoa Nội Tổng Quát',
-                    ?, 36.6, '125/82', 76, 99, 158.0, 54.0,
+                    NULL, 36.6, '125/82', 76, 99, 158.0, 54.0,
                     'Ợ chua, nóng rát vùng sau xương ức, đau thượng vị nhẹ sau ăn',
                     'Ấn đau nhẹ vùng thượng vị, không phản ứng thành bụng',
                     'K21.9', 'Bệnh trào ngược dạ dày - thực quản không có viêm thực quản', 'Trào ngược dạ dày thực quản (GERD) / Viêm dạ dày nhẹ', 'COMPLETED',
@@ -71,8 +70,7 @@ public class DataInitializer implements CommandLineRunner {
                 """,
                 c2Id,
                 UUID.fromString("f0000001-0000-0000-0000-000000000001"),
-                UUID.fromString("d0000001-0000-0000-0000-000000000001"),
-                UUID.fromString("a0000001-0000-0000-0000-000000000002")
+                UUID.fromString("d0000001-0000-0000-0000-000000000001")
             );
             log.info("Seeded historical completed consultation for Nguyễn Thị Mai via JdbcTemplate");
         }

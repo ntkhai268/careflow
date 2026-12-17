@@ -45,7 +45,10 @@ public class RoomScheduleService {
         this.defaultCapacity = Math.max(1, defaultCapacity);
     }
 
-    public record Window(String start, String end, int slotMinutes, int capacity) {
+    public record Window(String start, String end, int slotMinutes, int capacity, Integer onlineCapacity) {
+        public Window(String start, String end, int slotMinutes, int capacity) {
+            this(start, end, slotMinutes, capacity, capacity);
+        }
     }
 
     public record ExceptionDay(LocalDate date, boolean closed, List<Window> windows) {
@@ -68,7 +71,10 @@ public class RoomScheduleService {
     public record View(String roomId, long version, Definition definition, List<Revision> history) {
     }
 
-    public record Slot(String timeSlot, int capacity) {
+    public record Slot(String timeSlot, int capacity, int onlineCapacity) {
+        public Slot(String timeSlot, int capacity) {
+            this(timeSlot, capacity, capacity);
+        }
     }
 
     public static Definition defaults(int capacity) {
@@ -181,6 +187,14 @@ public class RoomScheduleService {
         return slots(definition, date);
     }
 
+    public LocalTime closingTime(String roomId, LocalDate date) {
+        return slots(roomId, date).stream()
+                .map(Slot::timeSlot)
+                .map(timeSlot -> LocalTime.parse(timeSlot.substring(timeSlot.indexOf('-') + 1)))
+                .max(Comparator.naturalOrder())
+                .orElse(null);
+    }
+
     public static List<Slot> slots(Definition definition, LocalDate date) {
         ExceptionDay exception = definition.exceptions().stream()
                 .filter(e -> e.date().equals(date))
@@ -203,7 +217,7 @@ public class RoomScheduleService {
             for (LocalTime start = LocalTime.parse(window.start()); start.isBefore(end); ) {
                 LocalTime next = start.plusMinutes(window.slotMinutes());
                 String timeSlot = start.format(HOUR_MINUTE_FORMAT) + "-" + next.format(HOUR_MINUTE_FORMAT);
-                result.add(new Slot(timeSlot, window.capacity()));
+                result.add(new Slot(timeSlot, window.capacity(), effectiveOnlineCapacity(window)));
                 start = next;
             }
         }
@@ -223,8 +237,13 @@ public class RoomScheduleService {
             throw new BusinessException(400, "Ngày làm việc hoặc múi giờ không hợp lệ.");
         }
 
-        validateWindows(definition.windows());
-        List<ExceptionDay> exceptions = definition.exceptions() == null ? List.of() : definition.exceptions();
+        List<Window> windows = normalizeWindows(definition.windows());
+        validateWindows(windows);
+        List<ExceptionDay> exceptions = definition.exceptions() == null ? List.of()
+                : definition.exceptions().stream()
+                        .map(exception -> exception == null ? null : new ExceptionDay(exception.date(),
+                                exception.closed(), normalizeWindows(exception.windows())))
+                        .toList();
         if (exceptions.size() > 366) {
             throw new BusinessException(400, "Tối đa366 ngày ngoại lệ.");
         }
@@ -248,7 +267,7 @@ public class RoomScheduleService {
                 definition.effectiveFrom(),
                 ZONE.getId(),
                 List.copyOf(definition.weekdays()),
-                List.copyOf(definition.windows()),
+                List.copyOf(windows),
                 List.copyOf(exceptions));
     }
 
@@ -271,11 +290,21 @@ public class RoomScheduleService {
 
     private void verifyExistingBookingsRemainCovered(String roomId, Definition definition) {
         var booked = jdbc.queryForList("""
-                SELECT appointment_date, time_slot, count(*) AS total
-                FROM appointments
-                WHERE room_id = ? AND appointment_date >= ? AND status <> 'CANCELLED'
-                GROUP BY appointment_date, time_slot
-                """, roomId, definition.effectiveFrom());
+                SELECT service_date AS appointment_date, time_slot, sum(total) AS total
+                FROM (
+                    SELECT appointment_date AS service_date, time_slot, count(*) AS total
+                    FROM appointments
+                    WHERE room_id = ? AND appointment_date >= ? AND status <> 'CANCELLED'
+                    GROUP BY appointment_date, time_slot
+                    UNION ALL
+                    SELECT service_date, time_slot, count(*) AS total
+                    FROM appointment_walk_in_reservations
+                    WHERE room_id = ? AND service_date >= ?
+                      AND (status = 'COMMITTED' OR (status = 'HELD' AND expires_at > now()))
+                    GROUP BY service_date, time_slot
+                ) capacity_usage
+                GROUP BY service_date, time_slot
+                """, roomId, definition.effectiveFrom(), roomId, definition.effectiveFrom());
         for (var item : booked) {
             LocalDate date = ((Date) item.get("appointment_date")).toLocalDate();
             String slot = AppointmentService.normalizeTimeSlot((String) item.get("time_slot"));
@@ -289,6 +318,28 @@ public class RoomScheduleService {
                 throw new BusinessException(409,
                         "Lịch mới ảnh hưởng lịch khám đã đặt ngày " + date + " ca " + slot
                                 + ". Chọn ngày hiệu lực khác hoặc giữ khung giờ/sức chứa.");
+            }
+        }
+
+        var onlineBooked = jdbc.queryForList("""
+                SELECT appointment_date, time_slot, count(*) AS total
+                FROM appointments
+                WHERE room_id = ? AND appointment_date >= ? AND status <> 'CANCELLED'
+                GROUP BY appointment_date, time_slot
+                """, roomId, definition.effectiveFrom());
+        for (var item : onlineBooked) {
+            LocalDate date = ((Date) item.get("appointment_date")).toLocalDate();
+            String slot = AppointmentService.normalizeTimeSlot((String) item.get("time_slot"));
+            int onlineCapacity = slots(definition, date).stream()
+                    .filter(s -> s.timeSlot().equals(slot))
+                    .mapToInt(Slot::onlineCapacity)
+                    .findFirst()
+                    .orElse(0);
+            int totalBooked = ((Number) item.get("total")).intValue();
+            if (onlineCapacity < totalBooked) {
+                throw new BusinessException(409,
+                        "Lịch mới giảm hạn mức đặt trước dưới số lịch đã có ngày " + date + " ca " + slot
+                                + ". Chọn ngày hiệu lực khác hoặc giữ hạn mức đặt trước.");
             }
         }
     }
@@ -307,7 +358,10 @@ public class RoomScheduleService {
                     || w.slotMinutes() < 5
                     || w.slotMinutes() > 120
                     || w.capacity() < 1
-                    || w.capacity() > 200) {
+                    || w.capacity() > 200
+                    || w.onlineCapacity() == null
+                    || w.onlineCapacity() < 0
+                    || w.onlineCapacity() > w.capacity()) {
                 throw new BusinessException(400, "Thời gian, thời lượng ca hoặc sức chứa không hợp lệ.");
             }
             try {
@@ -325,6 +379,21 @@ public class RoomScheduleService {
                 throw new BusinessException(400, "Các khoảng làm việc bị chồng nhau.");
             }
         }
+    }
+
+    private static List<Window> normalizeWindows(List<Window> windows) {
+        if (windows == null) return null;
+        return windows.stream()
+                .map(window -> window == null || window.onlineCapacity() != null ? window
+                        : new Window(window.start(), window.end(), window.slotMinutes(), window.capacity(),
+                                window.capacity()))
+                .toList();
+    }
+
+    private static int effectiveOnlineCapacity(Window window) {
+        return window.onlineCapacity() == null
+                ? window.capacity()
+                : window.onlineCapacity();
     }
 
     private void requireRoom(String roomId) {

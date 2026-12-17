@@ -139,8 +139,8 @@ class BackendJourneyRepository implements JourneyRepository {
       appointment.id,
     );
     final consultation = _latest(consultations);
-    final consultationId =
-        _string(consultation?['id']) ?? appointment.sourceConsultationId;
+    // sourceConsultationId belongs to the visit that booked this follow-up.
+    final consultationId = _string(consultation?['id']);
     final labOrders = consultationId == null
         ? const <Map<String, dynamic>>[]
         : (await _labService.getByPatient(patientId))

@@ -112,10 +112,12 @@ export default function ReceptionQueueTable({
                 <ReceptionStatusText status={entry.queueStatus} />
               </td>
               <td className="whitespace-nowrap px-4 py-3 font-mono text-xs text-[#4D626E]">
-                {new Date(entry.scheduledStartAt).toLocaleTimeString("vi-VN", {
-                  hour: "2-digit",
-                  minute: "2-digit",
-                })}
+                {entry.timeSlot || (entry.scheduledStartAt
+                  ? new Date(entry.scheduledStartAt).toLocaleTimeString("vi-VN", {
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    })
+                  : "—")}
               </td>
               <td className="whitespace-nowrap px-4 py-3 font-mono text-xs text-[#4D626E]">
                 {entry.checkedInAt

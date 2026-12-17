@@ -60,6 +60,39 @@ class QueueService {
     }
   }
 
+  Future<void> setPresence(String entryId, bool present) async {
+    try {
+      await _api.post(
+        '${ApiConfig.queues}/entries/$entryId/presence?present=$present',
+        data: const <String, dynamic>{},
+      );
+    } on DioException catch (error) {
+      throw _mapError(
+        error,
+        notFound: 'Không tìm thấy phiếu khám.',
+        fallback: 'Chưa cập nhật được trạng thái có mặt. Vui lòng thử lại.',
+      );
+    }
+  }
+
+  Future<void> respondToEarlyInvitation({
+    required String entryId,
+    required bool accepted,
+  }) async {
+    try {
+      await _api.post(
+        '${ApiConfig.queues}/entries/$entryId/early-invitation/response',
+        data: {'accepted': accepted},
+      );
+    } on DioException catch (error) {
+      throw _mapError(
+        error,
+        notFound: 'Không tìm thấy phiếu khám.',
+        fallback: 'Không thể phản hồi lời mời khám sớm. Vui lòng thử lại.',
+      );
+    }
+  }
+
   Future<void> checkInAtHospital({
     required String appointmentId,
     required String checkInQrToken,

@@ -55,6 +55,14 @@ class PatientQueueStatus {
     required this.status,
     required this.position,
     required this.estimatedWaitMinutes,
+    this.earlyInvitationStatus = 'NOT_OFFERED',
+    this.earlyInvitationExpiresAt,
+    this.lateCheckIn = false,
+    this.canChangePresence = false,
+    this.temporarilyAway = false,
+    this.estimateDelayed = false,
+    this.updatedAt,
+    this.timeSlot,
     this.checkedInAt,
     this.calledAt,
     this.startedAt,
@@ -70,6 +78,14 @@ class PatientQueueStatus {
   final String status;
   final int? position;
   final int? estimatedWaitMinutes;
+  final String earlyInvitationStatus;
+  final DateTime? earlyInvitationExpiresAt;
+  final bool lateCheckIn;
+  final bool canChangePresence;
+  final bool temporarilyAway;
+  final bool estimateDelayed;
+  final DateTime? updatedAt;
+  final String? timeSlot;
   final DateTime? checkedInAt;
   final DateTime? calledAt;
   final DateTime? startedAt;
@@ -86,6 +102,17 @@ class PatientQueueStatus {
         status: (json['queueStatus'] ?? json['status']) as String,
         position: json['effectivePosition'] as int?,
         estimatedWaitMinutes: json['estimatedWaitMinutes'] as int?,
+        earlyInvitationStatus:
+            (json['earlyInvitationStatus'] as String?) ?? 'NOT_OFFERED',
+        earlyInvitationExpiresAt: _optionalDateTime(
+          json['earlyInvitationExpiresAt'],
+        ),
+        lateCheckIn: (json['lateCheckIn'] as bool?) ?? false,
+        canChangePresence: json['canChangePresence'] == true,
+        temporarilyAway: json['temporarilyAway'] == true,
+        estimateDelayed: json['estimateDelayed'] == true,
+        updatedAt: DateTime.now(),
+        timeSlot: json['timeSlot'] as String?,
         checkedInAt: _optionalDateTime(json['checkedInAt']),
         calledAt: _optionalDateTime(json['calledAt']),
         startedAt: _optionalDateTime(json['startedAt']),

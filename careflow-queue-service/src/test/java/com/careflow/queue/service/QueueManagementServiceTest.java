@@ -4,6 +4,7 @@ import com.careflow.common.exception.BusinessException;
 import com.careflow.queue.domain.*;
 import com.careflow.queue.dto.QueueConfigRequest;
 import com.careflow.queue.dto.QueueDashboardResponse;
+import com.careflow.queue.dto.QueueEntryResponse;
 import com.careflow.queue.dto.RequeueRequest;
 import com.careflow.queue.dto.CheckInRequest;
 import com.careflow.queue.repository.*;
@@ -85,6 +86,21 @@ class QueueManagementServiceTest {
                 .get().extracting(response -> response.entryId()).isEqualTo(next.getId());
         assertThat(next.getStatus()).isEqualTo(QueueStatus.CALLED);
         assertThat(next.getCalledByUserId()).isEqualTo(doctorUserId);
+    }
+
+    @Test
+    void completesLegacyInProgressEntryWithoutStartTimestamp() {
+        QueueEntry entry = entry(PriorityLevel.APPOINTMENT, QueueStatus.IN_PROGRESS, 1);
+        when(entries.findById(entry.getId())).thenReturn(Optional.of(entry));
+        when(configs.findFirstByDepartmentIdAndActiveTrue(departmentId)).thenReturn(Optional.of(config));
+        when(entries.findFirstById(entry.getId())).thenReturn(Optional.of(entry));
+
+        var completed = service.complete(entry.getId(), "trace-1");
+
+        assertThat(completed.queueStatus()).isEqualTo(QueueStatus.COMPLETED);
+        assertThat(entry.getCompletedAt()).isNotNull();
+        verify(events).append(eq(entry), eq(config), eq("QueueEntryCompleted"),
+                eq("queue.completed"), eq("trace-1"), argThat(details -> details.isEmpty()));
     }
 
     @Test
@@ -318,13 +334,20 @@ class QueueManagementServiceTest {
     @Test
     void doctorCanCallAnyCheckedInEntryInsteadOfTheRecommendation() {
         QueueEntry selected = entry(PriorityLevel.APPOINTMENT, QueueStatus.CHECKED_IN, 9);
+        var assignment = new com.careflow.queue.client.dto.DoctorAssignmentResponse();
+        assignment.setAssignedRoomId("P101");
+        assignment.setIsActive(true);
+        when(directory.getDoctorByUserId(doctorUserId)).thenReturn(
+                com.careflow.common.dto.ApiResponse.success(assignment));
         when(idempotencyRecords.findByCommandNameAndScopeIdAndIdempotencyKey(
                 "CALL_ENTRY", selected.getId(), "call-entry-1")).thenReturn(Optional.empty());
         when(entries.findFirstById(selected.getId())).thenReturn(Optional.of(selected));
+        when(entries.findById(selected.getId())).thenReturn(Optional.of(selected));
         when(configs.findByDepartmentIdAndActiveTrue(departmentId)).thenReturn(Optional.of(config));
+        when(configs.findByIdForUpdate(config.getId())).thenReturn(Optional.of(config));
 
         var response = service.call(
-                selected.getId(), doctorUserId, "call-entry-1", "trace-1");
+                selected.getId(), doctorUserId, "DOCTOR", "call-entry-1", "trace-1", "OPERATIONAL");
 
         assertThat(response.entryId()).isEqualTo(selected.getId());
         assertThat(selected.getStatus()).isEqualTo(QueueStatus.CALLED);
@@ -332,7 +355,8 @@ class QueueManagementServiceTest {
         assertThat(selected.getCallAttempts()).isEqualTo(1);
         verify(events).append(eq(selected), eq(config), eq("PatientCalled"),
                 eq("queue.called"), eq("trace-1"),
-                argThat(extra -> Boolean.TRUE.equals(extra.get("selectedByActor"))));
+                argThat(extra -> Boolean.TRUE.equals(extra.get("selectedByActor"))
+                        && "OPERATIONAL".equals(extra.get("manualOverrideReasonCode"))));
     }
 
     @Test
@@ -341,6 +365,8 @@ class QueueManagementServiceTest {
         when(idempotencyRecords.findByCommandNameAndScopeIdAndIdempotencyKey(
                 "CALL_ENTRY", selected.getId(), "call-entry-1")).thenReturn(Optional.empty());
         when(entries.findFirstById(selected.getId())).thenReturn(Optional.of(selected));
+        when(configs.findByDepartmentIdAndActiveTrue(departmentId)).thenReturn(Optional.of(config));
+        when(configs.findByIdForUpdate(config.getId())).thenReturn(Optional.of(config));
 
         assertThatThrownBy(() -> service.call(
                 selected.getId(), doctorUserId, "call-entry-1", "trace-1"))
@@ -384,6 +410,7 @@ class QueueManagementServiceTest {
         assertThat(config.getCyclePhase()).isEqualTo(CyclePhase.PRIORITY);
         assertThat(config.getServedInPhase()).isZero();
         assertThat(config.getNormalCursor()).isEqualTo(NormalCursor.APPOINTMENT);
+        assertThat(config.isDynamicWeightsEnabled()).isFalse();
     }
 
     @Test
@@ -539,6 +566,62 @@ class QueueManagementServiceTest {
 
         assertThat(response.entryId()).isEqualTo(lab.getId());
         assertThat(response.estimatedWaitMinutes()).isNull();
+    }
+
+    @Test
+    void patientStatusEtaUsesRemainingCurrentAndAlreadyCalledVisits() {
+        Instant now = Instant.now();
+        QueueEntry inProgress = entry(PriorityLevel.APPOINTMENT, QueueStatus.IN_PROGRESS, 10);
+        inProgress.setStartedAt(now.minusSeconds(8 * 60L));
+        QueueEntry calledInitial = entry(PriorityLevel.APPOINTMENT, QueueStatus.CALLED, 11);
+        calledInitial.setCalledAt(now.minusSeconds(30));
+        QueueEntry calledReview = entry(PriorityLevel.APPOINTMENT, QueueStatus.CALLED, 12);
+        calledReview.setConsultationPhase(ConsultationPhase.RESULT_REVIEW);
+        calledReview.setCalledAt(now.minusSeconds(20));
+        QueueEntry waiting = entry(PriorityLevel.APPOINTMENT, QueueStatus.CHECKED_IN, 13);
+        UUID patientId = waiting.getPatientId();
+        UUID userId = waiting.getUserId();
+
+        when(entries.findFirstByPatientIdAndUserIdAndQueueDateAndStatusInOrderByCreatedAtDesc(
+                eq(patientId), eq(userId), eq(today), anyCollection())).thenReturn(Optional.of(waiting));
+        when(configs.findById(config.getId())).thenReturn(Optional.of(config));
+        when(entries.findByQueueConfigIdAndQueueDateAndStatusInOrderByEligibleSinceAtAscSequenceNumberAsc(
+                eq(config.getId()), eq(today), argThat(statuses -> statuses.contains(QueueStatus.CHECKED_IN)
+                        && statuses.contains(QueueStatus.QUEUED))))
+                .thenReturn(List.of(waiting));
+        when(entries.findByQueueConfigIdAndQueueDateAndStatusInOrderByEligibleSinceAtAscSequenceNumberAsc(
+                eq(config.getId()), eq(today), argThat(statuses -> statuses.contains(QueueStatus.CALLED)
+                        && statuses.contains(QueueStatus.IN_PROGRESS))))
+                .thenReturn(List.of(inProgress, calledInitial, calledReview));
+
+        QueueEntryResponse response = service.patientCurrent(patientId, userId, false);
+
+        assertThat(response.estimatedWaitMinutes()).isEqualTo(17);
+    }
+
+    @Test
+    void patientCurrentFlagsAnActiveConsultationThatExceedsItsEstimate() {
+        Instant now = Instant.now();
+        QueueEntry inProgress = entry(PriorityLevel.APPOINTMENT, QueueStatus.IN_PROGRESS, 10);
+        inProgress.setStartedAt(now.minusSeconds(12 * 60L));
+        QueueEntry waiting = entry(PriorityLevel.APPOINTMENT, QueueStatus.CHECKED_IN, 13);
+        UUID patientId = waiting.getPatientId();
+        UUID userId = waiting.getUserId();
+
+        when(entries.findFirstByPatientIdAndUserIdAndQueueDateAndStatusInOrderByCreatedAtDesc(
+                eq(patientId), eq(userId), eq(today), anyCollection())).thenReturn(Optional.of(waiting));
+        when(configs.findById(config.getId())).thenReturn(Optional.of(config));
+        when(entries.findByQueueConfigIdAndQueueDateAndStatusInOrderByEligibleSinceAtAscSequenceNumberAsc(
+                eq(config.getId()), eq(today), argThat(statuses -> statuses.contains(QueueStatus.CHECKED_IN)
+                        && statuses.contains(QueueStatus.QUEUED))))
+                .thenReturn(List.of(waiting));
+        when(entries.findByQueueConfigIdAndQueueDateAndStatusInOrderByEligibleSinceAtAscSequenceNumberAsc(
+                eq(config.getId()), eq(today), argThat(statuses -> statuses.contains(QueueStatus.CALLED)
+                        && statuses.contains(QueueStatus.IN_PROGRESS))))
+                .thenReturn(List.of(inProgress));
+
+        QueueEntryResponse response = service.patientCurrent(patientId, userId, false);
+        assertThat(response.estimateDelayed()).isTrue();
     }
 
     @Test

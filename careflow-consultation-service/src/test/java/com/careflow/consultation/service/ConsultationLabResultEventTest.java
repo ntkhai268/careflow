@@ -1,6 +1,5 @@
 package com.careflow.consultation.service;
 
-import com.careflow.common.dto.ApiResponse;
 import com.careflow.common.event.EventEnvelope;
 import com.careflow.common.exception.BusinessException;
 import com.careflow.consultation.client.AppointmentClient;
@@ -18,7 +17,6 @@ import org.junit.jupiter.api.Test;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 
 import java.time.Instant;
-import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -70,7 +68,8 @@ class ConsultationLabResultEventTest {
                 objectMapper.valueToTree(Map.of(
                         "orderId", orderId.toString(),
                         "consultationId", targetConsultationId.toString(),
-                        "patientId", targetPatientId.toString()
+                        "patientId", targetPatientId.toString(),
+                        "reviewBatchId", UUID.randomUUID().toString()
                 ))
         );
     }
@@ -84,14 +83,12 @@ class ConsultationLabResultEventTest {
                 .build();
         consultation.setId(consultationId);
         when(repository.findById(consultationId)).thenReturn(Optional.of(consultation));
-        when(labs.orders(consultationId)).thenReturn(ApiResponse.success(List.of(
-                new ConsultationLabClient.Order(orderId, consultationId, patientId, "RESULT_AVAILABLE")
-        )));
 
         consumer.consume(validEnvelope(consultationId, patientId));
 
         assertThat(consultation.getStatus()).isEqualTo(ConsultationStatus.AWAITING_REVIEW);
         verify(repository).save(consultation);
+        verifyNoInteractions(labs);
     }
 
     @Test
@@ -128,5 +125,27 @@ class ConsultationLabResultEventTest {
 
         assertThat(consultation.getStatus()).isEqualTo(ConsultationStatus.AWAITING_CLS);
         verify(repository, never()).save(any());
+    }
+
+    @Test
+    void rejectsResultEventFromUnexpectedProducer() {
+        EventEnvelope valid = validEnvelope(consultationId, patientId);
+        EventEnvelope unexpectedProducer = new EventEnvelope(
+                valid.eventId(),
+                valid.eventType(),
+                valid.eventVersion(),
+                valid.aggregateId(),
+                valid.aggregateVersion(),
+                valid.occurredAt(),
+                "unexpected-service",
+                valid.correlationId(),
+                valid.payload()
+        );
+
+        assertThatThrownBy(() -> consumer.consume(unexpectedProducer))
+                .isInstanceOf(BusinessException.class)
+                .extracting("status")
+                .isEqualTo(422);
+        verifyNoInteractions(repository, labs);
     }
 }
