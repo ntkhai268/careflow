@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
@@ -60,8 +62,10 @@ class _HospitalQrCheckInScreenState
     });
     await _scannerController.stop();
 
+    var locating = true;
     try {
       final position = await _currentPosition();
+      locating = false;
       await ref
           .read(queueServiceProvider)
           .checkInAtHospital(
@@ -88,7 +92,11 @@ class _HospitalQrCheckInScreenState
             locationPermission == LocationPermission.deniedForever;
         _errorMessage = error is QueueServiceException
             ? error.message
-            : 'Không thể lấy vị trí hoặc xác nhận check-in. Vui lòng thử lại.';
+            : locating && error is TimeoutException
+            ? 'Không lấy được vị trí kịp thời. Hãy bật định vị, ra nơi thoáng và quét lại.'
+            : locating
+            ? 'Không lấy được vị trí từ điện thoại. Hãy kiểm tra định vị và thử lại.'
+            : 'Không thể xác nhận check-in. Hãy kiểm tra kết nối và thử lại.';
       });
       await _scannerController.start();
     }

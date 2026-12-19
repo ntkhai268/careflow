@@ -19,7 +19,7 @@ void main() {
 
       expect(find.text('Số thứ tự'), findsOneWidget);
       expect(find.text('TK-047'), findsNWidgets(2));
-      expect(find.text('Phòng 21 - Lầu 1 khu A'), findsOneWidget);
+      expect(find.text('Phòng 21 - Lầu 1 khu A (ROOM-21)'), findsOneWidget);
       expect(find.text('Quét QR tại bệnh viện để check-in'), findsOneWidget);
       expect(find.text('Quét QR check-in tại bệnh viện'), findsOneWidget);
     },

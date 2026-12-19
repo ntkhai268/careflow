@@ -27,7 +27,7 @@ Trên nhánh `feature/khai/defense-hardening`, hộp thư hoạt động độc 
    ```
 
 4. Đăng nhập và mở **Thông báo**. Nếu hộp thư đã tải và không hiện hàng đăng ký push, chuyển sang bước 5. Nếu chưa đăng ký, chọn **Bật push** và cấp quyền khi Android hỏi. Trong lúc đăng ký, chờ vòng xoay biến mất. Nếu đăng ký lỗi, kiểm tra kết nối rồi chọn **Thử lại**. Nếu đã từ chối, vào cài đặt thông báo của ứng dụng trên Android. Khi đăng ký thành công, hàng đăng ký tự ẩn.
-5. Đưa app về nền bằng Home, giữ kết nối USB. Tạo sự kiện mới cho đúng bệnh nhân, chẳng hạn gọi số sau check-in. Mong đợi một thông báo CareFlow với nội dung chung. Chạm thông báo, mở khóa nếu cần và kiểm tra đúng lượt khám. Lặp lại khi đang mở app và khi khóa màn hình. Trạng thái SENT chỉ xác nhận Firebase đã nhận yêu cầu. Kiểm tra riêng trên thiết bị. Chưa nghiệm thu mọi loại sự kiện và iOS.
+5. Đưa app về nền bằng Home, giữ kết nối USB. Tạo sự kiện mới cho đúng bệnh nhân, chẳng hạn gọi số sau check-in. Mong đợi một thông báo CareFlow với nội dung chung. Chạm thông báo, mở khóa nếu cần và kiểm tra đúng lượt khám. Lặp lại khi khóa màn hình. Khi app đang mở, sự kiện cập nhật hộp thư và không tạo banner Android từ callback foreground. Kiểm tra riêng từng trạng thái trên thiết bị. Trạng thái SENT chỉ xác nhận Firebase đã nhận yêu cầu. Kiểm tra riêng trên thiết bị. Chưa nghiệm thu mọi loại sự kiện và iOS.
 
 ## Khởi động
 

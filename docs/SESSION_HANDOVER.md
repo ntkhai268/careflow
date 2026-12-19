@@ -2,6 +2,18 @@
 
 ## 19/12/2026 · Push Android
 
+- Trang hàng đợi bác sĩ làm nổi bật nút gọi ở lượt đề xuất và ẩn dòng giải thích dưới bảng. Web build đạt, container web đã cập nhật; chưa kiểm tra trực quan trên trình duyệt.
+
+- Callback Firebase foreground chỉ cập nhật hộp thư, không tự tạo banner Android; push nền giữ nguyên. Analyze, 24 test và Android build đạt, APK đã cài Motorola; chưa phát sinh sự kiện mới trên máy để nghiệm thu foreground/background.
+
+- Tách thông báo lỗi quét QR theo giai đoạn lấy vị trí hoặc gửi check-in, không thay đổi điều kiện khoảng cách. Motorola có quyền vị trí và dịch vụ định vị bật; chưa xác định nguyên nhân và chờ quét lại để kiểm tra. Analyze/build đạt, APK đã cài.
+
+- Phiếu khám mobile hiển thị tên phòng kèm mã phòng từ API, số thứ tự vẫn riêng. Analyze và 2 test đạt; đã build, cài và đối chiếu phiếu ROOM-01/NOI-001 trên Motorola.
+
+- Mobile xem trước ảnh/PDF trong app qua pdfrx, giữ chia sẻ và mở ngoài; ảnh QA-01 từ R2 đã mở trên Motorola. Analyze, Android build và 6 test tải tệp đạt. PDF chưa thử trên thiết bị; test HTTP fixture bị bỏ qua do thiếu fixture.
+
+- Năm tài khoản demo trong `demo_identity` đổi mật khẩu `1`, hash cũ sao lưu tại `local-dev/docker/demo-password-backup.txt`. Bỏ kiểm tra độ dài tại màn đăng nhập mobile, giữ nguyên quy tắc mật khẩu mới; analyze và test hợp đồng đạt. APK cài Motorola, đăng nhập patient thành công.
+
 - Đã đưa `origin/develop` tại `6b05e0a` vào nhánh `feature/khai/followup-journey`. Web build đạt; Flutter analyze đạt và test 289 đạt, 15 bỏ qua; Maven Common/Patient đạt, Patient có 10 test bỏ qua. GitNexus detect-changes báo CRITICAL và FTS không sẵn sàng. Chưa nghiệm thu upload R2 qua app, chưa kiểm thử triển khai Mac. Các tệp xóa và dữ liệu bằng chứng cũ được giữ ngoài commit.
 
 - Chỉnh giao diện kết quả khám tại viện, làm rõ chẩn đoán, chia sinh hiệu hai cột, đổi nhãn trạng thái toa và phân biệt từng thuốc. Flutter analyze và build APK đạt; đã mở ca demo và kiểm tra trực tiếp trên Motorola.

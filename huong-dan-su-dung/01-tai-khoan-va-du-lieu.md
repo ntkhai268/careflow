@@ -2,6 +2,8 @@
 
 ## Demo Docker Windows — 13/12/2026
 
+Trên DB demo cục bộ `demo_identity` hiện tại, năm tài khoản `patient`, `staff`, `an@careflow.vn`, `lab` và `admin` đã được đặt mật khẩu `1` để thử nghiệm. Cấu hình này chỉ áp dụng cho bản DB đang chạy trên máy này. Không dùng mật khẩu này cho hệ thống triển khai thật.
+
 Các vai dùng trong [phiếu kiểm thử 28](28-kiem-thu-thu-cong.html) trên bản sao `cfdemo_1213_*` được liệt kê dưới đây. Dùng mật khẩu demo chung ở phần dưới nếu chưa thay đổi. Đã đối chiếu trạng thái tài khoản ngày 15/12/2026, cần xác nhận đăng nhập và phân công trên giao diện khi bắt đầu.
 
 | Vai | Tên đăng nhập | Dùng cho |

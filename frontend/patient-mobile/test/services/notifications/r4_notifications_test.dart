@@ -308,7 +308,7 @@ void main() {
       },
     );
     test(
-      'only current binding alerts and duplicate messages alert once',
+      'foreground messages refresh the inbox without an Android banner',
       () async {
         await service.bindAuthenticatedSession();
         var changes = 0;
@@ -326,7 +326,7 @@ void main() {
           'bindingId': 'binding-A',
         });
         await settle();
-        expect(platform.shown, 1);
+        expect(platform.shown, 0);
         expect(changes, 2);
         await sub.cancel();
       },
@@ -347,7 +347,7 @@ void main() {
       await service.bindAuthenticatedSession();
       platform.messages.add({'notificationId': nid, 'bindingId': 'binding-B'});
       await settle();
-      expect(platform.shown, 1);
+      expect(platform.shown, 0);
     });
     test('logout stops token refresh and drops old-account taps', () async {
       await service.bindAuthenticatedSession();
