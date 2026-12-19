@@ -26,7 +26,7 @@ main{padding:18px 0 48px}.panel,.step{background:white;border:1px solid var(--li
 <p>Thử theo thứ tự S01–S03, A01–A08. B01 và C01 là nhánh riêng, chỉ chạy sau ca chính.</p>
 <div class="row"><a href="01-tai-khoan-va-du-lieu.md">Tài khoản demo</a><a href="03-dat-lich-check-in.md">Hướng dẫn Queue</a><a href="http://localhost:3000/login" target="_blank" rel="noopener">Web tiếp nhận/bác sĩ</a><a href="http://127.0.0.1:8080/actuator/health" target="_blank" rel="noopener">Gateway health</a></div>
 <div class="warning"><b>Dữ liệu có ghi vào DB demo.</b> Không dùng thông tin người thật. Không reset DB, không chạy `docker compose down -v`, không sửa SQL trạng thái. Nếu thấy trùng phiếu hoặc nhầm người/phòng, dừng và ghi lỗi.</div>
-<div class="good"><b>Môi trường được kiểm tra khi tạo phiếu.</b> `cfui` đang phục vụ cổng 3000/8080, Web trả HTTP 200 và Gateway báo UP. Motorola chưa xuất hiện trong ADB. Kiểm tra lại trước khi chạy vì trạng thái có thể đổi.</div>
+<div class="good"><a href="27-docker-demo-windows-android.md">Mở Docker demo</a> · Kiểm tra lại web, API và ADB trước khi chạy.</div>
 </div>
 <div>
 <label for="run"><b>Mã lượt test</b></label>
@@ -58,7 +58,7 @@ main{padding:18px 0 48px}.panel,.step{background:white;border:1px solid var(--li
 "use strict";
 const groups=[
 {title:"S · Chuẩn bị",items:[
-{id:"S01",title:"Kiểm tra stack đang dùng",role:"Máy tính",action:"Chạy `docker ps`. Nếu `cfui-netns` đang chạy, dùng stack đó và không chạy thêm compose chiếm cổng 3000/8080. Nếu stack chưa chạy, bật Docker Desktop rồi theo trang 27 để khởi động. Mở Web và Gateway health ở các liên kết trên.",expect:"Web đăng nhập trả HTTP 200. Gateway có `status: UP`. Nếu một trong hai chưa sẵn sàng, dừng và đánh dấu Bị chặn trước khi tạo dữ liệu."},
+{id:"S01",title:"Kiểm tra stack đang dùng",role:"Máy tính",action:"Kiểm tra project careflow-demo bằng docker ps. Nếu chưa chạy, xem trang 27. Mở Web và Gateway health ở các liên kết trên.",expect:"Web đăng nhập trả HTTP 200. Gateway có `status: UP`. Nếu một trong hai chưa sẵn sàng, dừng và đánh dấu Bị chặn trước khi tạo dữ liệu."},
 {id:"S02",title:"Kết nối Motorola",role:"Mobile",action:"Cắm điện thoại, mở khóa và chấp nhận USB debugging. Chạy `adb devices -l`. Khi thiết bị ở trạng thái `device`, chạy `adb reverse tcp:8080 tcp:8080`. Mở app và đăng nhập PATIENT.",expect:"ADB nhìn thấy đúng Motorola. App tải được API local và mở đúng tài khoản bệnh nhân. Nếu chưa có thiết bị, có thể tiếp tục kiểm tra web nhưng các bước QR/mobile phải để Bị chặn."},
 {id:"S03",title:"Đọc trạng thái hiện có",role:"Patient · STAFF · Doctor",action:"Mở hành trình/lịch của bệnh nhân. Trên STAFF chọn ROOM-01, trên Doctor mở cùng phòng. Chọn một lượt đặt mới, chưa check-in và chưa được gọi. Không tiếp tục bằng lượt đã hoàn tất hoặc ca người khác đang xử lý.",expect:"Ba vai cùng xem đúng bệnh nhân, ngày, khoa và phòng. STAFF và Doctor đang ở hai hồ sơ trình duyệt riêng. Ghi mã đợt test, không ghi thông tin định danh vào đây."}
 ]},

@@ -1,5 +1,25 @@
 # Lịch sử hướng dẫn sử dụng
 
+- Màn kết quả lượt khám tại viện sắp xếp riêng kết luận, sinh hiệu, toa thuốc và xét nghiệm; luồng mở kết quả giữ nguyên.
+
+- Trang 27 bổ sung cấu hình kho hồ sơ R2 và lưu ý chuyển tệp trước khi đổi kho.
+
+- Màn hồ sơ sức khỏe dùng giao diện đồng bộ và giữ nút tải lên ở cuối danh sách.
+
+## 19/12/2026 · Hồ sơ bệnh nhân
+
+- Cập nhật tên nút và lối vào thông tin sức khỏe tại trang 28.
+
+## 19/12/2026 · Thông báo Android
+
+- Trang 28 bổ sung kiểm tra thông báo hàng đợi và cấp phiếu khi lượt cũ không còn tồn tại.
+- Trang 27 và 28 mô tả hàng đăng ký tự ẩn khi thành công và cách thử lại trên bản debug mới. Kiểm tra nhận push nền riêng ở B02.
+
+## 18/12/2026 · Docker demo
+
+- Dùng project careflow-demo, PostgreSQL pgvector và RabbitMQ riêng. Xem trang 27 để chạy và dừng. Giữ volume cũ.
+- Xác nhận 13 API, đăng nhập ba vai qua web có DPoP và RAG CUDA. Khởi động lại giữ 9 mã phiếu. Chưa thử push thật, khám E2E hay Mac trên cụm này.
+
 ## 17/12/2026 — Kịch bản E2E Queue
 
 - Tạo phiếu HTML 29 có lưu tiến độ cục bộ, chép bước lỗi/bị chặn và tải biên bản; bao gồm đặt lịch, QR check-in, gọi/hoàn tất, check-in trễ và tiếp nhận không hẹn.

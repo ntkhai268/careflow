@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../../config/theme.dart';
 import '../../../services/walk_in_history_service.dart';
 import '../../../utils/api_error_message.dart';
 
@@ -130,28 +131,123 @@ class ClinicalVisitOutcomeScreen extends ConsumerWidget {
                           Text(
                             'Bác sĩ: ${visit['doctorName'] ?? 'Chưa ghi nhận'}',
                           ),
-                          const SizedBox(height: 12),
-                          Text(
-                            'Chẩn đoán: ${visit['diagnosis'] ?? 'Chưa ghi nhận'}',
-                          ),
-                          if (visit['clinicalNotes'] is String)
-                            Text(visit['clinicalNotes'] as String),
-                          for (final field in [
-                            ('temperature', 'Nhiệt độ'),
-                            ('bloodPressure', 'Huyết áp'),
-                            ('heartRate', 'Mạch'),
-                            ('spo2', 'SpO₂'),
-                          ])
-                            if (visit[field.$1] != null)
-                              Text('${field.$2}: ${visit[field.$1]}'),
                         ],
                       ),
                     ),
                   ),
-                  const Padding(
-                    padding: EdgeInsets.all(8),
-                    child: Text('Toa thuốc đã ký'),
+                  const SizedBox(height: 12),
+                  Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Kết luận bác sĩ',
+                            style: Theme.of(context).textTheme.titleMedium,
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            'Chẩn đoán',
+                            style: Theme.of(context).textTheme.bodySmall
+                                ?.copyWith(color: AppColors.textSecondary),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            '${visit['diagnosis'] ?? 'Chưa ghi nhận'}',
+                            style: Theme.of(context).textTheme.titleMedium
+                                ?.copyWith(color: AppColors.primaryDark),
+                          ),
+                          if (visit['clinicalNotes'] is String &&
+                              (visit['clinicalNotes'] as String)
+                                  .trim()
+                                  .isNotEmpty) ...[
+                            const SizedBox(height: 8),
+                            Text(visit['clinicalNotes'] as String),
+                          ],
+                        ],
+                      ),
+                    ),
                   ),
+                  if ([
+                    'temperature',
+                    'bloodPressure',
+                    'heartRate',
+                    'spo2',
+                  ].any((key) => visit[key] != null)) ...[
+                    const SizedBox(height: 12),
+                    Card(
+                      child: Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Sinh hiệu',
+                              style: Theme.of(context).textTheme.titleMedium,
+                            ),
+                            const SizedBox(height: 12),
+                            LayoutBuilder(
+                              builder: (context, constraints) => Wrap(
+                                spacing: 8,
+                                runSpacing: 8,
+                                children: [
+                                  for (final field in [
+                                    ('temperature', 'Nhiệt độ', '°C'),
+                                    ('bloodPressure', 'Huyết áp', 'mmHg'),
+                                    ('heartRate', 'Mạch', 'lần/phút'),
+                                    ('spo2', 'SpO₂', '%'),
+                                  ])
+                                    if (visit[field.$1] != null)
+                                      SizedBox(
+                                        width: (constraints.maxWidth - 8) / 2,
+                                        child: Container(
+                                          padding: const EdgeInsets.all(12),
+                                          decoration: BoxDecoration(
+                                            color: AppColors.surfaceMuted,
+                                            borderRadius: BorderRadius.circular(
+                                              12,
+                                            ),
+                                          ),
+                                          child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              Text(
+                                                field.$2,
+                                                style: Theme.of(
+                                                  context,
+                                                ).textTheme.bodySmall,
+                                              ),
+                                              const SizedBox(height: 4),
+                                              Text(
+                                                '${visit[field.$1]} ${field.$3}',
+                                                style: Theme.of(
+                                                  context,
+                                                ).textTheme.titleSmall,
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: 16),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    child: Text(
+                      'Toa thuốc đã ký',
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
                   if (outcome.prescriptions.isEmpty)
                     const Padding(
                       padding: EdgeInsets.all(8),
@@ -164,11 +260,27 @@ class ClinicalVisitOutcomeScreen extends ConsumerWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
-                              prescription['status'] == 'DISPENSED'
-                                  ? 'Đã cấp thuốc'
-                                  : 'Đã ký toa',
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 5,
+                              ),
+                              decoration: BoxDecoration(
+                                color: AppColors.accentLight,
+                                borderRadius: BorderRadius.circular(20),
+                              ),
+                              child: Text(
+                                prescription['status'] == 'DISPENSED'
+                                    ? 'Đã cấp thuốc'
+                                    : 'Đã ký toa',
+                                style: Theme.of(context).textTheme.labelSmall
+                                    ?.copyWith(
+                                      color: AppColors.accent,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                              ),
                             ),
+                            const SizedBox(height: 8),
                             for (final item
                                 in (prescription['items'] as List? ?? const []))
                               if (item is Map)
@@ -176,8 +288,55 @@ class ClinicalVisitOutcomeScreen extends ConsumerWidget {
                                   padding: const EdgeInsets.symmetric(
                                     vertical: 6,
                                   ),
-                                  child: Text(
-                                    '${item['medicineName'] ?? ''}\n${item['dosage'] ?? ''} · ${item['frequency'] ?? ''} · ${item['duration'] ?? ''} ngày\n${item['timing'] ?? ''}',
+                                  child: Container(
+                                    width: double.infinity,
+                                    padding: const EdgeInsets.all(14),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.surface,
+                                      border: Border.all(
+                                        color: AppColors.cardBorder,
+                                      ),
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          '${item['medicineName'] ?? ''}',
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .titleSmall
+                                              ?.copyWith(
+                                                color: AppColors.primaryDark,
+                                                fontWeight: FontWeight.w700,
+                                              ),
+                                        ),
+                                        const SizedBox(height: 6),
+                                        Text(
+                                          [
+                                                item['dosage'],
+                                                item['frequency'],
+                                                if (item['duration'] != null)
+                                                  '${item['duration']} ngày',
+                                              ]
+                                              .where(
+                                                (v) =>
+                                                    v != null &&
+                                                    v
+                                                        .toString()
+                                                        .trim()
+                                                        .isNotEmpty,
+                                              )
+                                              .join(' · '),
+                                        ),
+                                        if (item['timing'] is String &&
+                                            (item['timing'] as String)
+                                                .trim()
+                                                .isNotEmpty)
+                                          Text(item['timing'] as String),
+                                      ],
+                                    ),
                                   ),
                                 ),
                             if (prescription['notes'] is String)
@@ -192,14 +351,21 @@ class ClinicalVisitOutcomeScreen extends ConsumerWidget {
                         ),
                       ),
                     ),
-                  const Padding(
-                    padding: EdgeInsets.all(8),
-                    child: Text('Kết quả xét nghiệm'),
+                  const SizedBox(height: 16),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    child: Text(
+                      'Kết quả xét nghiệm',
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
                   ),
+                  const SizedBox(height: 8),
                   if (outcome.labOrders.isEmpty)
-                    const Padding(
-                      padding: EdgeInsets.all(8),
-                      child: Text('Không có chỉ định xét nghiệm.'),
+                    const Card(
+                      child: Padding(
+                        padding: EdgeInsets.all(16),
+                        child: Text('Không có chỉ định xét nghiệm.'),
+                      ),
                     ),
                   for (final order in outcome.labOrders)
                     Card(

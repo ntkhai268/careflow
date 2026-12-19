@@ -1,4 +1,7 @@
 import 'dart:async';
+import 'package:careflow_patient/screens/notification/notification_resource_screen.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:careflow_patient/services/api_service.dart';
 import 'package:careflow_patient/services/notification_channel.dart';
 import 'package:careflow_patient/services/notification_socket_types.dart';
@@ -24,6 +27,7 @@ class FakeApi extends ApiService {
   final paths = <String>[];
   final registrations = <Map<String, dynamic>>[];
   final rows = <String, Map<String, dynamic>>{};
+  DioException? requestFailure;
   Completer<void>? putGate;
   @override
   Future<({String userId, Map<String, String> headers})>
@@ -41,6 +45,10 @@ class FakeApi extends ApiService {
     Options? options,
   }) async {
     paths.add(endpoint);
+    final failure = requestFailure;
+    if (failure != null && failure.requestOptions.path == endpoint) {
+      throw failure;
+    }
     return Response(
       requestOptions: RequestOptions(path: endpoint),
       data: {
@@ -255,15 +263,50 @@ void main() {
         expect(platform.requests, 0);
         await service.enable();
         expect(platform.requests, 1);
-        expect(service.status, contains('Chưa cho phép'));
+        expect(service.status, PushStatus.denied);
       },
     );
     test('APNs/FCM token unavailable remains retryable', () async {
       platform.nextToken = null;
       await service.enable();
       expect(api.registrations, isEmpty);
-      expect(service.status, contains('chưa có mã push'));
+      expect(service.status, PushStatus.noToken);
     });
+    testWidgets(
+      'push retries, blocks double taps and replaces enable after binding',
+      (tester) async {
+        platform.nextToken = null;
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              pushNotificationServiceProvider.overrideWithValue(service),
+              apiServiceProvider.overrideWithValue(api),
+            ],
+            child: const MaterialApp(
+              home: Scaffold(body: NotificationConnectionTile()),
+            ),
+          ),
+        );
+        await tester.tap(find.text('Bật push'));
+        await tester.pumpAndSettle();
+        platform.nextToken = 'test-token';
+        api.putGate = Completer<void>();
+        await tester.tap(find.text('Thử lại'));
+        await tester.tap(find.text('Thử lại'));
+        await tester.pump();
+        expect(find.byType(CircularProgressIndicator), findsOneWidget);
+        expect(platform.requests, 2);
+        api.putGate!.complete();
+        await tester.pumpAndSettle();
+        expect(api.registrations, hasLength(1));
+        expect(service.status, PushStatus.registered);
+        expect(find.byType(ListTile), findsNothing);
+        expect(find.byType(TextButton), findsNothing);
+        service.setAccount('B');
+        await tester.pump();
+        expect(find.text('Bật push'), findsOneWidget);
+      },
+    );
     test(
       'only current binding alerts and duplicate messages alert once',
       () async {
@@ -461,6 +504,72 @@ void main() {
           '/labs/orders/$rid',
           '/patients/$pid',
         ]);
+      },
+    );
+    for (final action in ['OPEN_QUEUE', 'OPEN_TICKET']) {
+      testWidgets('$action 404 hides stale target and retry', (tester) async {
+        api.rows['/notifications/$nid']!['action'] = {
+          'type': action,
+          'resourceId': rid,
+        };
+        final request = RequestOptions(
+          path: '/queues/entries/$rid/patient-context',
+        );
+        api.requestFailure = DioException(
+          requestOptions: request,
+          response: Response(
+            requestOptions: request,
+            statusCode: 404,
+            data: {'message': 'QueueEntry not found with id: $rid'},
+          ),
+        );
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              notificationResourceProvider(
+                nid,
+              ).overrideWith((ref) => service.load(nid)),
+            ],
+            child: const MaterialApp(
+              home: NotificationResourceScreen(notificationId: nid),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(api.paths, ['/notifications/$nid', request.path]);
+        expect(
+          find.text('Lượt khám này không còn trong hàng đợi.'),
+          findsOneWidget,
+        );
+        expect(find.textContaining(rid), findsNothing);
+        expect(find.text('Thử lại'), findsNothing);
+        expect(find.byIcon(Icons.refresh), findsNothing);
+        expect(find.text('Quay lại'), findsOneWidget);
+      });
+    }
+    test(
+      'queue authorization and network errors stay distinct from 404',
+      () async {
+        api.rows['/notifications/$nid']!['action'] = {
+          'type': 'OPEN_QUEUE',
+          'resourceId': rid,
+        };
+        final request = RequestOptions(
+          path: '/queues/entries/$rid/patient-context',
+        );
+        for (final failure in [
+          DioException(
+            requestOptions: request,
+            type: DioExceptionType.connectionTimeout,
+          ),
+          DioException(
+            requestOptions: request,
+            response: Response(requestOptions: request, statusCode: 403),
+          ),
+        ]) {
+          api.requestFailure = failure;
+          await expectLater(service.load(nid), throwsA(same(failure)));
+        }
       },
     );
     test('forged URL is rejected without resource request', () async {

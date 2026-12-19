@@ -1,5 +1,28 @@
 # Rà soát bảo vệ — 13/12/2026
 
+## 19/12/2026 · Push Android
+
+- Đã đưa `origin/develop` tại `6b05e0a` vào nhánh `feature/khai/followup-journey`. Web build đạt; Flutter analyze đạt và test 289 đạt, 15 bỏ qua; Maven Common/Patient đạt, Patient có 10 test bỏ qua. GitNexus detect-changes báo CRITICAL và FTS không sẵn sàng. Chưa nghiệm thu upload R2 qua app, chưa kiểm thử triển khai Mac. Các tệp xóa và dữ liệu bằng chứng cũ được giữ ngoài commit.
+
+- Chỉnh giao diện kết quả khám tại viện, làm rõ chẩn đoán, chia sinh hiệu hai cột, đổi nhãn trạng thái toa và phân biệt từng thuốc. Flutter analyze và build APK đạt; đã mở ca demo và kiểm tra trực tiếp trên Motorola.
+
+- Patient Service demo đã chuyển sang R2 private bằng cấu hình không commit `local-dev/docker/r2.env`. Một tệp demo cũ được sao lưu tại `local-dev/storage-preservation/health-records` và sao chép lên R2, đối chiếu nội dung thành công. Service khởi động healthy, kiểm thử đơn vị storage đạt và mở tệp cũ trên Motorola thành công. Chưa nghiệm thu upload qua app và chưa kiểm thử Mac. Token R2 hiện được người dùng chấp nhận dùng dù đã lộ và có quyền trên tất cả bucket.
+
+- Sửa khoảng cách các thẻ màn chi tiết hồ sơ sức khỏe; analyze đạt, build và kiểm tra trực tiếp trên Motorola.
+
+- Đồng bộ bố cục, thẻ thông tin, khu chọn tệp, khoảng cách và màu nút của ba màn hồ sơ sức khỏe. Flutter analyze đạt, APK debug đã cài Motorola và quan sát biểu mẫu; chưa kiểm thử tải tệp sau thay đổi.
+
+- Màn hồ sơ bỏ banner, đổi tên nút thông tin cá nhân và hồ sơ sức khỏe khác. APK debug đã build, cài và kiểm tra nhãn trên Motorola. Flutter analyze chưa hoàn tất.
+
+- Thông báo hàng đợi và phiếu khám nhận 404 tại bước tải lượt sẽ hiện lời giải thích và cho quay lại. R4 đạt 24/24. Đã cài APK và kiểm tra trên Motorola với tin gọi số ngày 16/12 lúc 18:47, quay lại hộp thư thành công. Chưa kiểm tra lượt mới trên thiết bị trong lần này.
+
+- Sửa trạng thái đăng ký trên màn Thông báo, chặn bấm lặp và cho thử lại khi lỗi. Cập nhật trang 27, 28. R4 đạt 21/21. Cài APK debug Firebase lên Motorola và xác nhận hàng đăng ký tự ẩn, danh sách nằm sát dưới tiêu đề. Chưa thử nhận push nền mới trong lần này.
+
+## 18/12/2026 · Docker demo
+
+- Dùng project careflow-demo, PostgreSQL pgvector và RabbitMQ riêng. Xem trang 27 để chạy và dừng. Giữ volume cũ.
+- Xác nhận 13 API, đăng nhập ba vai qua web có DPoP và RAG CUDA. Khởi động lại giữ 9 mã phiếu. Chưa thử push thật, khám E2E hay Mac trên cụm này.
+
 ## Chuẩn bị PR Queue — 17/12/2026
 
 - Đã fetch `origin/develop` ở `8275719`; nhánh `feature/khai/followup-journey` đã chứa commit này, không có commit develop mới cần merge. Không tạo worktree.

@@ -1,6 +1,10 @@
 # Demo Docker trên Windows và Android
 
-**Phạm vi:** máy phát triển hiện tại, source `feature/khai/defense-hardening` gồm thay đổi chưa commit, dữ liệu tổng hợp. Đã kiểm tra health các backend, trang đăng nhập web, đăng nhập API và người dùng xác nhận đăng nhập từ Motorola. Worker RAG đã thử embedding/rerank trên GPU và một yêu cầu AI giả qua gateway; chưa nghiệm thu E2E đầy đủ, QR hoặc chất lượng lâm sàng.
+## Kho hồ sơ R2
+
+Patient Service sử dụng R2 khi có tệp `local-dev/docker/r2.env` với `FILE_STORAGE_PROVIDER=s3`, `FILE_S3_ENDPOINT`, `FILE_S3_BUCKET`, `FILE_S3_ACCESS_KEY` và `FILE_S3_SECRET_KEY`. Tệp này chứa khóa riêng, không đưa lên Git. Nếu thiếu tệp, cấu hình demo dùng lưu trữ cục bộ trong container. Khi chuyển kho, sao chép và kiểm tra tất cả tệp hiện hữu với nguyên tên trước khi đổi cấu hình. Sao lưu PostgreSQL và kho tệp theo cùng chính sách. Demo R2 cần kết nối Internet. Cấu hình này chưa nghiệm thu trên Mac.
+
+Ngày 18/12/2026 · Demo Windows dùng dự án Compose `careflow-demo`. App Android cài riêng. Cấu hình chỉ dành cho demo cục bộ.
 
 ## Thông báo Android
 
@@ -22,24 +26,23 @@ Trên nhánh `feature/khai/defense-hardening`, hộp thư hoạt động độc 
    adb install -r frontend/patient-mobile/build/app/outputs/flutter-apk/app-debug.apk
    ```
 
-4. Đăng nhập, mở **Thông báo → Bật push**, chọn **Cho phép**. Nếu đã từ chối, vào cài đặt thông báo của ứng dụng trên Android. Kiểm tra dòng **Đã đăng ký nhận thông báo**.
+4. Đăng nhập và mở **Thông báo**. Nếu hộp thư đã tải và không hiện hàng đăng ký push, chuyển sang bước 5. Nếu chưa đăng ký, chọn **Bật push** và cấp quyền khi Android hỏi. Trong lúc đăng ký, chờ vòng xoay biến mất. Nếu đăng ký lỗi, kiểm tra kết nối rồi chọn **Thử lại**. Nếu đã từ chối, vào cài đặt thông báo của ứng dụng trên Android. Khi đăng ký thành công, hàng đăng ký tự ẩn.
 5. Đưa app về nền bằng Home, giữ kết nối USB. Tạo sự kiện mới cho đúng bệnh nhân, chẳng hạn gọi số sau check-in. Mong đợi một thông báo CareFlow với nội dung chung. Chạm thông báo, mở khóa nếu cần và kiểm tra đúng lượt khám. Lặp lại khi đang mở app và khi khóa màn hình. Trạng thái SENT chỉ xác nhận Firebase đã nhận yêu cầu. Kiểm tra riêng trên thiết bị. Chưa nghiệm thu mọi loại sự kiện và iOS.
 
 ## Khởi động
 
-1. Mở Docker Desktop và chờ Docker sẵn sàng.
-2. Trong PowerShell tại thư mục gốc repository, chạy:
+Mở Docker Desktop, chờ engine sẵn sàng. Từ thư mục gốc chạy PowerShell 7.2 trở lên.
 
-   ```powershell
-   pwsh -NoProfile -File scripts/start-demo-docker.ps1
-   ```
+```powershell
+pwsh -NoProfile -File scripts/start-demo-docker.ps1 -Firebase
+```
 
-3. Mở `http://localhost:3000` (dùng đúng `localhost` để khớp Origin và cookie phiên). Tài khoản và mật khẩu demo được quản lý tại [trang tài khoản](01-tai-khoan-va-du-lieu.md).
-4. Nếu đổi mã nguồn, chạy lại với `-Build`. Lần build đầu có thể mất vài phút. Lệnh mặc định bật RAG GPU, cần image `careflow-demo-rag-inference:local`, cache hai mô hình trong thư mục Hugging Face và khóa AI cục bộ. Dùng `-CoreOnly` để chạy luồng chính khi không dùng RAG.
-
-Lệnh dựa trên cấu hình và khóa cục bộ `local-dev/` của máy này, các container hạ tầng đã có và các bản sao `cfdemo_1213_*`; nó kiểm tra DB tồn tại, không tạo lại hay xóa dữ liệu. Chứng chỉ mTLS riêng được lưu trong `local-dev/secrets/owner-mtls/` và dùng để xác minh quyền sở hữu hồ sơ giữa các service; khi chưa có, lệnh khởi động tạo chúng bằng Python có thư viện `cryptography` và `keytool`. Không chia sẻ các tệp khóa. Các thư mục cấu hình riêng không thuộc bản Git và phải được chuẩn bị lại trên máy khác. Profile demo có thể đặt lại hàng đợi trong **bản sao demo**, do đó không trỏ cấu hình này vào DB chứa dữ liệu cần giữ.
-
-Web chạy Next.js production build để tránh biên dịch từng trang như chế độ dev. Phiên đăng nhập được chuyển tiếp tới gateway qua HTTPS nội bộ; chứng chỉ vòng lặp riêng nằm trong `local-dev/secrets/web-tls/` và được tạo tự động khi khởi động. Sau lần chuyển từ bản dev sang production trên máy này, hãy đăng nhập lại một lần. Bản build đầu tiên với `-Build` có thể mất vài phút; điều hướng sau đó không phải biên dịch lại.
+- Thêm `-Build` khi dựng image lần đầu hoặc sau khi sửa mã. Thêm `-CoreOnly` khi cần tắt RAG GPU. Bỏ `-Firebase` để tắt push.
+- Chờ script xác nhận web, 13 API và worker nếu bật. Mở [đăng nhập](http://localhost:3000/login) với [tài khoản demo](01-tai-khoan-va-du-lieu.md). Dùng đúng localhost. Nếu cổng bận, kiểm tra `docker ps` và dừng stack cũ trước.
+- Volume `careflow-demo_data` và `careflow-demo_broker` giữ dữ liệu. PostgreSQL có pgvector chỉ khôi phục 13 tệp dump khi volume trống. Hàng đợi mẫu có thể đổi theo ngày. Không chạy down -v.
+- Máy khác cần bộ riêng `local-dev/docker/demo-snapshot/*.dump`, `local-dev/docker/local.env`, `local-dev/secrets`, `local-dev/docker/owner-mtls.env` và Python có cryptography. Giữ `local-dev/docker/demo.env` cùng volume. Script tạo mật khẩu khi thiếu tệp trên máy mới. Snapshot không tự cập nhật.
+- RAG dùng NVIDIA CUDA, cache Hugging Face bge-m3 và bge-reranker-v2-m3, khóa AI cục bộ và khóa nhà cung cấp trong `.env`. Mac chưa kiểm thử. Firebase cần các tệp nêu trên.
+- Bản sao lấy từ cfui ngày 16/12, riêng EMR, Analytics, AI và AI Voice từ cfdemo ngày 13/12. Cần đối chiếu lịch sử liên dịch vụ trước khi dùng làm số liệu.
 
 Tab Chẩn đoán tra cứu danh mục ICD-10 tiếng Việt theo Thông tư 06/2026/TT-BYT: nhập mã hoặc tên để tìm, kết quả tối đa 50 mục mỗi lần; mã không dùng làm bệnh chính, chỉ dùng cho tử vong hoặc yêu cầu mã chi tiết hơn bị vô hiệu. Các chỉ báo khác được hiển thị để bác sĩ đối chiếu. Đây là dữ liệu phục vụ demo, chưa nghiệm thu chuyên môn hoặc tự kiểm tra giới tính và quy tắc mã hóa đầy đủ.
 
@@ -60,10 +63,10 @@ Nếu trang chủ báo “Không thể tải hành trình khám”, kiểm tra `
 
 ## Dừng hệ thống
 
-Để dừng các service trong cấu hình demo, bao gồm PostgreSQL dành riêng cho AI, mà vẫn giữ dữ liệu:
+Dừng project và giữ volume bằng lệnh sau.
 
 ```powershell
 pwsh -NoProfile -File scripts/stop-demo-docker.ps1
 ```
 
-Không dùng `down -v` khi cần giữ volume. Lệnh này không dừng container PostgreSQL/RabbitMQ hạ tầng vốn được quản lý riêng. Khi đã tắt, chạy lại lệnh khởi động để nạp worker và kết nối USB.
+Mở lại bằng lệnh khởi động. So mã phiếu trước và sau trong cùng ngày.

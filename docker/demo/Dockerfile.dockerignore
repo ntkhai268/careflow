@@ -1,0 +1,10 @@
+**
+!pom.xml
+!careflow-*/pom.xml
+!careflow-*/src/main/**
+**/application-remote.yml
+**/application-local.yml
+**/*.key
+**/*.pem
+**/*.p12
+**/.env*

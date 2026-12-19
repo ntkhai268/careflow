@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import '../../features/journey/presentation/clinic_queue_screen.dart';
 import '../../features/journey/presentation/result_review_screen.dart';
 import '../../features/journey/presentation/visit_ticket_screen.dart';
@@ -31,10 +32,35 @@ class NotificationResourceScreen extends ConsumerWidget {
   };
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final resource = ref
-        .watch(notificationResourceProvider(notificationId))
-        .asData
-        ?.value;
+    final result = ref.watch(notificationResourceProvider(notificationId));
+    if (result.asError?.error is QueueEntryUnavailable) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('Thông báo')),
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(Icons.history, size: 40),
+                const SizedBox(height: 12),
+                const Text(
+                  'Lượt khám này không còn trong hàng đợi.',
+                  textAlign: TextAlign.center,
+                ),
+                TextButton(
+                  onPressed: () => Navigator.canPop(context)
+                      ? Navigator.pop(context)
+                      : context.go('/'),
+                  child: const Text('Quay lại'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+    final resource = result.asData?.value;
     final appointmentId = resource?.data['appointmentId'];
     final action = resource?.notification['action'];
     final type = action is Map ? action['type'] : null;
@@ -322,28 +348,47 @@ class NotificationConnectionTile extends ConsumerWidget {
     return StreamBuilder<NotificationConnection>(
       stream: channel.states,
       initialData: channel.state,
-      builder: (context, state) => ListTile(
-        dense: true,
-        leading: Icon(
-          state.data == NotificationConnection.online
-              ? Icons.cloud_done_outlined
-              : Icons.sync,
-        ),
-        title: Text(
-          state.data == NotificationConnection.online
-              ? 'Đang nhận cập nhật trực tiếp'
-              : state.data == NotificationConnection.retrying
-              ? 'Đang kết nối lại; dữ liệu sẽ được tải bù'
-              : 'Thông báo trong ứng dụng',
-        ),
-        subtitle: ValueListenableBuilder<String>(
-          valueListenable: push.statusListenable,
-          builder: (_, value, _) => Text(value),
-        ),
-        trailing: TextButton(
-          onPressed: push.enable,
-          child: const Text('Bật push'),
-        ),
+      builder: (context, state) => ValueListenableBuilder<PushStatus>(
+        valueListenable: push.statusListenable,
+        builder: (_, status, _) {
+          final retrying = state.data == NotificationConnection.retrying;
+          if (status == PushStatus.registered && !retrying) {
+            return const SizedBox.shrink();
+          }
+          return ListTile(
+            dense: true,
+            leading: Icon(
+              state.data == NotificationConnection.online
+                  ? Icons.cloud_done_outlined
+                  : Icons.sync,
+            ),
+            title: Text(
+              retrying
+                  ? 'Đang kết nối lại; dữ liệu sẽ được tải bù'
+                  : status.label,
+            ),
+            subtitle: retrying && status != PushStatus.registered
+                ? Text(status.label)
+                : null,
+            trailing: switch (status) {
+              PushStatus.registered => null,
+              PushStatus.registering => const SizedBox.square(
+                dimension: 20,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              ),
+              PushStatus.unavailable ||
+              PushStatus.signedOut => const SizedBox.shrink(),
+              _ => TextButton(
+                onPressed: push.enable,
+                child: Text(
+                  status == PushStatus.failed || status == PushStatus.noToken
+                      ? 'Thử lại'
+                      : 'Bật push',
+                ),
+              ),
+            },
+          );
+        },
       ),
     );
   }
