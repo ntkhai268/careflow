@@ -2,6 +2,8 @@
 
 ## 19/12/2026 · Push Android
 
+- Đã đưa `origin/develop` tại `6b05e0a` vào nhánh `feature/khai/followup-journey`. Web build đạt; Flutter analyze đạt và test 289 đạt, 15 bỏ qua; Maven Common/Patient đạt, Patient có 10 test bỏ qua. GitNexus detect-changes báo CRITICAL và FTS không sẵn sàng. Chưa nghiệm thu upload R2 qua app, chưa kiểm thử triển khai Mac. Các tệp xóa và dữ liệu bằng chứng cũ được giữ ngoài commit.
+
 - Chỉnh giao diện kết quả khám tại viện, làm rõ chẩn đoán, chia sinh hiệu hai cột, đổi nhãn trạng thái toa và phân biệt từng thuốc. Flutter analyze và build APK đạt; đã mở ca demo và kiểm tra trực tiếp trên Motorola.
 
 - Patient Service demo đã chuyển sang R2 private bằng cấu hình không commit `local-dev/docker/r2.env`. Một tệp demo cũ được sao lưu tại `local-dev/storage-preservation/health-records` và sao chép lên R2, đối chiếu nội dung thành công. Service khởi động healthy, kiểm thử đơn vị storage đạt và mở tệp cũ trên Motorola thành công. Chưa nghiệm thu upload qua app và chưa kiểm thử Mac. Token R2 hiện được người dùng chấp nhận dùng dù đã lộ và có quyền trên tất cả bucket.
