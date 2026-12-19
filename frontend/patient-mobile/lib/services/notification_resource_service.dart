@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/auth_provider.dart';
 import 'api_service.dart';
@@ -11,6 +12,10 @@ class NotificationResource {
   );
   final Map<String, dynamic> notification, data, patient;
   final String kind;
+}
+
+class QueueEntryUnavailable implements Exception {
+  const QueueEntryUnavailable();
 }
 
 class NotificationResourceService {
@@ -71,7 +76,15 @@ class NotificationResourceService {
       default:
         throw const FormatException('Loại thông báo chưa được hỗ trợ.');
     }
-    final data = await object(path);
+    final Map<String, dynamic> data;
+    try {
+      data = await object(path);
+    } on DioException catch (error) {
+      if (kind == 'queue' && error.response?.statusCode == 404) {
+        throw const QueueEntryUnavailable();
+      }
+      rethrow;
+    }
     if (data[idKey] != resource ||
         data['patientId'] is! String ||
         !uuid.hasMatch(data['patientId'] as String)) {

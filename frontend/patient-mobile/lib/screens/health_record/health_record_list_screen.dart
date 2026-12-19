@@ -1,3 +1,4 @@
+import '../../config/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -53,26 +54,31 @@ class HealthRecordListScreen extends ConsumerWidget {
     final healthRecordsAsync = ref.watch(healthRecordsProvider(patientId));
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F7FA),
+      backgroundColor: AppColors.background,
       appBar: AppBar(
         title: const Text(
           'Hồ sơ sức khỏe',
-          style: TextStyle(color: Colors.white),
+          style: TextStyle(color: AppColors.textPrimary),
         ),
-        backgroundColor: const Color(0xFF29B6F6),
-        iconTheme: const IconThemeData(color: Colors.white),
+        backgroundColor: Colors.white,
+        iconTheme: const IconThemeData(color: AppColors.textPrimary),
       ),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           // Patient info card
           Container(
-            color: Colors.white,
+            margin: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: AppColors.cardBorder),
+            ),
             padding: const EdgeInsets.all(16.0),
             child: Row(
               children: [
                 CircleAvatar(
-                  backgroundColor: const Color(0xFFE1F5FE),
+                  backgroundColor: AppColors.primarySurface,
                   child: const Icon(Icons.person, color: Color(0xFF29B6F6)),
                 ),
                 const SizedBox(width: 16),
@@ -102,7 +108,6 @@ class HealthRecordListScreen extends ConsumerWidget {
                     ],
                   ),
                 ),
-                const Icon(Icons.chevron_right, color: Colors.grey),
               ],
             ),
           ),
@@ -162,7 +167,7 @@ class HealthRecordListScreen extends ConsumerWidget {
                                     child: Text(
                                       record.title,
                                       style: const TextStyle(
-                                        color: Color(0xFF29B6F6),
+                                        color: AppColors.primary,
                                         fontWeight: FontWeight.bold,
                                         fontSize: 16,
                                       ),
@@ -177,7 +182,7 @@ class HealthRecordListScreen extends ConsumerWidget {
                                     child: const Text(
                                       'Chi tiết',
                                       style: TextStyle(
-                                        color: Color(0xFF29B6F6),
+                                        color: AppColors.primary,
                                       ),
                                     ),
                                   ),
@@ -204,8 +209,7 @@ class HealthRecordListScreen extends ConsumerWidget {
                                       child: Text(
                                         record.files!.first.fileName,
                                         style: const TextStyle(
-                                          color: Colors.blue,
-                                          decoration: TextDecoration.underline,
+                                          color: AppColors.primary,
                                         ),
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
@@ -268,9 +272,7 @@ class HealthRecordListScreen extends ConsumerWidget {
           padding: const EdgeInsets.all(16.0),
           child: Container(
             decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [Color(0xFF26C6DA), Color(0xFF00BFA5)],
-              ),
+              color: AppColors.primary,
               borderRadius: BorderRadius.circular(8),
             ),
             child: ElevatedButton(
@@ -294,13 +296,6 @@ class HealthRecordListScreen extends ConsumerWidget {
             ),
           ),
         ),
-      ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () {
-          context.push('/patient/$patientId/health-records/new');
-        },
-        backgroundColor: const Color(0xFF26C6DA),
-        child: const Icon(Icons.medical_information, color: Colors.white),
       ),
     );
   }

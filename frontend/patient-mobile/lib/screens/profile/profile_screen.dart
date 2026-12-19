@@ -156,24 +156,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     return SingleChildScrollView(
       child: Column(
         children: [
-          // Info banner
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(AppSpacing.base),
-            color: AppColors.primarySurface,
-            child: Row(
-              children: [
-                Icon(Icons.info_outline, color: AppColors.primary, size: 20),
-                const SizedBox(width: AppSpacing.sm),
-                Expanded(
-                  child: Text(
-                    'Vui lòng chọn 1 trong các hồ sơ bên dưới, hoặc bấm vào biểu tượng ở trên để thêm hồ sơ người bệnh.',
-                    style: TextStyle(color: AppColors.primary, fontSize: 13),
-                  ),
-                ),
-              ],
-            ),
-          ),
           const SizedBox(height: AppSpacing.base),
           // Patient card
           Padding(
@@ -230,7 +212,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         child: OutlinedButton(
                           onPressed: () =>
                               context.push('/profile/${patient.id}'),
-                          child: const Text('Chi tiết'),
+                          child: const FittedBox(
+                            child: Text('Thông tin cá nhân'),
+                          ),
                         ),
                       ),
                       const SizedBox(width: AppSpacing.md),
@@ -275,7 +259,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   extra: {'excludePatientId': patient.id},
                 ),
                 icon: const Icon(Icons.search),
-                label: const Text('Xem sức khỏe bệnh nhân khác'),
+                label: const Text('Hồ sơ sức khỏe khác'),
               ),
             ),
           ),

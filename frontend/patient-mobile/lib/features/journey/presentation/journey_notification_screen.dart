@@ -83,10 +83,6 @@ class _NotificationScaffold extends StatelessWidget {
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
       title: const Text('Thông báo'),
-      bottom: const PreferredSize(
-        preferredSize: Size.fromHeight(88),
-        child: NotificationConnectionTile(),
-      ),
       actions: [
         IconButton(
           tooltip: 'Tải lại thông báo',
@@ -95,24 +91,31 @@ class _NotificationScaffold extends StatelessWidget {
         ),
       ],
     ),
-    body: RefreshIndicator(
-      onRefresh: onRefresh,
-      child: notifications.when(
-        loading: () =>
-            const _RefreshableMessage(child: CircularProgressIndicator()),
-        error: (_, _) => const _RefreshableMessage(
-          child: Text('Không thể tải thông báo. Kéo xuống để thử lại.'),
-        ),
-        data: (value) => value.isEmpty
-            ? const _RefreshableMessage(
-                child: Text('Bạn chưa có thông báo nào.'),
-              )
-            : _NotificationList(
-                notifications: value,
-                appointmentId: appointmentId,
-                onMarkRead: onMarkRead,
+    body: Column(
+      children: [
+        const NotificationConnectionTile(),
+        Expanded(
+          child: RefreshIndicator(
+            onRefresh: onRefresh,
+            child: notifications.when(
+              loading: () =>
+                  const _RefreshableMessage(child: CircularProgressIndicator()),
+              error: (_, _) => const _RefreshableMessage(
+                child: Text('Không thể tải thông báo. Kéo xuống để thử lại.'),
               ),
-      ),
+              data: (value) => value.isEmpty
+                  ? const _RefreshableMessage(
+                      child: Text('Bạn chưa có thông báo nào.'),
+                    )
+                  : _NotificationList(
+                      notifications: value,
+                      appointmentId: appointmentId,
+                      onMarkRead: onMarkRead,
+                    ),
+            ),
+          ),
+        ),
+      ],
     ),
   );
 }

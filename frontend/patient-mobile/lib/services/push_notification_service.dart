@@ -29,6 +29,22 @@ class FirebaseBootstrap {
   }
 }
 
+enum PushStatus {
+  disabled('Chưa bật thông báo đẩy'),
+  signedOut('Cần đăng nhập để nhận thông báo'),
+  unavailable(
+    'Push chưa được cấu hình. Thông báo trong ứng dụng vẫn hoạt động',
+  ),
+  registering('Đang đăng ký nhận thông báo…'),
+  denied('Chưa cho phép thông báo trên điện thoại'),
+  noToken('Thiết bị chưa có mã push. Hãy thử lại sau'),
+  failed('Chưa đăng ký được thông báo đẩy'),
+  registered('Đã đăng ký nhận thông báo');
+
+  const PushStatus(this.label);
+  final String label;
+}
+
 class PushNotificationService {
   PushNotificationService(this._api, {PushPlatform? platform})
     : _platform = platform ?? FirebasePushPlatform();
@@ -42,9 +58,9 @@ class PushNotificationService {
   int _epoch = 0;
   bool _disposed = false;
   Future<void>? _initializing;
-  final statusListenable = ValueNotifier<String>('Chưa bật thông báo đẩy');
-  String get status => statusListenable.value;
-  set status(String value) {
+  final statusListenable = ValueNotifier(PushStatus.disabled);
+  PushStatus get status => statusListenable.value;
+  set status(PushStatus value) {
     if (!_disposed) statusListenable.value = value;
   }
 
@@ -63,7 +79,7 @@ class PushNotificationService {
     if (FirebaseBootstrap.isReady) {
       unawaited(_platform.clearVisible().catchError((Object _) {}));
     }
-    if (user == null) status = 'Cần đăng nhập để nhận thông báo';
+    status = user == null ? PushStatus.signedOut : PushStatus.disabled;
   }
 
   Future<void> initializeHandlers() async {
@@ -93,11 +109,12 @@ class PushNotificationService {
     bool requestPermission = false,
   }) async {
     if (!FirebaseBootstrap.isReady) {
-      status =
-          'Push chưa được cấu hình; thông báo trong ứng dụng vẫn hoạt động';
+      status = PushStatus.unavailable;
       return;
     }
+    if (status == PushStatus.registering || _disposed) return;
     final epoch = _epoch;
+    status = PushStatus.registering;
     try {
       await initializeHandlers();
       if (epoch != _epoch || _disposed) return;
@@ -107,17 +124,18 @@ class PushNotificationService {
       if (_owner == null) {
         _owner = user;
       } else if (_owner != user) {
+        status = PushStatus.signedOut;
         return;
       }
       if (!await _platform.allowed(requestPermission)) {
-        if (epoch == _epoch) status = 'Chưa cho phép thông báo trên điện thoại';
+        if (epoch == _epoch) status = PushStatus.denied;
         return;
       }
       if (epoch != _epoch) return;
       final token = await _platform.token();
       if (epoch != _epoch) return;
       if (token == null || token.isEmpty) {
-        status = 'Thiết bị chưa có mã push; hãy thử lại sau';
+        status = PushStatus.noToken;
         return;
       }
       await _register(token, epoch, user);
@@ -126,7 +144,7 @@ class PushNotificationService {
         unawaited(
           _register(value, epoch, user).catchError((Object _) {
             if (epoch == _epoch) {
-              status = 'Chưa cập nhật được đăng ký thông báo';
+              status = PushStatus.failed;
             }
           }),
         );
@@ -135,7 +153,7 @@ class PushNotificationService {
       _pendingTap = null;
       if (tap != null) _open(tap);
     } catch (_) {
-      if (epoch == _epoch) status = 'Chưa đăng ký được push; có thể thử lại';
+      if (epoch == _epoch) status = PushStatus.failed;
     }
   }
 
@@ -181,7 +199,7 @@ class PushNotificationService {
       throw const FormatException('Thiếu ràng buộc thông báo.');
     }
     _binding = binding;
-    status = 'Đã đăng ký nhận thông báo';
+    status = PushStatus.registered;
   }
 
   Future<String> _deviceId() async {

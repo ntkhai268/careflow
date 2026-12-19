@@ -10,6 +10,15 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 import org.springframework.web.multipart.MultipartFile;
 
+import software.amazon.awssdk.auth.credentials.AwsBasicCredentials;
+import software.amazon.awssdk.auth.credentials.StaticCredentialsProvider;
+import software.amazon.awssdk.core.sync.RequestBody;
+import software.amazon.awssdk.core.ResponseBytes;
+import software.amazon.awssdk.regions.Region;
+import software.amazon.awssdk.services.s3.S3Client;
+import software.amazon.awssdk.services.s3.model.*;
+import org.springframework.core.io.ByteArrayResource;
+import java.net.URI;
 import java.io.IOException;
 import java.net.MalformedURLException;
 import java.nio.file.Files;
@@ -25,6 +34,12 @@ public class FileStorageService {
     @Value("${file.upload-dir:uploads/health-records}")
     private String uploadDir;
 
+    @Value("${file.storage-provider:local}") private String provider = "local";
+    @Value("${file.s3.endpoint:}") private String endpoint;
+    @Value("${file.s3.bucket:}") private String bucket;
+    @Value("${file.s3.access-key:}") private String accessKey;
+    @Value("${file.s3.secret-key:}") private String secretKey;
+    private S3Client s3;
     private Path fileStorageLocation;
     @org.springframework.beans.factory.annotation.Autowired private UploadScanner scanner;
     private static final List<String> ALLOWED_EXTENSIONS = Arrays.asList("jpg", "jpeg", "png", "pdf");
@@ -32,6 +47,17 @@ public class FileStorageService {
 
     @PostConstruct
     public void init() {
+        if ("s3".equalsIgnoreCase(provider)) {
+            if (endpoint.isBlank() || bucket.isBlank() || accessKey.isBlank() || secretKey.isBlank())
+                throw new IllegalStateException("S3 storage configuration is incomplete");
+            URI uri = URI.create(endpoint);
+            if (!"https".equalsIgnoreCase(uri.getScheme())) throw new IllegalStateException("S3 endpoint must use HTTPS");
+            s3 = S3Client.builder().endpointOverride(uri).region(Region.of("auto"))
+                .credentialsProvider(StaticCredentialsProvider.create(AwsBasicCredentials.create(accessKey, secretKey)))
+                .forcePathStyle(true).build();
+            return;
+        }
+        if (!"local".equalsIgnoreCase(provider)) throw new IllegalStateException("Unknown file storage provider");
         this.fileStorageLocation = Paths.get(uploadDir).toAbsolutePath().normalize();
         try {
             Files.createDirectories(this.fileStorageLocation);
@@ -62,9 +88,13 @@ public class FileStorageService {
             if(bytes.length>MAX_FILE_SIZE) throw new BusinessException(413,"Tệp vượt giới hạn 10MB.");
             validateContent(bytes,extension);
             scanner.scan(bytes);
+            String newFilename = UUID.randomUUID().toString() + "." + extension;
+            if (s3 != null) {
+                s3.putObject(PutObjectRequest.builder().bucket(bucket).key(newFilename).build(), RequestBody.fromBytes(bytes));
+                return newFilename;
+            }
             if(Files.getFileStore(fileStorageLocation).getUsableSpace()<100L*1024*1024+bytes.length)
                 throw new BusinessException(503,"Kho lưu trữ tạm thời không đủ dung lượng.");
-            String newFilename = UUID.randomUUID().toString() + "." + extension;
             Path targetLocation = safePath(newFilename);
             Files.write(targetLocation,bytes,java.nio.file.StandardOpenOption.CREATE_NEW);
             return newFilename;
@@ -74,6 +104,13 @@ public class FileStorageService {
     }
 
     public Resource load(String storedPath) {
+        if (s3 != null) {
+            validateKey(storedPath);
+            try {
+                ResponseBytes<GetObjectResponse> object = s3.getObjectAsBytes(GetObjectRequest.builder().bucket(bucket).key(storedPath).build());
+                return new ByteArrayResource(object.asByteArray());
+            } catch (NoSuchKeyException ex) { throw new ResourceNotFoundException("HealthRecordFile", "storedPath", storedPath); }
+        }
         try {
             Path filePath = safePath(storedPath);
             Resource resource = new UrlResource(filePath.toUri());
@@ -88,6 +125,11 @@ public class FileStorageService {
     }
 
     public void delete(String storedPath) {
+        if (s3 != null) {
+            validateKey(storedPath);
+            s3.deleteObject(DeleteObjectRequest.builder().bucket(bucket).key(storedPath).build());
+            return;
+        }
         try {
             Path filePath = safePath(storedPath);
             Files.deleteIfExists(filePath);
@@ -96,9 +138,12 @@ public class FileStorageService {
         }
     }
 
-    private Path safePath(String name) {
+    private void validateKey(String name) {
         if(name==null || !name.matches("[0-9a-fA-F-]{36}\\.(jpg|jpeg|png|pdf|doc|docx)"))
             throw new BusinessException(400,"Đường dẫn tệp không hợp lệ.");
+    }
+    private Path safePath(String name) {
+        validateKey(name);
         Path resolved=fileStorageLocation.resolve(name).normalize();
         if(!resolved.startsWith(fileStorageLocation) || Files.isSymbolicLink(resolved))
             throw new BusinessException(400,"Đường dẫn tệp không hợp lệ.");

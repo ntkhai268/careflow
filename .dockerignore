@@ -9,7 +9,16 @@
 **/target
 **/.dart_tool
 **/build
-**/.node_modules
+**/node_modules
+node_modules
+secrets
+**/secrets
+local-dev
+**/*.p12
+**/*.pfx
+**/*.key
+**/google-services.json
+**/GoogleService-Info.plist
 **/.mvn
 **/mvnw
 **/mvnw.cmd

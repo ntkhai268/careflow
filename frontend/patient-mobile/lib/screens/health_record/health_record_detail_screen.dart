@@ -301,14 +301,14 @@ class _HealthRecordDetailScreenState
       );
     }
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F7FA),
+      backgroundColor: AppColors.background,
       appBar: AppBar(
         title: Text(
           _isEditing ? 'Chỉnh sửa hồ sơ' : 'Chi tiết hồ sơ',
-          style: const TextStyle(color: Colors.white),
+          style: const TextStyle(color: AppColors.textPrimary),
         ),
-        backgroundColor: const Color(0xFF29B6F6),
-        iconTheme: const IconThemeData(color: Colors.white),
+        backgroundColor: Colors.white,
+        iconTheme: const IconThemeData(color: AppColors.textPrimary),
         actions: [
           IconButton(
             tooltip: 'Tải lại hồ sơ',
@@ -317,12 +317,15 @@ class _HealthRecordDetailScreenState
           ),
           if (!_isEditing)
             IconButton(
-              icon: const Icon(Icons.edit, color: Colors.white),
+              icon: const Icon(Icons.edit, color: AppColors.textPrimary),
               tooltip: 'Chỉnh sửa',
               onPressed: () => setState(() => _isEditing = true),
             ),
           IconButton(
-            icon: const Icon(Icons.delete_outline, color: Colors.white),
+            icon: const Icon(
+              Icons.delete_outline,
+              color: AppColors.textPrimary,
+            ),
             tooltip: 'Xóa',
             onPressed: _deleteRecord,
           ),
@@ -354,6 +357,18 @@ class _HealthRecordDetailScreenState
             children: [
               // Thông tin chung
               ExpansionTile(
+                backgroundColor: Colors.white,
+                collapsedBackgroundColor: Colors.white,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  side: const BorderSide(color: AppColors.cardBorder),
+                ),
+                collapsedShape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  side: const BorderSide(color: AppColors.cardBorder),
+                ),
+                iconColor: AppColors.primary,
+                collapsedIconColor: AppColors.textSecondary,
                 title: const Text(
                   'Thông tin chung',
                   style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
@@ -394,8 +409,22 @@ class _HealthRecordDetailScreenState
                 ],
               ),
 
+              const SizedBox(height: 12),
+
               // Chỉ số sức khỏe
               ExpansionTile(
+                backgroundColor: Colors.white,
+                collapsedBackgroundColor: Colors.white,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  side: const BorderSide(color: AppColors.cardBorder),
+                ),
+                collapsedShape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  side: const BorderSide(color: AppColors.cardBorder),
+                ),
+                iconColor: AppColors.primary,
+                collapsedIconColor: AppColors.textSecondary,
                 title: const Text(
                   'Chỉ số sức khỏe',
                   style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
@@ -478,8 +507,22 @@ class _HealthRecordDetailScreenState
                 ],
               ),
 
+              const SizedBox(height: 12),
+
               // Tiền sử gia đình
               ExpansionTile(
+                backgroundColor: Colors.white,
+                collapsedBackgroundColor: Colors.white,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  side: const BorderSide(color: AppColors.cardBorder),
+                ),
+                collapsedShape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  side: const BorderSide(color: AppColors.cardBorder),
+                ),
+                iconColor: AppColors.primary,
+                collapsedIconColor: AppColors.textSecondary,
                 title: const Text(
                   'Tiền sử gia đình',
                   style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
@@ -504,8 +547,22 @@ class _HealthRecordDetailScreenState
                 ],
               ),
 
+              const SizedBox(height: 12),
+
               // Tiền sử bệnh tật gia đình
               ExpansionTile(
+                backgroundColor: Colors.white,
+                collapsedBackgroundColor: Colors.white,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  side: const BorderSide(color: AppColors.cardBorder),
+                ),
+                collapsedShape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  side: const BorderSide(color: AppColors.cardBorder),
+                ),
+                iconColor: AppColors.primary,
+                collapsedIconColor: AppColors.textSecondary,
                 title: const Text(
                   'Tiền sử Bệnh tật gia đình',
                   style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
@@ -571,7 +628,7 @@ class _HealthRecordDetailScreenState
                               },
                         style: OutlinedButton.styleFrom(
                           padding: const EdgeInsets.symmetric(vertical: 16),
-                          side: const BorderSide(color: Colors.grey),
+                          side: const BorderSide(color: AppColors.primary),
                         ),
                         child: const Text(
                           'Hủy',
@@ -584,7 +641,7 @@ class _HealthRecordDetailScreenState
                       child: ElevatedButton(
                         onPressed: _isSaving ? null : _saveRecord,
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.orange,
+                          backgroundColor: AppColors.primary,
                           padding: const EdgeInsets.symmetric(vertical: 16),
                         ),
                         child: _isSaving

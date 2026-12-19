@@ -1,0 +1,216 @@
+name: careflow-demo
+
+x-backend: &backend
+  network_mode: "service:careflow-netns"
+  restart: unless-stopped
+  volumes:
+    - ./secrets/owner-mtls:/run/careflow-secrets/owner-mtls:ro
+    - ./secrets/jwt-public.pem:/run/careflow-secrets/jwt-public.pem:ro
+  environment: &env
+    SPRING_PROFILES_ACTIVE: demo
+    JAVA_TOOL_OPTIONS: "-Xms64m -Xmx256m -XX:+UseSerialGC -Xss512k -XX:TieredStopAtLevel=1"
+    SPRING_DATASOURCE_USERNAME: careflow
+    SPRING_DATASOURCE_PASSWORD: ${DEMO_DB_PASSWORD:?}
+    SPRING_RABBITMQ_HOST: careflow-rabbitmq
+    SPRING_RABBITMQ_PORT: "5672"
+    SPRING_RABBITMQ_USERNAME: admin
+    SPRING_RABBITMQ_PASSWORD: ${DEMO_MQ_PASSWORD:?}
+    RABBITMQ_HOST: careflow-rabbitmq
+    RABBITMQ_USERNAME: admin
+    RABBITMQ_PASSWORD: ${DEMO_MQ_PASSWORD:?}
+    DB_HOST: careflow-postgres
+    EUREKA_URL: http://127.0.0.1:8761/eureka/
+    EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://127.0.0.1:8761/eureka/
+    EUREKA_CLIENT_ENABLED: "true"   # notification/analytics default to false; gateway routes via Eureka
+    EUREKA_INSTANCE_IP_ADDRESS: 127.0.0.1
+    EUREKA_INSTANCE_HOSTNAME: localhost
+    SECURITY_AUDIT_ALLOW_LOOPBACK_HTTP: "true"
+    SECURITY_CALLER_ALLOWED_HOSTS: "localhost,127.0.0.1,identity-service,careflow-identity-service,hospital-directory-service,careflow-hospital-directory-service,patient-service,careflow-patient-service,appointment-service,careflow-appointment-service,queue-service,careflow-queue-service,notification-service,careflow-notification-service,consultation-service,careflow-consultation-service,prescription-service,careflow-prescription-service,emr-service,careflow-emr-service,lab-service,careflow-lab-service,analytics-service,careflow-analytics-service,ai-service,careflow-ai-service,api-gateway,careflow-api-gateway"
+    SECURITY_DPOP_PUBLIC_ORIGINS: "http://localhost:8080,http://127.0.0.1:8080,http://localhost:3000"
+    APP_IDENTITY_SERVICE_URL: http://127.0.0.1:8081
+    APP_PATIENT_SERVICE_URL: http://127.0.0.1:8082
+    APP_APPOINTMENT_SERVICE_URL: http://127.0.0.1:8083
+    APP_QUEUE_SERVICE_URL: http://127.0.0.1:8084
+    APP_CONSULTATION_SERVICE_URL: http://127.0.0.1:8086
+    APP_DIRECTORY_SERVICE_URL: http://127.0.0.1:8090
+    APP_AI_SERVICE_URL: http://127.0.0.1:8092
+    JWT_SECRET: ${DEMO_JWT_SECRET:?}
+
+x-build: &build
+  context: ..
+  dockerfile: docker/demo/Dockerfile
+
+x-wait-identity: &wait-identity
+  careflow-identity-service:
+    condition: service_healthy
+
+services:
+  # Holds the shared network namespace and publishes every port to the host.
+  careflow-netns:
+    image: eclipse-temurin:21-jre-alpine
+    command: ["sleep", "infinity"]
+    restart: unless-stopped
+    depends_on:
+      careflow-postgres: {condition: service_healthy}
+      careflow-rabbitmq: {condition: service_healthy}
+
+  careflow-postgres:
+    image: pgvector/pgvector:pg16
+    command: postgres -c max_connections=300
+    environment:
+      POSTGRES_USER: careflow
+      POSTGRES_PASSWORD: ${DEMO_DB_PASSWORD:?}
+    volumes:
+      - data:/var/lib/postgresql/data
+      - ./docker/demo-snapshot:/snapshot:ro
+      - ../docker/demo/init.sh:/docker-entrypoint-initdb.d/10-demo.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U careflow && test -f /var/lib/postgresql/data/.demo-ready"]
+      interval: 5s
+      retries: 30
+    restart: unless-stopped
+
+  careflow-rabbitmq:
+    image: rabbitmq:3-management-alpine
+    hostname: careflow-demo-broker
+    environment:
+      RABBITMQ_DEFAULT_USER: admin
+      RABBITMQ_DEFAULT_PASS: ${DEMO_MQ_PASSWORD:?}
+    volumes: [broker:/var/lib/rabbitmq]
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      retries: 15
+    restart: unless-stopped
+
+  careflow-eureka-server:
+    <<: *backend
+    build: { <<: *build, args: { MODULE: careflow-eureka-server } }
+    environment: { <<: *env, SERVER_PORT: "8761" }
+    healthcheck: { test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8761/actuator/health"], interval: 10s, timeout: 5s, retries: 30, start_period: 30s }
+    depends_on: [careflow-netns]
+
+  careflow-identity-service:
+    <<: *backend
+    build: { <<: *build, args: { MODULE: careflow-identity-service } }
+    volumes:
+      - ./secrets/jwt-private.pem:/run/careflow-secrets/jwt-private.pem:ro
+      - ./secrets/jwt-public.pem:/run/careflow-secrets/jwt-public.pem:ro
+    environment:
+      <<: *env
+      SERVER_PORT: "8081"
+      SPRING_DATASOURCE_URL: jdbc:postgresql://careflow-postgres:5432/demo_identity
+      SECURITY_CALLER_NAME: identity-service
+      SECURITY_CALLER_KEY: ${KEY_IDENTITY_SERVICE}
+      SECURITY_JWT_PRIVATE_KEY_FILE: /run/careflow-secrets/jwt-private.pem
+      SECURITY_JWT_PUBLIC_KEY_FILE: /run/careflow-secrets/jwt-public.pem
+      SECURITY_JWT_KEY_ID: local-dev-rsa-2026
+      SECURITY_CALLERS_JSON: ${CALLERS_JSON}
+      SECURITY_PASSKEY_ORIGINS: http://localhost:3000
+    healthcheck: { test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8081/actuator/health"], interval: 10s, timeout: 5s, retries: 30, start_period: 40s }
+    depends_on:
+      careflow-eureka-server: { condition: service_healthy }
+
+  careflow-hospital-directory-service:
+    <<: *backend
+    build: { <<: *build, args: { MODULE: careflow-hospital-directory-service } }
+    environment: { <<: *env, SERVER_PORT: "8090", SPRING_DATASOURCE_URL: "jdbc:postgresql://careflow-postgres:5432/demo_hospital_directory", SECURITY_CALLER_NAME: hospital-directory-service, SECURITY_CALLER_KEY: "${KEY_HOSPITAL_DIRECTORY_SERVICE}" }
+    depends_on: *wait-identity
+
+  careflow-patient-owner: &patient
+    <<: *backend
+    image: careflow-demo-patient:local
+    pull_policy: never
+    environment: { <<: *env, SERVER_PORT: "8082", SPRING_DATASOURCE_URL: "jdbc:postgresql://careflow-postgres:5432/demo_patient", SECURITY_CALLER_NAME: patient-service, SECURITY_CALLER_KEY: "${KEY_PATIENT_SERVICE}" }
+    depends_on: *wait-identity
+
+  careflow-patient-service:
+    <<: *patient
+    build: { <<: *build, args: { MODULE: careflow-patient-service } }
+
+  careflow-appointment-service:
+    <<: *backend
+    build: { <<: *build, args: { MODULE: careflow-appointment-service } }
+    environment: { <<: *env, SERVER_PORT: "8083", SPRING_DATASOURCE_URL: "jdbc:postgresql://careflow-postgres:5432/demo_appointment", SECURITY_CALLER_NAME: appointment-service, SECURITY_CALLER_KEY: "${KEY_APPOINTMENT_SERVICE}" }
+    depends_on: *wait-identity
+
+  careflow-queue-service:
+    <<: *backend
+    build: { <<: *build, args: { MODULE: careflow-queue-service } }
+    environment: { <<: *env, SERVER_PORT: "8084", SPRING_DATASOURCE_URL: "jdbc:postgresql://careflow-postgres:5432/demo_queue", SECURITY_CALLER_NAME: queue-service, SECURITY_CALLER_KEY: "${KEY_QUEUE_SERVICE}" }
+    depends_on: *wait-identity
+
+  careflow-notification-service:
+    <<: *backend
+    build: { <<: *build, args: { MODULE: careflow-notification-service } }
+    environment: { <<: *env, SERVER_PORT: "8085", SPRING_DATASOURCE_URL: "jdbc:postgresql://careflow-postgres:5432/demo_notification", SECURITY_CALLER_NAME: notification-service, SECURITY_CALLER_KEY: "${KEY_NOTIFICATION_SERVICE}" }
+    depends_on: *wait-identity
+
+  careflow-consultation-service:
+    <<: *backend
+    build: { <<: *build, args: { MODULE: careflow-consultation-service } }
+    environment: { <<: *env, SERVER_PORT: "8086", SPRING_DATASOURCE_URL: "jdbc:postgresql://careflow-postgres:5432/demo_consultation", SECURITY_CALLER_NAME: consultation-service, SECURITY_CALLER_KEY: "${KEY_CONSULTATION_SERVICE}" }
+    depends_on: *wait-identity
+
+  careflow-prescription-service:
+    <<: *backend
+    build: { <<: *build, args: { MODULE: careflow-prescription-service } }
+    environment: { <<: *env, SERVER_PORT: "8087", SPRING_DATASOURCE_URL: "jdbc:postgresql://careflow-postgres:5432/demo_prescription", SECURITY_CALLER_NAME: prescription-service, SECURITY_CALLER_KEY: "${KEY_PRESCRIPTION_SERVICE}" }
+    depends_on: *wait-identity
+
+  careflow-emr-service:
+    <<: *backend
+    build: { <<: *build, args: { MODULE: careflow-emr-service } }
+    environment: { <<: *env, SERVER_PORT: "8088", SPRING_DATASOURCE_URL: "jdbc:postgresql://careflow-postgres:5432/demo_emr", SECURITY_CALLER_NAME: emr-service, SECURITY_CALLER_KEY: "${KEY_EMR_SERVICE}" }
+    depends_on: *wait-identity
+
+  careflow-lab-service:
+    <<: *backend
+    build: { <<: *build, args: { MODULE: careflow-lab-service } }
+    environment: { <<: *env, SERVER_PORT: "8089", SPRING_DATASOURCE_URL: "jdbc:postgresql://careflow-postgres:5432/demo_lab", SECURITY_CALLER_NAME: lab-service, SECURITY_CALLER_KEY: "${KEY_LAB_SERVICE}" }
+    depends_on: *wait-identity
+
+  careflow-analytics-service:
+    <<: *backend
+    build: { <<: *build, args: { MODULE: careflow-analytics-service } }
+    environment: { <<: *env, SERVER_PORT: "8091", SPRING_DATASOURCE_URL: "jdbc:postgresql://careflow-postgres:5432/demo_analytics", SECURITY_CALLER_NAME: analytics-service, SECURITY_CALLER_KEY: "${KEY_ANALYTICS_SERVICE}" }
+    depends_on: *wait-identity
+
+  careflow-ai-service:
+    <<: *backend
+    build: { <<: *build, args: { MODULE: careflow-ai-service } }
+    environment:
+      <<: *env
+      SERVER_PORT: "8092"
+      SECURITY_CALLER_NAME: ai-service
+      SECURITY_CALLER_KEY: ${KEY_AI_SERVICE}
+      # RAG needs JPA + pgvector; application.yml excludes DataSource, so keep only Flyway excluded.
+      SPRING_AUTOCONFIGURE_EXCLUDE: org.springframework.boot.autoconfigure.flyway.FlywayAutoConfiguration
+      AI_DB_URL: jdbc:postgresql://careflow-postgres:5432/demo_ai
+      AI_DB_USER: careflow
+      AI_DB_PASS: ${DEMO_DB_PASSWORD:?}
+    depends_on:
+      careflow-identity-service: { condition: service_healthy }
+
+
+  careflow-api-gateway:
+    <<: *backend
+    build: { <<: *build, args: { MODULE: careflow-api-gateway } }
+    environment: { <<: *env, SERVER_PORT: "8080", SECURITY_CALLER_NAME: api-gateway, SECURITY_CALLER_KEY: "${KEY_API_GATEWAY}" }
+    depends_on: *wait-identity
+
+  careflow-doctor-web:
+    build:
+      context: ../frontend/doctor-web
+      dockerfile: Dockerfile
+    network_mode: "service:careflow-netns"
+    restart: unless-stopped
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:8080
+      CAREFLOW_GATEWAY_URL: http://localhost:8080
+      CAREFLOW_WEB_ORIGIN: http://localhost:3000
+    depends_on: [careflow-netns]
+
+volumes:
+  data:
+  broker:

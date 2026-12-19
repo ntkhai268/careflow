@@ -285,14 +285,14 @@ class _HealthRecordFormScreenState
       healthRecordPatientProvider(widget.patientId),
     );
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F7FA),
+      backgroundColor: AppColors.background,
       appBar: AppBar(
         title: const Text(
           'Thêm thông tin sức khỏe',
-          style: TextStyle(color: Colors.white),
+          style: TextStyle(color: AppColors.textPrimary),
         ),
-        backgroundColor: const Color(0xFF29B6F6),
-        iconTheme: const IconThemeData(color: Colors.white),
+        backgroundColor: Colors.white,
+        iconTheme: const IconThemeData(color: AppColors.textPrimary),
       ),
       body: Form(
         key: _formKey,
@@ -338,6 +338,18 @@ class _HealthRecordFormScreenState
               ),
             ],
             ExpansionTile(
+              backgroundColor: Colors.white,
+              collapsedBackgroundColor: Colors.white,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+                side: const BorderSide(color: AppColors.cardBorder),
+              ),
+              collapsedShape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+                side: const BorderSide(color: AppColors.cardBorder),
+              ),
+              iconColor: AppColors.primary,
+              collapsedIconColor: AppColors.textSecondary,
               title: const Text(
                 'Thông tin chung',
                 style: TextStyle(fontWeight: FontWeight.bold),
@@ -395,10 +407,12 @@ class _HealthRecordFormScreenState
                 InkWell(
                   onTap: _pickFiles,
                   child: Container(
+                    width: double.infinity,
                     padding: const EdgeInsets.all(24),
                     decoration: BoxDecoration(
+                      color: AppColors.primarySurface,
                       border: Border.all(
-                        color: Colors.grey,
+                        color: AppColors.primary,
                         style: BorderStyle.solid,
                       ),
                       borderRadius: BorderRadius.circular(8),
@@ -406,14 +420,17 @@ class _HealthRecordFormScreenState
                     child: Column(
                       children: const [
                         Icon(
-                          Icons.add_photo_alternate,
-                          size: 40,
-                          color: Colors.grey,
+                          Icons.upload_file_rounded,
+                          size: 32,
+                          color: AppColors.primary,
                         ),
                         SizedBox(height: 8),
                         Text(
-                          'Tải lên Hình ảnh/Tệp',
-                          style: TextStyle(color: Colors.grey),
+                          'Chọn hình ảnh hoặc tệp',
+                          style: TextStyle(
+                            color: AppColors.primary,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ],
                     ),
@@ -443,7 +460,21 @@ class _HealthRecordFormScreenState
               ],
             ),
 
+            const SizedBox(height: 12),
+
             ExpansionTile(
+              backgroundColor: Colors.white,
+              collapsedBackgroundColor: Colors.white,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+                side: const BorderSide(color: AppColors.cardBorder),
+              ),
+              collapsedShape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+                side: const BorderSide(color: AppColors.cardBorder),
+              ),
+              iconColor: AppColors.primary,
+              collapsedIconColor: AppColors.textSecondary,
               title: const Text(
                 'Chỉ số sức khỏe',
                 style: TextStyle(fontWeight: FontWeight.bold),
@@ -556,7 +587,21 @@ class _HealthRecordFormScreenState
               ],
             ),
 
+            const SizedBox(height: 12),
+
             ExpansionTile(
+              backgroundColor: Colors.white,
+              collapsedBackgroundColor: Colors.white,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+                side: const BorderSide(color: AppColors.cardBorder),
+              ),
+              collapsedShape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+                side: const BorderSide(color: AppColors.cardBorder),
+              ),
+              iconColor: AppColors.primary,
+              collapsedIconColor: AppColors.textSecondary,
               title: const Text(
                 'Tiền sử gia đình',
                 style: TextStyle(fontWeight: FontWeight.bold),
@@ -581,7 +626,21 @@ class _HealthRecordFormScreenState
               ],
             ),
 
+            const SizedBox(height: 12),
+
             ExpansionTile(
+              backgroundColor: Colors.white,
+              collapsedBackgroundColor: Colors.white,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+                side: const BorderSide(color: AppColors.cardBorder),
+              ),
+              collapsedShape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+                side: const BorderSide(color: AppColors.cardBorder),
+              ),
+              iconColor: AppColors.primary,
+              collapsedIconColor: AppColors.textSecondary,
               title: const Text(
                 'Tiền sử Bệnh tật gia đình',
                 style: TextStyle(fontWeight: FontWeight.bold),
@@ -634,11 +693,11 @@ class _HealthRecordFormScreenState
                     onPressed: () => context.pop(),
                     style: OutlinedButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 16),
-                      side: const BorderSide(color: Colors.grey),
+                      side: const BorderSide(color: AppColors.primary),
                     ),
                     child: const Text(
                       'Hủy',
-                      style: TextStyle(color: Colors.grey),
+                      style: TextStyle(color: AppColors.primary),
                     ),
                   ),
                 ),
@@ -649,7 +708,7 @@ class _HealthRecordFormScreenState
                         ? null
                         : _submit,
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.orange,
+                      backgroundColor: AppColors.primary,
                       padding: const EdgeInsets.symmetric(vertical: 16),
                     ),
                     child: _isLoading

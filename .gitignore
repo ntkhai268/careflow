@@ -83,3 +83,7 @@ scripts/rag_embeddings_cache*.json
 
 # External reference repos
 ARES/
+
+# Private demo inputs and database snapshots
+/local-dev/
+*.dump

@@ -8,7 +8,7 @@ Kịch bản này chạy một lượt hẹn từ mobile tới web bác sĩ. Sau
 
 ### Chuẩn bị
 
-1. Bật Docker Desktop. Chạy `docker ps` trước. Nếu `cfui-netns` đang chạy và chiếm cổng 3000/8080, tiếp tục dùng stack đó, không mở thêm compose demo. Chỉ khi stack chưa chạy mới dùng `pwsh -NoProfile -File scripts/start-demo-docker.ps1 -CoreOnly` để mở luồng chính không cần RAG. Nếu source vừa đổi và cần build image theo source, chỉ dùng `-Build` khi đã xác nhận không có stack khác chiếm cổng.
+1. Mở project `careflow-demo` theo [trang 27](27-docker-demo-windows-android.md). Dùng `-Firebase` khi thử push.
 2. Chờ các dịch vụ khởi động. Kiểm tra `http://127.0.0.1:8080/actuator/health` trả `UP` và mở `http://localhost:3000/login`. Nếu Docker chưa sẵn sàng, dừng ở đây, không tạo lịch trước khi gateway báo khỏe. Không chạy hai stack cùng dùng cổng 3000/8080.
 3. Cắm và mở khóa Motorola, chấp nhận USB debugging. Chạy `adb devices -l`, rồi `adb reverse tcp:8080 tcp:8080`. Mở ứng dụng và đăng nhập PATIENT. Dùng `patient`, `staff` và `an@careflow.vn` theo [trang tài khoản](01-tai-khoan-va-du-lieu.md); STAFF và bác sĩ phải ở hai hồ sơ trình duyệt riêng.
 4. Trên mobile và web, kiểm tra bệnh nhân, khoa Nội tổng quát, ROOM-01 và ngày đang chọn. Đọc trạng thái lịch/hàng đợi trước khi làm. Không dùng lượt đã check-in, đã gọi hoặc đã hoàn tất làm lượt thử mới. Không xóa hay sửa trực tiếp dữ liệu DB.
