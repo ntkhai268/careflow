@@ -295,3 +295,12 @@ CREATE UNIQUE INDEX uk_service_point_sequence ON queue.service_point_sequences U
 Ref: queue.idempotency_records.result_entry_id > queue.queue_entries.id
 Ref: queue.queue_number_sequences.queue_config_id > queue.queue_configs.id
 Ref: queue.room_policy_audit.queue_config_id > queue.queue_configs.id
+
+Table queue.priority_verification_audit {
+  id uuid [pk]
+  entry_id uuid [not null, note: "Logical reference retained after queue cleanup"]
+  actor_id uuid [not null]
+  old_reason varchar(50)
+  new_reason varchar(50)
+  created_at timestamptz [not null]
+}

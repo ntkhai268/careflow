@@ -2,6 +2,8 @@
 
 ## 19/12/2026 · Push Android
 
+- Bổ sung nhân viên xác nhận/bỏ ưu tiên theo lý do, gợi ý tuổi theo ngày sinh và ngày lượt; giữ xử lý cấp cứu riêng. Backend khóa phòng và lượt, ghi audit V22, kiểm tra quyền theo phòng. Queue 126/126 với PostgreSQL riêng và web build đạt; container demo cập nhật, migration V22 thành công, giữ 10 lượt cũ. Chưa nghiệm thu E2E qua giao diện hoặc kiểm thử cạnh tranh riêng. Backup DB trước cập nhật tại local-dev/priority-backup.
+
 - Trang hàng đợi bác sĩ làm nổi bật nút gọi ở lượt đề xuất và ẩn dòng giải thích dưới bảng. Web build đạt, container web đã cập nhật; chưa kiểm tra trực quan trên trình duyệt.
 
 - Callback Firebase foreground chỉ cập nhật hộp thư, không tự tạo banner Android; push nền giữ nguyên. Analyze, 24 test và Android build đạt, APK đã cài Motorola; chưa phát sinh sự kiện mới trên máy để nghiệm thu foreground/background.

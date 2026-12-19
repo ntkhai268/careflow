@@ -1,5 +1,7 @@
 # Lịch sử hướng dẫn sử dụng
 
+- Bước kiểm thử ba làn bổ sung cách nhân viên xác nhận ưu tiên sau đối chiếu; tuổi chỉ tạo gợi ý.
+
 - Trang hàng đợi bác sĩ làm nổi bật nút gọi của lượt được đề xuất và giữ nút gọi lượt tiếp theo.
 
 - Trang 27 phân biệt hành vi push khi app đang mở và khi chạy nền.
