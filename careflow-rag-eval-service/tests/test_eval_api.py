@@ -1,3 +1,5 @@
+from types import SimpleNamespace
+
 from fastapi.testclient import TestClient
 
 from app.api import eval_routes
@@ -48,30 +50,19 @@ def test_run_eval_api_with_case_id(monkeypatch):
         "_call_llm",
         lambda prompt, temperature=0.0, strict=None: "Dùng Amoxicillin/Acid clavulanic 1g x 2 lần/ngày.",
     )
-    monkeypatch.setattr(
-        eval_routes.judge_service,
-        "extract_claims",
-        lambda question, answer: ["Dùng Amoxicillin/Acid clavulanic 1g x 2 lần/ngày"],
-    )
-    monkeypatch.setattr(
-        eval_routes.judge_service,
-        "verify_claims",
-        lambda context, claims, question=None: [
-            ClaimItem(
-                statement=claims[0],
-                is_supported=True,
-                citation="4815/QĐ-BYT",
-                reasoning="Khớp phác đồ",
-            )
-        ],
-    )
-    monkeypatch.setattr(
-        eval_routes.judge_service,
-        "generate_potential_questions",
-        lambda answer, n=2: ["Kháng sinh ngoại trú VPMPCĐ là gì?"],
-    )
-    monkeypatch.setattr(eval_routes.judge_service, "get_embedding", lambda text: None)
-    eval_routes.judge_service.last_used_provider = "DEEPSEEK (deepseek-reasoner)"
+    class StubEvaluator:
+        def __init__(self, judge):
+            self.llm = SimpleNamespace(calls=[{"provider": "TEST_JUDGE"}])
+
+        def evaluate(self, **kwargs):
+            return {
+                "scores": {"faithfulness": 1.0, "context_precision": 1.0,
+                           "context_recall": 1.0, "answer_relevance": 0.9},
+                "claims": [ClaimItem(statement="Claim", is_supported=True)],
+                "details": {"framework": "ragas", "precision_verdicts": [{"verdict": 1}]},
+            }
+
+    monkeypatch.setattr(eval_routes, "RagasEvaluator", StubEvaluator)
 
     payload = {
         "case_id": "TC-CAP-01",
@@ -106,7 +97,12 @@ def test_run_eval_api_returns_503_when_db_unavailable(monkeypatch):
     assert "không khả dụng" in response.json()["detail"]
 
 
-def test_get_summary_api():
+def test_get_summary_api(monkeypatch, tmp_path):
+    # Validate reading saved summaries without invoking a live benchmark.
+    archived = eval_routes.LAST_BENCHMARK_PATH.with_name("clinical_rag_benchmark_results.json")
+    fixture = tmp_path / "summary.json"
+    fixture.write_text(archived.read_text())
+    monkeypatch.setattr(eval_routes, "LAST_BENCHMARK_PATH", fixture)
     response = client.get("/api/eval/summary")
     assert response.status_code == 200
     summary = response.json()

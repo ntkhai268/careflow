@@ -63,6 +63,8 @@ desktop.ini
 # Word docs (báo cáo gốc)
 *.docx
 !docs/ai-service/04-reports-and-pdfs/*.docx
+/docs/viReport/
+/docs/local-review/
 
 # Heavy binary raw docs (Keep Markdown and CSV only)
 docs/rag-docs/**/*.pdf

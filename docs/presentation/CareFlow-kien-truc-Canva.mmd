@@ -1,0 +1,48 @@
+---
+config:
+  theme: base
+  themeVariables:
+    fontFamily: "Arial, sans-serif"
+    fontSize: "21px"
+    textColor: "#162D40"
+    lineColor: "#315D78"
+    background: "#FFFFFF"
+    edgeLabelBackground: "#FFFFFF"
+  flowchart:
+    curve: linear
+    htmlLabels: true
+    wrappingWidth: 510
+    nodeSpacing: 80
+    rankSpacing: 38
+    diagramPadding: 20
+---
+flowchart TB
+    M(" <b>Patient Mobile</b><br/>Flutter ")
+    W(" <b>Hospital Web</b><br/>Next.js ")
+    G(" <b>API Gateway</b><br/>Xác thực phiên · Định tuyến ")
+    I(" <b>Identity &amp; eKYC</b><br/>Tài khoản · Phiên · Định danh ")
+    S(" <b>Dịch vụ nghiệp vụ</b><br/>Patient · Directory · Appointment · Queue<br/>Consultation · Lab · Prescription · EMR<br/>Clinical AI ")
+    R(" <b>RabbitMQ</b><br/>Sự kiện nghiệp vụ ")
+    N(" <b>Notification</b><br/>Hộp thư · Đẩy lượt qua WebSocket / STOMP ")
+    A(" <b>Analytics</b><br/>Thống kê · Đối soát ")
+    P[("<b>PostgreSQL</b><br/>Cơ sở dữ liệu riêng theo dịch vụ")]
+
+    M -->|HTTPS| G
+    W -->|HTTPS| G
+    G -->|REST| S
+    G ---|Ngữ cảnh phiên| I
+    S -->|Đọc / ghi| P
+    S <-.->|Phát / nhận sự kiện| R
+    R -.-> N
+    R -.-> A
+
+    classDef client fill:#F3F7FC,stroke:#98B3CA,stroke-width:1.5px,color:#162D40;
+    classDef core fill:#E9F4F6,stroke:#527F93,stroke-width:1.7px,color:#162D40;
+    classDef event fill:#FFF4E3,stroke:#BD8B4E,stroke-width:1.5px,color:#493018;
+    classDef data fill:#EDF4FF,stroke:#4E79A6,stroke-width:1.7px,color:#162D40;
+    class M,W,I client;
+    class G,S core;
+    class R,N,A event;
+    class P data;
+    linkStyle 0,1,2,3,4 stroke:#315D78,stroke-width:2.2px;
+    linkStyle 5,6,7 stroke:#A16124,stroke-width:2.4px;

@@ -1,5 +1,46 @@
 # Lịch sử hướng dẫn sử dụng
 
+## 20/12/2026 — PPI từng bước
+
+- Viết lại diễn giải PPI trong HTML bằng bảng 5 ca giả định, phép đếm/hiệu chỉnh trên 10 ca khác và số đếm thật 30/70 của CareFlow; bổ sung cách đọc CI bằng biên sai số. [Giải thích](24-tro-ly-lam-sang-r6.md#hiểu-phép-tính-ppi). Không đổi kết quả hoặc thuật toán.
+
+## 20/12/2026 — Phụ lục đánh giá
+
+- Thêm slide58–61 vào PowerPoint: kết quả và hướng cải thiện RAGAS/ARES theo HTML ngày20/12. Bảng kết quả chụp thành ảnh; diễn giải rút gọn, giữ nguồn nhãn AI và phạm vi đầu ra lưu sẵn. [Vị trí và phạm vi](24-tro-ly-lam-sang-r6.md#slide-phụ-lục).
+
+## 20/12/2026 — Ý nghĩa RAGAS
+
+- Bảng cải thiện RAGAS đổi cột thành “Ý nghĩa và hành động cụ thể”, bổ sung cách hiểu cả bốn chỉ số và điểm hiện tại; giữ nguyên kết quả, ngưỡng và hành động. [Bảng](../docs/presentation/CareFlow-danh-gia-RAG.html#ragas-actions).
+
+## 20/12/2026 — Diễn giải ARES
+
+- Bổ sung bảng ý nghĩa, hành động và cách kiểm tra cho ba chỉ số ARES, accuracy/Kappa và CI trong HTML; phân biệt PPI theo AI với kiểm định judge, không áp ngưỡng RAGAS.
+- [Cách đọc kết quả](24-tro-ly-lam-sang-r6.md#đọc-kết-quả-ares). Ưu tiên rà rubric/nhãn Relevance trên bộ riêng; chưa sửa runtime hoặc chấm lại API.
+
+## 20/12/2026 — ARES sau sửa
+
+- Verdict thiếu/sai không còn mặc định Yes; kiểm schema/retry, không cắt bằng chứng âm thầm, heading SQL trung lập, lưu snapshot/hash và từ chối nhãn lệch snapshot.
+- Sửa classical CI nhị thức khớp Clopper–Pearson; kiểm đầu vào thống kê và giữ raw PPI/CI, ghi rõ nguồn tham chiếu AI. 100 test mã qua.
+- Tạo 30 nhãn AI chấm mù cho snapshot hiện tại (bộ trước lệch 26 câu trả lời/11 bộ nguồn), chấm lại 100 V6 +20 hard-negative. PPI theo nhãn AI: 0,8429/0,8238/0,9333; bắt lỗi F20/20 nhưng exact3D5/20, chưa tốt toàn diện. [Cách lặp lại và giới hạn](24-tro-ly-lam-sang-r6.md#ares-sau-sửa). Chưa restart/deploy service.
+
+
+## 20/12/2026 — Ưu tiên DeepSeek
+
+- Sau khi người dùng nạp tiền, chuyển khóa mới từ dự phòng thành primary trong .env riêng tư; giữ khóa cũ làm fallback. Judge DeepSeek/deepseek-reasoner; kiểm tra khóa mới trả HTTP 200. Chưa restart service hoặc chấm lại bảng RAGAS bằng DeepSeek.
+
+## 20/12/2026 — RAGAS chính thức
+
+- Chuyển endpoint eval sang RAGAS 0.3.9: Precision/Recall dùng LLM judge; Faithfulness kiểm nguồn và Relevance dùng 3 câu hỏi/cosine, không dùng lexical fallback. PASS xét đủ bốn ngưỡng hiện tại; tóm tắt lưu riêng, không ghi đè lịch sử.
+- Chấm thật 5 Q/A/context lưu sẵn bằng Gemini: F 0,7000; P 0,8000; R 0,5333; A 0,8794, 0/5 vượt cả bốn ngưỡng. Đã phát lại prompt/response/vector để kiểm chứng. Tất cả 72 test eval service qua; chưa restart/deploy server.
+- Cập nhật bảng và nhãn từng ca ở HTML presentation. Cấu hình/lặp lại/giới hạn ở [RAGAS chính thức](24-tro-ly-lam-sang-r6.md#ragas-chính-thức). Bộ 5 ca chưa phải nghiệm thu lâm sàng hoặc phép đo lại retrieval đang chạy.
+
+## 20/12/2026 — Prompt tách mệnh đề
+
+- Eval service bổ sung yêu cầu giữ nguyên phủ định, điều kiện, mức độ chắc chắn, liều và đơn vị; mỗi mệnh đề một ý, không thêm thông tin. Có ví dụ giữ điều kiện khi tách.
+- Chấm lại 5 Q/A/context lưu sẵn bằng Gemini Flash và embedding-001: F=1, Precision=1, Recall=0,7, Relevance=0,8169, 1/5 đạt cả bốn ngưỡng. Không quy thành tái lập pilot DeepSeek tháng 11. [Cách kiểm tra và giới hạn](24-tro-ly-lam-sang-r6.md#đánh-giá-faithfulness).
+- Eval service thêm khóa DeepSeek dự phòng từ .env riêng tư; chỉ dùng tại endpoint mặc định và ghi rõ nguồn dự phòng. Kiểm tra khóa mới trả 402 thiếu số dư; chưa phát hành runtime.
+
+
 - Màn kết quả lượt khám tại viện sắp xếp riêng kết luận, sinh hiệu, toa thuốc và xét nghiệm; luồng mở kết quả giữ nguyên.
 
 - Trang 27 bổ sung cấu hình kho hồ sơ R2 và lưu ý chuyển tệp trước khi đổi kho.

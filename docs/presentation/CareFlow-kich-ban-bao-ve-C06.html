@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kịch bản bảo vệ CareFlow · C06</title>
+<style>
+:root { color-scheme: light; --ink: #172e3a; --muted: #4a616d; --accent: #086b68; --rule: #cbd9db; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #fff; color: var(--ink); font: 17px/1.62 "Be Vietnam Pro", "Segoe UI", Arial, sans-serif; }
+main { max-width: 58rem; padding: 2.5rem 1.3rem 4rem; margin: 0 auto; }
+h1,h2,h3,p { margin-top: 0; }
+h1 { font-size: clamp(2rem, 5vw, 3rem); line-height: 1.2; margin-bottom: .6rem; }
+h2 { font-size: 1.75rem; line-height: 1.3; margin-bottom: .15rem; }
+h3 { font-size: 1.24rem; line-height: 1.4; margin-bottom: .15rem; }
+p { margin-bottom: .7rem; }
+a { color: var(--accent); text-underline-offset: .18em; }
+nav { display: flex; flex-wrap: wrap; gap: .35rem 1.25rem; padding: .7rem 0; margin-top: 1.25rem; border-block: 1px solid var(--rule); background: white; }
+section { margin-top: 2rem; }
+article { padding: .85rem 0 .55rem; border-top: 1px solid var(--rule); }
+.number { color: var(--accent); font-variant-numeric: tabular-nums; display: inline-block; min-width: 2.05rem; }
+.scope,.time,.subtitle { color: var(--muted); }
+.time { display: block; font-size: .89rem; margin: .2rem 0 .4rem; }
+.transition,.question { color: var(--accent); }
+.transition strong { margin-right: .28rem; }
+.question { font-weight: 600; margin-top: .35rem; }
+.shortcut { font-size: .95rem; margin-top: .45rem; }
+@media print {
+  body { font-size: 11pt; }
+  main { max-width: none; padding: 0; }
+  nav { display: none; }
+  article { break-inside: avoid; }
+  section + section { break-before: page; }
+  h2 { break-after: avoid; }
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>Kịch bản bảo vệ CareFlow</h1>
+<p class="subtitle">Nhóm C06 · 25 slide trình bày · 18 slide hỏi đáp</p>
+<p>Đi theo một ca ngoại trú từ lịch A1 và lượt Q1 đến ca khám C1. Khi người bệnh quay lại đọc kết quả, Q2 đưa bác sĩ về đúng C1. Từ đó, giới thiệu toa thuốc, bệnh sử và cách RAG cung cấp căn cứ trong màn hình khám.</p>
+<p>Thời lượng tập khoảng 11–12 phút. Chữ trong ngoặc vuông là thao tác trên slide. Câu chuyển ý có thể nói khi bấm sang trang tiếp theo.</p>
+<p class="shortcut"><a href="DATN_C06-bao-ve-thiet-ke-va-RAG.pptx">PowerPoint bản chốt</a> · <a href="CareFlow-thiet-ke-database-Vi.html">Thiết kế dữ liệu đầy đủ</a></p>
+</header>
+<nav aria-label="Mục lục">
+<a href="#khoi">1–10 · Khôi</a>
+<a href="#khai">11–17 · Khai</a>
+<a href="#vi">18–25 · Vĩ</a>
+<a href="#hoi-dap">26–43 · Hỏi đáp</a>
+</nav>
+<p class="shortcut">Hỏi đáp nhanh: <a href="#slide-41">C1 và lược đồ</a> · <a href="#slide-34">Pipeline và API RAG</a> · <a href="#slide-37">ARES/PPI</a> · <a href="#slide-39">RAGAS</a></p>
+<section id="khoi" aria-labelledby="khoi-title">
+<h2 id="khoi-title">Phạm Đăng Khôi</h2>
+<p class="scope">Slide 1–10 · Khoảng 3 phút 35 giây</p>
+<article id="slide-01">
+<h3><span class="number">01</span> CareFlow</h3>
+<span class="time">15 giây</span>
+<p>Kính thưa quý thầy cô trong Hội đồng, em là Phạm Đăng Khôi. Nhóm C06 xin trình bày CareFlow, hệ thống phần mềm trợ giúp khám chữa bệnh tại bệnh viện công theo kiến trúc Microservices. Nhóm sẽ đi theo hành trình của một người bệnh, từ lúc đặt khám đến lúc bác sĩ có đủ thông tin để kết luận.</p><p class="transition"><strong>Chuyển ý</strong> Trước hết, em xin giới thiệu ba phần trình bày của nhóm.</p>
+</article>
+<article id="slide-02">
+<h3><span class="number">02</span> Cấu trúc bài bảo vệ</h3>
+<span class="time">15 giây</span>
+<p>Nhóm chia bài theo ba câu hỏi. Hệ thống điều phối một ca ngoại trú như thế nào? Người bệnh thao tác và theo dõi ca đó ra sao? Khi người bệnh đã vào phòng khám, bác sĩ và các phân hệ phối hợp thế nào để xử lý xuyên suốt một ca? Em trình bày phần đầu, bạn Khai trình bày phía người bệnh và bạn Vĩ trình bày phía bác sĩ.</p><p class="transition"><strong>Chuyển ý</strong> Ta bắt đầu bằng các điểm phục vụ mà người bệnh đi qua.</p>
+</article>
+<article id="slide-03">
+<h3><span class="number">03</span> Một ca khám qua nhiều điểm phục vụ</h3>
+<span class="time">25 giây</span>
+<p>Người bệnh có thể đặt lịch trên điện thoại hoặc đến thẳng quầy. Sau khi tiếp nhận, bác sĩ khám ban đầu. Nếu cần xét nghiệm, người bệnh sang cận lâm sàng rồi trở lại để bác sĩ đọc kết quả. Sau đó mới đi tiếp đến kết luận, kê toa và cấp phát nếu có. Nhóm tham chiếu quy trình tại Khoa Khám bệnh, giới hạn ở ngoại trú tự chi trả và mô phỏng các bước về phí.</p><p class="transition"><strong>Chuyển ý</strong> Quy trình này có cả thao tác cần phản hồi ngay và các bước được bàn giao giữa nhiều điểm phục vụ.</p>
+</article>
+<article id="slide-04">
+<h3><span class="number">04</span> So sánh và lựa chọn công nghệ</h3>
+<span class="time">20 giây</span>
+<p>Nhóm chọn Java 21 và Spring Boot vì bộ thư viện đáp ứng các nhu cầu xác thực, truy cập dữ liệu và tích hợp thông điệp. RabbitMQ chuyển các sự kiện nghiệp vụ giữa dịch vụ. Docker Compose giúp nhóm dựng cụm thử nghiệm đồng nhất. Node.js, Go và Kafka nằm trong các phương án khảo sát.</p><p class="transition"><strong>Chuyển ý</strong> Trên sơ đồ sau, em sẽ chỉ vị trí của các thành phần được chọn.</p>
+</article>
+<article id="slide-05">
+<h3><span class="number">05</span> Kiến trúc tổng thể CareFlow</h3>
+<span class="time">25 giây</span>
+<p>[Chỉ từ Mobile và Web qua Gateway, rồi sang REST và RabbitMQ.] Mobile và Hospital Web đi qua API Gateway. Dịch vụ dùng REST khi bên gọi cần kết quả ngay, ví dụ lấy hồ sơ. Khi một thao tác đã hoàn tất và cần báo cho dịch vụ khác, ví dụ lịch đã xác nhận, hệ thống chuyển sự kiện qua RabbitMQ. Mỗi dịch vụ tự quản lý dữ liệu và giao dịch của miền mình.</p><p class="transition"><strong>Chuyển ý</strong> Để thấy việc tách dịch vụ có ý nghĩa gì, em lấy ví dụ ai được quyết định trên một hồ sơ hoặc một ca khám.</p>
+</article>
+<article id="slide-06">
+<h3><span class="number">06</span> Ranh giới và trách nhiệm dịch vụ</h3>
+<span class="time">20 giây</span>
+<p>Appointment chịu trách nhiệm về lịch và sức chứa, còn Queue chịu trách nhiệm về số thứ tự và điều kiện gọi lượt. Tương tự, Consultation sở hữu ca khám, Lab sở hữu chỉ định và kết quả, còn Prescription sở hữu toa và trạng thái cấp phát. Khi một dịch vụ cần thông tin thuộc miền khác, nó lấy qua API hoặc nhận thông tin qua sự kiện.</p><p class="transition"><strong>Chuyển ý</strong> Quyền truy cập cũng được kiểm ở nơi sở hữu bản ghi.</p>
+</article>
+<article id="slide-07">
+<h3><span class="number">07</span> Xác thực và phân quyền theo tài nguyên</h3>
+<span class="time">20 giây</span>
+<p>Gateway xác thực phiên và chuyển yêu cầu. Dịch vụ đích kiểm tiếp vai trò, hồ sơ được phép sử dụng và phạm vi phân công. Ví dụ, một bác sĩ có phiên hợp lệ vẫn có thể nhận mã 403 nếu ca khám nằm ngoài quyền xử lý của mình. Với bệnh nhân, quyền đọc còn phụ thuộc vào hồ sơ liên kết và việc kết quả đã được phát hành.</p><p class="transition"><strong>Chuyển ý</strong> Khi người bệnh đủ điều kiện tiếp nhận, Queue quyết định lượt nào được gọi tiếp.</p>
+</article>
+<article id="slide-08">
+<h3><span class="number">08</span> Phương án điều phối hàng đợi</h3>
+<span class="time">20 giây</span>
+<p>Tại phòng khám có ba làn, gồm ưu tiên, khám thường và đọc kết quả. Nếu luôn chọn làn ưu tiên trước, làn thường có thể phải đợi lâu khi làn ưu tiên liên tục có người. Nhóm dùng Round Robin 1:1:1 giữa các làn, áp dụng FIFO bên trong từng làn và bỏ qua làn đang rỗng.</p><p class="transition"><strong>Chuyển ý</strong> Em minh họa bằng năm lượt trên sơ đồ tiếp theo.</p>
+</article>
+<article id="slide-09">
+<h3><span class="number">09</span> Cách Queue chọn lượt và xử lý lỡ lượt</h3>
+<span class="time">30 giây</span>
+<p>[Chỉ lần lượt làn ưu tiên, làn thường và làn đọc kết quả.] Khi cả ba làn đều có người đủ điều kiện, thứ tự minh họa là QƯ1, QT1, QK1 rồi quay về QƯ2 và QT2. Sau đủ ba lần gọi, lượt được đánh dấu MISSED. Nếu xếp lại lượt đọc kết quả, lượt đi vào cuối làn. Phần ước tính thời gian chờ là mô hình khảo sát của nhóm.</p><p class="transition"><strong>Chuyển ý</strong> Để lượt đầu tiên xuất hiện trong hàng đợi, Appointment và Queue cần bàn giao cho nhau.</p>
+</article>
+<article id="slide-10">
+<h3><span class="number">10</span> Giao tiếp liên dịch vụ và Outbox</h3>
+<span class="time">25 giây</span>
+<p>Khi xác nhận lịch A1, Appointment lưu lịch và bản ghi outbox trong cùng giao dịch. Publisher gửi sự kiện qua RabbitMQ. Nếu gửi lỗi, bản ghi còn để thử lại. Khi nhận lại sự kiện, Queue kiểm dấu vết và lịch nguồn trước khi cấp Q1. Vì xử lý diễn ra bất đồng bộ, có thể có một khoảng ngắn lịch đã lưu nhưng phiếu chưa hiện.</p><p class="transition"><strong>Chuyển ý</strong> Em xin chuyển lời cho bạn Nguyễn Thanh Khai để trình bày hành trình này trên ứng dụng người bệnh.</p>
+</article>
+</section>
+<section id="khai" aria-labelledby="khai-title">
+<h2 id="khai-title">Nguyễn Thanh Khai</h2>
+<p class="scope">Slide 11–17 · Khoảng 3 phút</p>
+<article id="slide-11">
+<h3><span class="number">11</span> Patient Mobile và hành trình bệnh nhân</h3>
+<span class="time">20 giây</span>
+<p>Em là Nguyễn Thanh Khai. Từ phía người bệnh, luồng bắt đầu bằng việc chọn hồ sơ của mình hoặc hồ sơ gia đình đã liên kết. Sau đó người bệnh đặt lịch, xác nhận có mặt và theo dõi lượt. Sau khám, ứng dụng cho xem kết quả đã phát hành, toa và lịch tái khám trong phạm vi hồ sơ được phép.</p><p class="transition"><strong>Chuyển ý</strong> Ba nhóm thao tác đó lấy dữ liệu từ những dịch vụ nào?</p>
+</article>
+<article id="slide-12">
+<h3><span class="number">12</span> Dữ liệu sở hữu của phân hệ bệnh nhân</h3>
+<span class="time">25 giây</span>
+<p>Patient Service giữ hồ sơ, liên kết và tệp đính kèm. Appointment Service giữ lịch phòng và dữ liệu cần để kiểm soát sức chứa theo khung giờ. Patient Mobile đọc thông tin bệnh sử qua EMR theo quyền trên hồ sơ. Thiết kế hồ sơ chủ và cách EMR tổng hợp dữ liệu sẽ được bạn Vĩ giải thích ở phần bác sĩ.</p><p class="transition"><strong>Chuyển ý</strong> Em lấy thao tác xác nhận có mặt để cho thấy các nguồn dữ liệu phối hợp ra sao.</p>
+</article>
+<article id="slide-13">
+<h3><span class="number">13</span> Đặc tả ca sử dụng xác nhận có mặt</h3>
+<span class="time">30 giây</span>
+<p>Khi người đã đặt lịch đến viện, Mobile gửi mã lịch, QR cơ sở và vị trí để Queue kiểm tra điều kiện tiếp nhận. Nếu QR hoặc vị trí gặp lỗi, nhân viên có thể xác minh theo mã phiếu tại quầy. Với người đến trực tiếp, hệ thống có thể tạo lượt từ hồ sơ mà mã lịch để trống. Gửi lại yêu cầu xác nhận hợp lệ sẽ trả phiếu đã có.</p><p class="transition"><strong>Chuyển ý</strong> Vì vậy, hồ sơ có thể đi vào cùng luồng khám dù có hoặc không có lịch hẹn.</p>
+</article>
+<article id="slide-14">
+<h3><span class="number">14</span> Sơ đồ lớp đặt lịch và mở ca khám</h3>
+<span class="time">25 giây</span>
+<p>[Chỉ qua ba lớp.] Appointment giữ lịch hẹn. QueueEntry giữ lượt phục vụ và có thể tham chiếu lịch hẹn. Khi bác sĩ mở ca, Consultation lưu mã lượt nguồn. Với người tới trực tiếp, trường appointmentId có thể rỗng mà lượt và ca vẫn được tạo. Đây là ba bản ghi có vòng đời riêng.</p><p class="transition"><strong>Chuyển ý</strong> Sơ đồ sau cho thấy dữ liệu được chuyển qua các bước trong nhánh có hẹn.</p>
+</article>
+<article id="slide-15">
+<h3><span class="number">15</span> Luồng dữ liệu từ đặt lịch đến mở ca</h3>
+<span class="time">25 giây</span>
+<p>Trong nhánh có hẹn, Mobile gửi yêu cầu đặt lịch, Appointment kiểm quyền và sức chứa rồi xác nhận lịch A1. Queue nhận thông tin lịch để tạo lượt Q1. Khi người bệnh được gọi, bác sĩ có thể mở ca C1 từ Q1. Trên sơ đồ này, mũi tên cho biết dữ liệu nào đi qua từng khâu.</p><p class="transition"><strong>Chuyển ý</strong> Em sẽ chỉ hai màn hình tương ứng với phía theo dõi lượt và phía gọi lượt.</p>
+</article>
+<article id="slide-16">
+<h3><span class="number">16</span> Patient Mobile và theo dõi lượt khám</h3>
+<span class="time">25 giây</span>
+<p>[Chỉ Mobile bên trái rồi Hospital Web bên phải.] Bên trái, người bệnh đặt lịch, nhận phiếu và theo dõi lượt trên điện thoại. Bên phải, bác sĩ xem hàng đợi và gọi lượt trên Hospital Web. Sau khám, người bệnh xem kết quả đã phát hành theo đúng hồ sơ. Đợt hồi quy iPhone ở slide sau kiểm riêng luồng xem kết quả này.</p><p class="transition"><strong>Chuyển ý</strong> Các minh chứng được ghi theo từng bản dựng và từng phạm vi.</p>
+</article>
+<article id="slide-17">
+<h3><span class="number">17</span> Kết quả theo từng đợt kiểm thử</h3>
+<span class="time">30 giây</span>
+<p>Đợt backend R7 ghi nhận 1.012 ca đạt. Đợt hồi quy iPhone có 11 trên 11 ca đạt cho luồng xem kết quả theo hồ sơ. Đợt backend ngày 7 tháng 12 có 84 trên 84 ca đạt ở Appointment, Consultation và Lab. Mỗi con số thuộc một đợt và phạm vi riêng.</p><p class="transition"><strong>Chuyển ý</strong> Đến đây người bệnh đã có lượt và có thể vào khám. Em mời bạn Nguyễn Đức Vĩ giải thích hệ thống giữ ca đó thế nào khi người bệnh rời phòng đi xét nghiệm rồi quay lại.</p>
+</article>
+</section>
+<section id="vi" aria-labelledby="vi-title">
+<h2 id="vi-title">Nguyễn Đức Vĩ</h2>
+<p class="scope">Slide 18–25 · Khoảng 5 phút</p>
+<article id="slide-18">
+<h3><span class="number">18</span> Lượt đọc kết quả mới, ca khám vẫn là C1</h3>
+<span class="time">45 giây</span>
+<p>Em là Nguyễn Đức Vĩ. Em xin bắt đầu bằng một tình huống. Bệnh nhân đã khám, đi xét nghiệm rồi được gọi lại. Làm sao bác sĩ mở đúng ca đã ghi trước đó? [Chỉ Q1, C1 rồi Q2.] Q1 là lượt vào phòng lần đầu. Consultation tạo ca C1, giữ dữ liệu khám và lưu Q1 làm lượt nguồn. Lab lưu chỉ định L1 gắn với C1. Khi bệnh nhân quay lại, Queue cần một lượt mới là Q2, nhưng ngay trên Q2 đã lưu consultation_id bằng C1. Bác sĩ mở Q2 thì hệ thống dùng C1 để tiếp tục hồ sơ đang có. Toa P1 về sau cũng gắn vào C1. Các nét đứt nối ID qua dịch vụ. Nét liền, như dòng kết quả về L1, biểu thị khóa ngoại trong cùng cơ sở dữ liệu.</p><p class="transition"><strong>Chuyển ý</strong> Lưu đúng ID là một nửa bài toán. Nửa còn lại là bảo vệ ca khi lệnh bị gửi lại hoặc khi bác sĩ phụ trách thay đổi.</p>
+</article>
+<article id="slide-19">
+<h3><span class="number">19</span> Từ API đến ràng buộc dữ liệu</h3>
+<span class="time">45 giây</span>
+<p>[Chỉ lần lượt dòng mở ca và dòng vào lại ca.] Lần đầu, Doctor Web gọi POST /api/consultations với ngữ cảnh Q1. Service tìm hoặc tạo ca. Unique index trên queue_entry_id, khi cột có giá trị, bảo vệ việc một lượt nguồn mở hai ca. Khi ghi triệu chứng hoặc bàn giao, thao tác vẫn gắn với C1. Chấp nhận bàn giao đổi bác sĩ phụ trách và lưu dấu vết bàn giao. Khi bệnh nhân trở lại, Doctor Web lấy C1 từ Q2 rồi gọi resume. Service kiểm lại bác sĩ và trạng thái của ca. Ở phía Queue, unique index theo C1 bảo vệ khỏi trùng lượt RESULT_REVIEW còn hoạt động. Một ràng buộc bảo vệ lúc mở ca, ràng buộc kia bảo vệ lúc xếp lượt trở lại.</p><p class="transition"><strong>Chuyển ý</strong> Vậy lúc nào hệ thống được xếp Q2, và lúc nào C1 có thể chuyển sang chờ đọc?</p>
+</article>
+<article id="slide-20">
+<h3><span class="number">20</span> Lab công bố kết quả, hai service nhận sự kiện</h3>
+<span class="time">50 giây</span>
+<p>[Chỉ từ L1 tới RabbitMQ, rồi chỉ riêng từng nhánh.] Bác sĩ lập chỉ định L1 cho C1. Lab ghi kết quả theo từng mục để kiểm được mục nào bắt buộc, mục nào còn thiếu. Khi công bố và đủ điều kiện, Lab phát AllRequiredResultsAvailable, mang mã ca, mã bệnh nhân và mã lượt nguồn nếu có. Từ RabbitMQ, Queue và Consultation nhận sự kiện độc lập. Queue tạo Q2 ở làn đọc kết quả và lưu C1. Consultation đối chiếu các chỉ định của C1 trước khi chuyển sang AWAITING_REVIEW. Khi bác sĩ mở Q2, resume vẫn kiểm lại quyền và điều kiện. Như vậy hệ thống có thể điều phối một lượt mới và tiếp tục đúng phiên khám cũ, dù hai bên xử lý ở thời điểm khác nhau.</p><p class="transition"><strong>Chuyển ý</strong> Sau khi đọc kết quả và có kết luận, bác sĩ có thể kê toa cho chính ca C1.</p>
+</article>
+<article id="slide-21">
+<h3><span class="number">21</span> Prescription tách ký toa và cấp phát</h3>
+<span class="time">35 giây</span>
+<p>Với toa P1, bác sĩ sửa các dòng thuốc ở DRAFT. Khi bác sĩ ký và các kiểm tra nghiệp vụ đạt, Prescription ghi CONFIRMED và bản ghi outbox trong cùng giao dịch. Queue nhận sự kiện để tạo lượt cấp thuốc. Nhân viên tại quầy xác nhận cấp thực tế để toa sang DISPENSED. Nếu đặt lịch tái khám lỗi sau khi ký, P1 vẫn giữ CONFIRMED và hệ thống có thể thử lại riêng bước đặt lịch.</p><p class="transition"><strong>Chuyển ý</strong> C1 giúp nối dữ liệu của lần khám này. Khi bác sĩ cần xem cả bệnh sử, hệ thống tra theo mã bệnh nhân.</p>
+</article>
+<article id="slide-22">
+<h3><span class="number">22</span> EMR tổng hợp bệnh sử khi đọc</h3>
+<span class="time">35 giây</span>
+<p>EMR lưu một hồ sơ chủ tối đa cho mỗi patient_id. Khi gọi API /summary, EMR kiểm quyền và đọc thêm hồ sơ bệnh nhân, lịch sử khám, toa thuốc và kết quả từ các dịch vụ đang sở hữu dữ liệu. Cách này giữ được nguồn dữ liệu của từng miền, đồng thời việc tổng hợp phụ thuộc vào các API nguồn. Nếu một nguồn không phản hồi, API báo lỗi để bác sĩ phân biệt với trường hợp bệnh sử thật sự rỗng.</p><p class="transition"><strong>Chuyển ý</strong> Khi đã có dữ liệu ca và bệnh sử, bác sĩ có thể tra thêm căn cứ chuyên môn ngay trong màn hình khám.</p>
+</article>
+<article id="slide-23">
+<h3><span class="number">23</span> Clinical RAG hỗ trợ ngay trong ca khám</h3>
+<span class="time">35 giây</span>
+<p>[Chỉ câu trả lời và thẻ nguồn trên ảnh.] Bác sĩ đặt câu hỏi từ Doctor Web. AI Service kiểm các quy tắc có cấu trúc bằng SQL và truy xuất các đoạn phác đồ liên quan. Các đoạn được xếp hạng trước khi mô hình tổng hợp câu trả lời. Hệ thống trả gợi ý kèm đoạn nguồn để bác sĩ đối chiếu, hoặc báo thiếu căn cứ. Quyết định điều trị vẫn thuộc về bác sĩ.</p><p class="transition"><strong>Chuyển ý</strong> Em kết lại bằng hai phạm vi kiểm chứng, một cho quy trình khám và một cho chất lượng hỗ trợ của RAG.</p>
+</article>
+<article id="slide-24">
+<h3><span class="number">24</span> Kiểm chứng luồng và giới hạn</h3>
+<span class="time">45 giây</span>
+<p>Trong ca tích hợp NOI-008 ngày 4 tháng 12, nhóm đã đi qua khám, cận lâm sàng, đọc kết quả, kê toa, cấp phát và xem kết quả trên Mobile. Ca này check-in thủ công nên QR nằm ngoài phạm vi minh chứng. Nhóm cũng quan sát một trường hợp ca và lượt đã hoàn tất nhưng lịch còn chờ, nên đồng bộ lịch là điểm cần kiểm lại. Với RAG, nhóm đánh giá riêng việc tìm được đoạn cần thiết, mức độ bám nguồn và khả năng từ chối. Kết quả thuộc bộ thử của nhóm, còn việc xác nhận giá trị lâm sàng cần đánh giá chuyên môn riêng. Kết quả chính của phần nghiệp vụ là cùng một C1 theo người bệnh từ lúc khám ban đầu tới lúc bác sĩ đọc kết quả và kê toa.</p><p class="transition"><strong>Chuyển ý</strong> Em xin kết thúc phần trình bày của nhóm tại đây.</p>
+</article>
+<article id="slide-25">
+<h3><span class="number">25</span> Trân trọng cảm ơn</h3>
+<span class="time">10 giây</span>
+<p>Nhóm C06 xin cảm ơn thầy Đỗ Đức Hào và quý thầy cô trong Hội đồng đã lắng nghe. Chúng em xin tiếp nhận câu hỏi và ý kiến đóng góp.</p>
+</article>
+</section>
+<section id="hoi-dap" aria-labelledby="hoi-dap-title">
+<h2 id="hoi-dap-title">Hỏi đáp</h2>
+<p class="scope">Slide 26–43 · Mở theo câu hỏi của Hội đồng</p>
+<article id="slide-26">
+<h3><span class="number">26</span> Trợ lý lâm sàng dùng RAG v2</h3>
+<p class="question">Bác sĩ thấy gì trên giao diện?</p>
+<p>Em xin chỉ câu trả lời và thẻ nguồn trên màn hình. Hệ thống tìm đoạn con để định vị phần liên quan trong 12 phác đồ, rồi đưa ngữ cảnh đoạn cha vào bước tổng hợp. Giao diện hiển thị tối đa năm thẻ nguồn để bác sĩ kiểm lại. Bác sĩ cân nhắc nguồn trước khi sử dụng gợi ý.</p>
+</article>
+<article id="slide-27">
+<h3><span class="number">27</span> Hai nhánh xử lý của RAG v2</h3>
+<p class="question">Nhánh SQL và nhánh tìm phác đồ khác nhau thế nào?</p>
+<p>SQL tra tồn tại quy tắc tương tác chống chỉ định, nhóm dị ứng chéo và mã ICD-10. Nhánh phác đồ tìm theo vector, toàn văn và trigram rồi xếp hạng lại. Nếu điểm xếp hạng thấp hơn ngưỡng 0,35, hệ thống xem thêm căn cứ từ nhánh quy tắc trước khi quyết định có trả lời. CitationVerifier đối chiếu trích dẫn với các đoạn đã nạp cho mô hình.</p>
+</article>
+<article id="slide-28">
+<h3><span class="number">28</span> Ví dụ xếp hạng bằng Weighted RRF</h3>
+<p class="question">Hệ thống hợp nhất ba danh sách thế nào?</p>
+<p>Mỗi nhánh đóng góp trọng số chia cho 60 cộng hạng của đoạn. D2 đứng thứ hai ở nhánh ngữ nghĩa và thứ nhất ở nhánh toàn văn, nên điểm là 1/(60+2) + 0,55/(60+1), xấp xỉ 0,025145. Nhánh trigram không tìm thấy D2 nên đóng góp bằng 0. Các đoạn điểm cao đi tiếp sang cross-encoder để xếp hạng lại.</p>
+</article>
+<article id="slide-29">
+<h3><span class="number">29</span> Kết quả đánh giá RAG v2</h3>
+<p class="question">V6 cải thiện ở đâu? · Nguyễn Thanh Khai</p>
+<p>Trên bộ 100 ca gồm 85 ca trong kho và 15 ca ngoài kho, Recall@5 đoạn cha tăng từ 0,6314 lên 0,7441. Số ca ngoài kho từ chối đúng tăng từ 0/15 lên 14/15. Phép đo tải ghi 0% lỗi ở các mức đã thử, trong phạm vi nhánh truy xuất và SQL.</p>
+</article>
+<article id="slide-30">
+<h3><span class="number">30</span> Toa nháp và nhập liệu khám bằng giọng nói</h3>
+<p class="question">AI có tự ký toa hoặc lưu dữ liệu khám không? · Khôi và Vĩ</p>
+<p>Toa giọng nói tạo dữ liệu để bác sĩ rà soát ở DRAFT. Tác vụ nhập liệu khám trả bản xem trước để bác sĩ kiểm tra và áp dụng trước khi lưu. Ký toa và lưu dữ liệu khám vẫn là các lệnh nghiệp vụ riêng do bác sĩ thực hiện.</p>
+</article>
+<article id="slide-31">
+<h3><span class="number">31</span> Thực nghiệm ASR và tạo toa nháp</h3>
+<p class="question">Sau LoRA, có thể dùng trực tiếp đầu ra không? · Vĩ và Khôi</p>
+<p>Sau LoRA, tỷ lệ lỗi từ và lỗi ký tự giảm trên hai tập dev tổng hợp, nhưng thu hồi tên thuốc vẫn thấp. Mỗi đợt đánh giá tạo toa có 0 trên 313 toa khớp đủ thuốc. Kết quả đó là lý do giữ bước rà soát bắt buộc của bác sĩ đối với toa nháp.</p>
+</article>
+<article id="slide-32">
+<h3><span class="number">32</span> Database per Service và ERD ca khám</h3>
+<p class="question">Các ID trên sơ đồ có phải khóa ngoại xuyên dịch vụ không?</p>
+<p>A1 là lịch, Q1 là lượt gốc, C1 là ca, L1 là chỉ định và P1 là toa. Các DB trao đổi UUID qua API hoặc sự kiện. Khóa ngoại được kiểm trong DB sở hữu, ví dụ lab_order_items.lab_order_id trỏ đến L1 và prescription_items.prescription_id trỏ đến P1. Nếu cần xem lượt quay lại Q2 thì em xin mở slide 18.</p>
+</article>
+<article id="slide-33">
+<h3><span class="number">33</span> Sơ đồ lớp xét nghiệm và kê toa</h3>
+<p class="question">Vì sao tách bảng cha và dòng chi tiết?</p>
+<p>L1 có thể có nhiều mục, mỗi mục có mã dịch vụ, trạng thái và cờ bắt buộc riêng để Lab quyết định khi nào đủ điều kiện công bố. P1 có nhiều dòng thuốc, mỗi dòng giữ thông tin thuốc và số lượng riêng. Cả L1 và P1 cùng tham chiếu C1 để duy trì ngữ cảnh ca.</p>
+</article>
+<article id="slide-34">
+<h3><span class="number">34</span> RAG v2: dữ liệu và pipeline</h3>
+<p class="question">Dữ liệu được chuẩn bị và truy xuất ra sao?</p>
+<p>Khi nạp nguồn, nhóm chia phác đồ thành đoạn cha và đoạn con, tính embedding BGE-M3 1.024 chiều và lưu trong PostgreSQL với pgvector, metadata nguồn và liên kết cha. Khi có câu hỏi, hệ thống tra quy tắc và truy xuất song song. Kết quả tìm kiếm được hợp nhất, xếp hạng lại rồi mở rộng sang đoạn cha để đưa thêm ngữ cảnh vào bước trả lời.</p>
+</article>
+<article id="slide-35">
+<h3><span class="number">35</span> RAG được gọi như thế nào?</h3>
+<p class="question">Một yêu cầu từ giao diện đi qua API nào?</p>
+<p>Doctor Web gọi clinical-chat khi bác sĩ hỏi trong chat, hoặc clinical-suggestions khi yêu cầu gợi ý. Khi RAG v2 được bật, AI Service dùng worker để lấy embedding và điểm rerank khi cấu hình có dùng bước này. Đường rag-debug phục vụ thu dấu vết trong môi trường đánh giá.</p>
+</article>
+<article id="slide-36">
+<h3><span class="number">36</span> Đo RAG theo câu hỏi cần trả lời</h3>
+<p class="question">Đo retriever, câu trả lời và từ chối bằng gì?</p>
+<p>Recall@5 hỏi đoạn cha cần thiết có xuất hiện trong năm kết quả đầu hay không. Độ bao phủ xem câu trả lời có đủ ý tham chiếu. Nhóm ca ngoài kho đo từ chối. Phép bẫy judge dùng tập riêng, phát hiện 20/20 phản ví dụ và khớp đủ ba chiều ở 10/20. Khi cần chi tiết kết quả benchmark, bạn Khai có thể trình bày cùng em.</p>
+</article>
+<article id="slide-37">
+<h3><span class="number">37</span> ARES: mô hình chấm và hiệu chỉnh PPI</h3>
+<p class="question">ARES dùng thuật toán gì?</p>
+<p>ARES gốc sinh dữ liệu tổng hợp để tinh chỉnh các mô hình chấm nhị phân theo ba chiều. Sau đó, Prediction-Powered Inference dùng tập nhỏ có nhãn người để ước lượng sai lệch trung bình của judge. Lấy trung bình judge trên tập chưa gán nhãn rồi trừ sai lệch ước lượng đó. Độ biến thiên ở cả hai tập được dùng để tính khoảng tin cậy.</p>
+</article>
+<article id="slide-38">
+<h3><span class="number">38</span> CareFlow: kết quả ARES/PPI trên V6</h3>
+<p class="question">Nhóm triển khai ARES ra sao và đọc điểm thế nào?</p>
+<p>Nhóm dùng prompt với DeepSeek Reasoner để chấm nhị phân, rồi áp dụng PPI với 30 ca có nhãn tham chiếu và 70 ca không nhãn, hai tập không giao nhau. Faithfulness từ điểm judge thô 0,8429 xuống 0,6095 sau hiệu chỉnh, với khoảng tin cậy 95% từ 0,3922 đến 0,8269. Các nhãn có hỗ trợ AI và chưa được bác sĩ chấm độc lập, nên kết quả phản ánh bộ tham chiếu của đợt thử.</p>
+</article>
+<article id="slide-39">
+<h3><span class="number">39</span> RAGAS: chấm từng thành phần</h3>
+<p class="question">Từng chỉ số được tính thế nào?</p>
+<p>Faithfulness tách câu trả lời thành các nhận định và tính tỷ lệ được đoạn nguồn hỗ trợ. Context Precision xem các đoạn hữu ích có ở đầu danh sách hay không. Context Recall kiểm phần ý tham chiếu mà đoạn truy xuất hỗ trợ. Answer Relevance sinh câu hỏi từ câu trả lời và đo độ gần ngữ nghĩa với câu hỏi gốc.</p>
+</article>
+<article id="slide-40">
+<h3><span class="number">40</span> RAGAS pilot và giới hạn so sánh</h3>
+<p class="question">Có so điểm RAGAS pilot với ARES/PPI V6 được không?</p>
+<p>RAGAS pilot chỉ có năm ca và dùng DeepSeek-V3. Answer Relevance là 0,437 và phụ thuộc vào bước sinh câu hỏi ngược. ARES/PPI V6 dùng bộ ca, cấu hình và judge khác, đồng thời báo khoảng tin cậy theo nhãn tham chiếu. Để so phương pháp chấm, nhóm cần dùng cùng một bộ câu hỏi, đầu ra và nhãn tham chiếu được chuyên gia rà soát.</p>
+</article>
+<article id="slide-41">
+<h3><span class="number">41</span> Consultation và Queue</h3>
+<p class="question">Cột nào giữ C1 khi người bệnh quay lại?</p>
+<p>Em xin chỉ ba chỗ. consultations.queue_entry_id giữ lượt nguồn Q1 và có unique index khi có giá trị. queue_entries.consultation_id trên Q2 giữ C1. consultation_phase trên Q2 là RESULT_REVIEW, giúp Doctor Web đi vào nhánh resume. Khi vào lại, Consultation dùng trạng thái và bác sĩ phụ trách trên C1 để kiểm quyền xử lý.</p>
+</article>
+<article id="slide-42">
+<h3><span class="number">42</span> Lab: chỉ định và từng mục kết quả</h3>
+<p class="question">Làm sao biết đã đủ mục bắt buộc?</p>
+<p>lab_orders giữ L1, consultation_id nối C1 và source_queue_entry_id nối Q1. lab_order_items dùng lab_order_id để trỏ về L1. Mỗi mục có required, status và dữ liệu kết quả riêng. Lab dựa trên từng mục để kiểm điều kiện công bố. Consultation còn đối chiếu các chỉ định của cả ca trước khi chuyển trạng thái.</p>
+</article>
+<article id="slide-43">
+<h3><span class="number">43</span> Prescription và EMR</h3>
+<p class="question">Vì sao Prescription dùng consultation_id còn EMR dùng patient_id?</p>
+<p>Toa P1 thuộc một phiên khám cụ thể nên Prescription giữ consultation_id để nối về C1 và lưu từng dòng thuốc theo prescription_id. EMR cần tổng hợp qua nhiều lần khám nên hồ sơ chủ dùng patient_id, với ràng buộc duy nhất theo bệnh nhân. Khi cần xem các cột đã lược trên slide, em xin mở bản HTML thiết kế dữ liệu.</p>
+</article>
+</section>
+</main>
+</body>
+</html>

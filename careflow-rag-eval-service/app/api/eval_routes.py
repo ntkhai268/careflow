@@ -10,13 +10,8 @@ from app.config import settings
 from app.core.exceptions import RagServiceUnavailableError
 from app.core.hybrid_retriever import ClinicalRetriever
 from app.core.judge_llm import JudgeLLMService
-from app.core.metrics import (
-    compute_answer_relevance,
-    compute_context_precision,
-    compute_context_recall,
-    compute_faithfulness,
-    cosine_similarity,
-)
+from app.core.metrics import cosine_similarity
+from app.core.ragas_evaluator import RagasEvaluator
 from app.models.dataset import EvaluationCase, RetrievedChunk, load_golden_dataset
 from app.models.eval_result import (
     BenchmarkSummary,
@@ -31,7 +26,7 @@ LAST_BENCHMARK_PATH = (
     / "docs"
     / "ai-service"
     / "03-benchmarks-and-data"
-    / "clinical_rag_benchmark_results.json"
+    / "clinical_ragas_official_benchmark_results.json"
 )
 
 router = APIRouter(prefix="/api/eval", tags=["RAG Evaluation"])
@@ -101,64 +96,30 @@ def evaluate_case_instance(
                 "Không thể sinh câu trả lời vì LLM provider không khả dụng."
             )
 
-    # 3. Tính Faithfulness: Bóc tách claims & đối chiếu context
-    claims_text_list = judge_service.extract_claims(question=question, answer=answer)
-    verified_claims = judge_service.verify_claims(
-        context=merged_context_text, claims=claims_text_list, question=question
+    # Official RAGAS metrics: LLM judgments, with no lexical score substitution.
+    evaluator = RagasEvaluator(judge_service)
+    measured = evaluator.evaluate(
+        question=question, answer=answer,
+        contexts=[f"[{c.section}] {c.content}" for c in contexts], reference=ground_truth,
     )
-    supported_count = sum(1 for c in verified_claims if c.is_supported)
-    faithfulness_score = compute_faithfulness(supported_count, len(verified_claims))
-    judge_provider_used = (
-        judge_service.last_used_provider
-        if any(c.citation != "heuristic-check" for c in verified_claims)
-        else "HEURISTIC_FALLBACK"
-    )
-
-    # 4. Tính Answer Relevance
-    gen_questions = judge_service.generate_potential_questions(answer=answer, n=2)
-    q_emb = judge_service.get_embedding(question)
-    if q_emb:
-        gen_embs = [judge_service.get_embedding(gq) for gq in gen_questions]
-        gen_embs = [ge for ge in gen_embs if ge]
-        if gen_embs:
-            answer_relevance_score = compute_answer_relevance(q_emb, gen_embs)
-        else:
-            answer_relevance_score = _compute_lexical_relevance(question, gen_questions, answer)
-    else:
-        answer_relevance_score = _compute_lexical_relevance(question, gen_questions, answer)
-
-    # 5. Tính Context Precision
-    ref_text = f"{question} {ground_truth or ''} {answer}".lower()
-    ref_tokens = [w for w in ref_text.split() if len(w) > 3]
-    is_rel_ranks = []
-    for c in contexts:
-        c_lower = c.content.lower()
-        hits = sum(1 for w in set(ref_tokens) if w in c_lower)
-        is_rel = hits >= 3
-        c.is_relevant = is_rel
-        is_rel_ranks.append(is_rel)
-    total_rel = sum(1 for r in is_rel_ranks if r)
-    context_precision_score = compute_context_precision(is_rel_ranks, total_rel)
-
-    # 6. Tính Context Recall nếu có Ground Truth
-    context_recall_score: Optional[float] = None
-    if ground_truth:
-        gt_sentences = [s.strip() for s in ground_truth.split(".") if len(s.strip()) > 10]
-        ctx_lower = merged_context_text.lower()
-        attributed_sentences = 0
-        for sent in gt_sentences:
-            words = [w for w in sent.lower().split() if len(w) > 3]
-            match_count = sum(1 for w in words if w in ctx_lower)
-            if words and (match_count / len(words)) >= 0.4:
-                attributed_sentences += 1
-        context_recall_score = compute_context_recall(attributed_sentences, len(gt_sentences))
-
-    # 7. Đánh giá trạng thái SLA
-    status = "PASS"
-    if faithfulness_score < settings.SLA_FAITHFULNESS:
-        status = "FAIL" if faithfulness_score < 0.85 else "WARN"
-    elif context_precision_score < settings.SLA_CONTEXT_PRECISION:
-        status = "WARN"
+    scores = measured["scores"]
+    verified_claims = measured["claims"]
+    judge_provider_used = ", ".join(dict.fromkeys(c["provider"] for c in evaluator.llm.calls))
+    verdicts = measured["details"]["precision_verdicts"]
+    if len(verdicts) == len(contexts):
+        for chunk, verdict in zip(contexts, verdicts):
+            chunk.is_relevant = verdict["verdict"] == 1
+    thresholds = {
+        "faithfulness": settings.SLA_FAITHFULNESS,
+        "context_precision": settings.SLA_CONTEXT_PRECISION,
+        "context_recall": settings.SLA_CONTEXT_RECALL,
+        "answer_relevance": settings.SLA_ANSWER_RELEVANCE,
+    }
+    status = "PASS" if all(scores.get(k) is not None and scores[k] >= v
+                           for k, v in thresholds.items()) else "WARN"
+    if scores["faithfulness"] < 0.85:
+        status = "FAIL"
+    measured["details"]["thresholds"] = thresholds
 
     exec_time = int((time.time() - start_time) * 1000)
 
@@ -169,12 +130,8 @@ def evaluate_case_instance(
         ground_truth=ground_truth,
         generated_answer=answer,
         contexts=contexts,
-        scores=MetricScores(
-            faithfulness=faithfulness_score,
-            answer_relevance=answer_relevance_score,
-            context_precision=context_precision_score,
-            context_recall=context_recall_score,
-        ),
+        scores=MetricScores(**scores),
+        metric_details=measured["details"],
         claims=verified_claims,
         status=status,
         execution_time_ms=exec_time,
@@ -253,7 +210,7 @@ def run_benchmark(use_cached_golden: bool = False):
         raise HTTPException(status_code=503, detail=str(exc)) from exc
 
     total = len(results)
-    passed = sum(1 for r in results if r.status != "FAIL")
+    passed = sum(1 for r in results if r.status == "PASS")
     pass_rate = round((passed / total) * 100, 1) if total > 0 else 0.0
 
     avg_f = round(sum(r.scores.faithfulness for r in results) / total, 3) if total > 0 else 0.0

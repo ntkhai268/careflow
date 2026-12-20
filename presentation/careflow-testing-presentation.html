@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CareFlow — Báo cáo Chi tiết Unit Test, Integration Test &amp; E2E</title>
+  <style>
+    :root {
+      --bg: #F6F5F2;
+      --surface: #FFFFFF;
+      --surface-alt: #EFECE6;
+      --ink: #1C1917;
+      --muted: #57534E;
+      --accent: #3B1F4B;
+      --accent-soft: #F3EDF7;
+      --border: #E2DFD7;
+      --code-bg: #1E1322;
+      --code-ink: #F5F2F7;
+      --unit-bg: #EEF2FF;
+      --unit-ink: #2E3A8C;
+      --int-bg: #FDF2E9;
+      --int-ink: #8C4A1C;
+      --sec-bg: #F5EEF8;
+      --sec-ink: #5B2C6F;
+      --e2e-bg: #EEF2EE;
+      --e2e-ink: #274C2E;
+      --radius: 12px;
+      --shadow: 0 2px 14px rgba(28, 25, 23, 0.05);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+    }
+
+    .container {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 28px 32px 64px;
+    }
+
+    /* Header */
+    .hero {
+      margin-bottom: 24px;
+    }
+    .kicker {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+    h1 {
+      font-size: 32px;
+      line-height: 1.2;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 10px;
+    }
+    .subtitle {
+      font-size: 15px;
+      color: var(--muted);
+      max-width: 880px;
+    }
+
+    /* Tabs */
+    .tabs-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 6px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 24px;
+      position: sticky;
+      top: 12px;
+      z-index: 20;
+      box-shadow: var(--shadow);
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+    .tab-btn:hover {
+      color: var(--ink);
+      background: rgba(255, 255, 255, 0.6);
+    }
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--accent);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* Bento & Cards */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-bottom: 20px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 20px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 20px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+    .card.alt {
+      background: var(--surface-alt);
+      box-shadow: none;
+    }
+    .card h2 {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      color: var(--ink);
+    }
+    .card h3 {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: var(--ink);
+    }
+    .card p {
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .stat-num {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--accent);
+      line-height: 1.1;
+      margin-bottom: 4px;
+    }
+    .stat-label {
+      font-size: 12.5px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    /* Filter Toolbar */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .search-input {
+      flex: 1;
+      min-width: 240px;
+      max-width: 420px;
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 13.5px;
+      background: var(--surface);
+      color: var(--ink);
+    }
+    .search-input:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: -1px;
+    }
+    .count-note {
+      font-size: 12.5px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    /* Badges & Code */
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .b-unit { background: var(--unit-bg); color: var(--unit-ink); }
+    .b-int { background: var(--int-bg); color: var(--int-ink); }
+    .b-sec { background: var(--sec-bg); color: var(--sec-ink); }
+    .b-e2e { background: var(--e2e-bg); color: var(--e2e-ink); }
+
+    code.fn {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      background: var(--surface-alt);
+      color: var(--accent);
+      padding: 2px 6px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      display: inline-block;
+      margin: 2px 0;
+      word-break: break-word;
+    }
+
+    pre.code {
+      background: var(--code-bg);
+      color: var(--code-ink);
+      padding: 14px 16px;
+      border-radius: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12.5px;
+      line-height: 1.55;
+      overflow-x: auto;
+      margin-top: 10px;
+    }
+
+    /* Tables */
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow-x: auto;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th, td {
+      padding: 10px 13px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th {
+      background: var(--surface-alt);
+      font-weight: 700;
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink);
+    }
+    tr:last-child td { border-bottom: none; }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+    ul.fn-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    ul.fn-list li {
+      font-size: 12.5px;
+      color: var(--ink);
+    }
+    .fn-desc {
+      color: var(--muted);
+      display: block;
+      margin-top: 1px;
+      font-size: 12.5px;
+    }
+
+    @media (max-width: 900px) {
+      .container { padding: 18px 14px 48px; }
+      .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="hero">
+      <div class="kicker">CareFlow Quality Engineering — Explainer &amp; Test Inventory</div>
+      <h1>Báo cáo Chi tiết Unit Test, Integration Test &amp; E2E</h1>
+      <p class="subtitle">
+        Giải thích cơ chế kiểm thử phân tầng của CareFlow và liệt kê chi tiết từng class/file,
+        tên hàm test cụ thể, phân loại test và mục tiêu xác thực trên Java Microservices, Python RAG và Frontend.
+      </p>
+    </header>
+
+    <nav class="tabs-bar" role="tablist">
+      <button class="tab-btn active" data-tab="overview" type="button">1. Tổng quan &amp; Kiến trúc</button>
+      <button class="tab-btn" data-tab="unit" type="button">2. Unit Test (Java)</button>
+      <button class="tab-btn" data-tab="integration" type="button">3. Integration &amp; Postgres Test</button>
+      <button class="tab-btn" data-tab="python" type="button">4. Python RAG Eval &amp; Indexing</button>
+      <button class="tab-btn" data-tab="e2e" type="button">5. Frontend &amp; Node E2E</button>
+    </nav>
+
+    <!-- TAB 1: OVERVIEW -->
+    <section class="tab-panel active" id="tab-overview">
+      <div class="grid-4">
+        <div class="card">
+          <div class="stat-num">179</div>
+          <div class="stat-label">File test Java (14 modules)</div>
+        </div>
+        <div class="card">
+          <div class="stat-num">27</div>
+          <div class="stat-label">File Postgres / Integration Java</div>
+        </div>
+        <div class="card">
+          <div class="stat-num">17</div>
+          <div class="stat-label">File Pytest (RAG Eval &amp; Indexing &amp; Release)</div>
+        </div>
+        <div class="card">
+          <div class="stat-num">8</div>
+          <div class="stat-label">File Frontend &amp; Mobile Emulator</div>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="card">
+          <h3><span class="badge b-unit">Unit Test</span> Cô lập Logic Thuần túy</h3>
+          <p>
+            Chạy hoàn toàn trong bộ nhớ với JUnit 5 và Mockito, không mở kết nối PostgreSQL hay HTTP ngoài.
+            Dùng để khóa chặt thuật toán bóc tách ngữ cảnh, công thức RRF, quy tắc an toàn nhi khoa,
+            tính toán hàng đợi FIFO và kiểm tra ranh giới quyền sở hữu (ownership/RBAC).
+          </p>
+        </div>
+        <div class="card">
+          <h3><span class="badge b-int">Integration Test</span> CSDL &amp; Hạ tầng Thực</h3>
+          <p>
+            Gắn <code class="fn">@SpringBootTest</code> hoặc hậu tố <code class="fn">*PostgresTest</code>, chạy trực tiếp
+            trên PostgreSQL thật (<code class="fn">pgvector</code>, <code class="fn">pg_trgm</code>, <code class="fn">unaccent</code>)
+            và Flyway. Các test RAG v2 dùng cổng <code class="fn">@EnabledIfEnvironmentVariable(named="R6_DB_TESTS", matches="1")</code>
+            để tự động skip khi chạy <code class="fn">mvn test</code> thuần.
+          </p>
+        </div>
+        <div class="card">
+          <h3><span class="badge b-e2e">E2E &amp; Eval</span> Toàn trình &amp; Thống kê</h3>
+          <p>
+            Bao gồm bộ Pytest cho <code class="fn">careflow-rag-eval-service</code> (kiểm chứng công thức NDCG, Wilcoxon,
+            Cohen's Kappa, ARES PPI, Hard Negatives) và các kịch bản <code class="fn">.test.cjs</code> của <code class="fn">doctor-web</code>
+            chạy qua API Gateway thật.
+          </p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Phân bố File Test trên 14 Java Microservices</h2>
+        <div class="grid-2" style="margin-bottom: 0;">
+          <div class="table-wrap" style="margin-bottom: 0;">
+            <table>
+              <thead>
+                <tr><th>Module</th><th class="num">Tổng file</th><th class="num">Integration / Postgres</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><code class="fn">careflow-identity-service</code></td><td class="num">27</td><td class="num">7</td></tr>
+                <tr><td><code class="fn">careflow-ai-service</code></td><td class="num">25</td><td class="num">4</td></tr>
+                <tr><td><code class="fn">careflow-queue-service</code></td><td class="num">20</td><td class="num">2</td></tr>
+                <tr><td><code class="fn">careflow-appointment-service</code></td><td class="num">17</td><td class="num">1</td></tr>
+                <tr><td><code class="fn">careflow-consultation-service</code></td><td class="num">17</td><td class="num">3</td></tr>
+                <tr><td><code class="fn">careflow-patient-service</code></td><td class="num">14</td><td class="num">1</td></tr>
+                <tr><td><code class="fn">careflow-prescription-service</code></td><td class="num">12</td><td class="num">3</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="table-wrap" style="margin-bottom: 0;">
+            <table>
+              <thead>
+                <tr><th>Module</th><th class="num">Tổng file</th><th class="num">Integration / Postgres</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><code class="fn">careflow-hospital-directory-service</code></td><td class="num">11</td><td class="num">2</td></tr>
+                <tr><td><code class="fn">careflow-notification-service</code></td><td class="num">11</td><td class="num">1</td></tr>
+                <tr><td><code class="fn">careflow-api-gateway</code></td><td class="num">7</td><td class="num">0</td></tr>
+                <tr><td><code class="fn">careflow-common</code></td><td class="num">7</td><td class="num">0</td></tr>
+                <tr><td><code class="fn">careflow-lab-service</code></td><td class="num">7</td><td class="num">2</td></tr>
+                <tr><td><code class="fn">careflow-analytics-service</code></td><td class="num">4</td><td class="num">1</td></tr>
+                <tr><td><code class="fn">careflow-emr-service</code></td><td class="num">3</td><td class="num">0</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="card alt">
+        <h3>Kết quả Xác thực Gần nhất (Phase 13 — 06/12/2026, ghi nhận trong SESSION_HANDOVER.md)</h3>
+        <pre class="code">R6_DB_TESTS=1 mvn -pl careflow-ai-service test "-Dtest=!ClinicalPostgresTest"  # 78/78 PASS (0 failures, 0 skipped)
+pytest -v careflow-rag-eval-service/tests                                      # 58/58 PASS
+pytest -v careflow-rag-indexing/test_indexing.py                               # 6/6 PASS</pre>
+      </div>
+    </section>
+
+    <!-- TAB 2: UNIT TESTS -->
+    <section class="tab-panel" id="tab-unit">
+      <div class="card alt">
+        <h2>Unit Test là gì trong CareFlow?</h2>
+        <p>
+          Mỗi test kiểm tra đúng một đơn vị hành vi (class/method) bằng dữ liệu đầu vào giả lập hoặc Mockito stub.
+          Phần dưới đây liệt kê chi tiết các class Unit Test tiêu biểu, loại test (Logic thuần / Security &amp; Boundary)
+          và từng hàm <code class="fn">@Test</code> đang test chức năng gì.
+        </p>
+      </div>
+
+      <div class="toolbar">
+        <input class="search-input" data-filter-table="unitTable" placeholder="Lọc theo tên class, tên hàm hoặc từ khóa (vd: DDI, Voice, JWT, WalkIn, Pediatric)..." />
+        <span class="count-note" id="unitTableCount"></span>
+      </div>
+
+      <div class="table-wrap">
+        <table id="unitTable">
+          <thead>
+            <tr>
+              <th style="width: 170px;">Service / Class</th>
+              <th style="width: 115px;">Loại Test</th>
+              <th>Hàm <code class="fn">@Test</code> &amp; Chức năng được kiểm chứng</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code class="fn">careflow-ai-service</code><br /><strong>ClinicalContextDecomposerTest</strong></td>
+              <td><span class="badge b-unit">Unit (RAG)</span></td>
+              <td>
+                <ul class="fn-list">
+                  <li><code class="fn">testDecomposePipeDelimitedPageData</code><span class="fn-desc">Bóc tách chuẩn dữ liệu phiên khám dạng pipe-delimited thành thuốc, dị ứng, ICD-10, triệu chứng.</span></li>
+                  <li><code class="fn">testDecomposeJsonPageData</code><span class="fn-desc">Bóc tách <code class="fn">pageData</code> dạng JSON thành các slot lâm sàng tương đương.</span></li>
+                  <li><code class="fn">testDecomposeWithExplicitOverrides</code><span class="fn-desc">Ưu tiên danh sách thuốc/dị ứng truyền tường minh khi kết hợp với <code class="fn">pageData</code>.</span></li>
+                  <li><code class="fn">standaloneSpecificQuestionDoesNotInheritUnrelatedEncounterDiagnosis</code><span class="fn-desc">Câu hỏi độc lập rõ bệnh không bị nhiễm chẩn đoán không liên quan từ hồ sơ đang mở.</span></li>
+                  <li><code class="fn">underspecifiedFollowUpQuestionUsesCurrentEncounterContext</code><span class="fn-desc">Câu hỏi ngắn/thiếu ngữ cảnh ("kê thuốc gì tiếp") tự động kế thừa ngữ cảnh ca khám hiện tại.</span></li>
+                  <li><code class="fn">extractsPediatricAgeFromPageDataAndQuestion</code><span class="fn-desc">Trích xuất đúng tuổi bệnh nhi (năm/tháng) từ cả <code class="fn">pageData</code> lẫn câu hỏi.</span></li>
+                </ul>
+              </td>
+            </tr>
+            <tr>
+              <td><code class="fn">careflow-ai-service</code><br /><strong>DeterministicClinicalSafetyServiceTest</strong></td>
+              <td><span class="badge b-unit">Unit (Safety)</span></td>
+              <td>
+                <ul class="fn-list">
+                  <li><code class="fn">testCanonicalizeSulfonamideAliases</code><span class="fn-desc">Chuẩn hóa alias nhóm Sulfonamid (<code class="fn">sulfasalazin</code>, <code class="fn">sulfadiazin</code>...) về tên chuẩn để bắt dị ứng chéo.</span></li>
+                  <li><code class="fn">testResolveDrugsForAllergyCheckingPrefersPrescribedDrugs</code><span class="fn-desc">Ưu tiên danh sách thuốc đang kê thay vì bóc nhầm tên thuốc trong câu hỏi.</span></li>
+                  <li><code class="fn">testResolveDrugsForAllergyCheckingExcludesInlineAllergyWhenPrescribedEmpty</code><span class="fn-desc">Không lấy nhầm tên thuốc nằm trong cụm "dị ứng với X" làm thuốc đang kê.</span></li>
+                  <li><code class="fn">Doxycyclin</code> (pediatric filter test)<span class="fn-desc">Lọc bỏ Fluoroquinolon (&lt; 18 tuổi) và Tetracyclin/Doxycyclin (&lt; 8 tuổi) khỏi gợi ý an toàn cho trẻ em.</span></li>
+                </ul>
+              </td>
+            </tr>
+            <tr>
+              <td><code class="fn">careflow-ai-service</code><br /><strong>ClinicalHybridSearchServiceTest</strong></td>
+              <td><span class="badge b-unit">Unit (RAG)</span></td>
+              <td>
+                <ul class="fn-list">
+                  <li><code class="fn">testV2RerankerAndParentDeduplication</code><span class="fn-desc">Xác nhận Stage-2 Cross-Encoder chấm lại Top-25 xuống Top-K và khử trùng các chunk cùng <code class="fn">parent_chunk_id</code>.</span></li>
+                  <li><code class="fn">testAbstentionGateAndAblationFlags</code><span class="fn-desc">Kiểm tra cờ bật/tắt thành phần (Ablation) và kích hoạt Abstention Gate khi điểm rerank dưới ngưỡng <code class="fn">tau</code>.</span></li>
+                </ul>
+              </td>
+            </tr>
+            <tr>
+              <td><code class="fn">careflow-ai-service</code><br /><strong>VietnameseSparseQueryBuilderTest</strong><br />&amp; <strong>VietnameseClinicalAbbreviationExpanderTest</strong></td>
+              <td><span class="badge b-unit">Unit (NLP)</span></td>
+              <td>
+                <ul class="fn-list">
+                  <li><code class="fn">testBuildOrTsQueryRemovesStopwordsAndSpecialChars</code><span class="fn-desc">Loại stopword tiếng Việt và ký tự đặc biệt để tạo <code class="fn">OR-tsquery</code> sạch.</span></li>
+                  <li><code class="fn">testExtractDrugOrEntityTermsFiltersClinicalUnitsAndNumbers</code><span class="fn-desc">Chỉ trích tên thuốc/thực thể cho <code class="fn">pg_trgm</code>, loại đơn vị liều (<code class="fn">mg</code>, <code class="fn">viên</code>) và số.</span></li>
+                  <li><code class="fn">testExpandsClinicalAbbreviationsPreservingOriginals</code><span class="fn-desc">Mở rộng viết tắt y khoa Việt Nam nhưng vẫn giữ nguyên từ gốc để không mất match chính xác.</span></li>
+                  <li><code class="fn">testRespectsWordBoundariesAndCase</code><span class="fn-desc">Chỉ bung viết tắt đúng ranh giới từ, không bung nhầm vào từ dài hơn.</span></li>
+                </ul>
+              </td>
+            </tr>
+            <tr>
+              <td><code class="fn">careflow-ai-service</code><br /><strong>AiClinicalAssistantServiceTest</strong><br />&amp; <strong>CitationVerifierTest</strong></td>
+              <td><span class="badge b-unit">Unit (Orchestrator)</span></td>
+              <td>
+                <ul class="fn-list">
+                  <li><code class="fn">testGetClinicalSuggestions_WithRagContext_InjectsGuidelinesAndEvidence</code><span class="fn-desc">Đưa đúng đoạn nguồn phác đồ và <code class="fn">EvidenceRef</code> vào prompt và phản hồi gợi ý.</span></li>
+                  <li><code class="fn">testProcessClinicalChat_WithDdiRagContext_AugmentsPrompt</code><span class="fn-desc">Gắn cảnh báo DDI từ Track 1 vào prompt chat lâm sàng.</span></li>
+                  <li><code class="fn">testAbstentionGate_OutOfScopeSkipsLlm</code><span class="fn-desc">Khi ngoài phạm vi, ngắt ngay trước khi gọi LLM để không sinh nội dung bịa.</span></li>
+                  <li><code class="fn">testDeterministicSafetyOverridesAbstentionAndAddsWarnings</code><span class="fn-desc">Nếu Track 1 SQL phát hiện DDI/dị ứng hoặc ICD-10 chính xác thì ghi đè Abstention Gate.</span></li>
+                  <li><code class="fn">testPediatricAgeAndClinicalSafetyRulesInjectedInPrompt</code><span class="fn-desc">Truyền tuổi nhi khoa và quy tắc cấm NSAID ngoài da/phối hợp Macrolid+FQ vào prompt.</span></li>
+                  <li><code class="fn">testVerifyFiltersCitedAndInvalidIndices</code><span class="fn-desc"><code class="fn">CitationVerifier</code> loại bỏ các chỉ số trích dẫn <code class="fn">[n]</code> vượt phạm vi hoặc không tồn tại trong nguồn.</span></li>
+                </ul>
+              </td>
+            </tr>
+            <tr>
+              <td><code class="fn">careflow-ai-service</code><br /><strong>VoiceJobTest</strong> &amp; <strong>ClinicalCipherTest</strong><br />&amp; <strong>AiAccessTest</strong> &amp; <strong>ClinicalEngineTest</strong></td>
+              <td><span class="badge b-sec">Unit (Security)</span></td>
+              <td>
+                <ul class="fn-list">
+                  <li><code class="fn">durableIdempotencyAndConflict</code> / <code class="fn">resultVersionRevisionAndLateCancellationAreFenced</code><span class="fn-desc">Đảm bảo job Voice STT idempotent, chống xung đột phiên bản và hủy muộn.</span></li>
+                  <li><code class="fn">anotherInstanceDoesNotRecoverJobsWithAnActiveLease</code><span class="fn-desc">Ngăn instance khác chiếm quyền xử lý job đang còn lease hoạt động.</span></li>
+                  <li><code class="fn">randomizedAuthenticatedEncryptionBindsTheActorAndVisit</code><span class="fn-desc">Mã hóa AEAD ràng buộc đúng <code class="fn">actor</code> và <code class="fn">visit</code>; khóa yếu bị từ chối fail-closed.</span></li>
+                  <li><code class="fn">spoofedRoleHeadersDoNotCreateAValidPrincipal</code> / <code class="fn">promptInjectionIsQuotedDataAndCannotIssueCommands</code><span class="fn-desc">Chặn giả mạo header vai trò và cô lập prompt injection thành dữ liệu thuần.</span></li>
+                </ul>
+              </td>
+            </tr>
+            <tr>
+              <td><code class="fn">careflow-api-gateway</code><br /><strong>JwtAuthenticationFilterTest</strong><br />&amp; <strong>GatewayActiveSessionTest</strong><br />&amp; <strong>UpstreamUnavailableHandlerTest</strong></td>
+              <td><span class="badge b-sec">Unit (Gateway)</span></td>
+              <td>
+                <ul class="fn-list">
+                  <li><code class="fn">replacesSpoofedTrustedHeadersWithSignedClaims</code><span class="fn-desc">Ghi đè toàn bộ header định danh do client tự gửi bằng claims từ JWT đã ký.</span></li>
+                  <li><code class="fn">protectedRequestWithoutTokenIsUnauthorized</code><span class="fn-desc">Từ chối 401 mọi request vào route bảo vệ nếu thiếu token.</span></li>
+                  <li><code class="fn">authorityRejectionNeverReachesRoutedService</code><span class="fn-desc">Phiên bị thu hồi/từ chối ở tầng Gateway sẽ dừng ngay, không chuyển tiếp xuống service.</span></li>
+                  <li><code class="fn">refusedConnectionReturns503WithoutInfrastructureDetails</code><span class="fn-desc">Trả 503 gọn gàng khi upstream sập, không lộ IP/port nội bộ.</span></li>
+                </ul>
+              </td>
+            </tr>
+            <tr>
+              <td><code class="fn">careflow-queue-service</code><br /><strong>QueueNumberAllocationTest</strong><br />&amp; <strong>QrTokenServiceTest</strong></td>
+              <td><span class="badge b-unit">Unit (Queue)</span></td>
+              <td>
+                <ul class="fn-list">
+                  <li>Cấp số thứ tự hàng đợi theo phòng/chuyên khoa, ưu tiên và xử lý tái xếp hàng.</li>
+                  <li>Sinh, băm (<code class="fn">qr_token_id_hash</code>) và xác thực token QR check-in chống phát lại.</li>
+                </ul>
+              </td>
+            </tr>
+            <tr>
+              <td><code class="fn">careflow-consultation-service</code><br /><strong>ConsultationStartContextTest</strong><br />&amp; <strong>WalkInConsultationTest</strong><br />&amp; <strong>WalkInHandoverTest</strong></td>
+              <td><span class="badge b-sec">Unit (Domain/Sec)</span></td>
+              <td>
+                <ul class="fn-list">
+                  <li><code class="fn">wrongPatientNeverCreatesConsultation</code> / <code class="fn">wrongDoctorNeverCreatesConsultation</code><span class="fn-desc">Sai bệnh nhân hoặc sai bác sĩ được phân công thì fail-closed, không tạo phiên khám.</span></li>
+                  <li><code class="fn">walkInStartsAndCompletesWithoutInventingAppointment</code><span class="fn-desc">Bệnh nhân walk-in khám và hoàn tất theo vé hàng đợi mà không tạo giả lịch hẹn.</span></li>
+                  <li><code class="fn">departmentAndRoomAreVerifiedAgainstOriginalTicket</code><span class="fn-desc">Chuyển phòng (handover) phải đối chiếu lại khoa/phòng từ vé gốc thay vì tin request.</span></li>
+                </ul>
+              </td>
+            </tr>
+            <tr>
+              <td><code class="fn">careflow-patient-service</code><br /><strong>PatientServiceSecurityTest</strong><br />&amp; <strong>FileStorageHardeningTest</strong><br />&amp; <strong>HealthRecordControllerAuthorizationTest</strong></td>
+              <td><span class="badge b-sec">Unit (Security)</span></td>
+              <td>
+                <ul class="fn-list">
+                  <li><code class="fn">createRejectsPatientCreatingProfileForAnotherUser</code><span class="fn-desc">Chặn tài khoản bệnh nhân tạo hồ sơ cho người dùng khác.</span></li>
+                  <li><code class="fn">rejectsRenamedExecutableBeforeScanningOrSaving</code> / <code class="fn">rejectsTraversalAbsolutePathsAndSymlinks</code><span class="fn-desc">Chặn upload file thực thi đổi đuôi và tấn công path traversal/symlink.</span></li>
+                  <li><code class="fn">expiredJwtIsRejectedBeforeOwnershipLookup</code><span class="fn-desc">Token hết hạn bị chặn ngay trước khi truy vấn quyền sở hữu hồ sơ.</span></li>
+                </ul>
+              </td>
+            </tr>
+            <tr>
+              <td><code class="fn">careflow-prescription-service</code><br /><strong>PrescriptionServiceTest</strong><br />&amp; <strong>PrescriptionOwnershipRegressionTest</strong></td>
+              <td><span class="badge b-unit">Unit (Domain/Sec)</span></td>
+              <td>
+                <ul class="fn-list">
+                  <li>Kiểm tra logic kê đơn, xác nhận phát thuốc, retry khi phụ thuộc lỗi và ranh giới quyền bác sĩ/nhân viên quầy thuốc.</li>
+                </ul>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 3: INTEGRATION TESTS -->
+    <section class="tab-panel" id="tab-integration">
+      <div class="card alt">
+        <h2>Integration Test là gì trong CareFlow?</h2>
+        <p>
+          Các test này khởi động Spring Context (<code class="fn">@SpringBootTest</code>) và kết nối vào
+          <strong>PostgreSQL thật</strong> (cùng Flyway migration, <code class="fn">pgvector</code>, <code class="fn">pg_trgm</code>, <code class="fn">unaccent</code>)
+          hoặc HTTP stack đầy đủ để xác thực SQL, giao dịch đồng thời (concurrency), mã hóa lưu trữ và luồng Dual-Track RAG sống.
+        </p>
+      </div>
+
+      <div class="toolbar">
+        <input class="search-input" data-filter-table="intTable" placeholder="Lọc Integration Test (vd: HNSW, DDI, Biometric, WalkIn, Voice)..." />
+        <span class="count-note" id="intTableCount"></span>
+      </div>
+
+      <div class="table-wrap">
+        <table id="intTable">
+          <thead>
+            <tr>
+              <th style="width: 190px;">Service / Class</th>
+              <th style="width: 140px;">Loại &amp; Điều kiện</th>
+              <th>Hàm <code class="fn">@Test</code> &amp; Kịch bản Tích hợp</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code class="fn">careflow-ai-service</code><br /><strong>ClinicalGuidelineChunkRepositoryTest</strong></td>
+              <td><span class="badge b-int">Integration (DB)</span><br /><code class="fn">R6_DB_TESTS=1</code></td>
+              <td>
+                <ul class="fn-list">
+                  <li><code class="fn">testSearchByVectorWithHnswAndIterativeScan</code><span class="fn-desc">Chạy SQL thật với <code class="fn">SET LOCAL hnsw.ef_search</code> và <code class="fn">hnsw.iterative_scan = relaxed_order</code> trên bảng <code class="fn">clinical_guideline_chunks</code>.</span></li>
+                  <li><code class="fn">testFindByIcd10Code</code><span class="fn-desc">Kiểm tra truy vấn lọc theo mã ICD-10 trên PostgreSQL.</span></li>
+                </ul>
+              </td>
+            </tr>
+            <tr>
+              <td><code class="fn">careflow-ai-service</code><br /><strong>DeterministicClinicalSafetyIntegrationTest</strong></td>
+              <td><span class="badge b-int">Integration (DB)</span><br /><code class="fn">R6_DB_TESTS=1</code></td>
+              <td>
+                <ul class="fn-list">
+                  <li><code class="fn">testExactDdiRulesLookup</code><span class="fn-desc">Đối chiếu SQL sống trên 701 cặp thuốc trong <code class="fn">clinical_ddi_rules</code>.</span></li>
+                  <li><code class="fn">testAllergyCrossReactivityLookup</code><span class="fn-desc">Đối chiếu SQL sống trên 6 họ dị ứng chéo trong <code class="fn">clinical_allergy_groups</code>.</span></li>
+                  <li><code class="fn">testIcd10DictionaryLookup</code><span class="fn-desc">Tra cứu mã và tên bệnh không dấu trên 15.844 mã <code class="fn">clinical_icd10_dictionary</code>.</span></li>
+                </ul>
+              </td>
+            </tr>
+            <tr>
+              <td><code class="fn">careflow-ai-service</code><br /><strong>ClinicalRagV2EndToEndIntegrationTest</strong></td>
+              <td><span class="badge b-int">Integration (DB+GPU)</span><br /><code class="fn">R6_DB_TESTS=1</code></td>
+              <td>
+                <ul class="fn-list">
+                  <li><code class="fn">contextualInScopeAntibioticQuestionRemainsAvailable</code><span class="fn-desc">Chạy đủ Dual-Track với PostgreSQL <code class="fn">:5433</code> + GPU Worker <code class="fn">:8096</code> cho ca VPCĐ+THA (kỳ vọng DDI=1, Allergy=1, <code class="fn">Abstained=false</code>).</span></li>
+                  <li><code class="fn">outOfScopeQuestionWithUnrelatedPatientContextMustAbstain</code><span class="fn-desc">Ca ngoài phạm vi (ung thư phổi di căn não) dù có <code class="fn">pageData</code> vẫn phải kích hoạt <code class="fn">Abstained=true</code>.</span></li>
+                </ul>
+              </td>
+            </tr>
+            <tr>
+              <td><code class="fn">careflow-ai-service</code><br /><strong>ClinicalPostgresTest</strong></td>
+              <td><span class="badge b-int">Integration (DB)</span><br /><code class="fn">*PostgresTest</code></td>
+              <td>
+                <ul class="fn-list">
+                  <li><code class="fn">sourceReviewAndRetirementAreDurableAndVersioned</code><span class="fn-desc">Duyệt và ngừng hiệu lực nguồn phác đồ được lưu bền vững theo phiên bản.</span></li>
+                  <li><code class="fn">importerCannotApproveOwnSourceOrChangeHash</code> / <code class="fn">concurrentReviewAcceptsExactlyOneReviewer</code><span class="fn-desc">Kiểm tra nguyên tắc Maker-Checker và khóa đồng thời khi 2 người duyệt cùng lúc.</span></li>
+                  <li><code class="fn">interactionContentIsEncryptedAndOwnerVisitBoundAcrossRestart</code> / <code class="fn">expiryDeletesContentAndPreventsRead</code><span class="fn-desc">Nội dung tương tác mã hóa trong DB vẫn giải mã đúng sau restart và bị xóa khi hết hạn.</span></li>
+                </ul>
+              </td>
+            </tr>
+            <tr>
+              <td><code class="fn">careflow-ai-service</code><br /><strong>EvalSessionAuthenticatorConfigTest</strong><br />&amp; <strong>RagDebugControllerTest</strong></td>
+              <td><span class="badge b-sec">Integration (Sec)</span><br /><code class="fn">@SpringBootTest</code></td>
+              <td>
+                <ul class="fn-list">
+                  <li><code class="fn">validEvalBearerTokenPassesActiveSessionFilterForRagDebug</code><span class="fn-desc">Bearer token hợp lệ (dài ≥ 32 ký tự) đi qua filter vào được <code class="fn">POST /api/ai/internal/rag-debug</code> ở profile <code class="fn">eval</code>.</span></li>
+                  <li><code class="fn">evalTokenRejectedForOtherEndpointsAndMissingAuth</code> / <code class="fn">secureProfileAlwaysBlocksRagDebug</code><span class="fn-desc">Token eval bị từ chối ở mọi endpoint khác, và profile <code class="fn">secure/prod</code> luôn khóa 503/403 route debug.</span></li>
+                </ul>
+              </td>
+            </tr>
+            <tr>
+              <td><code class="fn">careflow-ai-service</code><br /><strong>VoiceHttpIntegrationTest</strong><br />&amp; <strong>VoiceDisabledApplicationTest</strong></td>
+              <td><span class="badge b-int">Integration (HTTP)</span><br /><code class="fn">@SpringBootTest</code></td>
+              <td>
+                <ul class="fn-list">
+                  <li><code class="fn">authenticatedJobReplayRevisionAndHandoverOverHttp</code><span class="fn-desc">Kiểm tra tạo job Voice STT, replay idempotent, chỉnh sửa version và bàn giao qua HTTP thật.</span></li>
+                  <li><code class="fn">spoofedHeadersWithoutBearerAndMixedInputsAreRejected</code><span class="fn-desc">Header giả mạo không kèm Bearer bị chặn ở tầng HTTP.</span></li>
+                  <li><code class="fn">disabledFeatureDoesNotCreateOrConnectADataSource</code><span class="fn-desc">Khi tắt feature flag, ứng dụng không tạo DataSource thừa và khóa route legacy.</span></li>
+                </ul>
+              </td>
+            </tr>
+            <tr>
+              <td><code class="fn">careflow-identity-service</code><br /><strong>StaffAdministrationPostgresTest</strong><br />&amp; <strong>BiometricDevicePostgresTest</strong><br />&amp; <strong>DocumentIdentityPostgresTest</strong></td>
+              <td><span class="badge b-int">Integration (DB)</span><br />7 file <code class="fn">*PostgresTest</code></td>
+              <td>
+                <ul class="fn-list">
+                  <li><code class="fn">concurrentReplayCreatesExactlyOneAccount</code> / <code class="fn">expiredOrRevokedStepUpIsCheckedInsideTheTransaction</code><span class="fn-desc">Tạo tài khoản nhân viên đồng thời chỉ tạo 1 bản ghi, kiểm tra step-up auth trong transaction.</span></li>
+                  <li><code class="fn">globalRevokeWinsAgainstConcurrentBiometricLogin</code><span class="fn-desc">Thu hồi phiên toàn cục thắng cuộc đua với đăng nhập sinh trắc học đồng thời.</span></li>
+                  <li><code class="fn">storesOnlyEncryptedFieldsAndNeverAutomaticallyConfirms</code><span class="fn-desc">Dữ liệu eKYC chỉ lưu trường đã mã hóa, không tự động xác nhận khi chưa duyệt.</span></li>
+                </ul>
+              </td>
+            </tr>
+            <tr>
+              <td><code class="fn">careflow-queue-service</code><br /><strong>RoomQueuePostgresTest</strong><br />&amp; <strong>AppointmentOrderingPostgresTest</strong></td>
+              <td><span class="badge b-int">Integration (DB)</span><br />2 file <code class="fn">*PostgresTest</code></td>
+              <td>
+                <ul class="fn-list">
+                  <li>Kiểm tra cấp số, gọi lượt khám theo phòng (<code class="fn">ROOM-01</code>) và thứ tự ưu tiên lịch hẹn trong PostgreSQL khi có truy cập đồng thời.</li>
+                </ul>
+              </td>
+            </tr>
+            <tr>
+              <td><code class="fn">careflow-consultation-service</code><br /><strong>WalkInVisitPostgresTest</strong><br />(+ 2 file PostgresTest)</td>
+              <td><span class="badge b-int">Integration (DB)</span><br />3 file <code class="fn">*PostgresTest</code></td>
+              <td>
+                <ul class="fn-list">
+                  <li><code class="fn">twoRequestsForSameVisitReturnSamePersistedConsultation</code><span class="fn-desc">Hai request cùng một lượt khám trả về đúng 1 bản ghi consultation đã lưu.</span></li>
+                  <li><code class="fn">twoDoctorsCannotClaimSameQueueEntry</code><span class="fn-desc">Hai bác sĩ gọi đồng thời không thể cùng nhận một vé hàng đợi.</span></li>
+                </ul>
+              </td>
+            </tr>
+            <tr>
+              <td><code class="fn">careflow-patient-service</code><br /><strong>ProfileLinkPostgresTest</strong></td>
+              <td><span class="badge b-int">Integration (DB)</span><br />1 file <code class="fn">*PostgresTest</code></td>
+              <td>
+                <ul class="fn-list">
+                  <li><code class="fn">ownerConsentGrantsThenRevocationClearsOwnershipWithoutDeletingHistory</code><span class="fn-desc">Cấp quyền liên kết hồ sơ khi có đồng thuận và thu hồi quyền sở hữu mà không xóa lịch sử khám.</span></li>
+                  <li><code class="fn">expiryAndOneTimeCodeAreEnforced</code><span class="fn-desc">Mã liên kết chỉ dùng một lần và tự vô hiệu khi hết hạn trong DB.</span></li>
+                </ul>
+              </td>
+            </tr>
+            <tr>
+              <td><code class="fn">careflow-prescription-service</code><br />(3 file <code class="fn">*PostgresTest</code>)<br />&amp; <code class="fn">careflow-analytics-service</code> (<code class="fn">AnalyticsPostgresTest</code>)</td>
+              <td><span class="badge b-int">Integration (DB)</span><br />4 file <code class="fn">*PostgresTest</code></td>
+              <td>
+                <ul class="fn-list">
+                  <li><code class="fn">PrescriptionReleasePostgresTest</code>, <code class="fn">PrescriptionAiPostgresTest</code>, <code class="fn">PrescriptionVoiceMigrationPostgresTest</code>: Xác thực phát hành toa thuốc và migration schema trên PostgreSQL.</li>
+                  <li><code class="fn">AnalyticsPostgresTest</code>: Xác thực truy vấn tổng hợp thống kê trên DB thật.</li>
+                </ul>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 4: PYTHON -->
+    <section class="tab-panel" id="tab-python">
+      <div class="card alt">
+        <h2>Kiểm thử Python (Pytest) cho RAG Evaluation &amp; Indexing</h2>
+        <p>
+          Bảo đảm tính đúng đắn toán học của bộ chấm điểm RAG v2 (<code class="fn">careflow-rag-eval-service/tests/</code> — 14 file),
+          pipeline cắt Parent–Child (<code class="fn">careflow-rag-indexing/test_indexing.py</code>) và các gate phát hành (<code class="fn">scripts/release/tests/</code>).
+        </p>
+      </div>
+
+      <div class="toolbar">
+        <input class="search-input" data-filter-table="pyTable" placeholder="Lọc Pytest (vd: ndcg, wilcoxon, ppi, chunk, 503)..." />
+        <span class="count-note" id="pyTableCount"></span>
+      </div>
+
+      <div class="table-wrap">
+        <table id="pyTable">
+          <thead>
+            <tr>
+              <th style="width: 210px;">File Pytest</th>
+              <th style="width: 115px;">Loại Test</th>
+              <th>Hàm <code class="fn">def test_*</code> &amp; Mục tiêu kiểm chứng</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code class="fn">test_metrics_v2.py</code><br />&amp; <code class="fn">test_metrics_math.py</code></td>
+              <td><span class="badge b-unit">Unit (Math)</span></td>
+              <td>
+                <ul class="fn-list">
+                  <li><code class="fn">test_graded_ndcg_and_parent_child_retrieval</code><span class="fn-desc">Kiểm chứng công thức <code class="fn">NDCG@K</code> 4 bậc (<code class="fn">0/1/2/3</code>), <code class="fn">Recall@K</code>, <code class="fn">MRR</code> ở cả mức child và parent.</span></li>
+                  <li><code class="fn">test_drug_canonicalization_and_safety_metrics</code><span class="fn-desc">Kiểm tra tính <code class="fn">Precision/Recall/F1</code> cho DDI, dị ứng và ICD-10.</span></li>
+                  <li><code class="fn">test_grounding_abstention_and_aggregation</code><span class="fn-desc">Kiểm tra <code class="fn">Abstention Accuracy</code> (far/near_boundary), <code class="fn">Citation Accuracy</code> và <code class="fn">Key-Fact Coverage</code>.</span></li>
+                  <li><code class="fn">test_compute_faithfulness_normal</code> / <code class="fn">test_compute_context_precision_perfect_ranking</code><span class="fn-desc">Kiểm chứng các công thức đánh giá cơ sở và xử lý chia cho 0.</span></li>
+                </ul>
+              </td>
+            </tr>
+            <tr>
+              <td><code class="fn">test_statistical_tests.py</code></td>
+              <td><span class="badge b-unit">Unit (Stats)</span></td>
+              <td>
+                <ul class="fn-list">
+                  <li><code class="fn">test_wilcoxon_signed_rank_significant_improvement</code> / <code class="fn">test_wilcoxon_signed_rank_zero_differences</code><span class="fn-desc">Kiểm định phi tham số Wilcoxon cho so sánh ghép cặp (ví dụ V0 vs V6).</span></li>
+                  <li><code class="fn">test_cohens_kappa_perfect_and_partial_agreement</code><span class="fn-desc">Đo mức độ đồng thuận giữa AI Judge và nhãn đối chứng (<code class="fn">Cohen's Kappa</code>).</span></li>
+                </ul>
+              </td>
+            </tr>
+            <tr>
+              <td><code class="fn">test_ares_ppi.py</code><br />&amp; <code class="fn">test_ares_v2_ppi_and_hard_negatives.py</code></td>
+              <td><span class="badge b-unit">Unit / API</span></td>
+              <td>
+                <ul class="fn-list">
+                  <li><code class="fn">test_pp_mean_iid_asymptotic_rectifier_math</code><span class="fn-desc">Kiểm chứng công thức Prediction-Powered Inference (PPI) hiệu chỉnh sai lệch Judge.</span></li>
+                  <li><code class="fn">test_ares_v2_ppi_rejects_overlap</code><span class="fn-desc">Bắt buộc tập 30 labeled và 70 unlabeled không được chồng lấn (0% overlap).</span></li>
+                  <li><code class="fn">test_ares_v2_hard_negative_audit_endpoint</code><span class="fn-desc">Kiểm tra endpoint audit 20 ca bẫy đối kháng (Hard Negative Suite).</span></li>
+                  <li><code class="fn">test_ares_judge_preserves_long_context_up_to_24k_and_routes_include_layer2_safety</code><span class="fn-desc">Xác nhận Judge giữ tối đa 24.000 ký tự ngữ cảnh và đính kèm cảnh báo Lớp 2 SQL.</span></li>
+                </ul>
+              </td>
+            </tr>
+            <tr>
+              <td><code class="fn">test_golden_dataset_v2.py</code></td>
+              <td><span class="badge b-int">Data + Live DB</span></td>
+              <td>
+                <ul class="fn-list">
+                  <li><code class="fn">test_core_dataset_v2_stratification_and_schema</code><span class="fn-desc">Kiểm tra đủ 100 ca Core phân tầng đúng 5 nhóm lâm sàng và tỷ lệ 30/70.</span></li>
+                  <li><code class="fn">test_hard_negative_suite_v2_distribution</code><span class="fn-desc">Kiểm tra đủ 20 ca Hard Negative chia đều 4 loại bẫy (5 ca/nhóm).</span></li>
+                  <li><code class="fn">test_zero_overlap_and_zero_legacy_wrong_codes</code><span class="fn-desc">Đảm bảo không còn mã phác đồ cũ sai (<code class="fn">4800/QĐ-BYT</code>, <code class="fn">5968/QĐ-BYT</code>).</span></li>
+                  <li><code class="fn">test_live_db_audit_12_checks</code><span class="fn-desc">Kiểm toán trực tiếp dữ liệu tập chuẩn đối chiếu với PostgreSQL sống.</span></li>
+                </ul>
+              </td>
+            </tr>
+            <tr>
+              <td><code class="fn">test_ablation_v2_runner.py</code><br />&amp; <code class="fn">test_rag_debug_client.py</code><br />&amp; <code class="fn">test_retriever.py</code><br />&amp; <code class="fn">test_eval_api.py</code></td>
+              <td><span class="badge b-unit">Unit / Contract</span></td>
+              <td>
+                <ul class="fn-list">
+                  <li><code class="fn">test_ablation_runner_v0_vs_v6_and_blind_predictions_compatibility</code><span class="fn-desc">Kiểm tra runner chạy tuần tự V0–V6 và xuất định dạng tương thích phiếu chấm mù.</span></li>
+                  <li><code class="fn">test_rag_debug_client_retries_transient_503_and_recovers</code><span class="fn-desc">Client gọi Java <code class="fn">/rag-debug</code> tự retry khi gặp 503 tạm thời và fail-fast khi lỗi auth.</span></li>
+                  <li><code class="fn">test_retriever_fails_fast_when_db_unavailable</code> / <code class="fn">test_run_eval_api_returns_503_when_db_unavailable</code><span class="fn-desc">Xác nhận đã bỏ hoàn toàn fallback giả lập, trả HTTP 503 khi DB/AI không sẵn sàng.</span></li>
+                </ul>
+              </td>
+            </tr>
+            <tr>
+              <td><code class="fn">careflow-rag-indexing/test_indexing.py</code></td>
+              <td><span class="badge b-unit">Unit (Indexing)</span></td>
+              <td>
+                <ul class="fn-list">
+                  <li><code class="fn">test_heading_hierarchy_classification</code><span class="fn-desc">Phân cấp đúng 6 tầng tiêu đề Markdown phác đồ BYT.</span></li>
+                  <li><code class="fn">test_admin_section_stripped_and_disease_breadcrumb_kept</code><span class="fn-desc">Lọc bỏ điều khoản hành chính/mục lục nhưng giữ breadcrumb bệnh lý.</span></li>
+                  <li><code class="fn">test_row_wise_kv_table_serialization_with_subgroup</code><span class="fn-desc">Chuyển bảng 2D sang dạng Key-Value từng dòng cho <code class="fn">embedding_content</code>.</span></li>
+                  <li><code class="fn">test_layer2_only_cli_arg_and_preserves_layer1_chunks</code><span class="fn-desc">Cờ <code class="fn">--layer2-only</code> chỉ đồng bộ bảng quy tắc Lớp 2 mà không xóa 1.882 vectors Lớp 1.</span></li>
+                </ul>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 5: FRONTEND & E2E -->
+    <section class="tab-panel" id="tab-e2e">
+      <div class="card alt">
+        <h2>Frontend (<code class="fn">doctor-web</code>) &amp; Node Service Tests</h2>
+        <p>
+          Kiểm tra lớp giao tiếp từ trình duyệt/Next.js qua API Gateway (<code class="fn">http://localhost:8080</code>) và
+          dịch vụ giả lập thiết bị di động (<code class="fn">careflow-mobile-emulator-service</code>).
+        </p>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 260px;">File Test</th>
+              <th style="width: 130px;">Loại Test</th>
+              <th>Phạm vi Kiểm chứng</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code class="fn">frontend/doctor-web/tests/ai-api-routing.test.cjs</code></td>
+              <td><span class="badge b-unit">Unit (Routing)</span></td>
+              <td>Kiểm tra client <code class="fn">ai-api.ts</code> định tuyến đúng qua API Gateway và đóng gói payload ngữ cảnh khám bệnh.</td>
+            </tr>
+            <tr>
+              <td><code class="fn">frontend/doctor-web/tests/clinical-warnings-live.e2e.test.cjs</code></td>
+              <td><span class="badge b-e2e">Live E2E</span></td>
+              <td>Kiểm thử luồng nhận cảnh báo lâm sàng (DDI, dị ứng, trích dẫn phác đồ) từ backend sống trên giao diện bác sĩ.</td>
+            </tr>
+            <tr>
+              <td><code class="fn">frontend/doctor-web/tests/login-failure.e2e.test.cjs</code></td>
+              <td><span class="badge b-e2e">Live E2E</span></td>
+              <td>Kiểm tra xử lý sai mật khẩu, khóa tài khoản và hiển thị lỗi xác thực trên luồng đăng nhập DPoP.</td>
+            </tr>
+            <tr>
+              <td><code class="fn">frontend/doctor-web/tests/session-concurrent-live.e2e.test.cjs</code></td>
+              <td><span class="badge b-e2e">Live E2E</span></td>
+              <td>Kiểm tra xung đột phiên đăng nhập đồng thời trên cùng tài khoản bác sĩ.</td>
+            </tr>
+            <tr>
+              <td><code class="fn">careflow-mobile-emulator-service/tests/browser.test.mjs</code><br /><code class="fn">fleet.test.mjs</code> &amp; <code class="fn">server.test.mjs</code></td>
+              <td><span class="badge b-unit">Unit (Node)</span></td>
+              <td>Kiểm tra điều khiển trình duyệt giả lập, quản lý fleet emulator và xử lý HTTP route nội bộ.</td>
+            </tr>
+            <tr>
+              <td><code class="fn">careflow-mobile-emulator-service/tests/integration/server.integration.mjs</code></td>
+              <td><span class="badge b-int">Integration (Node)</span></td>
+              <td>Kiểm tra tích hợp server emulator khởi chạy và giao tiếp đầu-cuối giữa các endpoint.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      const tabBtns = Array.from(document.querySelectorAll('.tab-btn'));
+      const panels = Array.from(document.querySelectorAll('.tab-panel'));
+
+      tabBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = btn.getAttribute('data-tab');
+          tabBtns.forEach((b) => b.classList.toggle('active', b === btn));
+          panels.forEach((p) => p.classList.toggle('active', p.id === 'tab-' + target));
+        });
+      });
+
+      document.querySelectorAll('[data-filter-table]').forEach((input) => {
+        const tableId = input.getAttribute('data-filter-table');
+        const table = document.getElementById(tableId);
+        const countEl = document.getElementById(tableId + 'Count');
+        const rows = Array.from(table.querySelectorAll('tbody tr'));
+
+        function applyFilter() {
+          const q = input.value.trim().toLowerCase();
+          let visible = 0;
+          rows.forEach((row) => {
+            const match = !q || row.textContent.toLowerCase().includes(q);
+            row.style.display = match ? '' : 'none';
+            if (match) visible++;
+          });
+          if (countEl) {
+            countEl.textContent = 'Hiển thị ' + visible + ' / ' + rows.length + ' nhóm test';
+          }
+        }
+
+        input.addEventListener('input', applyFilter);
+        applyFilter();
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,41 @@
+{
+  "existing_reference": {
+    "path": "docs/ai-service/03-benchmarks-and-data/human_annotations_labeled_30.json",
+    "sha256": "293d142b85238c920e4ec72221fe0fda40cf7d343a937fef3bcfdb50fada2268",
+    "exported_at": "2026-12-03T13:28:08.014508+00:00",
+    "annotation_commit": "62671b1",
+    "count": 30,
+    "ai_reviewer_notes": 30,
+    "original_labeler_model": null,
+    "original_labeler_prompt": null,
+    "original_generation_command": null,
+    "reproducible_generation_verified": false
+  },
+  "recovered_workflow": {
+    "selection": "clinical_golden_dataset_v2.json, ares_split=labeled (30/100)",
+    "form_exporter": "scripts/export_blind_review_sheet.py::build_blind_review_payload",
+    "input_content": "question/case context, predicted answer and retrieved passages, reference facts; prediction judge keys stripped",
+    "annotation_file": "JSON contains three binary human_* fields and reviewer_note; field names do not prove human annotation"
+  },
+  "snapshot_drift": {
+    "old_prediction_generated_at": "2026-12-03T08:48:03.595115+00:00",
+    "current_prediction_generated_at": "2026-12-06T14:38:45.788751+00:00",
+    "changed_answers": 26,
+    "changed_retrieved_contexts": 11
+  },
+  "new_reference_protocol": {
+    "script": "scripts/recheck_ares_integrity.py",
+    "model": "gemini-2.5-flash",
+    "label_source": "AI_REFERENCE",
+    "independent_expert": false,
+    "blinding": "No old annotations, DeepSeek verdicts or expected labels are passed to the labeler; no few-shot examples",
+    "input": "Same frozen Q/document/answer snapshot as the judge; document includes actual patient/SQL/source fields with neutral headings",
+    "output": "Three binary judgments with reasons, raw prompt/response, source model and SHA-256 snapshot binding",
+    "statistical_scope": "Exploratory calibration against AI reference; not human-validated clinical quality"
+  },
+  "original_method": {
+    "paper": "https://aclanthology.org/2024.naacl-long.20/",
+    "repository": "https://github.com/stanford-futuredata/ARES",
+    "distinction": "ARES synthetic training-data generation does not establish AI labels as independent human annotations for PPI."
+  }
+}

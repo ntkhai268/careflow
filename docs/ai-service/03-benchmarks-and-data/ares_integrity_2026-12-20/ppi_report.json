@@ -1,0 +1,163 @@
+{
+  "status": "COMPLETED",
+  "reference_label_source": "AI_REFERENCE",
+  "ai_reference_count": 30,
+  "independent_expert_labels_verified": false,
+  "interpretation": "Exploratory calibration against supplied reference labels, not expert-validated clinical performance",
+  "n_labeled": 30,
+  "N_unlabeled": 70,
+  "annotated_labeled_count": 30,
+  "overlap_count": 0,
+  "unlabeled_raw_judge_means": {
+    "context_relevance": 0.8429,
+    "answer_faithfulness": 0.7571,
+    "answer_relevance": 1.0
+  },
+  "labeled_raw_judge_means": {
+    "context_relevance": 0.8667,
+    "answer_faithfulness": 0.9333,
+    "answer_relevance": 1.0
+  },
+  "dimensions": {
+    "context_relevance": {
+      "metric_name": "Context Relevance",
+      "n_gold_labeled": 30,
+      "N_unlabeled_evaluated": 70,
+      "confidence_level": 95.0,
+      "ppi_estimate": 0.8429,
+      "ppi_estimate_raw": 0.8429,
+      "ppi_ci_raw": [
+        0.7576,
+        0.9281
+      ],
+      "classical_ci_method": "Clopper-Pearson exact",
+      "reference_mean": 0.8667,
+      "ppi_ci": [
+        0.7576,
+        0.9281
+      ],
+      "ppi_half_width": 0.0853,
+      "rectifier_bias": 0.0,
+      "sigma_rectifier": 0.0,
+      "sigma_unlabeled": 0.3639,
+      "raw_llm_mean": 0.8429,
+      "imputed_estimate": 0.85,
+      "imputed_ci": [
+        0.78,
+        0.92
+      ],
+      "gold_doctor_mean": 0.8667,
+      "classical_ci": [
+        0.6928,
+        0.9624
+      ],
+      "judge_gold_accuracy_pct": 100.0,
+      "cohens_kappa": 1.0,
+      "kappa_agreement_pct": 100.0,
+      "confusion_matrix": {
+        "tp": 26,
+        "fp": 0,
+        "fn": 0,
+        "tn": 4
+      }
+    },
+    "answer_faithfulness": {
+      "metric_name": "Answer Faithfulness",
+      "n_gold_labeled": 30,
+      "N_unlabeled_evaluated": 70,
+      "confidence_level": 95.0,
+      "ppi_estimate": 0.8238,
+      "ppi_estimate_raw": 0.8238,
+      "ppi_ci_raw": [
+        0.6894,
+        0.9582
+      ],
+      "classical_ci_method": "Clopper-Pearson exact",
+      "reference_mean": 1.0,
+      "ppi_ci": [
+        0.6894,
+        0.9582
+      ],
+      "ppi_half_width": 0.1344,
+      "rectifier_bias": -0.0667,
+      "sigma_rectifier": 0.2494,
+      "sigma_unlabeled": 0.4288,
+      "raw_llm_mean": 0.7571,
+      "imputed_estimate": 0.81,
+      "imputed_ci": [
+        0.7331,
+        0.8869
+      ],
+      "gold_doctor_mean": 1.0,
+      "classical_ci": [
+        0.8843,
+        1.0
+      ],
+      "judge_gold_accuracy_pct": 93.33,
+      "cohens_kappa": 0.0,
+      "kappa_agreement_pct": 93.33,
+      "confusion_matrix": {
+        "tp": 28,
+        "fp": 0,
+        "fn": 2,
+        "tn": 0
+      }
+    },
+    "answer_relevance": {
+      "metric_name": "Answer Relevance",
+      "n_gold_labeled": 30,
+      "N_unlabeled_evaluated": 70,
+      "confidence_level": 95.0,
+      "ppi_estimate": 0.9333,
+      "ppi_estimate_raw": 0.9333,
+      "ppi_ci_raw": [
+        0.8441,
+        1.0226
+      ],
+      "classical_ci_method": "Clopper-Pearson exact",
+      "reference_mean": 0.9333,
+      "ppi_ci": [
+        0.8441,
+        1.0
+      ],
+      "ppi_half_width": 0.0893,
+      "rectifier_bias": 0.0667,
+      "sigma_rectifier": 0.2494,
+      "sigma_unlabeled": 0.0,
+      "raw_llm_mean": 1.0,
+      "imputed_estimate": 1.0,
+      "imputed_ci": [
+        1.0,
+        1.0
+      ],
+      "gold_doctor_mean": 0.9333,
+      "classical_ci": [
+        0.7793,
+        0.9918
+      ],
+      "judge_gold_accuracy_pct": 93.33,
+      "cohens_kappa": 0.0,
+      "kappa_agreement_pct": 93.33,
+      "confusion_matrix": {
+        "tp": 28,
+        "fp": 2,
+        "fn": 0,
+        "tn": 0
+      }
+    }
+  },
+  "message": "ARES PPI v2 and Cohen's Kappa computed on disjoint 30 labeled / 70 unlabeled splits.",
+  "generated_at": "2026-12-19T18:49:11.764812+00:00",
+  "profile": "V6",
+  "judge_model_configured": "deepseek:deepseek-reasoner",
+  "reference_model": "gemini-2.5-flash",
+  "source_hashes": {
+    "docs/ai-service/03-benchmarks-and-data/predictions_v6_all_100.json": "44823aa2ef50b8646cf4a1025fcfd2793208bb45c4d18349fe08dfa73b0ad91e",
+    "careflow-rag-eval-service/app/core/ares_judge.py": "7b1c0f3c1062db9d840791eb67fe32c75ae8cdabc5268b6582f589ebc3d9994e",
+    "careflow-rag-eval-service/app/core/ares_ppi.py": "a9781fe9895bafb2e91adf40e77e10aa45a6cdcb5fe641f3f12482e02f26de59",
+    "careflow-rag-eval-service/app/api/ares_routes.py": "aeae83dd04570ddc4a0de96da9e2baf0005c437d73ca0183f19714b67c0ba94d"
+  },
+  "reference_snapshot_binding": "30/30 verified",
+  "evaluation_scope": "Fixed archived predictions, no new answer generation or live retrieval",
+  "reference_generation": "Blind AI annotation using ARES-style binary criteria; not Stanford expert labels"
+}

@@ -29,6 +29,7 @@ class Settings:
     OPENAI_API_KEY: str = os.getenv("OPENAI_API_KEY", "")
     OPENAI_MODEL: str = os.getenv("OPENAI_MODEL", "gpt-4o-mini")
     DEEPSEEK_API_KEY: str = os.getenv("DEEPSEEK_API_KEY", "")
+    DEEPSEEK_API_KEY_FALLBACK: str = os.getenv("DEEPSEEK_API_KEY_FALLBACK", "")
     DEEPSEEK_MODEL: str = os.getenv("DEEPSEEK_MODEL", "deepseek-chat")
 
     # General Provider-Agnostic LLM Judge Configuration
@@ -43,6 +44,8 @@ class Settings:
     LLM_JUDGE_API_KEY: str = os.getenv("LLM_JUDGE_API_KEY", "").strip()
     LLM_JUDGE_TIMEOUT_SECONDS: int = int(os.getenv("LLM_JUDGE_TIMEOUT_SECONDS", "90"))
     LLM_JUDGE_SUPPORTS_TEMPERATURE: str = os.getenv("LLM_JUDGE_SUPPORTS_TEMPERATURE", "auto").strip().lower()
+    GEMINI_JUDGE_MAX_OUTPUT_TOKENS: int = int(os.getenv("GEMINI_JUDGE_MAX_OUTPUT_TOKENS", "8192"))
+    RAGAS_EMBEDDING_MODEL: str = os.getenv("RAGAS_EMBEDDING_MODEL", "gemini-embedding-001")
 
     # Backward-compatible alias for legacy callers
     RAG_JUDGE_PROVIDER: str = LLM_JUDGE_PROVIDER
@@ -70,7 +73,7 @@ class Settings:
     # Strict Mode: No fallback data or synthetic verdicts in benchmark mode
     STRICT_NO_FALLBACK: bool = _env_bool("STRICT_NO_FALLBACK", True)
 
-    # Ngưỡng SLA lâm sàng
+    # Ngưỡng nội bộ của bộ đánh giá
     SLA_FAITHFULNESS: float = 0.95
     SLA_ANSWER_RELEVANCE: float = 0.85
     SLA_CONTEXT_PRECISION: float = 0.80

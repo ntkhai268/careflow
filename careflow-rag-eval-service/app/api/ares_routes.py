@@ -385,12 +385,6 @@ def _build_judge_document(
     icd10_matches = list(safety_dict.get("icd10_matches") or [])
     warn_list = list(warnings or [])
 
-    if abstained and not raw_ctxs and not ddi_alerts and not allergy_alerts and not warn_list:
-        return (
-            "[Kho tri thức CareFlow v2 — Phạm vi 12 phác đồ Bộ Y Tế] "
-            "Không có đoạn phác đồ phù hợp được truy xuất (hệ thống kích hoạt Abstention Gate)."
-        )
-
     eff_page_data = page_data if page_data is not None else case.input.page_data
     eff_drugs = list(prescribed_drugs) if prescribed_drugs is not None else list(case.input.prescribed_drugs)
     eff_allergies = list(allergies) if allergies is not None else list(case.input.allergies)
@@ -398,7 +392,7 @@ def _build_judge_document(
 
     sections: List[str] = []
 
-    p1_lines = ["=== PHẦN 1: HỒ SƠ CA KHÁM ĐẦU VÀO ==="]
+    p1_lines = ["=== PHẦN 1: HỒ SƠ CA KHÁM ĐẦU VÀO ===", f"- Cờ abstained do hệ thống ghi nhận: {abstained}"]
     if eff_page_data:
         p1_lines.append(f"- Dữ liệu ca khám: {eff_page_data}")
     p1_lines.append(
@@ -411,7 +405,7 @@ def _build_judge_document(
         p1_lines.append("- Mã ICD-10: " + ", ".join(eff_icd10))
     sections.append("\n".join(p1_lines))
 
-    p2_lines = ["=== PHẦN 2: KẾT QUẢ KIỂM TRA AN TOÀN DƯỢC LÝ XÁC ĐỊNH 100% (LỚP 2 SQL) ==="]
+    p2_lines = ["=== PHẦN 2: KẾT QUẢ KIỂM TRA AN TOÀN DƯỢC LÝ (SQL tự động, cần đối chiếu nguồn) ==="]
     if ddi_alerts:
         p2_lines.append("[CẢNH BÁO TƯƠNG TÁC THUỐC CHỐNG CHỈ ĐỊNH - QĐ 5948/QĐ-BYT]:")
         for d in ddi_alerts:
@@ -440,7 +434,7 @@ def _build_judge_document(
         for w in warn_list:
             p2_lines.append(f"- Cảnh báo tổng hợp: {w}")
     if not ddi_alerts and not allergy_alerts and not icd10_matches and not warn_list:
-        p2_lines.append("- Không ghi nhận xung đột DDI hoặc dị ứng chéo trong dữ liệu Lớp 2 hiện có.")
+        p2_lines.append("- Snapshot không cung cấp cảnh báo SQL; đây không phải xác nhận không có tương tác hoặc dị ứng.")
     sections.append("\n".join(p2_lines))
 
     p3_lines = ["=== PHẦN 3: TRI THỨC PHÁC ĐỒ ĐIỀU TRỊ BỘ Y TẾ (LỚP 1) ==="]
@@ -492,6 +486,8 @@ def run_ares_v2_ppi_evaluation(request: AresV2PpiRequest):
         if not all_preloaded and selected_cases:
             client = RagDebugClient()
 
+        annotation_by_id = {row.get("case_id"): row for row in human_ann or []}
+
         def _evaluate_single_case(case):
             pred = preds_map.get(case.case_id)
             if pred is not None:
@@ -523,6 +519,10 @@ def run_ares_v2_ppi_evaluation(request: AresV2PpiRequest):
                 )
                 ans_text = rag_resp.generated_answer or ""
 
+            snapshot = ARESJudgeEngine.build_snapshot(case.input.question, doc_text, ans_text)
+            annotation = annotation_by_id.get(case.case_id, {})
+            if annotation.get("snapshot_sha256") and annotation["snapshot_sha256"] != snapshot["snapshot_sha256"]:
+                raise EvalConfigurationError("Nhãn tham chiếu không thuộc cùng snapshot Q/Document/Answer.")
             verdicts = ares_v2_judge.evaluate_triplet_idp(
                 question=case.input.question,
                 document=doc_text,
@@ -530,7 +530,7 @@ def run_ares_v2_ppi_evaluation(request: AresV2PpiRequest):
                 strict=True,
                 abstained=abstained,
             )
-            return verdicts, abstained
+            return verdicts, abstained, snapshot
 
         if all_preloaded and len(selected_cases) > 1:
             with ThreadPoolExecutor(max_workers=min(6, len(selected_cases))) as pool:
@@ -538,7 +538,7 @@ def run_ares_v2_ppi_evaluation(request: AresV2PpiRequest):
         else:
             evaluated = [_evaluate_single_case(case) for case in selected_cases]
 
-        for case, (verdicts, abstained) in zip(selected_cases, evaluated):
+        for case, (verdicts, abstained, snapshot) in zip(selected_cases, evaluated):
             judge_binary_by_case[case.case_id] = {
                 dim: float(verdicts[dim].binary_score)
                 for dim in ("context_relevance", "answer_faithfulness", "answer_relevance")
@@ -548,6 +548,7 @@ def run_ares_v2_ppi_evaluation(request: AresV2PpiRequest):
                     "case_id": case.case_id,
                     "ares_split": case.ares_split,
                     "category": case.category,
+                    "evidence_snapshot": snapshot,
                     "abstained": abstained,
                     "verdicts": {
                         dim: verdicts[dim].model_dump()

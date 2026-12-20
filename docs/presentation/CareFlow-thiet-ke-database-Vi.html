@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CareFlow · Thiết kế dữ liệu lâm sàng</title>
+<style>
+:root{color-scheme:light;--ink:#192738;--muted:#3d5062;--line:#cbd7dd;--accent:#145877;--wash:#f2f6f8;--paper:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 "Be Vietnam Pro",Arial,sans-serif}a{color:var(--accent);text-underline-offset:.18em}header,main,footer{max-width:1120px;padding:0 28px;margin:auto}header{padding-top:50px}.eyebrow,summary{color:var(--accent);font-weight:700}.eyebrow{letter-spacing:.08em;text-transform:uppercase;font-size:.76rem}h1,h2,h3{line-height:1.18}h1{font-size:clamp(2.2rem,5vw,4rem);margin:.28em 0}h2{font-size:clamp(1.55rem,3.4vw,2.1rem);margin:0 0 .45em}h3{margin:1.25em 0 .45em;font-size:1.12rem}p{margin:.45em 0 .9em;max-width:82ch}p,li,dd{overflow-wrap:anywhere}.intro,.sources{color:var(--muted)}nav{display:flex;gap:8px 20px;flex-wrap:wrap;border-block:1px solid var(--line);margin:28px 0 0;padding:12px 0}section{scroll-margin:1rem;padding:34px 0;border-bottom:1px solid var(--line)}.table{overflow:auto;margin:1em 0}table{border-collapse:collapse;width:100%;min-width:650px;font-size:.94rem}th,td{padding:.69em .8em;vertical-align:top;text-align:left;border-bottom:1px solid var(--line)}thead th{border-top:1px solid var(--line);border-bottom:2px solid var(--accent);color:var(--accent)}tbody th{width:28%}code{font-family:ui-monospace,Consolas,monospace;font-size:.89em;overflow-wrap:anywhere;color:#174458}details{border-top:1px solid var(--line);padding:.6em 0}summary{cursor:pointer}details p{margin:.55em 0 .25em 1em}.quote{margin:1.25em 0 0;padding:.75em 1em;background:var(--wash);border-left:3px solid var(--accent)}figure{margin:1.2em 0}figcaption{color:var(--muted);font-size:.9rem;margin-top:.55em}.diagram{overflow:auto;border-block:1px solid var(--line)}svg{min-width:720px;width:100%;height:auto;display:block}svg .node{fill:var(--wash);stroke:#b4c8d1}svg .root{fill:#e8f1f5;stroke:var(--accent)}svg text{fill:var(--ink);font:14px Arial,sans-serif}svg .title{font-weight:700;fill:var(--accent)}svg .ref{stroke:var(--accent);stroke-width:1.7;stroke-dasharray:5 4;fill:none}svg .fk{stroke:var(--accent);stroke-width:1.7;fill:none}.sources{font-size:.89rem}footer{padding-top:20px;padding-bottom:32px}@media(max-width:680px){header,main,footer{padding-inline:16px}header{padding-top:28px}}@media print{header{padding-top:0}nav,.skip{display:none}section,figure{break-inside:avoid-page}body{font-size:10pt}svg{min-width:0}.table{overflow:visible}table{min-width:0}}
+
+.schema-nav{margin:12px 0 20px}.schema-legend{font-size:.93rem;color:var(--muted)}
+.schema-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;align-items:start}
+.schema-entity{min-width:0;border:1px solid var(--line);scroll-margin:1rem}
+.schema-entity h3{margin:0;padding:12px 12px 4px;color:var(--accent)}
+.schema-count{padding:0 12px;margin:0 0 9px;color:var(--muted);font-size:.84rem}
+.schema-scroll{overflow:auto}
+.schema-fields{min-width:0;margin:0;table-layout:fixed;font-size:.84rem}
+.schema-fields thead th{width:auto;font-weight:700;line-height:1.3}
+.schema-fields th:first-child{width:44%}
+.schema-fields th:nth-child(2){width:19%}
+.schema-fields tbody th{font-weight:400}
+.schema-fields th,.schema-fields td{padding:.38em .65em;overflow-wrap:anywhere}
+.schema-fields td:last-child{color:var(--muted)}
+.schema-fields .field-key th{color:var(--accent)}
+.schema-fields tr:last-child td,.schema-fields tr:last-child th{border-bottom:0}
+svg .key{font-weight:700}
+@media(max-width:800px){.schema-grid{grid-template-columns:minmax(0,1fr)}}
+@media print{.schema-grid{display:block}.schema-entity{margin:0 0 12px}}
+</style>
+</head>
+<body>
+<header id="dau-trang">
+<div class="eyebrow">CareFlow / C06 / Nguyễn Đức Vĩ</div>
+<h1>Thiết kế dữ liệu lâm sàng</h1>
+<p class="intro">Tài liệu ôn bảo vệ. Mỗi phần bắt đầu từ một nhu cầu nghiệp vụ, chỉ ra API thực hiện nhu cầu đó, rồi giải thích bảng, khóa, trạng thái và giới hạn tương ứng. Các lý do thiết kế bên dưới là diễn giải từ cách hệ thống hiện thực và các ràng buộc quan sát được. Chúng không phải biên bản quyết định ban đầu hay kết quả đo tối ưu hóa.</p>
+<nav aria-label="Mục lục">
+<a href="#c1">Ca C1</a><a href="#luoc-do-day-du">Đầy đủ các cột</a><a href="#consultation">Consultation</a><a href="#lab">Lab và Queue</a><a href="#prescription">Prescription</a><a href="#emr">EMR</a><a href="#ai">AI / RAG</a><a href="#hoi-dap">Câu hỏi bảo vệ</a>
+</nav>
+</header>
+<main>
+<section id="c1">
+<h2>Vì sao tái vào phòng khám vẫn là C1?</h2>
+<p><strong>Mã lượt phục vụ và mã ca khám có vòng đời khác nhau.</strong> Q1 là lượt vào phòng khám ban đầu. C1 là bản ghi Consultation, chứa dữ liệu khám đã lưu. Sau xét nghiệm, Queue tạo lượt đọc kết quả mới Q2 nhưng ghi <code>consultation_id = C1</code>. Doctor Web đọc mã ca trên Q2 và gọi <code>resume(C1)</code> để mở lại bản ghi đã có. C1, Q1, Q2, L1 và P1 là ký hiệu minh họa cho các ID.</p>
+<figure>
+<div class="diagram">
+<svg viewBox="0 0 1040 346" role="img" aria-labelledby="erd-title erd-desc">
+<title id="erd-title">ERD rút gọn theo ca C1</title><desc id="erd-desc">Consultation giữ C1. Lượt đọc Q2, chỉ định L1 và toa P1 tham chiếu C1. Dòng kết quả tham chiếu L1 và dòng thuốc tham chiếu P1 qua khóa ngoại nội dịch vụ. EMR tìm hồ sơ chủ theo mã bệnh nhân.</desc>
+<defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto" markerUnits="strokeWidth"><path d="M0 0L7 3.5L0 7z" fill="#145877"/></marker></defs>
+<path class="ref" marker-end="url(#arrow)" d="M370 59H290"/><path class="ref" marker-end="url(#arrow)" d="M290 248H330V86H370"/>
+<path class="ref" marker-end="url(#arrow)" d="M710 81H635"/><path class="ref" marker-end="url(#arrow)" d="M710 239H664V103H635"/>
+<path class="fk" marker-end="url(#arrow)" d="M852 166V130"/><path class="fk" marker-end="url(#arrow)" d="M852 307V281"/>
+<rect class="node" x="24" y="20" width="266" height="108"/><text x="39" y="46" class="title">Queue · lượt ban đầu Q1</text><text class="key" x="39" y="73">queue_entries.id = Q1</text><text x="39" y="98">consultation_phase = INITIAL</text>
+<rect class="root" x="370" y="20" width="265" height="108"/><text x="385" y="46" class="title">Consultation · ca C1</text><text class="key" x="385" y="73">consultations.id = C1</text><text class="key" x="385" y="98">queue_entry_id = Q1</text>
+<rect class="node" x="24" y="210" width="266" height="104"/><text x="39" y="237" class="title">Queue · lượt đọc Q2</text><text class="key" x="39" y="263">consultation_id = C1</text><text x="39" y="285" class="key">consultation_phase</text><text x="39" y="305">= RESULT_REVIEW</text>
+<rect class="node" x="370" y="210" width="265" height="104"/><text x="385" y="237" class="title">EMR · hồ sơ chủ</text><text class="key" x="385" y="263">medical_records.patient_id UNIQUE</text><text x="385" y="289">Tổng hợp bệnh sử theo patient_id</text>
+<rect class="node" x="710" y="20" width="306" height="110"/><text x="725" y="46" class="title">Lab · chỉ định L1</text><text class="key" x="725" y="73">lab_orders.consultation_id = C1</text><text class="key" x="725" y="100">source_queue_entry_id = Q1</text>
+<rect class="node" x="710" y="166" width="306" height="36"/><text x="725" y="189">lab_order_items.lab_order_id → L1</text>
+<rect class="node" x="710" y="216" width="306" height="65"/><text x="725" y="239" class="title">Prescription · toa P1</text><text class="key" x="725" y="262">prescriptions.consultation_id = C1</text>
+<rect class="node" x="710" y="307" width="306" height="34"/><text x="725" y="330">prescription_items.prescription_id → P1</text>
+</svg>
+</div>
+<figcaption><strong>ERD rút gọn theo luồng C1.</strong> Nét đứt là tham chiếu ID qua API hoặc sự kiện. Nét liền là khóa ngoại trong cơ sở dữ liệu của cùng dịch vụ. <a href="#luoc-do-day-du">Xem đầy đủ các cột</a>.</figcaption>
+</figure>
+<ol>
+<li><strong>Mở ca.</strong> Consultation kiểm ngữ cảnh của Q1 qua Queue, rồi tạo hoặc trả lại ca đã gắn với lượt. Unique index có điều kiện trên <code>consultations.queue_entry_id</code> chặn hai bản ghi Consultation trùng phiếu gốc khi khóa có giá trị.</li>
+<li><strong>Chỉ định và công bố.</strong> Lab lưu L1 cùng <code>consultation_id</code>, <code>patient_id</code> và <code>source_queue_entry_id</code>. Khi công bố đủ mục bắt buộc, sự kiện <code>AllRequiredResultsAvailable</code> truyền các ID để bên nhận nối lại đúng ca.</li>
+<li><strong>Tạo lượt quay lại.</strong> Queue kiểm chứng phiếu nguồn và bệnh nhân, rồi tạo bản ghi Q2 riêng ở phase <code>RESULT_REVIEW</code>. Consumer kiểm <code>eventId</code> theo tên consumer, tìm lượt đọc theo ca và có unique index có điều kiện cho lượt đọc đang hoạt động.</li>
+<li><strong>Mở lại C1.</strong> Doctor Web thấy phase <code>RESULT_REVIEW</code>, lấy <code>entry.consultationId</code> rồi gọi <code>POST /api/consultations/{id}/resume</code>. Consultation đọc theo ID, kiểm bác sĩ phụ trách và trạng thái kết quả. Q2 có thể đổi trạng thái riêng trong Queue.</li>
+</ol>
+<p class="sources">Đối chiếu <a href="../local-review/architecture/clinical-api-flows.html#consultation">Clinical API</a> · <a href="../../careflow-queue-service/src/main/java/com/careflow/queue/messaging/LabResultEventConsumer.java">LabResultEventConsumer</a> · <a href="../../frontend/doctor-web/src/app/(dashboard)/dashboard/queue/page.tsx#L212">Doctor Web</a> · <a href="../../.planning/queue-service/queue-db.dbml">Queue DBML</a>.</p>
+</section>
+
+<section id="luoc-do-day-du">
+<h2>Đầy đủ các cột trong ERD</h2>
+<p>Bảy bảng dưới đây liệt kê toàn bộ cột theo DBML đã đối chiếu. Riêng <code>medical_records</code> lấy trực tiếp từ migration Flyway. Q1 và Q2 là hai bản ghi của cùng bảng <code>queue_entries</code>, nên bảng chỉ xuất hiện một lần.</p>
+<p class="schema-legend"><strong>Chữ đậm</strong> đánh dấu cột dùng để giải thích liên kết C1, quyền xử lý hoặc điều kiện chuyển bước. Chữ thường là các cột còn lại của cùng bảng.</p>
+<nav class="schema-nav" aria-label="Đi đến bảng">
+<a href="#bang-consultations"><code>consultations</code></a><a href="#bang-queue_entries"><code>queue_entries</code></a><a href="#bang-lab_orders"><code>lab_orders</code></a><a href="#bang-lab_order_items"><code>lab_order_items</code></a><a href="#bang-prescriptions"><code>prescriptions</code></a><a href="#bang-prescription_items"><code>prescription_items</code></a><a href="#bang-medical_records"><code>medical_records</code></a>
+</nav>
+<div class="schema-grid">
+<article class="schema-entity" id="bang-consultations">
+<h3>Consultation · <code>consultations</code></h3>
+<p class="schema-count">28 cột · <a href="../../.planning/consultation-service/consultation-db.dbml">DBML</a></p>
+<div class="schema-scroll"><table class="schema-fields" aria-label="Các cột của consultations">
+<thead><tr><th scope="col">Cột</th><th scope="col">Kiểu</th><th scope="col">Ràng buộc hoặc vai trò</th></tr></thead>
+<tbody>
+<tr class="field-key"><th scope="row"><strong><code>id</code></strong></th><td><code>uuid</code></td><td>PK · C1</td></tr>
+<tr><th scope="row"><code>created_at</code></th><td><code>timestamptz</code></td><td>NOT NULL</td></tr>
+<tr><th scope="row"><code>updated_at</code></th><td><code>timestamptz</code></td><td>NOT NULL</td></tr>
+<tr><th scope="row"><code>appointment_id</code></th><td><code>uuid</code></td><td></td></tr>
+<tr class="field-key"><th scope="row"><strong><code>patient_id</code></strong></th><td><code>uuid</code></td><td>NOT NULL · Đối chiếu bệnh nhân</td></tr>
+<tr><th scope="row"><code>doctor_id</code></th><td><code>uuid</code></td><td>NOT NULL</td></tr>
+<tr><th scope="row"><code>doctor_name</code></th><td><code>varchar(150)</code></td><td></td></tr>
+<tr><th scope="row"><code>department_code</code></th><td><code>varchar(50)</code></td><td></td></tr>
+<tr><th scope="row"><code>department_name</code></th><td><code>varchar(100)</code></td><td></td></tr>
+<tr><th scope="row"><code>temperature</code></th><td><code>numeric(4,1)</code></td><td></td></tr>
+<tr><th scope="row"><code>blood_pressure</code></th><td><code>varchar(20)</code></td><td></td></tr>
+<tr><th scope="row"><code>heart_rate</code></th><td><code>integer</code></td><td></td></tr>
+<tr><th scope="row"><code>spo2</code></th><td><code>integer</code></td><td></td></tr>
+<tr><th scope="row"><code>height</code></th><td><code>numeric(5,1)</code></td><td></td></tr>
+<tr><th scope="row"><code>weight</code></th><td><code>numeric(5,1)</code></td><td></td></tr>
+<tr><th scope="row"><code>symptoms</code></th><td><code>text</code></td><td></td></tr>
+<tr><th scope="row"><code>clinical_notes</code></th><td><code>text</code></td><td></td></tr>
+<tr><th scope="row"><code>icd10_code</code></th><td><code>varchar(10)</code></td><td></td></tr>
+<tr><th scope="row"><code>icd10_name</code></th><td><code>varchar(500)</code></td><td></td></tr>
+<tr><th scope="row"><code>diagnosis</code></th><td><code>text</code></td><td></td></tr>
+<tr class="field-key"><th scope="row"><strong><code>status</code></strong></th><td><code>varchar(20)</code></td><td>NOT NULL · Điều kiện resume</td></tr>
+<tr><th scope="row"><code>started_at</code></th><td><code>timestamp</code></td><td></td></tr>
+<tr><th scope="row"><code>completed_at</code></th><td><code>timestamp</code></td><td></td></tr>
+<tr class="field-key"><th scope="row"><strong><code>responsible_doctor_id</code></strong></th><td><code>uuid</code></td><td>Quyền xử lý ca</td></tr>
+<tr><th scope="row"><code>responsible_doctor_name</code></th><td><code>varchar(150)</code></td><td></td></tr>
+<tr><th scope="row"><code>version</code></th><td><code>bigint</code></td><td>NOT NULL</td></tr>
+<tr><th scope="row"><code>patient_name</code></th><td><code>varchar(150)</code></td><td></td></tr>
+<tr class="field-key"><th scope="row"><strong><code>queue_entry_id</code></strong></th><td><code>uuid</code></td><td>Q1 · duy nhất khi có giá trị</td></tr>
+</tbody>
+</table></div>
+</article>
+<article class="schema-entity" id="bang-queue_entries">
+<h3>Queue · <code>queue_entries</code></h3>
+<p class="schema-count">46 cột · <a href="../../.planning/queue-service/queue-db.dbml">DBML</a></p>
+<div class="schema-scroll"><table class="schema-fields" aria-label="Các cột của queue_entries">
+<thead><tr><th scope="col">Cột</th><th scope="col">Kiểu</th><th scope="col">Ràng buộc hoặc vai trò</th></tr></thead>
+<tbody>
+<tr class="field-key"><th scope="row"><strong><code>id</code></strong></th><td><code>uuid</code></td><td>PK · Q1 hoặc Q2</td></tr>
+<tr><th scope="row"><code>queue_config_id</code></th><td><code>uuid</code></td><td></td></tr>
+<tr><th scope="row"><code>department_id</code></th><td><code>uuid</code></td><td></td></tr>
+<tr><th scope="row"><code>appointment_id</code></th><td><code>uuid</code></td><td></td></tr>
+<tr class="field-key"><th scope="row"><strong><code>patient_id</code></strong></th><td><code>uuid</code></td><td>NOT NULL · Đối chiếu phiếu gốc</td></tr>
+<tr><th scope="row"><code>user_id</code></th><td><code>uuid</code></td><td></td></tr>
+<tr><th scope="row"><code>queue_date</code></th><td><code>date</code></td><td>NOT NULL</td></tr>
+<tr><th scope="row"><code>sequence_number</code></th><td><code>integer</code></td><td>NOT NULL</td></tr>
+<tr><th scope="row"><code>queue_number</code></th><td><code>varchar(20)</code></td><td>NOT NULL</td></tr>
+<tr><th scope="row"><code>priority_level</code></th><td><code>varchar(20)</code></td><td>NOT NULL</td></tr>
+<tr class="field-key"><th scope="row"><strong><code>status</code></strong></th><td><code>varchar(20)</code></td><td>NOT NULL · Lượt còn hoạt động</td></tr>
+<tr><th scope="row"><code>checked_in_at</code></th><td><code>timestamptz</code></td><td></td></tr>
+<tr><th scope="row"><code>eligible_since_at</code></th><td><code>timestamptz</code></td><td></td></tr>
+<tr><th scope="row"><code>called_at</code></th><td><code>timestamptz</code></td><td></td></tr>
+<tr><th scope="row"><code>started_at</code></th><td><code>timestamptz</code></td><td></td></tr>
+<tr><th scope="row"><code>completed_at</code></th><td><code>timestamptz</code></td><td></td></tr>
+<tr><th scope="row"><code>missed_at</code></th><td><code>timestamptz</code></td><td></td></tr>
+<tr><th scope="row"><code>cancelled_at</code></th><td><code>timestamptz</code></td><td></td></tr>
+<tr><th scope="row"><code>missed_count</code></th><td><code>integer</code></td><td>NOT NULL</td></tr>
+<tr><th scope="row"><code>estimated_wait_minutes</code></th><td><code>integer</code></td><td></td></tr>
+<tr><th scope="row"><code>version</code></th><td><code>bigint</code></td><td>NOT NULL</td></tr>
+<tr><th scope="row"><code>created_at</code></th><td><code>timestamptz</code></td><td>NOT NULL</td></tr>
+<tr><th scope="row"><code>updated_at</code></th><td><code>timestamptz</code></td><td>NOT NULL</td></tr>
+<tr><th scope="row"><code>call_attempts</code></th><td><code>integer</code></td><td>NOT NULL</td></tr>
+<tr><th scope="row"><code>near_turn_notified_at</code></th><td><code>timestamptz</code></td><td></td></tr>
+<tr><th scope="row"><code>scheduled_start_at</code></th><td><code>timestamptz</code></td><td></td></tr>
+<tr><th scope="row"><code>checked_in_by_user_id</code></th><td><code>uuid</code></td><td></td></tr>
+<tr><th scope="row"><code>priority_reason_code</code></th><td><code>varchar(50)</code></td><td></td></tr>
+<tr><th scope="row"><code>department_code</code></th><td><code>varchar(50)</code></td><td></td></tr>
+<tr><th scope="row"><code>time_slot</code></th><td><code>varchar(20)</code></td><td></td></tr>
+<tr><th scope="row"><code>room_display_name_snapshot</code></th><td><code>varchar(150)</code></td><td></td></tr>
+<tr><th scope="row"><code>called_by_user_id</code></th><td><code>uuid</code></td><td></td></tr>
+<tr class="field-key"><th scope="row"><strong><code>queue_type</code></strong></th><td><code>varchar(30)</code></td><td>NOT NULL · CONSULTATION</td></tr>
+<tr class="field-key"><th scope="row"><strong><code>consultation_phase</code></strong></th><td><code>varchar(30)</code></td><td>INITIAL / RESULT_REVIEW</td></tr>
+<tr><th scope="row"><code>queue_class</code></th><td><code>varchar(20)</code></td><td></td></tr>
+<tr><th scope="row"><code>service_point_id</code></th><td><code>varchar(80)</code></td><td></td></tr>
+<tr class="field-key"><th scope="row"><strong><code>consultation_id</code></strong></th><td><code>uuid</code></td><td>Q2 → C1</td></tr>
+<tr><th scope="row"><code>lab_order_id</code></th><td><code>uuid</code></td><td></td></tr>
+<tr><th scope="row"><code>prescription_id</code></th><td><code>uuid</code></td><td></td></tr>
+<tr><th scope="row"><code>check_in_method</code></th><td><code>varchar(40)</code></td><td></td></tr>
+<tr><th scope="row"><code>check_in_distance_meters</code></th><td><code>double</code></td><td></td></tr>
+<tr><th scope="row"><code>check_in_accuracy_meters</code></th><td><code>double</code></td><td></td></tr>
+<tr><th scope="row"><code>check_in_latitude</code></th><td><code>double</code></td><td></td></tr>
+<tr><th scope="row"><code>check_in_longitude</code></th><td><code>double</code></td><td></td></tr>
+<tr><th scope="row"><code>patient_name_snapshot</code></th><td><code>varchar(150)</code></td><td></td></tr>
+<tr><th scope="row"><code>service_code</code></th><td><code>varchar(50)</code></td><td></td></tr>
+</tbody>
+</table></div>
+</article>
+<article class="schema-entity" id="bang-lab_orders">
+<h3>Lab · <code>lab_orders</code></h3>
+<p class="schema-count">14 cột · <a href="../../.planning/lab-service/lab-db.dbml">DBML</a></p>
+<div class="schema-scroll"><table class="schema-fields" aria-label="Các cột của lab_orders">
+<thead><tr><th scope="col">Cột</th><th scope="col">Kiểu</th><th scope="col">Ràng buộc hoặc vai trò</th></tr></thead>
+<tbody>
+<tr class="field-key"><th scope="row"><strong><code>id</code></strong></th><td><code>uuid</code></td><td>PK · L1</td></tr>
+<tr class="field-key"><th scope="row"><strong><code>consultation_id</code></strong></th><td><code>uuid</code></td><td>NOT NULL · L1 → C1</td></tr>
+<tr class="field-key"><th scope="row"><strong><code>patient_id</code></strong></th><td><code>uuid</code></td><td>NOT NULL · Định danh trong sự kiện</td></tr>
+<tr><th scope="row"><code>ordered_by_doctor_id</code></th><td><code>uuid</code></td><td>NOT NULL</td></tr>
+<tr><th scope="row"><code>department_id</code></th><td><code>uuid</code></td><td></td></tr>
+<tr><th scope="row"><code>clinical_note</code></th><td><code>text</code></td><td></td></tr>
+<tr class="field-key"><th scope="row"><strong><code>status</code></strong></th><td><code>varchar(30)</code></td><td>NOT NULL · Điều kiện công bố</td></tr>
+<tr><th scope="row"><code>payment_status</code></th><td><code>varchar(30)</code></td><td>NOT NULL</td></tr>
+<tr><th scope="row"><code>created_at</code></th><td><code>timestamptz</code></td><td>NOT NULL</td></tr>
+<tr><th scope="row"><code>updated_at</code></th><td><code>timestamptz</code></td><td>NOT NULL</td></tr>
+<tr class="field-key"><th scope="row"><strong><code>source_queue_entry_id</code></strong></th><td><code>uuid</code></td><td>L1 → Q1</td></tr>
+<tr><th scope="row"><code>source_verified_by</code></th><td><code>uuid</code></td><td></td></tr>
+<tr><th scope="row"><code>source_verified_at</code></th><td><code>timestamptz</code></td><td></td></tr>
+<tr><th scope="row"><code>version</code></th><td><code>bigint</code></td><td>NOT NULL</td></tr>
+</tbody>
+</table></div>
+</article>
+<article class="schema-entity" id="bang-lab_order_items">
+<h3>Lab · <code>lab_order_items</code></h3>
+<p class="schema-count">16 cột · <a href="../../.planning/lab-service/lab-db.dbml">DBML</a></p>
+<div class="schema-scroll"><table class="schema-fields" aria-label="Các cột của lab_order_items">
+<thead><tr><th scope="col">Cột</th><th scope="col">Kiểu</th><th scope="col">Ràng buộc hoặc vai trò</th></tr></thead>
+<tbody>
+<tr class="field-key"><th scope="row"><strong><code>id</code></strong></th><td><code>uuid</code></td><td>PK · mục kết quả</td></tr>
+<tr class="field-key"><th scope="row"><strong><code>lab_order_id</code></strong></th><td><code>uuid</code></td><td>NOT NULL · FK nội bộ → L1</td></tr>
+<tr><th scope="row"><code>service_code</code></th><td><code>varchar(50)</code></td><td>NOT NULL</td></tr>
+<tr><th scope="row"><code>service_name</code></th><td><code>varchar(255)</code></td><td>NOT NULL</td></tr>
+<tr><th scope="row"><code>service_point_id</code></th><td><code>varchar(80)</code></td><td>NOT NULL</td></tr>
+<tr class="field-key"><th scope="row"><strong><code>required</code></strong></th><td><code>bool</code></td><td>NOT NULL · Cờ mục bắt buộc</td></tr>
+<tr class="field-key"><th scope="row"><strong><code>status</code></strong></th><td><code>varchar(30)</code></td><td>NOT NULL · Trạng thái từng mục</td></tr>
+<tr class="field-key"><th scope="row"><strong><code>result_value</code></strong></th><td><code>varchar(255)</code></td><td>Giá trị kết quả</td></tr>
+<tr><th scope="row"><code>result_unit</code></th><td><code>varchar(50)</code></td><td></td></tr>
+<tr><th scope="row"><code>reference_range</code></th><td><code>varchar(100)</code></td><td></td></tr>
+<tr><th scope="row"><code>result_flag</code></th><td><code>varchar(30)</code></td><td></td></tr>
+<tr><th scope="row"><code>comment</code></th><td><code>text</code></td><td></td></tr>
+<tr><th scope="row"><code>performed_by_staff_id</code></th><td><code>uuid</code></td><td></td></tr>
+<tr><th scope="row"><code>performed_at</code></th><td><code>timestamptz</code></td><td></td></tr>
+<tr><th scope="row"><code>created_at</code></th><td><code>timestamptz</code></td><td>NOT NULL</td></tr>
+<tr><th scope="row"><code>updated_at</code></th><td><code>timestamptz</code></td><td>NOT NULL</td></tr>
+</tbody>
+</table></div>
+</article>
+<article class="schema-entity" id="bang-prescriptions">
+<h3>Prescription · <code>prescriptions</code></h3>
+<p class="schema-count">23 cột · <a href="../../.planning/prescription-service/prescription-db.dbml">DBML</a></p>
+<div class="schema-scroll"><table class="schema-fields" aria-label="Các cột của prescriptions">
+<thead><tr><th scope="col">Cột</th><th scope="col">Kiểu</th><th scope="col">Ràng buộc hoặc vai trò</th></tr></thead>
+<tbody>
+<tr class="field-key"><th scope="row"><strong><code>id</code></strong></th><td><code>uuid</code></td><td>PK · P1</td></tr>
+<tr><th scope="row"><code>created_at</code></th><td><code>timestamptz</code></td><td>NOT NULL</td></tr>
+<tr><th scope="row"><code>updated_at</code></th><td><code>timestamptz</code></td><td>NOT NULL</td></tr>
+<tr class="field-key"><th scope="row"><strong><code>consultation_id</code></strong></th><td><code>uuid</code></td><td>NOT NULL · P1 → C1</td></tr>
+<tr class="field-key"><th scope="row"><strong><code>patient_id</code></strong></th><td><code>uuid</code></td><td>NOT NULL · Đọc lịch sử theo bệnh nhân</td></tr>
+<tr><th scope="row"><code>doctor_id</code></th><td><code>uuid</code></td><td>NOT NULL</td></tr>
+<tr><th scope="row"><code>diagnosis</code></th><td><code>varchar(500)</code></td><td></td></tr>
+<tr><th scope="row"><code>notes</code></th><td><code>text</code></td><td></td></tr>
+<tr><th scope="row"><code>follow_up_date</code></th><td><code>date</code></td><td></td></tr>
+<tr class="field-key"><th scope="row"><strong><code>status</code></strong></th><td><code>varchar(30)</code></td><td>NOT NULL · DRAFT / CONFIRMED / DISPENSED</td></tr>
+<tr><th scope="row"><code>dispensing_service_point_id</code></th><td><code>varchar(80)</code></td><td></td></tr>
+<tr><th scope="row"><code>confirmed_at</code></th><td><code>timestamptz</code></td><td></td></tr>
+<tr><th scope="row"><code>dispensed_at</code></th><td><code>timestamptz</code></td><td></td></tr>
+<tr><th scope="row"><code>dispensed_by_user_id</code></th><td><code>uuid</code></td><td></td></tr>
+<tr><th scope="row"><code>replaces_prescription_id</code></th><td><code>uuid</code></td><td></td></tr>
+<tr><th scope="row"><code>cancellation_reason</code></th><td><code>varchar(500)</code></td><td></td></tr>
+<tr><th scope="row"><code>cancelled_at</code></th><td><code>timestamptz</code></td><td></td></tr>
+<tr><th scope="row"><code>cancelled_by_user_id</code></th><td><code>uuid</code></td><td></td></tr>
+<tr><th scope="row"><code>follow_up_department</code></th><td><code>varchar(50)</code></td><td></td></tr>
+<tr><th scope="row"><code>follow_up_time_slot</code></th><td><code>varchar(30)</code></td><td></td></tr>
+<tr><th scope="row"><code>follow_up_status</code></th><td><code>varchar(30)</code></td><td>NOT NULL</td></tr>
+<tr><th scope="row"><code>follow_up_appointment_id</code></th><td><code>uuid</code></td><td></td></tr>
+<tr><th scope="row"><code>follow_up_error_code</code></th><td><code>varchar(50)</code></td><td></td></tr>
+</tbody>
+</table></div>
+</article>
+<article class="schema-entity" id="bang-prescription_items">
+<h3>Prescription · <code>prescription_items</code></h3>
+<p class="schema-count">14 cột · <a href="../../.planning/prescription-service/prescription-db.dbml">DBML</a></p>
+<div class="schema-scroll"><table class="schema-fields" aria-label="Các cột của prescription_items">
+<thead><tr><th scope="col">Cột</th><th scope="col">Kiểu</th><th scope="col">Ràng buộc hoặc vai trò</th></tr></thead>
+<tbody>
+<tr class="field-key"><th scope="row"><strong><code>id</code></strong></th><td><code>uuid</code></td><td>PK · dòng thuốc</td></tr>
+<tr><th scope="row"><code>created_at</code></th><td><code>timestamptz</code></td><td>NOT NULL</td></tr>
+<tr><th scope="row"><code>updated_at</code></th><td><code>timestamptz</code></td><td>NOT NULL</td></tr>
+<tr class="field-key"><th scope="row"><strong><code>prescription_id</code></strong></th><td><code>uuid</code></td><td>NOT NULL · FK nội bộ → P1</td></tr>
+<tr><th scope="row"><code>medicine_name</code></th><td><code>varchar(255)</code></td><td>NOT NULL</td></tr>
+<tr><th scope="row"><code>medicine_code</code></th><td><code>varchar(50)</code></td><td></td></tr>
+<tr><th scope="row"><code>unit</code></th><td><code>varchar(50)</code></td><td></td></tr>
+<tr><th scope="row"><code>dosage</code></th><td><code>varchar(100)</code></td><td></td></tr>
+<tr><th scope="row"><code>frequency</code></th><td><code>varchar(100)</code></td><td></td></tr>
+<tr><th scope="row"><code>timing</code></th><td><code>varchar(100)</code></td><td></td></tr>
+<tr><th scope="row"><code>duration</code></th><td><code>integer</code></td><td></td></tr>
+<tr><th scope="row"><code>quantity</code></th><td><code>integer</code></td><td></td></tr>
+<tr><th scope="row"><code>notes</code></th><td><code>text</code></td><td></td></tr>
+<tr><th scope="row"><code>details</code></th><td><code>jsonb</code></td><td></td></tr>
+</tbody>
+</table></div>
+</article>
+<article class="schema-entity" id="bang-medical_records">
+<h3>EMR · <code>medical_records</code></h3>
+<p class="schema-count">7 cột · <a href="../../careflow-emr-service/src/main/resources/db/migration/V1__init_emr_schema.sql">Flyway</a></p>
+<div class="schema-scroll"><table class="schema-fields" aria-label="Các cột của medical_records">
+<thead><tr><th scope="col">Cột</th><th scope="col">Kiểu</th><th scope="col">Ràng buộc hoặc vai trò</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>id</code></th><td><code>uuid</code></td><td>PK</td></tr>
+<tr class="field-key"><th scope="row"><strong><code>patient_id</code></strong></th><td><code>uuid</code></td><td>NOT NULL · UNIQUE · khóa đọc bệnh sử</td></tr>
+<tr><th scope="row"><code>record_number</code></th><td><code>varchar(50)</code></td><td>NOT NULL · UNIQUE</td></tr>
+<tr><th scope="row"><code>blood_type</code></th><td><code>varchar(10)</code></td><td></td></tr>
+<tr><th scope="row"><code>medical_history</code></th><td><code>text</code></td><td></td></tr>
+<tr><th scope="row"><code>created_at</code></th><td><code>timestamptz</code></td><td>NOT NULL</td></tr>
+<tr><th scope="row"><code>updated_at</code></th><td><code>timestamptz</code></td><td>NOT NULL</td></tr>
+</tbody>
+</table></div>
+</article>
+</div>
+<p class="sources">Các bảng còn lại, chỉ mục và ràng buộc chi tiết trong DBML của từng dịch vụ: <a href="../../.planning/consultation-service/consultation-db.dbml">Consultation</a> · <a href="../../.planning/queue-service/queue-db.dbml">Queue</a> · <a href="../../.planning/lab-service/lab-db.dbml">Lab</a> · <a href="../../.planning/prescription-service/prescription-db.dbml">Prescription</a> · <a href="../../.planning/emr-service/emr-db.dbml">EMR</a> · <a href="../../.planning/ai-service/ai-service-db.dbml">AI / RAG</a>.</p>
+</section>
+
+<section id="consultation">
+<h2>Consultation · dữ liệu thuộc một ca</h2>
+<div class="table"><table><thead><tr><th>Nhu cầu và API</th><th>Dữ liệu và lý do</th></tr></thead><tbody>
+<tr><th>Mở ca từ lượt<br><code>POST /api/consultations</code></th><td><code>consultations.id</code> nhận diện ca. <code>queue_entry_id</code> nhận diện lượt gốc và hỗ trợ mở lại khi gửi lại. <code>appointment_id</code> có thể trống với ca đến trực tiếp. <code>patient_id</code> phục vụ truy vấn lịch sử và xác minh bệnh nhân.</td></tr>
+<tr><th>Lưu khám<br><code>PUT /api/consultations/{id}/clinical-data</code></th><td>Sinh hiệu, triệu chứng và chẩn đoán nằm dưới C1. Lưu theo mã ca cho phép cập nhật cùng bản ghi sau khi quay lại mà vẫn tách dữ liệu của các lượt khám khác nhau.</td></tr>
+<tr><th>Bàn giao<br><code>POST /api/consultations/handovers</code><br><code>POST /api/consultations/handovers/{id}/accept</code></th><td><code>consultation_handovers.consultation_id</code> là FK nội DB. Bản ghi bàn giao lưu yêu cầu, người giao/nhận, SBAR và trạng thái. Khi accept, ca cập nhật <code>responsible_doctor_id</code>, giữ C1. Unique index theo ca giới hạn yêu cầu <code>PENDING</code>.</td></tr>
+<tr><th>Chốt ca<br><code>POST /api/consultations/{id}/finalize</code></th><td>Consultation lưu kết luận và trạng thái của ca. Queue và Appointment tiếp tục cập nhật ở dịch vụ của mình. Phản hồi <code>pendingSteps</code> chỉ ra bước cần xử lý lại.</td></tr>
+</tbody></table></div>
+<p><strong>Điểm đánh đổi.</strong> Hai dịch vụ có thể tạm khác trạng thái sau khi Consultation đã lưu. Việc gửi lại và đối soát phải dựa trên cùng C1. Một lần kiểm thử quan sát ca và lượt đã hoàn tất trong khi lịch vẫn <code>CHECKED_IN</code>. Đây là bằng chứng về hoàn tất từng phần, chưa xác nhận retry đồng bộ lịch thành công cho ca đó.</p>
+<p class="sources"><a href="../local-review/architecture/clinical-api-flows.html#consultation">API Consultation</a> · <a href="../local-review/architecture/clinical-api-flows.html#ban-giao">API bàn giao</a> · <a href="../../.planning/consultation-service/consultation-db.dbml">Consultation DBML</a>.</p>
+</section>
+
+<section id="lab">
+<h2>Lab và Queue · chỉ định, kết quả, lượt đọc</h2>
+<div class="table"><table><thead><tr><th>Nhu cầu và API</th><th>Dữ liệu và lý do</th></tr></thead><tbody>
+<tr><th>Chỉ định nhiều mục<br><code>POST /api/labs/orders</code></th><td><code>lab_orders</code> giữ thông tin chung, trạng thái và phiếu nguồn. <code>lab_order_items.lab_order_id</code> là FK nội DB, cho phép một chỉ định có nhiều hạng mục. Index theo <code>consultation_id</code> hỗ trợ liệt kê chỉ định trong C1.</td></tr>
+<tr><th>Ghi đúng hạng mục<br><code>PUT /api/labs/orders/{id}/items/{itemId}/result</code></th><td>Mỗi item có mã dịch vụ, cờ <code>required</code>, trạng thái và dữ liệu kết quả riêng. Kỹ thuật viên cập nhật đúng mục, còn Lab có thể kiểm các mục bắt buộc trước khi công bố cả phiếu.</td></tr>
+<tr><th>Công bố và đọc lại<br><code>POST /api/labs/orders/{id}/finalize</code><br><code>POST …/mark-reviewed</code></th><td>Lab chuyển chỉ định sang <code>RESULT_AVAILABLE</code> khi đạt điều kiện và dùng outbox để chuyển sự kiện. Queue sở hữu lượt <code>RESULT_REVIEW</code>. Consultation kiểm trạng thái các chỉ định của C1 trước khi tiếp tục ca. Bước xác nhận đã đọc thuộc Lab.</td></tr>
+</tbody></table></div>
+<p><strong>Điểm đánh đổi.</strong> UUID liên dịch vụ giúp Lab và Queue có vòng đời riêng, nhưng không có FK thống nhất để đảm bảo Q1, C1 và bệnh nhân khớp nhau. Backend phải xác minh lúc nhận lệnh hoặc sự kiện. Cổng tiếp tục ca vẫn cần kiểm lại các chỉ định nếu sự kiện và trạng thái đến lệch thời điểm.</p>
+<p class="sources"><a href="../local-review/architecture/clinical-api-flows.html#lab">Clinical API · Lab</a> · <a href="../../.planning/lab-service/lab-db.dbml">Lab DBML</a> · <a href="../../.planning/queue-service/queue-db.dbml">Queue DBML</a>.</p>
+</section>
+
+<section id="prescription">
+<h2>Prescription · giữ lịch sử từ nháp đến cấp phát</h2>
+<div class="table"><table><thead><tr><th>Nhu cầu và API</th><th>Dữ liệu và lý do</th></tr></thead><tbody>
+<tr><th>Lập và sửa nháp<br><code>POST /api/prescriptions</code><br><code>PUT /api/prescriptions/{id}</code></th><td><code>prescriptions</code> giữ ca, bệnh nhân, trạng thái và thông tin ký/cấp. <code>prescription_items</code> giữ từng dòng thuốc và FK về toa. Tách hai bảng cho phép kiểm soát vòng đời ở cấp toa và lưu chi tiết ở cấp dòng.</td></tr>
+<tr><th>Ký và hẹn tái khám<br><code>POST …/{id}/release</code><br><code>POST …/{id}/follow-up/retry</code></th><td>Chuyển sang <code>CONFIRMED</code> và ghi outbox trong cùng giao dịch ký. Publisher có thể gửi lại khi broker lỗi. Đặt lịch tái khám là bước riêng, nên nếu thất bại có thể thử lại lịch trên P1 đã ký.</td></tr>
+<tr><th>Cấp thuốc<br><code>POST …/{id}/dispense</code></th><td>Prescription ghi <code>DISPENSED</code> theo toa, còn Queue lưu tiến độ lượt tại quầy. Lịch sử toa có thể truy vấn theo <code>patient_id</code> hoặc <code>consultation_id</code>.</td></tr>
+</tbody></table></div>
+<p><strong>Điểm đánh đổi.</strong> Ghi toa và outbox trong cùng transaction bảo toàn điều kiện phát sự kiện tại Prescription. Việc Queue thực sự nhận và xử lý vẫn phải được đối soát. Queue và toa có trạng thái khác nhau vì một bên theo dõi lượt phục vụ, bên kia theo dõi thuốc đã cấp.</p>
+<p class="sources"><a href="../local-review/architecture/clinical-api-flows.html#prescription">Clinical API · Prescription</a> · <a href="../../.planning/prescription-service/prescription-db.dbml">Prescription DBML</a>.</p>
+</section>
+
+<section id="emr">
+<h2>EMR · một hồ sơ chủ, nhiều nguồn bệnh sử</h2>
+<div class="table"><table><thead><tr><th>Nhu cầu và API</th><th>Dữ liệu và lý do</th></tr></thead><tbody>
+<tr><th>Tạo, đọc và sửa hồ sơ chủ<br><code>POST /api/emr/records</code><br><code>GET, PUT /api/emr/patients/{patientId}/record</code></th><td><code>medical_records</code> chứa hồ sơ chủ do EMR giữ. Migration ràng buộc <code>patient_id UNIQUE</code>, nên tối đa một hồ sơ chủ cho mỗi bệnh nhân. <code>record_number</code> cũng duy nhất. <code>patient_id</code> là tham chiếu qua dịch vụ.</td></tr>
+<tr><th>Đọc tóm tắt<br><code>GET /api/emr/patients/{patientId}/summary</code></th><td>Kiểm quyền, đọc hồ sơ chủ rồi truy vấn Patient, Consultation, Prescription và Lab theo bệnh nhân. Các dịch vụ trả dữ liệu nghiệp vụ do mình sở hữu. Hồ sơ chủ có thể chưa tồn tại trong khi lịch sử từ nguồn khác vẫn có dữ liệu.</td></tr>
+</tbody></table></div>
+<p><strong>Điểm đánh đổi.</strong> Tổng hợp khi đọc giảm việc sao chép và đồng bộ lịch sử sang EMR, đổi lại là độ trễ và phụ thuộc vào nguồn. Lỗi nguồn có thể làm API trả <code>503</code>. Cần phân biệt dữ liệu rỗng hợp lệ với bệnh sử chưa tải được. Theo checkout đã đối chiếu, Doctor Web lấy riêng lịch sử Consultation và Prescription bên cạnh phần <code>medicalRecord</code> từ EMR.</p>
+<p class="sources"><a href="../local-review/architecture/clinical-api-flows.html#emr">Clinical API · EMR</a> · <a href="../../careflow-emr-service/src/main/resources/db/migration/V1__init_emr_schema.sql">Migration EMR</a>.</p>
+</section>
+
+<section id="ai">
+<h2>AI / RAG · lưu nguồn, tìm đoạn và truy nguyên</h2>
+<div class="table"><table><thead><tr><th>Nhu cầu và API</th><th>Dữ liệu và lý do</th></tr></thead><tbody>
+<tr><th>Quản lý hiệu lực nguồn<br><code>POST /api/ai/knowledge</code><br><code>POST …/review</code>, <code>…/retire</code></th><td>API quản lý vòng đời nguồn. Kho RAG v2 được lập chỉ mục riêng qua CLI. Trong kho truy xuất, tài liệu và đoạn mang định danh nguồn, tiêu đề mục và liên kết đoạn cha để truy nguyên đoạn được chọn.</td></tr>
+<tr><th>Tra cứu câu hỏi lâm sàng<br><code>POST /api/ai/clinical-chat</code><br><code>POST /api/ai/clinical-suggestions</code></th><td><code>clinical_guideline_chunks</code> lưu đoạn, <code>parent_chunk_id</code>, văn bản và vector 1.024 chiều phục vụ tìm kiếm. Bảng quy tắc tương tác, dị ứng và ICD-10 phục vụ truy vấn SQL. Worker <code>/embed</code> và <code>/rerank</code> hỗ trợ truy xuất khi được cấu hình. Chỉ bằng chứng đã chọn mới được đưa vào bước sinh phản hồi.</td></tr>
+<tr><th>Đối chiếu phản hồi và benchmark</th><td>Giao diện hiển thị các nguồn tham chiếu. Luồng đánh giá chạy ngoài ca khám qua Eval Service và endpoint debug trên môi trường phù hợp. Kiểm nguồn phản hồi và lưu dấu vết đánh giá là hai nhu cầu khác nhau.</td></tr>
+</tbody></table></div>
+<p><strong>Điểm đánh đổi.</strong> Đoạn con giúp tìm cụ thể, đoạn cha giúp giữ ngữ cảnh. Cần đồng bộ phiên bản khi thay nguồn và đánh giá lại ngưỡng khi đổi embedding, chỉ mục hoặc reranker. Trích dẫn đúng nguồn không tự chứng minh câu trả lời đúng chuyên môn. Các phép đo ARES/RAGAS và điều kiện diễn giải nằm trong phụ lục PowerPoint.</p>
+<p class="sources"><a href="../local-review/architecture/clinical-api-flows.html#rag">Clinical API · RAG</a> · <a href="../../.planning/ai-service/ai-service-db.dbml">AI Service DBML</a> · <a href="../ai-service/04-reports-and-pdfs/bao-cao-tien-do-danh-gia-ragas-va-ares.md">Báo cáo RAGAS</a>.</p>
+</section>
+
+<section id="hoi-dap">
+<h2>Câu hỏi bảo vệ</h2>
+<details><summary>Tại sao không tìm ca theo mỗi patientId?</summary><p>Một bệnh nhân có thể có nhiều ca trong lịch sử. Lượt Q2 chỉ đích danh C1 bằng consultationId, nên không phải đoán ca mới nhất hay suy từ ngày khám.</p></details>
+<details><summary>Tại sao không dùng một khóa ngoại xuyên dịch vụ?</summary><p>PostgreSQL chỉ ràng buộc FK giữa bảng trong cùng cơ sở dữ liệu. Với dữ liệu thuộc các dịch vụ khác nhau, hệ thống trao đổi UUID và xác minh ngữ cảnh qua API/sự kiện. Ràng buộc cục bộ giúp từng dịch vụ giữ tính nhất quán của phần mình.</p></details>
+<details><summary>Nếu nhận sự kiện Lab hai lần thì sao?</summary><p>Queue kiểm dấu vết sự kiện theo eventId và consumer, kiểm đã có lượt đọc theo ca, rồi dựa thêm vào unique index có điều kiện. Các lớp kiểm tra này có phạm vi riêng. Không suy rộng rằng mọi sự kiện toàn hệ thống đều được xử lý đúng một lần.</p></details>
+<details><summary>Có cần tối ưu thêm không?</summary><p>Đo kế hoạch truy vấn cho các đường theo consultationId và patientId trước khi thêm index. Đo độ trễ, tỷ lệ lỗi từng nguồn và nhu cầu chấp nhận dữ liệu cũ trước khi chọn cache hoặc một mô hình đọc riêng cho EMR. Kiểm thử giao sự kiện lại và phát hành đồng thời trước khi kết luận về tải hay tính nhất quán.</p></details>
+<p class="quote"><strong>Cách nói trước Hội đồng.</strong> “Em trình bày nhu cầu mà mỗi API phải đáp ứng, rồi giải thích vì sao dữ liệu hiện có đủ để làm việc đó. Ví dụ, Queue tạo lượt đọc mới nhưng lưu khóa liên kết về ca cũ. Khi bác sĩ mở lượt đọc, chương trình gọi resume theo C1 nên kết quả, kết luận và toa tiếp tục nằm trong cùng ca.”</p>
+</section>
+</main>
+<footer><a href="DATN_C06-bao-ve-thiet-ke-va-RAG.pptx">Mở PowerPoint bảo vệ</a> · <a href="#dau-trang">Về đầu trang</a></footer>
+</body>
+</html>

@@ -65,8 +65,10 @@ def _bisect_monotone_decreasing(
 
 def binomial_iid(N: int, alpha: float, muhat: float) -> np.ndarray:
     """Nguyên bản hàm `binomial_iid(N, alpha, muhat)` từ Stanford ARES `ppi.py`."""
-    if N <= 0:
-        return np.array([0.0, 1.0])
+    if not isinstance(N, int) or N <= 0 or not 0 < alpha < 1 or not math.isfinite(muhat) or not 0 <= muhat <= 1:
+        raise EvalConfigurationError("Tham số CI nhị thức không hợp lệ.")
+    if abs(N * muhat - round(N * muhat)) > 1e-7:
+        raise EvalConfigurationError("CI nhị thức cần tỷ lệ từ số nhãn nhị phân nguyên.")
     muhat_clamped = float(np.clip(muhat, 0.0, 1.0))
     if muhat_clamped <= 0.0:
         u = _bisect_monotone_decreasing(lambda mu: _binom_cdf(0, N, mu), alpha / 2.0)
@@ -76,7 +78,7 @@ def binomial_iid(N: int, alpha: float, muhat: float) -> np.ndarray:
         return np.array([l, 1.0])
 
     u = _bisect_monotone_decreasing(lambda mu: _binom_cdf(N * muhat_clamped, N, mu), alpha / 2.0)
-    l = _bisect_monotone_decreasing(lambda mu: _binom_cdf(N * muhat_clamped, N, mu), 1.0 - alpha / 2.0)
+    l = _bisect_monotone_decreasing(lambda mu: _binom_cdf(N * muhat_clamped - 1, N, mu), 1.0 - alpha / 2.0)
     return np.array([min(l, u), max(l, u)])
 
 
@@ -129,6 +131,14 @@ def compute_ares_metric_statistical_bounds(
     yhat_lab = np.asarray(yhat_labeled, dtype=float)
     yhat_unlab = np.asarray(yhat_unlabeled, dtype=float)
 
+    if not 0 < alpha < 1:
+        raise EvalConfigurationError("alpha phải thuộc (0,1).")
+    if any(v.ndim != 1 or len(v) == 0 or not np.all(np.isfinite(v)) for v in (y_lab, yhat_lab, yhat_unlab)):
+        raise EvalConfigurationError("PPI cần các vector hữu hạn và hai tập không rỗng.")
+    if y_lab.shape != yhat_lab.shape:
+        raise EvalConfigurationError("PPI cần ghép cặp nhãn và dự đoán cùng kích thước.")
+    if not np.all(np.isin(y_lab, [0, 1])) or any(np.any((v < 0) | (v > 1)) for v in (yhat_lab, yhat_unlab)):
+        raise EvalConfigurationError("Nhãn tham chiếu phải nhị phân; dự đoán phải trong [0,1].")
     n = int(y_lab.shape[0])
     N = int(yhat_unlab.shape[0])
 
@@ -175,6 +185,10 @@ def compute_ares_metric_statistical_bounds(
         "N_unlabeled_evaluated": N,
         "confidence_level": round((1.0 - alpha) * 100.0, 1),
         "ppi_estimate": round(thetahat_pp, 4),
+        "ppi_estimate_raw": round(tildethetaf - rechat, 4),
+        "ppi_ci_raw": [round(float(x), 4) for x in raw_ci_pp],
+        "classical_ci_method": "Clopper-Pearson exact",
+        "reference_mean": round(gold_mean, 4),
         "ppi_ci": ci_pp_clamped,
         "ppi_half_width": round(float(half_width_pp), 4),
         "rectifier_bias": round(rechat, 4),
@@ -217,6 +231,8 @@ def compute_ares_v2_ppi_report(
     labeled_ids = [c.case_id for c in labeled_cases]
     unlabeled_ids = [c.case_id for c in unlabeled_cases]
 
+    if not labeled_ids or not unlabeled_ids or len(labeled_ids) != len(set(labeled_ids)) or len(unlabeled_ids) != len(set(unlabeled_ids)):
+        raise EvalConfigurationError("ARES PPI cần hai tập không rỗng và ID không trùng trong từng tập.")
     overlap = set(labeled_ids) & set(unlabeled_ids)
     if overlap:
         raise EvalConfigurationError(
@@ -233,6 +249,8 @@ def compute_ares_v2_ppi_report(
         for row in human_annotations:
             cid = row.get("case_id")
             if cid:
+                if cid in human_map:
+                    raise EvalConfigurationError("Nhãn tham chiếu trùng case_id.")
                 human_map[cid] = row
 
     complete_human = bool(labeled_ids) and all(
@@ -312,8 +330,14 @@ def compute_ares_v2_ppi_report(
             },
         }
 
+    ai_count = sum("AI" in str(human_map[cid].get("reviewer_note", "")).upper()
+                   or str(human_map[cid].get("label_source", "")).lower() == "ai" for cid in labeled_ids)
     return {
         "status": "COMPLETED",
+        "reference_label_source": "AI_REFERENCE" if ai_count else "UNVERIFIED_REFERENCE",
+        "ai_reference_count": ai_count,
+        "independent_expert_labels_verified": False,
+        "interpretation": "Exploratory calibration against supplied reference labels, not expert-validated clinical performance",
         "n_labeled": len(labeled_ids),
         "N_unlabeled": len(unlabeled_ids),
         "annotated_labeled_count": len(labeled_ids),

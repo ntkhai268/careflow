@@ -1,0 +1,40 @@
+{
+  "date": "2026-12-20",
+  "source_html": "../CareFlow-danh-gia-RAG.html",
+  "source_html_sha256": "a7997fa4ec1106714c14030e30f3d6fa0dbb747aeef56956822d5d7c6b8bc1f4",
+  "deck": "../DATN_C06-bao-ve-14-slide.pptx",
+  "slides": [
+    {
+      "number": 58,
+      "title": "RAGAS · Kết quả",
+      "source_anchor": "ragas",
+      "table_image": "58-ragas-ket-qua.png",
+      "slide_preview": "58-ragas-ket-qua-slide.png",
+      "image_sha256": "7e42f2a9fbd5d7d7f519c955350ce644134194294925c9b59e5f1b2abbad930e"
+    },
+    {
+      "number": 59,
+      "title": "RAGAS · Hướng cải thiện",
+      "source_anchor": "ragas-actions",
+      "table_image": "59-ragas-huong-tiep.png",
+      "slide_preview": "59-ragas-huong-tiep-slide.png",
+      "image_sha256": "c8ccad3e7dbfc11cfb147e79d5f5c387cf6daeb45cadd0d107bf8cc04f585a49"
+    },
+    {
+      "number": 60,
+      "title": "ARES / PPI · Kết quả",
+      "source_anchor": "ares",
+      "table_image": "60-ares-ket-qua.png",
+      "slide_preview": "60-ares-ket-qua-slide.png",
+      "image_sha256": "59bb5772f13f4d239d570a452c77c7e1822d0746bec2aad6a495df9cb8f57547"
+    },
+    {
+      "number": 61,
+      "title": "ARES · Hướng cải thiện",
+      "source_anchor": "ares-actions",
+      "table_image": "61-ares-huong-tiep.png",
+      "slide_preview": "61-ares-huong-tiep-slide.png",
+      "image_sha256": "33d01c70fa060440d342840aebecaa3e68d5c3ff6705382e3de75dad38e717eb"
+    }
+  ]
+}

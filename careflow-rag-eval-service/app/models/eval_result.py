@@ -17,6 +17,7 @@ class EvaluationResult(BaseModel):
     contexts: List[RetrievedChunk]
     scores: MetricScores
     claims: List[ClaimItem] = Field(default_factory=list)
+    metric_details: dict = Field(default_factory=dict)
     status: str = "PASS"  # PASS | WARN | FAIL
     execution_time_ms: int = 0
     judge_provider: str = "UNKNOWN"
