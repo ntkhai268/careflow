@@ -419,6 +419,7 @@ export default function DashboardQueuePage() {
             ) : visibleRows.map(({ entry, lane }) => {
               const isWaiting = entry.queueStatus === "CHECKED_IN" || entry.queueStatus === "QUEUED";
               const canCall = isWaiting && entry.callEligible !== false;
+              const isRecommended = canCall && recommended?.entryId === entry.entryId && dashboardData?.receptionActive !== false;
               const isCalled = entry.queueStatus === "CALLED";
               const canRecall = entry.callAttempts < 3;
               return (
@@ -449,7 +450,8 @@ export default function DashboardQueuePage() {
                         type="button"
                         onClick={() => void handleCallEntry(entry)}
                         disabled={isCallingNext || !!callingEntryId || (isWaiting && !canCall) || (canCall && dashboardData?.receptionActive === false)}
-                        className={`${actionButtonStyles.compact} whitespace-nowrap`}
+                        aria-label={isRecommended ? `${actionLabel(entry.queueStatus)} — lượt được đề xuất` : undefined}
+                        className={`${isRecommended ? actionButtonStyles.primary : actionButtonStyles.compact} whitespace-nowrap`}
                       >
                         {callingEntryId === entry.entryId ? "Đang xử lý…" : actionLabel(entry.queueStatus)}
                       </button>
@@ -471,9 +473,6 @@ export default function DashboardQueuePage() {
           </QueueTable>
 
           <footer className="flex shrink-0 flex-wrap items-center justify-end gap-x-3 gap-y-2 rounded-b-xl border-t border-[#D5E0E6] bg-[#F5F8FA] px-4 py-3 sm:px-5">
-            {recommended && (
-              <p className="mr-auto text-xs text-[#4D626E]"><span className="font-semibold">Đề xuất gọi</span> · {recommended.queueNumber} · {nameOf(recommended)} · {dashboardData?.recommendationReason || "Theo luân phiên P:N:R"} · chu kỳ {dashboardData?.cyclePlan || "PNR"} · trọng số động {dashboardData?.dynamicWeightsEnabled ? "bật" : "tắt"}</p>
-            )}
             <QueueCallButton onClick={handleCallNext} pending={isCallingNext} disabled={!!callingEntryId || isLoading || !hasCallableEntry} />
           </footer>
         </QueuePanel>

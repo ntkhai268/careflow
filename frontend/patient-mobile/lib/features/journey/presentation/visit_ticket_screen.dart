@@ -161,7 +161,14 @@ class _RealTicketBody extends StatelessWidget {
               const SizedBox(height: AppSpacing.sm),
               Text(ticket.departmentDisplayName),
               const Divider(height: AppSpacing.xl),
-              _DetailRow(label: 'Phòng khám', value: ticket.roomDisplayName),
+              _DetailRow(
+                label: 'Phòng khám',
+                value:
+                    ticket.roomId.isEmpty ||
+                        ticket.roomId == ticket.roomDisplayName
+                    ? ticket.roomDisplayName
+                    : '${ticket.roomDisplayName} (${ticket.roomId})',
+              ),
               _DetailRow(
                 label: 'Ngày khám',
                 value: _date(ticket.appointmentDate),

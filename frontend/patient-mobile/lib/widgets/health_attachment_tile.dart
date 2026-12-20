@@ -3,6 +3,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:open_filex/open_filex.dart';
+import 'package:pdfrx/pdfrx.dart';
 import 'package:share_plus/share_plus.dart';
 import '../models/health_record.dart';
 import '../services/health_attachment_service.dart';
@@ -65,6 +66,49 @@ class _HealthAttachmentTileState extends ConsumerState<HealthAttachmentTile> {
             sharePositionOrigin: box == null
                 ? null
                 : box.localToGlobal(Offset.zero) & box.size,
+          ),
+        );
+      } else if (RegExp(
+        r'\.(png|jpe?g|pdf)$',
+        caseSensitive: false,
+      ).hasMatch(widget.attachment.fileName)) {
+        final previewFile = file;
+        final isPdf = widget.attachment.fileName.toLowerCase().endsWith('.pdf');
+        await Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (context) => Scaffold(
+              appBar: AppBar(
+                title: Text(widget.attachment.fileName),
+                actions: [
+                  IconButton(
+                    tooltip: 'Mở bằng ứng dụng khác',
+                    icon: const Icon(Icons.open_in_new),
+                    onPressed: () async {
+                      final result = await OpenFilex.open(previewFile.path);
+                      if (context.mounted && result.type != ResultType.done) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text('Không có ứng dụng mở tệp.'),
+                          ),
+                        );
+                      }
+                    },
+                  ),
+                ],
+              ),
+              body: isPdf
+                  ? PdfViewer.file(previewFile.path)
+                  : Center(
+                      child: InteractiveViewer(
+                        child: Image.file(
+                          previewFile,
+                          errorBuilder: (_, _, _) => const Text(
+                            'Không xem được ảnh. Hãy mở bằng ứng dụng khác.',
+                          ),
+                        ),
+                      ),
+                    ),
+            ),
           ),
         );
       } else {

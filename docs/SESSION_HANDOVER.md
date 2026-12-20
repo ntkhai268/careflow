@@ -1,6 +1,44 @@
 # Rà soát bảo vệ — 13/12/2026
 
+- Căn trái tiêu đề và cụm nút thao tác ở bảng tiếp nhận để dễ đối chiếu khi cuộn ngang.
+
 ## 19/12/2026 · Push Android
+
+- Chỉnh cụm thao tác tiếp nhận thành một hàng gọn, màn hẹp cuộn ngang bảng. TypeScript và Docker web build đạt, đã cập nhật container web; chưa kiểm tra trực quan trên trình duyệt.
+
+- 20/12 xóa theo yêu cầu lịch Nguyễn Thị Mai 16/12/2026 09:30–10:00 và lượt NOI-004 tương ứng; không có consultation gắn lịch. Sao lưu trước xóa tại `local-dev/demo-backups/before-delete-mai-dec16-20261220-084623`; giữ hồ sơ và dữ liệu khác.
+
+- 20/12 xóa theo yêu cầu ca Nguyễn Thị Mai ngày 19/12 15:30–16:00 (appointment a1af0dad…, queue 76816eb1…, consultation fde252c5…), không có toa/CLS gắn ca; giữ hồ sơ bệnh nhân và các ca khác. Sao lưu ba DB trước xóa tại `local-dev/demo-backups/before-delete-mai-20261220-081358`. Các thông báo và outbox đã phát hành được giữ.
+
+- 20/12 lúc 08:00 bật Docker Desktop; cụm demo chạy 21 container, gateway/web UP. DB khôi phục trước demo giữ 6 bệnh nhân mẫu, 5 tài khoản hoạt động, staff có ROOM-01; lịch hẹn và hàng đợi ngày 20/12 đều 0. Motorola chưa kết nối, chưa nghiệm thu E2E hôm nay. Các lượt lịch sử ngày 18–19 vẫn giữ.
+
+- Sau demo đã sao lưu trạng thái mới tại `local-dev/demo-backups/post-demo-20261219-211348`, khôi phục 13 DB từ `20261219-204117` bằng DB riêng rồi đổi tên, giữ DB sau demo dưới tên `cf_postdemo_*`. Hai object R2 không đổi. Đã kiểm tra queue 10 lượt, lịch ROOM-01 phiên bản 1, gateway/web UP, ADB reverse. Staff trở lại phân công trước demo (ROOM-01 và quầy thuốc). Service queue/appointment/consultation vẫn profile qa để tránh seed khi khởi động; chưa nghiệm thu E2E sau khôi phục.
+
+- Sau khi chuyển Consultation sang profile qa, gateway tạm báo không có instance trong lúc Eureka cập nhật. Service đã UP, Eureka có instance và DB consultation vẫn rỗng; cần tải lại dashboard sau khi đăng ký dịch vụ ổn định.
+
+- Khi dọn demo, Consultation Service profile demo đã tự seed 3 ca sau khởi động. Đã chuyển riêng service này sang profile qa qua `local-dev/docker/demo-clean-override.yml`, xóa đúng 3 ca seed và kiểm tra consultation/queue đều 0. Launcher mặc định có thể bật profile demo và seed lại.
+
+- DB demo hiện tại `demo_hospital_directory` ban đầu chỉ phân công staff ROOM-01 và quầy thuốc. Đã khôi phục staff vào 11 phòng khám đang hoạt động, giữ phân công quầy thuốc; bản sao DB trước thay đổi trong `local-dev/demo-backups/20261219-204117`. Chưa đối chiếu dropdown sau khi người dùng tải lại.
+
+- Tạo `huong-dan-su-dung/30-kich-ban-demo-mobile.html` để trình bày bằng điện thoại. Kịch bản có nhánh đặt hẹn và không hẹn riêng, dữ liệu mô phỏng và giới hạn nghiệm thu.
+
+- Demo tối: ngoại lệ lịch ROOM-01 riêng 19/12/2026 gồm khung sáng 07:30–11:30, chiều 13:30–16:30 và thêm tối 20:30–23:30, mỗi khung 30 phút, ghi phiên bản lịch 3 trong DB demo. Khung đã qua có thể bị app ẩn hoặc vô hiệu hóa. Các ngày khác giữ lịch thường; có bản sao DB trước khi chỉnh. Chưa kiểm tra đặt lịch qua app sau khi thêm ngoại lệ.
+
+- Chuẩn bị demo 19/12 lúc 20:41: sao lưu 13 DB và 2 object R2 tại `local-dev/demo-backups/20261219-204117`, đã thử khôi phục DB queue riêng được 10 lượt. Đã dọn lịch/lượt/ca/toa/CLS/EMR demo, giữ 6 hồ sơ bệnh nhân, tài khoản và tệp; queue và appointment chạy profile qa qua `local-dev/docker/demo-clean-override.yml` để tránh seed cũ. Web/API hoạt động; Motorola chưa kết nối. Trước khi dùng launcher mặc định cần lưu ý có thể seed lại khi dữ liệu ngày hiện tại trống. Lịch ROOM-01 kết thúc 16:30, nên cuối buổi cần lịch ngoại lệ hoặc demo lượt không hẹn.
+
+- Bổ sung nhân viên xác nhận/bỏ ưu tiên theo lý do, gợi ý tuổi theo ngày sinh và ngày lượt; giữ xử lý cấp cứu riêng. Backend khóa phòng và lượt, ghi audit V22, kiểm tra quyền theo phòng. Queue 126/126 với PostgreSQL riêng và web build đạt; container demo cập nhật, migration V22 thành công, giữ 10 lượt cũ. Chưa nghiệm thu E2E qua giao diện hoặc kiểm thử cạnh tranh riêng. Backup DB trước cập nhật tại local-dev/priority-backup.
+
+- Trang hàng đợi bác sĩ làm nổi bật nút gọi ở lượt đề xuất và ẩn dòng giải thích dưới bảng. Web build đạt, container web đã cập nhật; chưa kiểm tra trực quan trên trình duyệt.
+
+- Callback Firebase foreground chỉ cập nhật hộp thư, không tự tạo banner Android; push nền giữ nguyên. Analyze, 24 test và Android build đạt, APK đã cài Motorola; chưa phát sinh sự kiện mới trên máy để nghiệm thu foreground/background.
+
+- Tách thông báo lỗi quét QR theo giai đoạn lấy vị trí hoặc gửi check-in, không thay đổi điều kiện khoảng cách. Motorola có quyền vị trí và dịch vụ định vị bật; chưa xác định nguyên nhân và chờ quét lại để kiểm tra. Analyze/build đạt, APK đã cài.
+
+- Phiếu khám mobile hiển thị tên phòng kèm mã phòng từ API, số thứ tự vẫn riêng. Analyze và 2 test đạt; đã build, cài và đối chiếu phiếu ROOM-01/NOI-001 trên Motorola.
+
+- Mobile xem trước ảnh/PDF trong app qua pdfrx, giữ chia sẻ và mở ngoài; ảnh QA-01 từ R2 đã mở trên Motorola. Analyze, Android build và 6 test tải tệp đạt. PDF chưa thử trên thiết bị; test HTTP fixture bị bỏ qua do thiếu fixture.
+
+- Năm tài khoản demo trong `demo_identity` đổi mật khẩu `1`, hash cũ sao lưu tại `local-dev/docker/demo-password-backup.txt`. Bỏ kiểm tra độ dài tại màn đăng nhập mobile, giữ nguyên quy tắc mật khẩu mới; analyze và test hợp đồng đạt. APK cài Motorola, đăng nhập patient thành công.
 
 - Đã đưa `origin/develop` tại `6b05e0a` vào nhánh `feature/khai/followup-journey`. Web build đạt; Flutter analyze đạt và test 289 đạt, 15 bỏ qua; Maven Common/Patient đạt, Patient có 10 test bỏ qua. GitNexus detect-changes báo CRITICAL và FTS không sẵn sàng. Chưa nghiệm thu upload R2 qua app, chưa kiểm thử triển khai Mac. Các tệp xóa và dữ liệu bằng chứng cũ được giữ ngoài commit.
 

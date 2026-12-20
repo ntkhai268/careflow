@@ -1,5 +1,23 @@
 # Lịch sử hướng dẫn sử dụng
 
+- Căn trái tiêu đề và các nút thao tác trong bảng tiếp nhận; các bước thao tác không thay đổi.
+
+- Thêm trang 30, kịch bản demo gọn cho điện thoại, gồm phương án tiếp nhận không hẹn và giới hạn nghiệm thu.
+
+- Bước kiểm thử ba làn bổ sung cách nhân viên xác nhận ưu tiên sau đối chiếu; tuổi chỉ tạo gợi ý.
+
+- Trang hàng đợi bác sĩ làm nổi bật nút gọi của lượt được đề xuất và giữ nút gọi lượt tiếp theo.
+
+- Trang 27 phân biệt hành vi push khi app đang mở và khi chạy nền.
+
+- Bước quét QR ghi riêng kết quả lỗi lấy vị trí và lỗi xác nhận check-in.
+
+- Bước A03 ghi rõ mã phòng hiển thị cùng tên khi có và phân biệt với số thứ tự.
+
+- Màn chi tiết hồ sơ hỗ trợ xem trước ảnh và PDF trong app sau khi tải có xác thực. Ảnh đã kiểm tra trên Motorola; PDF chưa được nghiệm thu trên thiết bị.
+
+- Cập nhật trạng thái mật khẩu năm tài khoản trên DB demo cục bộ tại trang 01. Màn đăng nhập mobile chấp nhận mật khẩu không rỗng và để máy chủ xác thực.
+
 - Màn kết quả lượt khám tại viện sắp xếp riêng kết luận, sinh hiệu, toa thuốc và xét nghiệm; luồng mở kết quả giữ nguyên.
 
 - Trang 27 bổ sung cấu hình kho hồ sơ R2 và lưu ý chuyển tệp trước khi đổi kho.

@@ -66,14 +66,12 @@ class PushNotificationService {
 
   StreamSubscription<String>? _tokens;
   StreamSubscription<Map<String, dynamic>>? _foreground, _opened;
-  final Set<String> _shown = {};
   Map<String, dynamic>? _pendingTap;
   void setAccount(String? user) {
     if (_owner == user) return;
     ++_epoch;
     _owner = user;
     _binding = null;
-    _shown.clear();
     unawaited(_tokens?.cancel());
     _tokens = null;
     if (FirebaseBootstrap.isReady) {
@@ -221,10 +219,6 @@ class PushNotificationService {
   void _receive(Map<String, dynamic> data) {
     if (!_matches(data) || _disposed) return;
     _changes.add(null);
-    final id = data['notificationId'] as String;
-    if (!_shown.add(id)) return;
-    if (_shown.length > 256) _shown.remove(_shown.first);
-    unawaited(_platform.showGeneric(data).catchError((Object _) {}));
   }
 
   void _open(Map<String, dynamic> data) {
