@@ -1,5 +1,7 @@
 # Hướng dẫn sử dụng CareFlow
 
+Kịch bản trình bày trên điện thoại: [CareFlow · Kịch bản demo](30-kich-ban-demo-mobile.html).
+
 **E2E Queue** · Mở [phiếu HTML tương tác 29](29-kiem-thu-e2e-queue.html) để đánh dấu bước, ghi chú và tải biên bản. Xem [trang 03](03-dat-lich-check-in.md#kich-ban-e2e-thu-cong) để đọc hướng dẫn chi tiết. Tệp [phiếu 28](28-kiem-thu-thu-cong.html) là bộ kiểm tra rộng tạo ngày 15/12.
 
 **Demo Windows và Android:** xem [Docker và Motorola](27-docker-demo-windows-android.md). Đây là môi trường thử cục bộ, chưa nghiệm thu toàn bộ E2E.

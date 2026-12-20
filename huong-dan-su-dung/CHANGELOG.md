@@ -1,5 +1,9 @@
 # Lịch sử hướng dẫn sử dụng
 
+- Căn trái tiêu đề và các nút thao tác trong bảng tiếp nhận; các bước thao tác không thay đổi.
+
+- Thêm trang 30, kịch bản demo gọn cho điện thoại, gồm phương án tiếp nhận không hẹn và giới hạn nghiệm thu.
+
 - Bước kiểm thử ba làn bổ sung cách nhân viên xác nhận ưu tiên sau đối chiếu; tuổi chỉ tạo gợi ý.
 
 - Trang hàng đợi bác sĩ làm nổi bật nút gọi của lượt được đề xuất và giữ nút gọi lượt tiếp theo.

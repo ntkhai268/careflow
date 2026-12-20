@@ -73,7 +73,7 @@ export default function ReceptionQueueTable({
         { label: "Trạng thái" },
         { label: "Khung giờ hẹn" },
         { label: "Thời gian tiếp nhận" },
-        { label: "Thao tác", className: "text-right" },
+        { label: "Thao tác", className: "text-left" },
       ]}>
         {roomError || queueError ? (
           <QueueTableMessage columns={7} tone="error">{roomError || queueError}</QueueTableMessage>
@@ -153,9 +153,9 @@ export default function ReceptionQueueTable({
                   : "Chưa tiếp nhận"}
               </td>
               <td className="whitespace-nowrap px-5 py-3">
-                <div className="flex flex-wrap items-center justify-end gap-2">
+                <div className="flex flex-nowrap items-center justify-start gap-1.5">
                   {entry.priorityLevel !== "EMERGENCY" && (!entry.type || entry.type === "CONSULTATION") && entry.consultationPhase !== "RESULT_REVIEW" && (["WAITING", "CHECKED_IN", "QUEUED"].includes(entry.queueStatus)) && (
-                    <button type="button" className={actionButtonStyles.secondary} disabled={isProcessing} onClick={() => { setPriorityEntry(entry); setPriorityReason(suggestedAgeReason(patient?.dateOfBirth, entry.queueDate) ?? ""); setPriorityError(null); }}>
+                    <button type="button" className={actionButtonStyles.compact} disabled={isProcessing} onClick={() => { setPriorityEntry(entry); setPriorityReason(suggestedAgeReason(patient?.dateOfBirth, entry.queueDate) ?? ""); setPriorityError(null); }}>
                       {entry.queueClass === "PRIORITY" ? "Sửa ưu tiên" : "Xác nhận ưu tiên"}
                     </button>
                   )}
@@ -180,7 +180,7 @@ export default function ReceptionQueueTable({
                           ? "Chỉ gọi lượt đã tiếp nhận hoặc đang được gọi."
                           : "Gọi bệnh nhân"
                     }
-                    className={actionButtonStyles.secondary}
+                    className={actionButtonStyles.compact}
                   >
                     Gọi lại
                   </button>
@@ -188,7 +188,7 @@ export default function ReceptionQueueTable({
                     type="button"
                     onClick={() => onMissEntry(entry)}
                     disabled={isProcessing || !canMiss}
-                    className={actionButtonStyles.danger}
+                    className={actionButtonStyles.dangerCompact}
                   >
                     Vắng mặt
                   </button>
