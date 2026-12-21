@@ -2,11 +2,27 @@
 
 Kịch bản trình bày trên điện thoại: [CareFlow · Kịch bản demo](30-kich-ban-demo-mobile.html).
 
+Kịch bản ba chức năng dạng Markdown: [Kịch bản demo CareFlow](31-kich-ban-demo-ba-chuc-nang.md).
+
+**Toa thuốc:** xem [chọn nơi nhận thuốc](#chọn-nơi-nhận-thuốc), gồm lựa chọn mua bên ngoài đang phát triển.
+
 **E2E Queue** · Mở [phiếu HTML tương tác 29](29-kiem-thu-e2e-queue.html) để đánh dấu bước, ghi chú và tải biên bản. Xem [trang 03](03-dat-lich-check-in.md#kich-ban-e2e-thu-cong) để đọc hướng dẫn chi tiết. Tệp [phiếu 28](28-kiem-thu-thu-cong.html) là bộ kiểm tra rộng tạo ngày 15/12.
 
 **Demo Windows và Android:** xem [Docker và Motorola](27-docker-demo-windows-android.md). Đây là môi trường thử cục bộ, chưa nghiệm thu toàn bộ E2E.
 
 Đây là **nơi duy nhất quản lý hướng dẫn sử dụng và trình diễn end-to-end**. Bắt đầu ở đây; cập nhật nội dung tại thư mục này khi chức năng thay đổi. README của service và các đường dẫn cũ chỉ dẫn về đây. Contract kỹ thuật và báo cáo kiểm thử vẫn thuộc thư mục chuyên môn của chúng.
+
+## Chọn nơi nhận thuốc
+
+Trên bản demo Windows và Android cập nhật ngày 21/12/2026, bác sĩ ghi nhận nơi nhận thuốc theo lựa chọn của bệnh nhân trước khi ký toa. Tính năng mua ngoài chưa được nghiệm thu end-to-end.
+
+1. Trong phiên khám đang mở, thêm thuốc, hoàn thiện hướng dẫn sử dụng, kiểm tra và lưu toa nháp.
+2. Tại **Nơi nhận thuốc**, chọn **Quầy thuốc bệnh viện** hoặc **Mua thuốc bên ngoài**. Mặc định là quầy thuốc bệnh viện.
+3. Chọn **Ký & xác nhận đơn**, đối chiếu nơi nhận thuốc trong hộp xác nhận rồi ký. Toa đã ký không sửa trực tiếp được.
+4. Với lựa chọn tại bệnh viện, hệ thống chuyển toa tới hàng đợi quầy thuốc. Với lựa chọn mua ngoài, toa vẫn được phát hành nhưng không tạo lượt quầy thuốc; bệnh nhân xem toa trong kết quả khám hoặc thông báo.
+5. Để thử lại, tạo lượt khám và toa nháp mới. Không ký lại toa đã xác nhận để đổi nơi nhận thuốc.
+
+Kiểm tra cả hai lựa chọn trên môi trường thử. Khi cập nhật môi trường khác, cập nhật Queue Service trước Prescription Service để consumer nhận được sự kiện mua ngoài; cập nhật cả web và mobile. Cần xác nhận toa, thông báo và hàng đợi thực tế trước khi trình diễn.
 
 **Cập nhật24/10/2026:** phần ghi âm đã nằm trực tiếp trang khám, không còn cửa sổ mở rộng; có bộ đếm, mức âm thanh và thời lượng nghe lại.  [không gian nhập toa](23-nhap-toa-giong-noi-ai.md) có audio nghe lại/transcript, ghi thêm nhiều lần vào cùng toa nháp và sửa trực tiếp trong một khu vực Đơn thuốc. Chỉ một khung xác nhận cuối danh sách đại diện toàn đơn; thêm/xóa/sửa thuốc yêu cầu xác nhận lại. Đã kiểm lưu/sửa/ký/hoàn tất cho thuốc chưa có mã và trường hợp AI nhận đúng đầy đủ. [AI API chạy Docker, worker GPU trên Mac](26-voice-va-docker.md). Chưa nghiệm thu giọng bác sĩ hoặc toàn bộ R7. Các ma trận candidate21/10/23 bên dưới là mốc lịch sử trước bản cập nhật này.
 
@@ -89,3 +105,7 @@ Khi sửa UI, API, quyền, trạng thái hoặc dữ liệu mẫu làm thay đ�
 **R5 —21/10/2026:** Analytics Service và dashboard ADMIN đã chạy/kiểm chứng trên stack Mac. Xem trang22; R4 push thật vẫn còn mở.
 
 **R6 —21/10/2026:** [Trợ lý có nguồn và toa giọng nói local](24-tro-ly-lam-sang-r6.md); [nhập toa bằng giọng nói](23-nhap-toa-giong-noi-ai.md). Đã tích hợp kỹ thuật, còn chờ nghiệm thu chuyên môn/giọng bác sĩ.
+
+- [RAG với Hugging Face](32-rag-hugging-face.md)
+
+- [Chuyển demo sang Mac M4](33-chuyen-demo-mac-m4.md)
