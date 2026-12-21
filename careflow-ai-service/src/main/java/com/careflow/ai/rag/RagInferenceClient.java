@@ -53,6 +53,9 @@ public class RagInferenceClient {
             return EmbedResult.failed(0L);
         }
 
+        if ("huggingface".equalsIgnoreCase(properties.getInferenceProvider())) {
+            return huggingFaceEmbed(text.trim());
+        }
         long t0 = System.nanoTime();
         try {
             Map<String, Object> payload = Map.of(
@@ -116,6 +119,9 @@ public class RagInferenceClient {
             return RerankResult.failed(0L);
         }
 
+        if ("huggingface".equalsIgnoreCase(properties.getInferenceProvider())) {
+            return huggingFaceRerank(query.trim(), documents, topK);
+        }
         long t0 = System.nanoTime();
         try {
             int clampedTopK = Math.max(1, Math.min(topK, documents.size()));
@@ -170,4 +176,66 @@ public class RagInferenceClient {
             return RerankResult.failed(elapsedMs);
         }
     }
+
+    private String huggingFaceRequest(String url, Map<String, Object> payload) {
+        if (url == null || !url.startsWith("https://") || properties.getHuggingfaceToken() == null
+                || properties.getHuggingfaceToken().isBlank()) {
+            throw new IllegalStateException("Hugging Face HTTPS endpoint and token are required");
+        }
+        return webClient.post().uri(java.net.URI.create(url))
+                .headers(headers -> headers.setBearerAuth(properties.getHuggingfaceToken().trim()))
+                .contentType(MediaType.APPLICATION_JSON).bodyValue(payload).retrieve()
+                .bodyToMono(String.class)
+                .timeout(Duration.ofMillis(Math.max(1000, properties.getInferenceTimeoutMs())))
+                .block();
+    }
+
+    private EmbedResult huggingFaceEmbed(String text) {
+        long start = System.nanoTime();
+        try {
+            JsonNode root = objectMapper.readTree(huggingFaceRequest(properties.getHuggingfaceEmbedUrl(),
+                    Map.of("inputs", List.of(text), "normalize", true, "truncate", true)));
+            JsonNode vector = root.isArray() && !root.isEmpty() ? root.get(0) : null;
+            if (vector == null || !vector.isArray() || vector.size() != EXPECTED_EMBED_DIM) {
+                throw new IllegalArgumentException("Expected a 1024-dimensional embedding");
+            }
+            for (JsonNode value : vector) {
+                if (!value.isNumber() || !Double.isFinite(value.asDouble())) {
+                    throw new IllegalArgumentException("Invalid embedding value");
+                }
+            }
+            return new EmbedResult(vector.toString(), EXPECTED_EMBED_DIM, (System.nanoTime() - start) / 1_000_000L, true);
+        } catch (Exception e) {
+            log.warn("Hugging Face embedding unavailable: skipping dense search ({}).", e.getClass().getSimpleName());
+            return EmbedResult.failed((System.nanoTime() - start) / 1_000_000L);
+        }
+    }
+
+    private RerankResult huggingFaceRerank(String query, List<String> documents, int topK) {
+        long start = System.nanoTime();
+        try {
+            JsonNode root = objectMapper.readTree(huggingFaceRequest(properties.getHuggingfaceRerankUrl(),
+                    Map.of("query", query, "texts", documents, "raw_scores", false, "truncate", true)));
+            if (!root.isArray()) throw new IllegalArgumentException("Expected a ranked array");
+            List<RerankScore> parsed = new ArrayList<>();
+            java.util.Set<Integer> seen = new java.util.HashSet<>();
+            for (JsonNode item : root) {
+                int index = item.path("index").asInt(-1);
+                JsonNode score = item.path("score");
+                if (index < 0 || index >= documents.size() || !score.isNumber()
+                        || !Double.isFinite(score.asDouble()) || !seen.add(index)) {
+                    throw new IllegalArgumentException("Invalid rerank result");
+                }
+                parsed.add(new RerankScore(index, score.asDouble()));
+            }
+            if (parsed.size() != documents.size()) throw new IllegalArgumentException("Incomplete rerank result");
+            parsed.sort(java.util.Comparator.comparingDouble(RerankScore::score).reversed());
+            return new RerankResult(List.copyOf(parsed.subList(0, Math.max(1, Math.min(topK, parsed.size())))),
+                    (System.nanoTime() - start) / 1_000_000L, true);
+        } catch (Exception e) {
+            log.warn("Hugging Face reranking unavailable: retaining original order ({}).", e.getClass().getSimpleName());
+            return RerankResult.failed((System.nanoTime() - start) / 1_000_000L);
+        }
+    }
+
 }

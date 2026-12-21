@@ -10,6 +10,10 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 @ConfigurationProperties(prefix = "careflow.rag")
 public class RagProperties {
     private boolean enabled = false;
+    private String inferenceProvider = "local";
+    private String huggingfaceEmbedUrl = "";
+    private String huggingfaceRerankUrl = "";
+    private String huggingfaceToken = "";
     private String inferenceBaseUrl = "http://127.0.0.1:8096";
     private String inferenceApiKey = "";
     private int inferenceTimeoutMs = 15000;

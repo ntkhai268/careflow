@@ -100,6 +100,10 @@ careflow:
 
   rag:
     enabled: ${RAG_ENABLED:false}
+    inference-provider: ${RAG_INFERENCE_PROVIDER:local}
+    huggingface-embed-url: ${HF_RAG_EMBED_URL:}
+    huggingface-rerank-url: ${HF_RAG_RERANK_URL:}
+    huggingface-token: ${HF_TOKEN:}
     inference-base-url: ${RAG_INFERENCE_URL:http://127.0.0.1:8096}
     inference-api-key: ${RAG_INFERENCE_API_KEY:}
     inference-timeout-ms: ${RAG_INFERENCE_TIMEOUT_MS:15000}
