@@ -304,6 +304,8 @@ class NotificationResourceScreen extends ConsumerWidget {
                             const SizedBox(height: 12),
                           ],
                       if (resource.kind == 'prescription') ...[
+                        if (data['externalPurchase'] == true)
+                          const Text('Mua thuốc bên ngoài'),
                         for (final item in data['items'] as List? ?? const [])
                           if (item is Map) ...[
                             Text(

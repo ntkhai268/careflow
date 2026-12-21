@@ -99,9 +99,6 @@ public class AppointmentService {
     @Value("${appointment.max-appointments-per-slot:5}")
     private int maxAppointmentsPerSlot = 5;
 
-    @Value("${appointment.early-check-in-minutes:30}")
-    private int earlyCheckInMinutes = 30;
-
     private final Map<String, AppointmentResponse> idempotencyStore = new ConcurrentHashMap<>();
 
     private record ValidatedWalkInRequest(Department department,
@@ -182,40 +179,7 @@ public class AppointmentService {
                 || !patientId.equals(booking.getPatientId()) || booking.getStatus() != AppointmentStatus.CONFIRMED) {
             throw new BusinessException(409, "Lịch không còn phù hợp để tiếp nhận.");
         }
-        LocalTime closes = schedules.closingTime(roomId, date);
-        if (closes == null || !local.toLocalTime().isBefore(closes)) {
-            throw new BusinessException(409, "Phòng đã đóng tiếp nhận.");
-        }
-        String window = normalizeTimeSlot(booking.getTimeSlot());
-        var opens = date.atTime(LocalTime.parse(window.substring(0, 5)))
-                .minusMinutes(Math.max(0, earlyCheckInMinutes));
-        if (local.toLocalDateTime().isBefore(opens)) {
-            return new Admission(null, null, null, opens.toLocalTime().toString());
-        }
-        LocalTime end = LocalTime.parse(window.substring(6));
-        if (local.toLocalTime().isBefore(end)) return new Admission(now, null, null);
-
-        // Serialize retries by appointment, even when the QR and desk actors differ.
-        String key = "late:" + appointmentId;
-        var previous = walkInReservationRepository.findByRequestKeyForUpdate(owner, key);
-        if (previous.isPresent()) {
-            var held = previous.get();
-            if (!entryId.equals(walkInReservationRepository.queueEntryId(held.reservationId()))
-                    || !Set.of("HELD", "COMMITTED").contains(held.status())) {
-                throw new BusinessException(409, "Suất đã gắn với phiếu khác.");
-            }
-            return new Admission(now, held.reservationId(), held.scheduledStartAt());
-        }
-        var department = booking.getDepartment();
-        var slot = allocationPolicy.resolveWalkInAssignment(department, date, Set.of(roomId), List.of(), now);
-        UUID id = UUID.randomUUID();
-        String service = booking.getServiceCode() == null ? "GENERAL_CONSULTATION" : booking.getServiceCode();
-        walkInReservationRepository.insert(id, owner, key, walkInFingerprint(patientId, department, service, date),
-                slot.assignment().departmentId(), department.name(), patientId, service, roomId,
-                slot.assignment().roomDisplayName(), date, slot.timeSlot(), slot.scheduledStartAt(),
-                date.plusDays(1).atStartOfDay(HOSPITAL_ZONE).toInstant());
-        walkInReservationRepository.linkPending(id, entryId);
-        return new Admission(now, id, slot.scheduledStartAt());
+        return new Admission(now, null, null);
     }
 
     public record Admission(Instant checkedInAt, UUID reservationId, Instant scheduledStartAt, String opensAt) {
