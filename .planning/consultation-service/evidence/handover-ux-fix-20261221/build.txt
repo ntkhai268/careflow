@@ -1,0 +1,55 @@
+
+> doctor-web@0.1.0 build
+> next build
+
+▲ Next.js 16.4.6 (Turbopack)
+- Environments: .env.local
+✓ Running next.config.ts took 25ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 742ms
+  Running TypeScript ...
+  Finished TypeScript in 2.6s ...
+  Collecting page data using 15 workers ...
+  Generating static pages using 15 workers (0/3) ...
+✓ Generating static pages using 15 workers (3/3) in 120ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ƒ /
+├ ƒ /_not-found
+├ ƒ /account/security
+├ ƒ /admin
+├ ƒ /admin/accounts
+├ ƒ /admin/ai-sources
+├ ƒ /admin/analytics
+├ ƒ /admin/facility
+├ ƒ /admin/handovers
+├ ƒ /admin/identity
+├ ƒ /admin/rag-eval
+├ ƒ /admin/schedule
+├ ƒ /admin/security
+├ ƒ /admin/services
+├ ƒ /api/rag-eval
+├ ƒ /api/session/[action]
+├ ƒ /consultation/[id]
+├ ƒ /dashboard
+├ ƒ /dashboard/ai-sources
+├ ƒ /dashboard/general
+├ ƒ /dashboard/handovers
+├ ƒ /dashboard/prescriptions
+├ ƒ /dashboard/queue
+├ ƒ /forgot-password
+├ ƒ /lab/queue
+├ ƒ /login
+├ ƒ /login/methods
+├ ƒ /login/mfa
+├ ƒ /staff-enrollment
+├ ƒ /staff/checkin
+├ ƒ /staff/identity
+└ ƒ /staff/pharmacy
+
+
+ƒ Proxy (Middleware)
+
+ƒ  (Dynamic)  server-rendered on demand

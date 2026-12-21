@@ -1,0 +1,299 @@
+{
+  "scope": "Actual Next.js UI with all API requests intercepted; synthetic data only; not backend/DB acceptance",
+  "uiAuditChecks": [
+    {
+      "name": "route overview",
+      "status": "PASS",
+      "detail": {
+        "headings": [
+          "Tổng quan quản trị",
+          "Danh sách Khoa chuyên môn trong Hệ thống",
+          "Danh sách Phòng khám & Cận lâm sàng"
+        ],
+        "unlabelledControls": 0
+      }
+    },
+    {
+      "name": "route accounts",
+      "status": "PASS",
+      "detail": {
+        "headings": [
+          "Tài khoản nội bộ"
+        ],
+        "unlabelledControls": 0
+      }
+    },
+    {
+      "name": "route security",
+      "status": "PASS",
+      "detail": {
+        "headings": [
+          "Bảo mật tài khoản nội bộ",
+          "Tình trạng email bảo mật"
+        ],
+        "unlabelledControls": 0
+      }
+    },
+    {
+      "name": "route identity",
+      "status": "PASS",
+      "detail": {
+        "headings": [
+          "Đối chiếu danh tính"
+        ],
+        "unlabelledControls": 0
+      }
+    },
+    {
+      "name": "route facility",
+      "status": "PASS",
+      "detail": {
+        "headings": [
+          "Cấu hình Cơ sở Y tế & Danh bạ Bác sĩ",
+          "Khoa chuyên môn",
+          "Danh sách Phòng khám & CLS",
+          "Danh bạ Hồ sơ Bác sĩ"
+        ],
+        "unlabelledControls": 0
+      }
+    },
+    {
+      "name": "route services",
+      "status": "PASS",
+      "detail": {
+        "headings": [
+          "Dịch vụ và bảng giá"
+        ],
+        "unlabelledControls": 0
+      }
+    },
+    {
+      "name": "route schedule",
+      "status": "PASS",
+      "detail": {
+        "headings": [
+          "Lịch phòng và hàng đợi",
+          "Khu vực check-in bệnh viện"
+        ],
+        "unlabelledControls": 0
+      }
+    },
+    {
+      "name": "route handovers",
+      "status": "PASS",
+      "detail": {
+        "headings": [
+          "Quyền điều phối bàn giao",
+          "Phân quyền đã ghi nhận"
+        ],
+        "unlabelledControls": 0
+      }
+    },
+    {
+      "name": "route analytics",
+      "status": "PASS",
+      "detail": {
+        "headings": [
+          "Thống kê lượt khám",
+          "Từ ngày",
+          "Đến ngày",
+          "Lượt khám theo ngày lịch / tiếp nhận",
+          "Theo khoa và phòng",
+          "Độ mới và chất lượng dữ liệu"
+        ],
+        "unlabelledControls": 0
+      }
+    },
+    {
+      "name": "route ai-sources",
+      "status": "PASS",
+      "detail": {
+        "headings": [
+          "Nguồn hướng dẫn lâm sàng",
+          "Nhập một phiên bản mới",
+          "Nguồn tổng hợp · TEST-1"
+        ],
+        "unlabelledControls": 0
+      }
+    },
+    {
+      "name": "route rag-eval",
+      "status": "PASS",
+      "detail": {
+        "headings": [
+          "Bảng Điều Khiển Đánh Giá Phác Đồ",
+          "Tiến trình nâng cấp theo mô-đun (V0 đến V6)",
+          "Ước lượng khoảng tin cậy ARES PPI (0 đối chứng / 0 mở rộng)",
+          "Kiểm tra bẫy đối kháng (Hard Negative)",
+          "Stress Test chịu tải đồng thời",
+          "Hiệu năng chỉ mục HNSW & Iterative Scan"
+        ],
+        "unlabelledControls": 0
+      }
+    },
+    {
+      "name": "role guards 33 routes",
+      "status": "PASS",
+      "detail": {
+        "denied": 33
+      }
+    },
+    {
+      "name": "accounts search status confirmation self protection",
+      "status": "PASS"
+    },
+    {
+      "name": "security grant validation success and recovery",
+      "status": "PASS"
+    },
+    {
+      "name": "security failure stays in dialog",
+      "status": "PASS"
+    },
+    {
+      "name": "identity review validation and accept",
+      "status": "PASS"
+    },
+    {
+      "name": "facility create department and room",
+      "status": "PASS"
+    },
+    {
+      "name": "services update and hidden error observation",
+      "status": "PASS"
+    },
+    {
+      "name": "schedule save policy geofence and loss of unsaved edit",
+      "status": "PASS"
+    },
+    {
+      "name": "coordinator reason shared and no revoke confirmation",
+      "status": "PASS"
+    },
+    {
+      "name": "analytics filter and rebuild action",
+      "status": "PASS",
+      "detail": {
+        "reportRequests": 4
+      }
+    },
+    {
+      "name": "AI source import duplicates and retire confirmation",
+      "status": "PASS"
+    },
+    {
+      "name": "RAG unavailable retry control",
+      "status": "PASS"
+    },
+    {
+      "name": "mobile admin navigation and account table",
+      "status": "PASS",
+      "detail": {
+        "viewport": 390,
+        "documentOverflows": false,
+        "tableWidth": 514.96875,
+        "tableTop": 869,
+        "firstAssignmentTop": 966
+      }
+    },
+    {
+      "name": "extra overview error avoids invented totals",
+      "status": "PASS",
+      "detail": {
+        "visibleTotals": "PHÂN HỆ QUẢN TRỊ VIÊN BỆNH VIỆN\nTổng quan quản trị\n\nTheo dõi dữ liệu thực tế về quy mô Khoa, Phòng khám và Đội ngũ Bác sĩ trên hệ thống CSDL\n\nKhông tải được dữ liệu danh mục từ Directory. Chưa thể xác định số lượng khoa, phòng và bác sĩ. Thử lại danh mục\n\nTỔNG SỐ KHOA CHUYÊN MÔN\n\n— khoa\n\nPHÒNG KHÁM & CLS\n\n— phòng\n\nHỒ SƠ BÁC SĨ\n\n— bác sĩ\n\nDanh sách Khoa chuyên môn trong Hệ thống\n— khoa\n\nChưa tải được danh sách khoa.\n\nDanh sách Phòng khám & Cận lâm sàng\n— phòng\n\nChưa tải được danh sách phòng."
+      }
+    },
+    {
+      "name": "extra facility validation labels and inline error",
+      "status": "PASS"
+    },
+    {
+      "name": "extra service form accidentally replaced and no draft warning",
+      "status": "PASS"
+    },
+    {
+      "name": "extra coordinator grant normal operation",
+      "status": "PASS",
+      "detail": {
+        "successStatusCount": 0
+      }
+    },
+    {
+      "name": "extra AI source error preserves fields",
+      "status": "PASS"
+    },
+    {
+      "name": "extra disabled account button wording",
+      "status": "PASS"
+    },
+    {
+      "name": "extra RAG tabs with empty report",
+      "status": "PASS",
+      "detail": {
+        "tabs": 4
+      }
+    },
+    {
+      "name": "extra RAG export and runner API contract",
+      "status": "PASS"
+    }
+  ],
+  "existingAdminRegressionTests": {
+    "tests": 4,
+    "passed": 4
+  },
+  "findings": [
+    {
+      "id": "DRAFT-SCHEDULE",
+      "title": "Đổi phòng làm mất cấu hình lịch chưa lưu mà không cảnh báo",
+      "prompts": 0,
+      "before": "9",
+      "after": "8"
+    },
+    {
+      "id": "REVOKE-CONTEXT",
+      "title": "Thu hồi dùng chung lý do ở form cấp quyền và gửi ngay không xác nhận",
+      "message": "Nhập lý do thu hồi vào ô lý do bên dưới trước khi xác nhận.",
+      "prompts": 0,
+      "note": "Lý do đang nhập để cấp cho bác sĩ khác"
+    },
+    {
+      "id": "SOURCE-DRAFT",
+      "title": "Nhập nguồn thành công nhưng form giữ nguyên và thiếu thông báo thành công",
+      "retained": "Nguồn mới tổng hợp",
+      "successMessages": 0
+    },
+    {
+      "id": "RETIRE-CONFIRM",
+      "title": "Ngừng dùng nguồn gửi ngay không xác nhận",
+      "prompts": 0
+    },
+    {
+      "id": "FACILITY-LABELS",
+      "title": "Form cơ sở có nhãn hiển thị nhưng chưa gắn với ô nhập, thiếu ngữ nghĩa dialog",
+      "missingLabels": 3,
+      "dialogRoles": 0
+    },
+    {
+      "id": "DRAFT-SERVICE",
+      "title": "Bấm Thêm dịch vụ lần nữa xóa form đang nhập không cảnh báo",
+      "before": "Dịch vụ đang nhập",
+      "after": "",
+      "prompts": 0
+    },
+    {
+      "id": "DISABLED-LABEL",
+      "title": "Tài khoản Vô hiệu hóa vẫn dùng nhãn Mở khóa thay vì Khôi phục",
+      "status": "Bác sĩ tổng hợp\n\ndoctor.synthetic\n\n\tdoctor@example.test\t\n\nBác sĩ\n\nPhòng Nội\n\n1 passkey\n\n\tVô hiệu hóa\t\nPhân công\nMở khóa"
+    },
+    {
+      "id": "MOBILE-HEADER",
+      "title": "Hướng dẫn đầu trang đẩy thao tác tài khoản ra ngoài màn đầu trên mobile",
+      "viewportHeight": 900,
+      "firstAssignmentTop": 966,
+      "tableTop": 869
+    }
+  ],
+  "failures": [],
+  "pageErrors": []
+}

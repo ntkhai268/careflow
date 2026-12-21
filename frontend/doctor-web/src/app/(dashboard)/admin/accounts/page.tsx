@@ -16,6 +16,8 @@ export default function AdminAccountsPage() {
   const { user } = useAuth();
   const [result,setResult] = useState<StaffPage|null>(null), [loading,setLoading] = useState(true);
   const [query,setQuery] = useState(""), [page,setPage] = useState(0), [roles,setRoles] = useState<StaffRole[]>([]);
+  const [roleFilter,setRoleFilter] = useState<StaffRole|"">(""), [statusFilter,setStatusFilter] = useState<AccountStatus|"">("");
+  const applied = useRef<{query:string;role:StaffRole|"";status:AccountStatus|""}>({query:"",role:"",status:""});
   const [directory,setDirectory] = useState<DirectorySnapshot|null>(null), [directoryError,setDirectoryError] = useState("");
   const [error,setError] = useState(""), [notice,setNotice] = useState(""), [busy,setBusy] = useState(false);
   const [creating,setCreating] = useState(false), [form,setForm] = useState<CreateStaff>({ username:"",email:"",displayName:"",role:"DOCTOR" });
@@ -26,7 +28,7 @@ export default function AdminAccountsPage() {
   const loadAccounts = useCallback(async (search:string, nextPage:number) => {
     const version=++loadVersion.current;setLoading(true);setError("");
     try {
-      const response=await staffApi.list(search,nextPage);
+      const response=await staffApi.list(search,nextPage,applied.current.role,applied.current.status);
       if(version===loadVersion.current){setResult(response.data);setPage(nextPage);}
     } catch (failure) {
       if(version===loadVersion.current){setResult(null);setError(getErrorMessage(failure,"Không tải được tài khoản từ Identity."));}
@@ -48,12 +50,25 @@ export default function AdminAccountsPage() {
   function assignmentLabel(account:StaffAccount) {
     if(account.role==="ADMIN")return "Quản trị hệ thống";
     if(!directory)return "Chưa xác định phân công";
-    if(account.role==="DOCTOR") {
-      const profile=directory.doctors.find(item=>item.userId===account.id && item.isActive && item.assignedRoomId);
-      return profile ? directory.rooms.find(item=>item.id===profile.assignedRoomId)?.displayName || profile.assignedRoomId : "Cần hồ sơ / phân công";
+    const roomIds=account.role==="DOCTOR"
+      ? directory.doctors.filter(item=>item.userId===account.id && item.isActive).map(item=>item.assignedRoomId)
+      : directory.assignments.filter(item=>item.userId===account.id && item.isActive).map(item=>item.roomId);
+    return roomIds.filter(Boolean).map(id=>directory.rooms.find(item=>item.id===id)?.displayName || id).join(", ") || "Chưa có phân công";
+  }
+
+  function readiness(account:StaffAccount) {
+    if(account.status!=="ACTIVE")return {label:"Cần khôi phục",next:"Khôi phục tài khoản",ready:false};
+    if(account.role!=="ADMIN") {
+      if(!directory)return {label:"Chưa xác định",next:"Tải lại danh mục",ready:false};
+      const types=account.role==="DOCTOR"?["CONSULTATION"]:account.role==="LAB_TECHNICIAN"?["LAB","IMAGING"]:["CONSULTATION","PHARMACY"];
+      const valid=(departmentCode:string,roomId:string)=>directory.departments.some(item=>item.code===departmentCode && item.isActive!==false) && directory.rooms.some(item=>item.id===roomId && item.departmentCode===departmentCode && item.isActive && types.includes(item.roomType));
+      const assigned=account.role==="DOCTOR"
+        ? directory.doctors.some(item=>item.userId===account.id && item.isActive && valid(item.departmentCode || "",item.assignedRoomId || ""))
+        : directory.assignments.some(item=>item.userId===account.id && item.isActive && valid(item.departmentCode,item.roomId));
+      if(!assigned)return {label:"Cần phân công",next:"Phân công",ready:false};
     }
-    const assigned=directory.assignments.filter(item=>item.userId===account.id && item.isActive);
-    return assigned.length ? assigned.map(item=>directory.rooms.find(candidate=>candidate.id===item.roomId)?.displayName || item.roomId).join(", ") : "Cần phân công";
+    if(account.passkeyCount<1)return {label:"Cần passkey",next:"Cấp passkey",ready:false};
+    return {label:"Sẵn sàng",next:"Đã hoàn tất",ready:true};
   }
 
   async function create(event:React.FormEvent) {
@@ -63,7 +78,7 @@ export default function AdminAccountsPage() {
       const response=await staffApi.create(form,requestId.current);
       setCreating(false);requestId.current=null;
       setNotice(`Đã tạo tài khoản ${response.data.username} trong Identity. Hoàn thiện phân công và cấp passkey để nhân viên sử dụng.`);
-      await loadAccounts(query,0);
+      await loadAccounts(applied.current.query,0);
       if(response.data.role!=="ADMIN")openAssignment(response.data);
     } catch (failure) {setError(getErrorMessage(failure,"Không tạo được tài khoản. Bạn có thể thử lại hoặc tìm tài khoản đã tạo."));}
     finally {setBusy(false);}
@@ -74,7 +89,7 @@ export default function AdminAccountsPage() {
     try {
       await staffApi.status(confirmation.account.id,confirmation.status);
       setNotice(`Đã cập nhật tài khoản ${confirmation.account.username}: ${statusLabels[confirmation.status]}.`);
-      setConfirmation(null);await loadAccounts(query,page);
+      setConfirmation(null);await loadAccounts(applied.current.query,page);
     } catch (failure) {setError(getErrorMessage(failure,"Máy chủ chưa lưu trạng thái tài khoản."));}
     finally {setBusy(false);}
   }
@@ -116,39 +131,51 @@ export default function AdminAccountsPage() {
 
   return <div className="space-y-5 pb-12">
     <header className="rounded-xl border border-[#D5E0E6] bg-white p-5 shadow-xs">
-      <h1 className="text-xl font-bold text-[#17242D]">Quản lý tài khoản nội bộ</h1>
-      <p className="mt-1 text-sm text-[#4D626E]">Tạo, khóa và mở khóa tài khoản được lưu tại máy chủ. Đăng nhập lại bằng passkey quản trị trong vòng 5 phút trước thao tác.</p>
+      <h1 className="text-xl font-bold text-[#17242D]">Tài khoản nội bộ</h1>
+      <p className="mt-1 text-sm text-[#4D626E]">Tạo tài khoản, hoàn thiện phân công và cấp passkey để nhân viên đăng nhập.</p>
+      <details className="mt-3"><summary className="cursor-pointer text-sm font-semibold text-[#0277A8]">Hướng dẫn</summary>
+      <ol className="mt-3 grid gap-2 text-sm text-[#4D626E] md:grid-cols-3">
+        <li><strong className="text-[#17242D]">1. Tạo tài khoản</strong><br/>Chọn Thêm tài khoản, nhập họ tên, email và vai trò. Không cấp mật khẩu tạm.</li>
+        <li><strong className="text-[#17242D]">2. Phân công</strong><br/>Bác sĩ cần hồ sơ, khoa và phòng khám. Tài khoản đã tạo có thể tiếp tục qua nút Phân công.</li>
+        <li><strong className="text-[#17242D]">3. Cấp passkey</strong><br/>Mở Cấp / khôi phục passkey; nhân viên hoàn tất kích hoạt trước khi đăng nhập.</li>
+      </ol>
+      <p className="mt-3 rounded-lg bg-[#FFEBCB] p-3 text-sm text-[#A86100]">Tạo tài khoản, khóa và mở khóa yêu cầu ADMIN đăng nhập bằng passkey trong vòng 5 phút. Phiên mật khẩu demo không đủ điều kiện cho các thao tác này. Nếu chưa có passkey quản trị, cần quản trị viên đã có passkey cấp theo quy trình hiện hành.</p>
+      </details>
       <div className="mt-4 flex flex-wrap items-center gap-4">
         <button className={primaryClass} disabled={!roles.length||busy} onClick={()=>{setCreating(true);setSelected(null);setConfirmation(null);setForm({username:"",email:"",displayName:"",role:roles.includes("DOCTOR")?"DOCTOR":roles[0]});requestId.current=crypto.randomUUID();setError("");}}>Thêm tài khoản</button>
         <Link href="/admin/security" className="text-sm font-semibold text-[#0277A8] underline hover:text-[#00577E]">Cấp / khôi phục passkey</Link>
         <Link href="/login/methods" className="text-sm font-medium text-[#0277A8] underline hover:text-[#00577E]">Đăng nhập bằng passkey</Link>
+        <Link href="/admin/facility" className="text-sm font-medium text-[#0277A8] underline hover:text-[#00577E]">Khoa, phòng, bác sĩ</Link>
       </div>
     </header>
     {error&&<p role="alert" className="rounded-xl border border-[#BA1A1A]/25 bg-[#FFDAD6] p-4 text-sm font-semibold text-[#BA1A1A]">{error}</p>}
     {notice&&<p role="status" className="rounded-xl border border-[#1B7F4B]/25 bg-[#DDF4E7] p-4 text-sm font-semibold text-[#1B7F4B]">{notice}</p>}
     {directoryError&&<div role="alert" className="rounded-xl border border-[#A86100]/25 bg-[#FFEBCB] p-4 text-sm font-semibold text-[#A86100]">{directoryError} <button className="ml-2 underline" onClick={()=>void loadDirectory()}>Tải lại danh mục</button></div>}
     <section className="rounded-xl border border-[#D5E0E6] bg-white p-5 shadow-xs">
-      <form className="mb-4 flex gap-3" onSubmit={event=>{event.preventDefault();void loadAccounts(query,0);}}>
+      <form className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-end" onSubmit={event=>{event.preventDefault();applied.current={query,role:roleFilter,status:statusFilter};void loadAccounts(query,0);}}>
         <input aria-label="Tìm tài khoản nội bộ" className={fieldClass} maxLength={100} value={query} onChange={event=>setQuery(event.target.value)} placeholder="Tìm tên tài khoản, họ tên hoặc email" />
+        <HandoverPicker label="Lọc vai trò" value={roleFilter} onChange={value=>setRoleFilter(value as StaffRole|"")} options={[{value:"",label:"Tất cả"},...roles.map(value=>({value,label:roleLabels[value]}))]}/>
+        <HandoverPicker label="Lọc trạng thái" value={statusFilter} onChange={value=>setStatusFilter(value as AccountStatus|"")} options={[{value:"",label:"Tất cả"},...Object.entries(statusLabels).map(([value,label])=>({value,label}))]}/>
         <button className={`${primaryClass} shrink-0`} disabled={loading}>Tìm kiếm</button>
       </form>
       {loading?<p role="status" className="text-sm text-[#4D626E]">Đang tải tài khoản…</p>:result?<>
-        <p className="mb-3 text-sm text-[#4D626E]">{result.total} tài khoản từ Identity</p>
-        <div className="overflow-x-auto"><table className="w-full text-left text-sm"><thead><tr className="border-b border-[#D5E0E6] bg-[#F5F8FA] text-[#4D626E]"><th className="p-3">Tài khoản</th><th className="p-3">Email</th><th className="p-3">Vai trò / phân công</th><th className="p-3">Trạng thái</th><th className="p-3">Thao tác</th></tr></thead>
-          <tbody>{result.items.map(account=><tr className="border-b border-[#D5E0E6]/60 last:border-0" key={account.id}>
-            <td className="p-3"><p className="font-semibold text-[#17242D]">{account.displayName || directory?.doctors.find(item=>item.userId===account.id)?.fullName || account.username}</p><p className="text-xs text-[#667985]">{account.username}</p></td>
-            <td className="p-3 text-[#17242D]">{account.email}</td>
-            <td className="p-3"><p className="text-[#17242D]">{roleLabels[account.role]}</p><p className="mt-1 text-xs text-[#4D626E]">{assignmentLabel(account)}</p><p className="mt-1 text-xs font-medium text-[#0277A8]">{account.passkeyCount>0?`${account.passkeyCount} passkey`:"Chưa có passkey"}</p></td>
-            <td className="p-3 text-[#17242D]">{statusLabels[account.status]}</td>
-            <td className="p-3"><div className="flex flex-wrap gap-2">
+        <p className="mb-3 text-sm text-[#4D626E]">{result.total} tài khoản từ Identity · Sẵn sàng trên trang: {result.items.filter(account=>readiness(account).ready).length}/{result.items.length}</p>
+        <div className="overflow-x-auto"><table className="block w-full text-left text-sm md:table"><thead className="hidden md:table-header-group"><tr className="border-b border-[#D5E0E6] bg-[#F5F8FA] text-[#4D626E]"><th className="block p-2 md:table-cell md:p-3">Tài khoản</th><th className="block p-2 md:table-cell md:p-3">Email</th><th className="block p-2 md:table-cell md:p-3">Vai trò / phân công</th><th className="block p-2 md:table-cell md:p-3">Trạng thái</th><th className="block p-2 md:table-cell md:p-3">Thao tác</th></tr></thead>
+          <tbody className="block md:table-row-group">{result.items.map(account=><tr className="mb-3 block rounded-xl border border-[#D5E0E6]/60 p-2 last:mb-0 md:mb-0 md:table-row md:rounded-none md:border-x-0 md:border-t-0 md:p-0" key={account.id}>
+            <td className="block p-2 md:table-cell md:p-3"><p className="font-semibold text-[#17242D]">{account.displayName || directory?.doctors.find(item=>item.userId===account.id)?.fullName || account.username}</p><p className="text-xs text-[#667985]">{account.username}</p></td>
+            <td className="block p-2 md:table-cell md:p-3 break-all text-[#17242D]">{account.email}</td>
+            <td className="block p-2 md:table-cell md:p-3"><p className="text-[#17242D]">{roleLabels[account.role]}</p><p className="mt-1 text-xs text-[#4D626E]">{assignmentLabel(account)}</p><p className={`mt-1 inline-block rounded-lg px-2 py-1 text-xs font-semibold ${readiness(account).ready?"bg-[#DDF4E7] text-[#1B7F4B]":"bg-[#FFEBCB] text-[#A86100]"}`}>{readiness(account).label}</p><p className="mt-1 text-xs font-medium text-[#0277A8]">{account.passkeyCount>0?`${account.passkeyCount} passkey`:"Chưa có passkey"}</p></td>
+            <td className="block p-2 md:table-cell md:p-3 text-[#17242D]">{statusLabels[account.status]}</td>
+            <td className="block p-2 md:table-cell md:p-3"><p className="mb-2 text-xs text-[#4D626E]">Tiếp theo: {readiness(account).next}</p><div className="flex flex-wrap gap-2">
               {account.role!=="ADMIN"&&<button disabled={!directory||busy||account.status!=="ACTIVE"} onClick={()=>openAssignment(account)} className="cursor-pointer rounded-xl bg-[#DDF3FC] px-3 py-2 text-xs font-semibold text-[#00577E] transition-colors hover:bg-[#B6E4F7] disabled:opacity-40">Phân công</button>}
-              <button disabled={busy||account.id===user?.id} onClick={()=>{setConfirmation({account,status:account.status==="ACTIVE"?"LOCKED":"ACTIVE"});setError("");}} className={outlineClass}>{account.status==="ACTIVE"?"Khóa":"Mở khóa"}</button>
+              {account.passkeyCount<1&&<Link href="/admin/security" className={outlineClass}>Cấp passkey</Link>}
+              <button disabled={busy||account.id===user?.id} onClick={()=>{setConfirmation({account,status:account.status==="ACTIVE"?"LOCKED":"ACTIVE"});setError("");}} className={outlineClass}>{account.status==="ACTIVE"?"Khóa":account.status==="DISABLED"?"Khôi phục":"Mở khóa"}</button>
               {account.status!=="DISABLED"&&<button disabled={busy||account.id===user?.id} onClick={()=>{setConfirmation({account,status:"DISABLED"});setError("");}} className="cursor-pointer rounded-xl border border-[#BA1A1A]/30 bg-white px-3 py-2 text-xs font-semibold text-[#BA1A1A] transition-colors hover:bg-[#FFDAD6]/40 disabled:opacity-40">Vô hiệu hóa</button>}
             </div></td>
           </tr>)}</tbody></table></div>
         {!result.items.length&&<p className="p-4 text-sm text-[#667985]">Không có tài khoản phù hợp.</p>}
-        <div className="mt-4 flex items-center justify-end gap-3"><button disabled={page===0||loading} onClick={()=>void loadAccounts(query,page-1)} className={outlineClass}>Trang trước</button><span className="text-sm text-[#4D626E]">Trang {page+1}</span><button disabled={(page+1)*result.size>=result.total||loading} onClick={()=>void loadAccounts(query,page+1)} className={outlineClass}>Trang sau</button></div>
-      </>:<button onClick={()=>void loadAccounts(query,page)} className={outlineClass}>Tải lại tài khoản</button>}
+        <div className="mt-4 flex items-center justify-end gap-3"><button disabled={page===0||loading} onClick={()=>void loadAccounts(applied.current.query,page-1)} className={outlineClass}>Trang trước</button><span className="text-sm text-[#4D626E]">Trang {page+1}</span><button disabled={(page+1)*result.size>=result.total||loading} onClick={()=>void loadAccounts(applied.current.query,page+1)} className={outlineClass}>Trang sau</button></div>
+      </>:<button onClick={()=>void loadAccounts(applied.current.query,page)} className={outlineClass}>Tải lại tài khoản</button>}
     </section>
     {creating&&<div role="dialog" aria-modal="true" aria-labelledby="new-account-title" className="fixed inset-0 z-50 grid place-items-center bg-[#0B2534]/50 p-4 backdrop-blur-xs"><form onSubmit={create} className="max-h-[90vh] w-full max-w-lg space-y-4 overflow-y-auto rounded-xl border border-[#D5E0E6] bg-white p-6 shadow-2xl">
       <h2 id="new-account-title" className="text-lg font-bold text-[#17242D]">Tạo tài khoản nội bộ</h2>

@@ -1,5 +1,14 @@
 # Rà soát bảo vệ — 13/12/2026
 
+## 21/12/2026 · Sửa UX quản trị trên `vi/fix/admin`
+
+- Đã triển khai UI cho tài khoản, Facility, quyền bàn giao, nguồn lâm sàng, lịch phòng, bảng giá, Sidebar và `/admin`. Tài khoản có lọc vai trò/trạng thái và bước tiếp theo theo readiness; thay đổi lịch/bảng giá có xem trước; thao tác nhạy cảm dùng dialog riêng. Không đổi backend, DB schema, passkey hoặc policy quyền.
+- Đã cập nhật hướng dẫn 07, 14, 17, 19, 24 và CHANGELOG. E2E dùng API fixture, không ghi DB thật. Hook cảnh báo rời trang chưa bao phủ Back/Forward SPA trong mọi trình duyệt.
+- Production build Next.js 16.4.6 đạt. Bộ 36 E2E admin/bàn giao đạt 36/36 trên production UI. Regression Facility chờ dialog ẩn và kiểm payload PUT; `/login` trả HTTP 200.
+- Lint nhóm còn 6 lỗi `react-hooks/set-state-in-effect` ở Accounts, Handovers, Schedule, Services và ClinicalSources; đã xác nhận tồn tại trên HEAD trước thay đổi. Không chạy lại backend vì diff UI-only.
+- GitNexus detect-changes all sau index refresh: 64 file workspace, 322 symbols, 14 flow, risk HIGH; kết quả đủ, không `partial`/`truncated`, nhưng bao gồm tệp local ngoài commit. Analyzer báo graph có 837 flow và bỏ 2.283/2.483 entry-point candidates do giới hạn budget/branching, nên không bao phủ mọi luồng. Cần review trước PR/merge. `git diff --check` sạch; chi tiết tại `.planning/identity-service/admin-ux-fix-verification-2026-12-21.md`.
+- Nhánh được đặt trên `origin/develop` để PR không chứa commit AI ngoài phạm vi. Không stage/commit/push/deploy ở thời điểm ghi mục này; test fixture không nghiệm thu DB thật/server triển khai.
+
 - Căn trái tiêu đề và cụm nút thao tác ở bảng tiếp nhận để dễ đối chiếu khi cuộn ngang.
 
 ## 19/12/2026 · Push Android

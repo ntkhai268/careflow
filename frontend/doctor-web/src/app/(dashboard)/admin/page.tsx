@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState, useEffect } from "react";
 import { directoryApi, DepartmentItem, RoomItem, DoctorProfileItem } from "@/lib/directory-api";
 
@@ -66,6 +67,24 @@ export default function AdminDashboardPage() {
           Theo dõi dữ liệu thực tế về quy mô Khoa, Phòng khám và Đội ngũ Bác sĩ trên hệ thống CSDL
         </p>
       </div>
+
+      <section aria-label="Lối tắt quản trị" className="rounded-xl border border-[#D5E0E6] bg-white p-5 shadow-xs">
+        <h2 className="font-semibold">Công việc quản trị</h2>
+        <p className="mt-1 text-sm text-[#667985]">Tiếp tục tạo tài khoản, hoàn thiện phân công hoặc cấu hình vận hành.</p>
+        <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          {[
+            ["Tài khoản", "/admin/accounts", "Tạo nhân viên, kiểm tra phân công và passkey"],
+            ["Cấp passkey", "/admin/security", "Cấp hoặc khôi phục đăng nhập nhân viên"],
+            ["Khoa và phòng", "/admin/facility", "Cập nhật cơ sở và hồ sơ bác sĩ"],
+            ["Lịch phòng", "/admin/schedule", "Khung giờ, sức chứa và tiếp nhận"],
+            ["Quyền bàn giao", "/admin/handovers", "Ủy quyền điều phối chuyên môn"],
+            ["Bảng giá", "/admin/services", "Dịch vụ, giá và thời điểm hiệu lực"],
+          ].map(([label, href, description]) => <div key={href} className="rounded-lg border border-[#D5E0E6] p-3">
+            <Link href={href} className="font-semibold text-[#0277A8] underline underline-offset-4">{label}</Link>
+            <p className="mt-2 text-xs text-[#667985]">{description}</p>
+          </div>)}
+        </div>
+      </section>
 
       {error && (
         <div

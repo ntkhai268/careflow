@@ -3,6 +3,7 @@
 import DefaultAvatar from "@/components/ui/DefaultAvatar";
 import Link from "next/link";
 import Image from "next/image";
+import { Fragment } from "react";
 import { usePathname } from "next/navigation";
 import { useAuth } from "@/contexts/AuthContext";
 
@@ -26,21 +27,24 @@ const COLLAPSED_ICONS: Record<string, string> = {
   "/admin/handovers": "/icons/sidebar/handover-coordinators.webp",
 };
 
-const getNavItems = (role?: string) => {
+type NavItem = { label: string; href: string; compactLabel?: string; group?: string };
+
+const getNavItems = (role?: string): NavItem[] => {
   const normalizedRole = role?.toUpperCase() || "";
 
   if (normalizedRole.includes("ADMIN")) {
     return [
-      { label: "Tổng quan Quản trị", href: "/admin" },
-      { label: "Thống kê lượt khám", href: "/admin/analytics", compactLabel: "BC" },
-      { label: "Nguồn hướng dẫn AI", href: "/admin/ai-sources" },
-      { label: "Đánh giá RAG Lâm Sàng", href: "/admin/rag-eval" },
-      { label: "Quản lý Tài khoản", href: "/admin/accounts" },
-      { label: "Bảo mật nhân viên", href: "/admin/security" },
-      { label: "Đối chiếu danh tính", href: "/admin/identity" },
-      { label: "Cấu hình Cơ sở Y tế", href: "/admin/facility" },
-      { label: "Cấu hình khung giờ", href: "/admin/schedule" },
-      { label: "Quyền điều phối bàn giao", href: "/admin/handovers" },
+      { label: "Tổng quan", href: "/admin", group: "" },
+      { label: "Tài khoản", href: "/admin/accounts", group: "Nhân sự" },
+      { label: "Bảo mật", href: "/admin/security", group: "Nhân sự" },
+      { label: "Đối chiếu danh tính", href: "/admin/identity", group: "Nhân sự" },
+      { label: "Khoa và phòng", href: "/admin/facility", group: "Cơ sở" },
+      { label: "Bảng giá", href: "/admin/services", group: "Cơ sở", compactLabel: "BG" },
+      { label: "Lịch phòng", href: "/admin/schedule", group: "Vận hành" },
+      { label: "Quyền bàn giao", href: "/admin/handovers", group: "Vận hành" },
+      { label: "Thống kê", href: "/admin/analytics", group: "Vận hành", compactLabel: "BC" },
+      { label: "Nguồn hướng dẫn", href: "/admin/ai-sources", group: "AI" },
+      { label: "Đánh giá RAG", href: "/admin/rag-eval", group: "AI" },
     ];
   }
 
@@ -140,7 +144,7 @@ export default function Sidebar({
         </div>
 
         <nav aria-label="Danh mục nghiệp vụ" className="flex-1 space-y-1 overflow-x-hidden overflow-y-auto px-2.5 py-2">
-          {navItems.map((item) => {
+          {navItems.map((item, index) => {
             const isExactRoot =
               item.href === "/admin" ||
               item.href === "/dashboard/general" ||
@@ -148,9 +152,12 @@ export default function Sidebar({
             const isActive = isExactRoot
               ? pathname === item.href
               : pathname === item.href || pathname.startsWith(item.href + "/");
+            const group = item.group;
+            const previous = navItems[index - 1]?.group;
             return (
+              <Fragment key={item.href}>
+              {group && group !== previous && <p className="sidebar-label px-3 pt-3 pb-1 text-[10px] font-semibold uppercase tracking-wider text-sidebar-text">{group}</p>}
               <Link
-                key={item.href}
                 href={item.href}
                 onClick={onCloseMobile}
                 aria-label={item.label}
@@ -171,6 +178,7 @@ export default function Sidebar({
                 </span>
                 {isActive && <span aria-hidden="true" className="sidebar-label ml-auto size-2 shrink-0 rounded-full bg-sidebar-text-active" />}
               </Link>
+              </Fragment>
             );
           })}
         </nav>

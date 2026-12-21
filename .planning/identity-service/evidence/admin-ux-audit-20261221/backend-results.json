@@ -1,0 +1,3310 @@
+{
+  "scope": "Full Maven reactor test run of 6 related services + common; targeted Identity and AI suites added against isolated PostgreSQL",
+  "counts": {
+    "PASS": 641,
+    "FAIL": 0,
+    "SKIP": 16
+  },
+  "suites": [
+    {
+      "module": "careflow-common",
+      "suite": "com.careflow.common.security.ActiveSessionClientTest",
+      "tests": [
+        {
+          "name": "incompleteAuthorityResponseIsUnavailable(String)[1]",
+          "status": "PASS"
+        },
+        {
+          "name": "incompleteAuthorityResponseIsUnavailable(String)[2]",
+          "status": "PASS"
+        },
+        {
+          "name": "incompleteAuthorityResponseIsUnavailable(String)[3]",
+          "status": "PASS"
+        },
+        {
+          "name": "incompleteAuthorityResponseIsUnavailable(String)[4]",
+          "status": "PASS"
+        },
+        {
+          "name": "incompleteAuthorityResponseIsUnavailable(String)[5]",
+          "status": "PASS"
+        },
+        {
+          "name": "incompleteAuthorityResponseIsUnavailable(String)[6]",
+          "status": "PASS"
+        },
+        {
+          "name": "incompleteAuthorityResponseIsUnavailable(String)[7]",
+          "status": "PASS"
+        },
+        {
+          "name": "incompleteAuthorityResponseIsUnavailable(String)[8]",
+          "status": "PASS"
+        },
+        {
+          "name": "missingBearerDoesNotCallAuthority",
+          "status": "PASS"
+        },
+        {
+          "name": "inactivePrincipalIsUnauthorized(String)[1]",
+          "status": "PASS"
+        },
+        {
+          "name": "inactivePrincipalIsUnauthorized(String)[2]",
+          "status": "PASS"
+        },
+        {
+          "name": "stoppedAuthorityIsUnavailableWithoutFallback",
+          "status": "PASS"
+        },
+        {
+          "name": "returnsOnlyIdentityValidatedPrincipalAndForwardsOriginalBearer",
+          "status": "PASS"
+        },
+        {
+          "name": "authorityErrorsNeverAuthorize(int, int)[1]",
+          "status": "PASS"
+        },
+        {
+          "name": "authorityErrorsNeverAuthorize(int, int)[2]",
+          "status": "PASS"
+        },
+        {
+          "name": "authorityErrorsNeverAuthorize(int, int)[3]",
+          "status": "PASS"
+        },
+        {
+          "name": "authorityErrorsNeverAuthorize(int, int)[4]",
+          "status": "PASS"
+        },
+        {
+          "name": "authorityErrorsNeverAuthorize(int, int)[5]",
+          "status": "PASS"
+        },
+        {
+          "name": "authorityErrorsNeverAuthorize(int, int)[6]",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "module": "careflow-common",
+      "suite": "com.careflow.common.analytics.AnalyticsExportSecurityTest",
+      "tests": [
+        {
+          "name": "missingOrWrongSharedCapabilityCannotReadSource",
+          "status": "PASS"
+        },
+        {
+          "name": "forgedHeaderWithoutMatchingClientCertificateCannotReadSource",
+          "status": "PASS"
+        },
+        {
+          "name": "exportCannotAskForUnboundedPage",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "module": "careflow-common",
+      "suite": "com.careflow.common.exception.GlobalExceptionHandlerTest",
+      "tests": [
+        {
+          "name": "staleWritesReturnConflictWithoutPersistenceDetails(String)[1]",
+          "status": "PASS"
+        },
+        {
+          "name": "staleWritesReturnConflictWithoutPersistenceDetails(String)[2]",
+          "status": "PASS"
+        },
+        {
+          "name": "unrelatedFailureIsNotReportedAsAWriteConflict",
+          "status": "PASS"
+        },
+        {
+          "name": "authorizationDenialKeepsItsStatus",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "module": "careflow-common",
+      "suite": "com.careflow.common.security.ActiveSessionFilterTest",
+      "tests": [
+        {
+          "name": "failedAuthorityCannotExecuteBusinessRequest(int)[1]",
+          "status": "PASS"
+        },
+        {
+          "name": "failedAuthorityCannotExecuteBusinessRequest(int)[2]",
+          "status": "PASS"
+        },
+        {
+          "name": "allServletHeaderAccessorsUseVerifiedIdentity",
+          "status": "PASS"
+        },
+        {
+          "name": "explicitPublicCatalogsStripForgedIdentity(String)[1]",
+          "status": "PASS"
+        },
+        {
+          "name": "explicitPublicCatalogsStripForgedIdentity(String)[2]",
+          "status": "PASS"
+        },
+        {
+          "name": "explicitPublicCatalogsStripForgedIdentity(String)[3]",
+          "status": "PASS"
+        },
+        {
+          "name": "explicitPublicCatalogsStripForgedIdentity(String)[4]",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "module": "careflow-common",
+      "suite": "com.careflow.common.security.ActiveSessionAutoConfigurationTest",
+      "tests": [
+        {
+          "name": "servletContextRegistersExactlyOneGuard",
+          "status": "PASS"
+        },
+        {
+          "name": "nonServletContextGetsClientWithoutServletFilter",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "module": "careflow-common",
+      "suite": "com.careflow.common.security.ActiveSessionContainerPathTest",
+      "tests": [
+        {
+          "name": "missingTokenCannotReachControllerThroughEquivalentContainerPaths(String)[1]",
+          "status": "PASS"
+        },
+        {
+          "name": "missingTokenCannotReachControllerThroughEquivalentContainerPaths(String)[2]",
+          "status": "PASS"
+        },
+        {
+          "name": "missingTokenCannotReachControllerThroughEquivalentContainerPaths(String)[3]",
+          "status": "PASS"
+        },
+        {
+          "name": "missingTokenCannotReachControllerThroughEquivalentContainerPaths(String)[4]",
+          "status": "PASS"
+        },
+        {
+          "name": "missingTokenCannotReachControllerThroughEquivalentContainerPaths(String)[5]",
+          "status": "PASS"
+        },
+        {
+          "name": "missingTokenCannotReachControllerThroughEquivalentContainerPaths(String)[6]",
+          "status": "PASS"
+        },
+        {
+          "name": "missingTokenCannotReachControllerThroughEquivalentContainerPaths(String)[7]",
+          "status": "PASS"
+        },
+        {
+          "name": "validOtherUserCannotSpoofOwnerThroughPathVariants(String)[1]",
+          "status": "PASS"
+        },
+        {
+          "name": "validOtherUserCannotSpoofOwnerThroughPathVariants(String)[2]",
+          "status": "PASS"
+        },
+        {
+          "name": "validOtherUserCannotSpoofOwnerThroughPathVariants(String)[3]",
+          "status": "PASS"
+        },
+        {
+          "name": "infrastructureRemainsOutsideApiFilterMapping",
+          "status": "PASS"
+        },
+        {
+          "name": "authenticatedOwnerAlwaysUsesVerifiedIdentity(String)[1]",
+          "status": "PASS"
+        },
+        {
+          "name": "authenticatedOwnerAlwaysUsesVerifiedIdentity(String)[2]",
+          "status": "PASS"
+        },
+        {
+          "name": "authenticatedOwnerAlwaysUsesVerifiedIdentity(String)[3]",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "module": "careflow-common",
+      "suite": "com.careflow.common.security.ProductionSafetyTest",
+      "tests": [
+        {
+          "name": "productionCannotStartWithoutSecureProfile",
+          "status": "PASS"
+        },
+        {
+          "name": "unverifiedDatabaseTransportIsForbidden",
+          "status": "PASS"
+        },
+        {
+          "name": "demoDataIsForbiddenEvenWhenSecureAlsoEnabled",
+          "status": "PASS"
+        },
+        {
+          "name": "identityCannotSilentlyEnableWeakBootstrapInProduction",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "module": "careflow-identity-service",
+      "suite": "com.careflow.identity.service.AccountSessionRevocationTest",
+      "tests": [
+        {
+          "name": "reactivationCannotResurrectOldSession",
+          "status": "PASS"
+        },
+        {
+          "name": "roleChangeRevokesPriorPrivilege",
+          "status": "PASS"
+        },
+        {
+          "name": "logoutAllUsesOnlyTheAuthenticatedAccount",
+          "status": "PASS"
+        },
+        {
+          "name": "manualLockDoesNotRetainTimedAutoUnlock",
+          "status": "PASS"
+        },
+        {
+          "name": "inactiveStatusRevokesAllSessions(String)[1]",
+          "status": "PASS"
+        },
+        {
+          "name": "inactiveStatusRevokesAllSessions(String)[2]",
+          "status": "PASS"
+        },
+        {
+          "name": "unchangedRoleDoesNotInvalidateDevices",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "module": "careflow-identity-service",
+      "suite": "com.careflow.identity.service.EkycServiceTest",
+      "tests": [
+        {
+          "name": "rejectsFakeBytesEvenWhenClientClaimsImageMimeType",
+          "status": "PASS"
+        },
+        {
+          "name": "acceptsPngSignatureAndMarksResponseAsMock",
+          "status": "PASS"
+        },
+        {
+          "name": "rejectsUnsupportedContentType",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "module": "careflow-identity-service",
+      "suite": "com.careflow.identity.service.BiometricDeviceServiceTest",
+      "tests": [
+        {
+          "name": "disableRevokesRegistrationAndKeepsExistingSession",
+          "status": "PASS"
+        },
+        {
+          "name": "otherAccountOrDeviceCannotDisableRegistration",
+          "status": "PASS"
+        },
+        {
+          "name": "invalidDeviceCannotCreateAnySession(String)[1]",
+          "status": "PASS"
+        },
+        {
+          "name": "invalidDeviceCannotCreateAnySession(String)[2]",
+          "status": "PASS"
+        },
+        {
+          "name": "invalidDeviceCannotCreateAnySession(String)[3]",
+          "status": "PASS"
+        },
+        {
+          "name": "invalidDeviceCannotCreateAnySession(String)[4]",
+          "status": "PASS"
+        },
+        {
+          "name": "invalidDeviceCannotCreateAnySession(String)[5]",
+          "status": "PASS"
+        },
+        {
+          "name": "invalidDeviceCannotCreateAnySession(String)[6]",
+          "status": "PASS"
+        },
+        {
+          "name": "invalidDeviceCannotCreateAnySession(String)[7]",
+          "status": "PASS"
+        },
+        {
+          "name": "logoutAllRevokesDeviceWhileSingleLogoutDoesNot",
+          "status": "PASS"
+        },
+        {
+          "name": "validDeviceCreatesFreshSessionRatherThanResurrectingLoggedOutTokens",
+          "status": "PASS"
+        },
+        {
+          "name": "enrollmentRequiresCurrentPasswordAndStoresOnlyRandomSecretHash",
+          "status": "PASS"
+        },
+        {
+          "name": "wrongEnrollmentPasswordCountsAndFifthLocksAndRevokes",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "module": "careflow-identity-service",
+      "suite": "com.careflow.identity.recovery.RecoveryControllerTest",
+      "tests": [
+        {
+          "name": "legacyResetRoutesCannotInvokeOldRecoveryServices",
+          "status": "PASS"
+        },
+        {
+          "name": "requestAndConfirmationRejectMalformedInputAndWeakPasswords",
+          "status": "PASS"
+        },
+        {
+          "name": "emailRoutesRequireFreshAnonymousDeviceProofAndReturnNoStore",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "module": "careflow-identity-service",
+      "suite": "com.careflow.identity.security.JwtSessionValidationTest",
+      "tests": [
+        {
+          "name": "effectiveExpiryCannotOutliveBackingSession",
+          "status": "PASS"
+        },
+        {
+          "name": "inactiveAuthorityRejectsStillCryptographicallyValidToken(String)[1]",
+          "status": "PASS"
+        },
+        {
+          "name": "inactiveAuthorityRejectsStillCryptographicallyValidToken(String)[2]",
+          "status": "PASS"
+        },
+        {
+          "name": "inactiveAuthorityRejectsStillCryptographicallyValidToken(String)[3]",
+          "status": "PASS"
+        },
+        {
+          "name": "inactiveAuthorityRejectsStillCryptographicallyValidToken(String)[4]",
+          "status": "PASS"
+        },
+        {
+          "name": "inactiveAuthorityRejectsStillCryptographicallyValidToken(String)[5]",
+          "status": "PASS"
+        },
+        {
+          "name": "inactiveAuthorityRejectsStillCryptographicallyValidToken(String)[6]",
+          "status": "PASS"
+        },
+        {
+          "name": "inactiveAuthorityRejectsStillCryptographicallyValidToken(String)[7]",
+          "status": "PASS"
+        },
+        {
+          "name": "invalidClaimsAreRejectedBeforeSessionLookup(String)[1]",
+          "status": "PASS"
+        },
+        {
+          "name": "invalidClaimsAreRejectedBeforeSessionLookup(String)[2]",
+          "status": "PASS"
+        },
+        {
+          "name": "invalidClaimsAreRejectedBeforeSessionLookup(String)[3]",
+          "status": "PASS"
+        },
+        {
+          "name": "invalidClaimsAreRejectedBeforeSessionLookup(String)[4]",
+          "status": "PASS"
+        },
+        {
+          "name": "invalidClaimsAreRejectedBeforeSessionLookup(String)[5]",
+          "status": "PASS"
+        },
+        {
+          "name": "invalidClaimsAreRejectedBeforeSessionLookup(String)[6]",
+          "status": "PASS"
+        },
+        {
+          "name": "invalidClaimsAreRejectedBeforeSessionLookup(String)[7]",
+          "status": "PASS"
+        },
+        {
+          "name": "invalidClaimsAreRejectedBeforeSessionLookup(String)[8]",
+          "status": "PASS"
+        },
+        {
+          "name": "invalidClaimsAreRejectedBeforeSessionLookup(String)[9]",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "module": "careflow-identity-service",
+      "suite": "com.careflow.identity.registration.AccountLifecyclePostgresTest",
+      "tests": [
+        {
+          "name": "webhookTamperingAndOldSignatureCannotModifyDelivery",
+          "status": "PASS"
+        },
+        {
+          "name": "patientPasskeyCannotBypassTrustedStaffOnboardingAfterRolePromotion",
+          "status": "PASS"
+        },
+        {
+          "name": "alreadyRegisteredEmailGetsSamePublicResponseButNoNewCode",
+          "status": "PASS"
+        },
+        {
+          "name": "refreshPreservesAuthenticationAgeAndDoesNotSatisfyFreshPasskeyStepUp",
+          "status": "PASS"
+        },
+        {
+          "name": "revokedSessionCannotMigrateKeysEvenWithCorrectPassword",
+          "status": "PASS"
+        },
+        {
+          "name": "backgroundRefreshCannotExtendIdleSession",
+          "status": "PASS"
+        },
+        {
+          "name": "staffRecoveryRequiresBothEmailAndSeparatelyDeliveredActivation",
+          "status": "PASS"
+        },
+        {
+          "name": "invalidStaffGrantStopsAfterFiveAttempts",
+          "status": "PASS"
+        },
+        {
+          "name": "signedDeliveryWebhookIsIdempotentAndDoesNotDowngradeBounce",
+          "status": "PASS"
+        },
+        {
+          "name": "hardwareMigrationKeepsEnrollmentSecretAndOtherDeviceBinding",
+          "status": "PASS"
+        },
+        {
+          "name": "lastStaffPasskeyCannotBeRemoved",
+          "status": "PASS"
+        },
+        {
+          "name": "signupCreatesNoUsableAccountUntilEmailCodeIsVerified",
+          "status": "PASS"
+        },
+        {
+          "name": "resendExpiresOldQueuedEmailAndOldCode",
+          "status": "PASS"
+        },
+        {
+          "name": "wrongCodeHasFiveDurableAttemptsAndCannotBeReplayedFromAnotherDevice",
+          "status": "PASS"
+        },
+        {
+          "name": "signupAndResetCodesCannotShareTheirPurpose",
+          "status": "PASS"
+        },
+        {
+          "name": "registrationCooldownAndExpiryAreServerEnforced",
+          "status": "PASS"
+        },
+        {
+          "name": "administrativeStatusOrRoleChangeInvalidatesPendingGrants",
+          "status": "PASS"
+        },
+        {
+          "name": "concurrentVerificationCreatesExactlyOneAccount",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "module": "careflow-identity-service",
+      "suite": "com.careflow.identity.document.DocumentIdentityPostgresTest",
+      "tests": [
+        {
+          "name": "submissionsHaveDurableDailyLimit",
+          "status": "PASS"
+        },
+        {
+          "name": "concurrentReplaysCreateOneRecordAndChangedFieldsConflict",
+          "status": "PASS"
+        },
+        {
+          "name": "rejectedAndExpiredFieldsAreErasedAndExpiredCannotBeReviewed",
+          "status": "PASS"
+        },
+        {
+          "name": "consentAndFieldValidationAreRequired",
+          "status": "PASS"
+        },
+        {
+          "name": "storesOnlyEncryptedFieldsAndNeverAutomaticallyConfirms",
+          "status": "PASS"
+        },
+        {
+          "name": "simultaneousReviewProducesOneDecision",
+          "status": "PASS"
+        },
+        {
+          "name": "ownerCanWithdrawButOthersCannotAndFieldsAreErased",
+          "status": "PASS"
+        },
+        {
+          "name": "cipherUsesRandomNonceBindsRowAndDetectsTampering",
+          "status": "PASS"
+        },
+        {
+          "name": "humanConfirmationErasesFieldsAndRecordsReviewer",
+          "status": "PASS"
+        },
+        {
+          "name": "pendingCannotBeReplacedAndReviewRequiresAllChecks",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "module": "careflow-identity-service",
+      "suite": "com.careflow.identity.service.PushSessionStatusServiceTest",
+      "tests": [
+        {
+          "name": "genericPushMayRemainAvailableWhileInteractiveUiIsIdle",
+          "status": "PASS"
+        },
+        {
+          "name": "foreignAccountAndInactiveUserCannotReceive",
+          "status": "PASS"
+        },
+        {
+          "name": "rotationCycleIsRejected",
+          "status": "PASS"
+        },
+        {
+          "name": "expiredAndBrokenRotationFailClosed",
+          "status": "PASS"
+        },
+        {
+          "name": "refreshRotationFollowsOnlyTheBoundAccount",
+          "status": "PASS"
+        },
+        {
+          "name": "logoutOrRevocationStopsDelivery",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "module": "careflow-identity-service",
+      "suite": "com.careflow.identity.security.JwtRotatedSessionContinuityTest",
+      "tests": [
+        {
+          "name": "successorWithDifferentUserFailsClosed",
+          "status": "PASS"
+        },
+        {
+          "name": "rotationKeepsExistingAccessTokenBoundToActiveSuccessor",
+          "status": "PASS"
+        },
+        {
+          "name": "cyclicRotationFailsClosed",
+          "status": "PASS"
+        },
+        {
+          "name": "excessivelyDeepRotationChainFailsClosed",
+          "status": "PASS"
+        },
+        {
+          "name": "successorWithDifferentBindingFailsClosed",
+          "status": "PASS"
+        },
+        {
+          "name": "logoutOfSuccessorRejectsAncestorAccessToken",
+          "status": "PASS"
+        },
+        {
+          "name": "missingSuccessorFailsClosed",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "module": "careflow-identity-service",
+      "suite": "com.careflow.identity.service.PushSessionEndpointTest",
+      "tests": [
+        {
+          "name": "transportFailureStopsBeforeAnySessionLookup",
+          "status": "PASS"
+        },
+        {
+          "name": "transportAndExactScopeRequiredBeforeNonCacheableAnswer",
+          "status": "PASS"
+        },
+        {
+          "name": "wrongServiceCannotQueryPushSession",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "module": "careflow-identity-service",
+      "suite": "com.careflow.identity.document.DocumentIdentityAuthorizationTest",
+      "tests": [
+        {
+          "name": "doctorAndLabCannotInspectOrApproveIdentity",
+          "status": "PASS"
+        },
+        {
+          "name": "patientCannotReadQueueDetailsOrReview",
+          "status": "PASS"
+        },
+        {
+          "name": "anonymousAndRetiredProviderAreBlocked",
+          "status": "PASS"
+        },
+        {
+          "name": "staffAndAdminCanReadQueueButCannotSubmitAsPatient",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "module": "careflow-identity-service",
+      "suite": "com.careflow.identity.recovery.RecoveryCredentialRevocationTest",
+      "tests": [
+        {
+          "name": "successfulRecoveryRemovesEveryReauthenticationCredentialAtomically",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "module": "careflow-identity-service",
+      "suite": "com.careflow.identity.biometric.BiometricDevicePostgresTest",
+      "tests": [
+        {
+          "name": "disableKeepsCurrentSessionButPreventsFutureBiometricLogin",
+          "status": "SKIP"
+        },
+        {
+          "name": "emailPasswordResetRevokesEveryBiometricRegistration",
+          "status": "SKIP"
+        },
+        {
+          "name": "repeatedLogoutAndBiometricLoginCreatesFreshSessionsAndKeepsDevice",
+          "status": "SKIP"
+        },
+        {
+          "name": "globalRevokeWinsAgainstConcurrentBiometricLogin",
+          "status": "SKIP"
+        },
+        {
+          "name": "reenrollmentReplacesOnlyThisDeviceCredential",
+          "status": "SKIP"
+        }
+      ]
+    },
+    {
+      "module": "careflow-identity-service",
+      "suite": "com.careflow.identity.recovery.PasswordRecoveryServiceTest",
+      "tests": [
+        {
+          "name": "missingProviderDoesNotPretendDelivery",
+          "status": "PASS"
+        },
+        {
+          "name": "unknownMailboxStillVerifiesAndCountsWrongCodeWithoutChangingAnyUser",
+          "status": "PASS"
+        },
+        {
+          "name": "unusableCodesNeverIssueResetPermission(String)[1]",
+          "status": "PASS"
+        },
+        {
+          "name": "unusableCodesNeverIssueResetPermission(String)[2]",
+          "status": "PASS"
+        },
+        {
+          "name": "unusableCodesNeverIssueResetPermission(String)[3]",
+          "status": "PASS"
+        },
+        {
+          "name": "unusableCodesNeverIssueResetPermission(String)[4]",
+          "status": "PASS"
+        },
+        {
+          "name": "unusableCodesNeverIssueResetPermission(String)[5]",
+          "status": "PASS"
+        },
+        {
+          "name": "unusableCodesNeverIssueResetPermission(String)[6]",
+          "status": "PASS"
+        },
+        {
+          "name": "unusableCodesNeverIssueResetPermission(String)[7]",
+          "status": "PASS"
+        },
+        {
+          "name": "resendAlsoInvalidatesAnyPreviouslyVerifiedPermission",
+          "status": "PASS"
+        },
+        {
+          "name": "resendReplacesChallengeAndInvalidatesPreviousId",
+          "status": "PASS"
+        },
+        {
+          "name": "successfulResetRevokesAllSessionsConsumesPermissionAndNotifiesWithoutAutoLogin",
+          "status": "PASS"
+        },
+        {
+          "name": "missingDeviceProofAndOversizeUtf8PasswordsAreRejected",
+          "status": "PASS"
+        },
+        {
+          "name": "pendingOrFailedDeliveryCannotVerifyCode",
+          "status": "PASS"
+        },
+        {
+          "name": "verifyingCodeOnlyIssuesHashedShortLivedPermissionAndConsumesOtp",
+          "status": "PASS"
+        },
+        {
+          "name": "unknownMailboxGetsSamePublicResponseAndCooldownWithoutSending",
+          "status": "PASS"
+        },
+        {
+          "name": "passwordResetRequiresFreshVerifiedPermission(String)[1]",
+          "status": "PASS"
+        },
+        {
+          "name": "passwordResetRequiresFreshVerifiedPermission(String)[2]",
+          "status": "PASS"
+        },
+        {
+          "name": "passwordResetRequiresFreshVerifiedPermission(String)[3]",
+          "status": "PASS"
+        },
+        {
+          "name": "passwordResetRequiresFreshVerifiedPermission(String)[4]",
+          "status": "PASS"
+        },
+        {
+          "name": "passwordResetRequiresFreshVerifiedPermission(String)[5]",
+          "status": "PASS"
+        },
+        {
+          "name": "passwordResetRequiresFreshVerifiedPermission(String)[6]",
+          "status": "PASS"
+        },
+        {
+          "name": "passwordResetRequiresFreshVerifiedPermission(String)[7]",
+          "status": "PASS"
+        },
+        {
+          "name": "requestNormalizesEmailStoresHashAndNeverReturnsCode",
+          "status": "PASS"
+        },
+        {
+          "name": "wrongCodesAreCountedAndFifthGuessExhaustsChallenge",
+          "status": "PASS"
+        },
+        {
+          "name": "cooldownAndHourlyQuotaApplyBeforeGeneratingCode",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "module": "careflow-identity-service",
+      "suite": "com.careflow.identity.recovery.RecoveryMailOutboxCleanupTest",
+      "tests": [
+        {
+          "name": "cleanupDeletesExpiredRefreshTokensOlderThanSevenDays",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "module": "careflow-identity-service",
+      "suite": "com.careflow.identity.recovery.PasswordRecoveryPostgresTest",
+      "tests": [
+        {
+          "name": "attemptsCommitOnFailureAndResendInvalidatesOldCode",
+          "status": "SKIP"
+        },
+        {
+          "name": "concurrentRequestsShareTheSamePersistedCooldown",
+          "status": "SKIP"
+        },
+        {
+          "name": "concurrentConfirmationHasExactlyOneWinnerAndRevokesEverySession",
+          "status": "SKIP"
+        },
+        {
+          "name": "failedTransactionCannotPartiallyReplacePasswordOrConsumeCode",
+          "status": "SKIP"
+        },
+        {
+          "name": "passwordResetInvalidatesEveryOutstandingStaffEnrollmentGrant",
+          "status": "SKIP"
+        },
+        {
+          "name": "concurrentCodeVerificationIssuesExactlyOnePermission",
+          "status": "SKIP"
+        },
+        {
+          "name": "unknownMailboxAlsoPersistsFailedVerificationWithoutSending",
+          "status": "SKIP"
+        }
+      ]
+    },
+    {
+      "module": "careflow-identity-service",
+      "suite": "com.careflow.identity.administration.StaffAdministrationPostgresTest",
+      "tests": [
+        {
+          "name": "duplicateMailboxDoesNotLeaveHalfAnAccountOrProvisioningRecord",
+          "status": "PASS"
+        },
+        {
+          "name": "roleChangeRevokesSessionsAndWritesActualIdentityRole",
+          "status": "PASS"
+        },
+        {
+          "name": "listUsesIdentityFieldsFiltersAndEscapesWildcards",
+          "status": "PASS"
+        },
+        {
+          "name": "cannotLockOrDemoteTheCurrentAdministrator",
+          "status": "PASS"
+        },
+        {
+          "name": "expiredOrRevokedStepUpIsCheckedInsideTheTransaction",
+          "status": "PASS"
+        },
+        {
+          "name": "newlyProvisionedStaffCannotUsePasswordEvenInLegacyDemoMode",
+          "status": "PASS"
+        },
+        {
+          "name": "changedActorRoleCannotUseStaleAuthenticatedSnapshot",
+          "status": "PASS"
+        },
+        {
+          "name": "replayReturnsSameAccountAndChangedPayloadConflicts",
+          "status": "PASS"
+        },
+        {
+          "name": "passwordSessionCannotAdministerEvenWithAdminRole",
+          "status": "PASS"
+        },
+        {
+          "name": "patientRoleCannotBeProvisionedAsStaff",
+          "status": "PASS"
+        },
+        {
+          "name": "concurrentReplayCreatesExactlyOneAccount",
+          "status": "PASS"
+        },
+        {
+          "name": "concurrentAdministratorsCannotLockEachOtherAndLeaveNoAdministrator",
+          "status": "PASS"
+        },
+        {
+          "name": "createsRealNormalizedAccountWithoutTemporaryPasswordAndAuditsActor",
+          "status": "PASS"
+        },
+        {
+          "name": "lockRevokesRealSessionAndUnlockDoesNotRestoreIt",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "module": "careflow-identity-service",
+      "suite": "com.careflow.identity.service.PushSessionPostgresTest",
+      "tests": [
+        {
+          "name": "crossAccountRotationIsRejectedAgainstRealDatabase",
+          "status": "SKIP"
+        },
+        {
+          "name": "rotatedSessionCanBeReadInReadOnlyTransactionAndLogoutStopsIt",
+          "status": "SKIP"
+        }
+      ]
+    },
+    {
+      "module": "careflow-identity-service",
+      "suite": "com.careflow.identity.document.ConfirmedDocumentMatchPostgresTest",
+      "tests": [
+        {
+          "name": "nameCaseAndSpacingDoNotChangeAConfirmedIdentity",
+          "status": "PASS"
+        },
+        {
+          "name": "requiresConfirmedHumanReviewAndExactFieldsOnSameActiveAccount",
+          "status": "PASS"
+        },
+        {
+          "name": "rejectedDocumentNeverAuthorizesLinking",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "module": "careflow-identity-service",
+      "suite": "com.careflow.identity.recovery.ResendEmailSenderTest",
+      "tests": [
+        {
+          "name": "signupEmailHasItsOwnPurposeAndNoImageAttachments",
+          "status": "PASS"
+        },
+        {
+          "name": "providerErrorsDoNotExposeProviderBodyOrKey",
+          "status": "PASS"
+        },
+        {
+          "name": "codeEmailHasCareFlowHtmlBrandWithoutAnyAttachments",
+          "status": "PASS"
+        },
+        {
+          "name": "changedNotificationContainsNoPasswordOrCode",
+          "status": "PASS"
+        },
+        {
+          "name": "successStatusWithoutProviderIdIsNotAccepted",
+          "status": "PASS"
+        },
+        {
+          "name": "staffInviteRequiresSeparateActivationAndShowsCorrectExpiry",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "module": "careflow-identity-service",
+      "suite": "com.careflow.identity.security.JwtServiceTest",
+      "tests": [
+        {
+          "name": "issuedTokenRoundTripsTrustedIdentity",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "module": "careflow-identity-service",
+      "suite": "com.careflow.identity.security.JwtSessionFilterFailureTest",
+      "tests": [
+        {
+          "name": "failedValidationCannotReachControllerOrLeaveAnAuthenticatedContext(int)[1]",
+          "status": "PASS"
+        },
+        {
+          "name": "failedValidationCannotReachControllerOrLeaveAnAuthenticatedContext(int)[2]",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "module": "careflow-identity-service",
+      "suite": "com.careflow.identity.service.AuthHardeningRegressionTest",
+      "tests": [
+        {
+          "name": "refreshRotationCannotExtendOriginalAbsoluteDeadline",
+          "status": "PASS"
+        },
+        {
+          "name": "refreshCannotPromoteLegacyStaffPasswordSession",
+          "status": "PASS"
+        },
+        {
+          "name": "productionStaffPasswordNeverCreatesFullSession",
+          "status": "PASS"
+        },
+        {
+          "name": "unknownUserStillPerformsPasswordComparison",
+          "status": "PASS"
+        },
+        {
+          "name": "wrongRemotePasswordDoesNotRevokeTrustedDevices",
+          "status": "PASS"
+        },
+        {
+          "name": "retiredQuestionsCannotLoginResetOrEnroll",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "module": "careflow-identity-service",
+      "suite": "com.careflow.identity.security.StaffDirectoryDelegationTest",
+      "tests": [
+        {
+          "name": "serviceReadExceptionDoesNotAuthorizeListCreateOrMutation(String)[1]",
+          "status": "PASS"
+        },
+        {
+          "name": "serviceReadExceptionDoesNotAuthorizeListCreateOrMutation(String)[2]",
+          "status": "PASS"
+        },
+        {
+          "name": "serviceReadExceptionDoesNotAuthorizeListCreateOrMutation(String)[3]",
+          "status": "PASS"
+        },
+        {
+          "name": "rejectedServiceCannotReachController(String)[1]",
+          "status": "PASS"
+        },
+        {
+          "name": "rejectedServiceCannotReachController(String)[2]",
+          "status": "PASS"
+        },
+        {
+          "name": "narrowReadRequiresTransportAndDelegationWithoutReusingBrowserProof",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "module": "careflow-identity-service",
+      "suite": "com.careflow.identity.service.RefreshTokenServiceTest",
+      "tests": [
+        {
+          "name": "reusingRevokedTokenRevokesAllActiveSessions",
+          "status": "PASS"
+        },
+        {
+          "name": "expiredTokenIsRejectedAndRevoked",
+          "status": "PASS"
+        },
+        {
+          "name": "rotateRevokesCurrentTokenAndIssuesAReplacement",
+          "status": "PASS"
+        },
+        {
+          "name": "issueReturnsOpaqueTokenAndStoresOnlyItsHash",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "module": "careflow-identity-service",
+      "suite": "com.careflow.identity.security.JwtRotationHardeningTest",
+      "tests": [
+        {
+          "name": "staffPolicyRejectsLegacySessionsAndRequiresVerifiedPasskeyState",
+          "status": "PASS"
+        },
+        {
+          "name": "retiringKeyAcceptsExistingSessionsAndJwksPublishesBothKeys",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "module": "careflow-identity-service",
+      "suite": "com.careflow.identity.service.AuthServiceTest",
+      "tests": [
+        {
+          "name": "publicRegistrationAlwaysCreatesNormalizedPatient",
+          "status": "PASS"
+        },
+        {
+          "name": "fifthWrongPasswordTemporarilyLocksAccount",
+          "status": "PASS"
+        },
+        {
+          "name": "successfulLoginResetsFailuresAndReturnsJwt",
+          "status": "PASS"
+        },
+        {
+          "name": "logoutRevokesRefreshToken",
+          "status": "PASS"
+        },
+        {
+          "name": "refreshRotatesTokenAndReturnsNewTokenPair",
+          "status": "PASS"
+        },
+        {
+          "name": "duplicateRegistrationReturnsConflict",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "module": "careflow-appointment-service",
+      "suite": "com.careflow.appointment.client.PatientBookingClientContractTest",
+      "tests": [
+        {
+          "name": "actualFeignContractUsesSpecificPatientPathAndOriginalCredential",
+          "status": "PASS"
+        },
+        {
+          "name": "errorFixturesDenyBookingBeforeAnyMutation(int, int)[1]",
+          "status": "PASS"
+        },
+        {
+          "name": "errorFixturesDenyBookingBeforeAnyMutation(int, int)[2]",
+          "status": "PASS"
+        },
+        {
+          "name": "errorFixturesDenyBookingBeforeAnyMutation(int, int)[3]",
+          "status": "PASS"
+        },
+        {
+          "name": "errorFixturesDenyBookingBeforeAnyMutation(int, int)[4]",
+          "status": "PASS"
+        },
+        {
+          "name": "errorFixturesDenyBookingBeforeAnyMutation(int, int)[5]",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "module": "careflow-appointment-service",
+      "suite": "com.careflow.appointment.controller.AppointmentControllerContractTest",
+      "tests": [
+        {
+          "name": "clinicalContextReturnsDoctorAssignmentForDoctor",
+          "status": "PASS"
+        },
+        {
+          "name": "createAppointmentRequiresIdempotencyKey",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "module": "careflow-appointment-service",
+      "suite": "com.careflow.appointment.service.AppointmentSlotCapacityTest",
+      "tests": [
+        {
+          "name": "rejectsBookingWhenRoomDoctorSlotIsFull",
+          "status": "PASS"
+        },
+        {
+          "name": "reportsFullAndRemainingSlotsForMobile",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "module": "careflow-appointment-service",
+      "suite": "com.careflow.appointment.service.AppointmentIdempotencyNormalizationTest",
+      "tests": [
+        {
+          "name": "acceptedDepartmentSpellingRemainsRetryable(String)[1]",
+          "status": "PASS"
+        },
+        {
+          "name": "acceptedDepartmentSpellingRemainsRetryable(String)[2]",
+          "status": "PASS"
+        },
+        {
+          "name": "acceptedDepartmentSpellingRemainsRetryable(String)[3]",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "module": "careflow-appointment-service",
+      "suite": "com.careflow.appointment.service.AppointmentBookingOwnershipTest",
+      "tests": [
+        {
+          "name": "wrongProfileCannotBeUsed",
+          "status": "PASS"
+        },
+        {
+          "name": "sameOwnerCannotReuseKeyForDifferentProfile",
+          "status": "PASS"
+        },
+        {
+          "name": "sameIdempotencyKeyDoesNotShareResponsesAcrossOwners",
+          "status": "PASS"
+        },
+        {
+          "name": "ownerAndNameComeFromVerifiedPatient",
+          "status": "PASS"
+        },
+        {
+          "name": "adminBookingKeepsPatientOwner",
+          "status": "PASS"
+        },
+        {
+          "name": "incompleteProfileCannotCreateAppointments",
+          "status": "PASS"
+        },
+        {
+          "name": "cachedAppointmentDoesNotSkipCurrentOwnershipCheck",
+          "status": "PASS"
+        },
+        {
+          "name": "nonBookingRolesCannotCallProvider(String)[1]",
+          "status": "PASS"
+        },
+        {
+          "name": "nonBookingRolesCannotCallProvider(String)[2]",
+          "status": "PASS"
+        },
+        {
+          "name": "nonBookingRolesCannotCallProvider(String)[3]",
+          "status": "PASS"
+        },
+        {
+          "name": "differentOwnerIsDeniedEvenWithSuccessfulProviderEnvelope",
+          "status": "PASS"
+        },
+        {
+          "name": "providerErrorsCannotCreateAppointments(int, int)[1]",
+          "status": "PASS"
+        },
+        {
+          "name": "providerErrorsCannotCreateAppointments(int, int)[2]",
+          "status": "PASS"
+        },
+        {
+          "name": "providerErrorsCannotCreateAppointments(int, int)[3]",
+          "status": "PASS"
+        },
+        {
+          "name": "providerErrorsCannotCreateAppointments(int, int)[4]",
+          "status": "PASS"
+        },
+        {
+          "name": "providerErrorsCannotCreateAppointments(int, int)[5]",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "module": "careflow-appointment-service",
+      "suite": "com.careflow.appointment.service.AppointmentCacheTransactionTest",
+      "tests": [
+        {
+          "name": "rollbackDoesNotExposeAnAppointmentThatWasNeverCommitted",
+          "status": "PASS"
+        },
+        {
+          "name": "committedResultRemainsIdempotent",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "module": "careflow-appointment-service",
+      "suite": "com.careflow.appointment.service.AppointmentFollowUpAuthorizationTest",
+      "tests": [
+        {
+          "name": "cachedFollowUpStillChecksCurrentConsultationAccess",
+          "status": "PASS"
+        },
+        {
+          "name": "patientFailureDoesNotWriteOrEmit(int, int)[1]",
+          "status": "PASS"
+        },
+        {
+          "name": "patientFailureDoesNotWriteOrEmit(int, int)[2]",
+          "status": "PASS"
+        },
+        {
+          "name": "patientFailureDoesNotWriteOrEmit(int, int)[3]",
+          "status": "PASS"
+        },
+        {
+          "name": "patientFailureDoesNotWriteOrEmit(int, int)[4]",
+          "status": "PASS"
+        },
+        {
+          "name": "patientFailureDoesNotWriteOrEmit(int, int)[5]",
+          "status": "PASS"
+        },
+        {
+          "name": "authorizedFollowUpUsesVerifiedPatientAndPublishesOnceOnRetry",
+          "status": "PASS"
+        },
+        {
+          "name": "cancelledAndTransferredConsultationsCannotScheduleFollowUp(String)[1]",
+          "status": "PASS"
+        },
+        {
+          "name": "cancelledAndTransferredConsultationsCannotScheduleFollowUp(String)[2]",
+          "status": "PASS"
+        },
+        {
+          "name": "patientWithoutOwnerIsExplicitlyUnsupported",
+          "status": "PASS"
+        },
+        {
+          "name": "consultationFailureDoesNotWriteOrEmit(int, int)[1]",
+          "status": "PASS"
+        },
+        {
+          "name": "consultationFailureDoesNotWriteOrEmit(int, int)[2]",
+          "status": "PASS"
+        },
+        {
+          "name": "consultationFailureDoesNotWriteOrEmit(int, int)[3]",
+          "status": "PASS"
+        },
+        {
+          "name": "consultationFailureDoesNotWriteOrEmit(int, int)[4]",
+          "status": "PASS"
+        },
+        {
+          "name": "consultationFailureDoesNotWriteOrEmit(int, int)[5]",
+          "status": "PASS"
+        },
+        {
+          "name": "incompleteContextCannotCreateFollowUp(String)[1]",
+          "status": "PASS"
+        },
+        {
+          "name": "incompleteContextCannotCreateFollowUp(String)[2]",
+          "status": "PASS"
+        },
+        {
+          "name": "incompleteContextCannotCreateFollowUp(String)[3]",
+          "status": "PASS"
+        },
+        {
+          "name": "incompleteContextCannotCreateFollowUp(String)[4]",
+          "status": "PASS"
+        },
+        {
+          "name": "changedConsultationDoctorCannotReadOldDoctorsCachedBooking",
+          "status": "PASS"
+        },
+        {
+          "name": "wrongDoctorAndPatientCannotCreateFollowUp",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "module": "careflow-appointment-service",
+      "suite": "com.careflow.appointment.listener.QueueCheckInConsumerTest",
+      "tests": [
+        {
+          "name": "duplicatesAndLateEventsCannotReopenAnAppointment",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "module": "careflow-appointment-service",
+      "suite": "com.careflow.appointment.service.FollowUpReceivingDoctorTest",
+      "tests": [
+        {
+          "name": "receivingDoctorCanKeepFollowUpButMustStillMatchActiveRoomAssignment",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "module": "careflow-appointment-service",
+      "suite": "com.careflow.appointment.service.AppointmentEventServiceTest",
+      "tests": [
+        {
+          "name": "confirmedEventCarriesTheQueueTicketContractInAnEnvelope",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "module": "careflow-appointment-service",
+      "suite": "com.careflow.appointment.service.AppointmentDirectoryResolutionTest",
+      "tests": [
+        {
+          "name": "appointmentSnapshotsTheActiveDirectoryRoom",
+          "status": "PASS"
+        },
+        {
+          "name": "appointmentFailsClosedWhenAClinicRoomHasMultipleActiveDoctors",
+          "status": "PASS"
+        },
+        {
+          "name": "staffAccessRequiresDirectoryRoomAssignment",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "module": "careflow-appointment-service",
+      "suite": "com.careflow.appointment.service.AppointmentServiceTest",
+      "tests": [
+        {
+          "name": "assignmentAccessAllowsOnlyTheAssignedDoctor",
+          "status": "PASS"
+        },
+        {
+          "name": "departmentListingIsLimitedToAdminOrTheAssignedDoctor",
+          "status": "PASS"
+        },
+        {
+          "name": "patientCannotReadAnotherAccountsAppointment",
+          "status": "PASS"
+        },
+        {
+          "name": "staffAssignmentRequiresTheAppointmentAndRoomScope",
+          "status": "PASS"
+        },
+        {
+          "name": "bookingRejectsASlotWhoseStartTimeHasPassedToday",
+          "status": "PASS"
+        },
+        {
+          "name": "onlineBookingIsConfirmedImmediately",
+          "status": "PASS"
+        },
+        {
+          "name": "createAppointmentWithIdempotencyKeyReturnsCachedResponse",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "module": "careflow-appointment-service",
+      "suite": "com.careflow.appointment.config.AppointmentDataInitializerTest",
+      "tests": [
+        {
+          "name": "demoAppointmentStatusesMatchActiveAndUnarrivedQueueFixtures",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "module": "careflow-appointment-service",
+      "suite": "com.careflow.appointment.listener.ConsultationCompletedConsumerTest",
+      "tests": [
+        {
+          "name": "handlesValidCompletedEventAndAcknowledgesNonRetryableDomainErrors",
+          "status": "PASS"
+        },
+        {
+          "name": "rethrowsTransientErrorsForBoundedRabbitMqRetry",
+          "status": "PASS"
+        },
+        {
+          "name": "bindingUsesRealConsultationExchangeAndRoutingKey",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "module": "careflow-appointment-service",
+      "suite": "com.careflow.appointment.config.AppointmentSecurityConfigurationTest",
+      "tests": [
+        {
+          "name": "rejectsHeaderOnlyContextWithoutBearer",
+          "status": "PASS"
+        },
+        {
+          "name": "replacesTemplateIdentityWithAuthenticatedRequestAndPropagatesBearer",
+          "status": "PASS"
+        },
+        {
+          "name": "rejectsBackgroundCallWithoutUserContext",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "module": "careflow-appointment-service",
+      "suite": "com.careflow.appointment.service.AppointmentHandoverTest",
+      "tests": [
+        {
+          "name": "oldBookingCannotRestoreSupersededDoctorAccess",
+          "status": "PASS"
+        },
+        {
+          "name": "multipleDoctorsRequireExactlyOneExplicitPrimary(int)[1]",
+          "status": "PASS"
+        },
+        {
+          "name": "multipleDoctorsRequireExactlyOneExplicitPrimary(int)[2]",
+          "status": "PASS"
+        },
+        {
+          "name": "multipleDoctorsRequireExactlyOneExplicitPrimary(int)[3]",
+          "status": "PASS"
+        },
+        {
+          "name": "acceptedReceiverCanReadPatientWithoutRewritingBooking",
+          "status": "PASS"
+        },
+        {
+          "name": "completionRequiresCommittedCompletedConsultation(String)[1]",
+          "status": "PASS"
+        },
+        {
+          "name": "completionRequiresCommittedCompletedConsultation(String)[2]",
+          "status": "PASS"
+        },
+        {
+          "name": "missingResponsibilityProviderFailsClosed",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "module": "careflow-appointment-service",
+      "suite": "com.careflow.appointment.service.AppointmentPricingTest",
+      "tests": [
+        {
+          "name": "retryRetainsCommittedQuoteAndChangedPayloadIsRejected",
+          "status": "PASS"
+        },
+        {
+          "name": "inactiveServiceCannotBeBooked",
+          "status": "PASS"
+        },
+        {
+          "name": "staleQuoteIsRejectedBeforeSaving",
+          "status": "PASS"
+        },
+        {
+          "name": "newPricesDoNotRewriteExistingSnapshots",
+          "status": "PASS"
+        },
+        {
+          "name": "missingDirectoryPriceNeverFallsBackToLocalAmount",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "module": "careflow-appointment-service",
+      "suite": "com.careflow.appointment.messaging.AppointmentOutboxPublisherTest",
+      "tests": [
+        {
+          "name": "movesPermanentlyFailingEventToDead",
+          "status": "PASS"
+        },
+        {
+          "name": "marksEventPublishedOnlyAfterBrokerConfirm",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "module": "careflow-appointment-service",
+      "suite": "com.careflow.appointment.service.RoomSchedulingPostgresTest",
+      "tests": [
+        {
+          "name": "durableCommandReplaysAfterNewServiceAndRejectsChangedPayload",
+          "status": "PASS"
+        },
+        {
+          "name": "concurrentBookingsUseBothRoomsAndNeverExceedCapacity",
+          "status": "PASS"
+        },
+        {
+          "name": "legacyScheduleWithoutOnlineLimitPreservesItsConfiguredCapacity",
+          "status": "PASS"
+        },
+        {
+          "name": "scheduleSurvivesNewServiceAndHonorsWeekdaysAndExceptions",
+          "status": "PASS"
+        },
+        {
+          "name": "lateAdmissionKeepsOneReservationAcrossDeskAndPatientRetries",
+          "status": "PASS"
+        },
+        {
+          "name": "concurrentSamePatientCannotReserveTwoRooms",
+          "status": "PASS"
+        },
+        {
+          "name": "concurrentWalkInAndAppointmentCannotExceedSharedSlotCapacity",
+          "status": "PASS"
+        },
+        {
+          "name": "walkInReservationSharesSlotCapacityWithAppointmentBookings",
+          "status": "PASS"
+        },
+        {
+          "name": "onlineBookingsCannotConsumeCapacityReservedForReception",
+          "status": "PASS"
+        },
+        {
+          "name": "receptionReserveOpensUnusedOnlineCapacityWhenSlotStarts",
+          "status": "PASS"
+        },
+        {
+          "name": "scheduleCannotRemoveOrShrinkAnExistingReservation",
+          "status": "PASS"
+        },
+        {
+          "name": "scheduleCannotReduceOnlineLimitBelowExistingBookings",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "module": "careflow-queue-service",
+      "suite": "com.careflow.queue.config.QueueSecurityConfigurationTest",
+      "tests": [
+        {
+          "name": "stillRequiresUserRequestForNonGetReceptionClosingTimeCalls",
+          "status": "PASS"
+        },
+        {
+          "name": "allowsReadOnlyReceptionClosingTimeLookupWithoutUserRequest",
+          "status": "PASS"
+        },
+        {
+          "name": "stillRequiresUserRequestForPatientFeignCalls",
+          "status": "PASS"
+        },
+        {
+          "name": "allowsResolvedReceptionClosingTimeLookupWithoutUserRequest",
+          "status": "PASS"
+        },
+        {
+          "name": "stillRequiresUserRequestForOtherAppointmentLookups",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "module": "careflow-queue-service",
+      "suite": "com.careflow.queue.messaging.PrescriptionEventConsumerTest",
+      "tests": [
+        {
+          "name": "dispensedPrescriptionCompletesMatchingQueueEntry",
+          "status": "PASS"
+        },
+        {
+          "name": "issuedPrescriptionCreatesExactlyOnePharmacyQueueEntry",
+          "status": "PASS"
+        },
+        {
+          "name": "redeliveredEventDoesNothing",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "module": "careflow-queue-service",
+      "suite": "com.careflow.queue.messaging.LabOrderReadyEventConsumerTest",
+      "tests": [
+        {
+          "name": "redeliveredReadyEventIdDoesNothing",
+          "status": "PASS"
+        },
+        {
+          "name": "secondBusinessEventForSameOrderAndServicePointDoesNotDuplicateLabQueueEntry",
+          "status": "PASS"
+        },
+        {
+          "name": "readyOrderCreatesOneQueuedLabExecutionEntryPerServicePoint",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "module": "careflow-queue-service",
+      "suite": "com.careflow.queue.service.ReceptionCheckInBoundaryTest",
+      "tests": [
+        {
+          "name": "staffAssignmentIsCheckedBeforeLookingUpQrOrTicket",
+          "status": "PASS"
+        },
+        {
+          "name": "missingAssignmentAuthorityDoesNotEnableReception",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "module": "careflow-queue-service",
+      "suite": "com.careflow.queue.service.QueueRoomAssignmentTest",
+      "tests": [
+        {
+          "name": "staffCannotCallLabEntryWithoutServicePointAssignment",
+          "status": "PASS"
+        },
+        {
+          "name": "assignedDoctorCanCallConsultationEntryInRoom",
+          "status": "PASS"
+        },
+        {
+          "name": "otherDoctorCannotCallConsultationEntryInRoom",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "module": "careflow-queue-service",
+      "suite": "com.careflow.queue.service.AppointmentOrderingPostgresTest",
+      "tests": [
+        {
+          "name": "concurrentConfirmationAndCancellationCannotLeaveAnActiveTicket",
+          "status": "PASS"
+        },
+        {
+          "name": "cancellationSurvivesConsumerAndPersistenceContextRestart",
+          "status": "PASS"
+        },
+        {
+          "name": "concurrentNoShowAndCancellationCannotLeaveAnActiveTicket",
+          "status": "PASS"
+        },
+        {
+          "name": "unsupportedEventRollsBackWithoutCancellationOrReceipt",
+          "status": "PASS"
+        },
+        {
+          "name": "repeatedCancellationsKeepOneDurableMarker",
+          "status": "PASS"
+        },
+        {
+          "name": "cancellationBeforeUnseenConfirmationCannotIssueATicket",
+          "status": "PASS"
+        },
+        {
+          "name": "confirmationThenCancellationAndReplayKeepOneCancelledTicket",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "module": "careflow-queue-service",
+      "suite": "com.careflow.queue.service.QueueSimulationTest",
+      "tests": [
+        {
+          "name": "compareSameWorkloadAcrossPolicies",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "module": "careflow-queue-service",
+      "suite": "com.careflow.queue.service.RoomQueuePostgresTest",
+      "tests": [
+        {
+          "name": "missedRecallManualRequeuePreservesLaneAndCanBeCalledAgain",
+          "status": "PASS"
+        },
+        {
+          "name": "concurrentNoShowAndCheckInLeaveOneConsistentFinalState",
+          "status": "PASS"
+        },
+        {
+          "name": "walkInOvertakesUpcomingAppointmentAtFortyFiveMinutes",
+          "status": "PASS"
+        },
+        {
+          "name": "automaticCallRacingDeclineClosesTheInvitationExactlyOnce",
+          "status": "PASS"
+        },
+        {
+          "name": "reconciliationCannotReleaseAnIssuedTicketOrIssueAfterNegativeProof",
+          "status": "PASS"
+        },
+        {
+          "name": "noShowOnlyClosesUncheckedAppointmentAndWritesOneOutboxEvent",
+          "status": "PASS"
+        },
+        {
+          "name": "independentRoomsShareDepartmentWithoutSharingQueueOrPolicy",
+          "status": "PASS"
+        },
+        {
+          "name": "manualCallClosesPendingInvitationForAnotherTicketInTheRoom",
+          "status": "PASS"
+        },
+        {
+          "name": "pausingReceptionKeepsBookedTicketsButBlocksNewCheckInAndWalkIn",
+          "status": "PASS"
+        },
+        {
+          "name": "qrAndDeskShareOneCheckInTimestampAndOneEvent",
+          "status": "PASS"
+        },
+        {
+          "name": "concurrentReceptionRetryProducesOneNumberAndOneEvent",
+          "status": "PASS"
+        },
+        {
+          "name": "absentPatientCannotBeInvitedUntilReturning",
+          "status": "PASS"
+        },
+        {
+          "name": "twoFutureTicketsAreAllowedButConcurrentCheckInActivatesOnlyOne",
+          "status": "PASS"
+        },
+        {
+          "name": "twoAssignedDoctorsCanOnlyCallTheSameTicketOnce",
+          "status": "PASS"
+        },
+        {
+          "name": "twoReviewBatchesPreserveHistoryAndIgnoreReplayedOrders",
+          "status": "PASS"
+        },
+        {
+          "name": "calledWalkInHasVerifiedClinicalContextButUnassignedDoctorCannotReadIt",
+          "status": "PASS"
+        },
+        {
+          "name": "automaticCallClosesPendingInvitationForAnotherTicketInTheRoom",
+          "status": "PASS"
+        },
+        {
+          "name": "anotherRoomCannotIssueSecondActiveVisitForSamePatient",
+          "status": "PASS"
+        },
+        {
+          "name": "acceptingInvitationAsSlotOpensCannotLeaveAPendingOfferAfterCall",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "module": "careflow-queue-service",
+      "suite": "com.careflow.queue.service.ConsultationQueueSchedulerTest",
+      "tests": [
+        {
+          "name": "togglingDynamicPolicyOnlyBoostsReviewForTheMiddleCycle",
+          "status": "PASS"
+        },
+        {
+          "name": "dynamicModeKeepsBaseCycleWhenNoLaneReachesItsWaitThreshold",
+          "status": "PASS"
+        },
+        {
+          "name": "dynamicModeAddsOneSlotToLaneWithHighestOverdueWaitRatio",
+          "status": "PASS"
+        },
+        {
+          "name": "adminToggleTakesEffectAtTheNextCycleBoundary",
+          "status": "PASS"
+        },
+        {
+          "name": "nextAndPreviewCrossAnEmptyCycleTailWithoutAnEmptyCall",
+          "status": "PASS"
+        },
+        {
+          "name": "defaultConfigurationKeepsOneToOneToOneEvenWhenOneLaneWaitsLonger",
+          "status": "PASS"
+        },
+        {
+          "name": "rotatesPriorityNormalAndResultReviewAndKeepsFifoInsideEachLane",
+          "status": "PASS"
+        },
+        {
+          "name": "earlyArrivalAbsenceAndRequeueDoNotInflateWaitingTime",
+          "status": "PASS"
+        },
+        {
+          "name": "skipsEmptyLane",
+          "status": "PASS"
+        },
+        {
+          "name": "equalOverdueRatiosChooseLeastRecentlyServedThenUsePnrOrderForTie",
+          "status": "PASS"
+        },
+        {
+          "name": "futureAppointmentDoesNotBlockEarlyInvitation",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "module": "careflow-queue-service",
+      "suite": "com.careflow.queue.messaging.OutboxPublisherTest",
+      "tests": [
+        {
+          "name": "marksEventPublishedOnlyAfterBrokerConfirm",
+          "status": "PASS"
+        },
+        {
+          "name": "movesPermanentlyFailingEventToDeadAfterMaxAttempts",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "module": "careflow-queue-service",
+      "suite": "com.careflow.queue.messaging.AppointmentEventConsumerTest",
+      "tests": [
+        {
+          "name": "appointmentConfirmedRequiresAndPropagatesTicketData",
+          "status": "PASS"
+        },
+        {
+          "name": "rejectsAppointmentWithoutValidTimeSlot",
+          "status": "PASS"
+        },
+        {
+          "name": "repeatedNoShowAcknowledgementDoesNotChangeQueue",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "module": "careflow-queue-service",
+      "suite": "com.careflow.queue.service.ReceptionDashboardTest",
+      "tests": [
+        {
+          "name": "issuedTicketIsVisibleToReceptionButNeverRecommendedForDoctorCall",
+          "status": "PASS"
+        },
+        {
+          "name": "unassignedStaffCannotReadReceptionTickets",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "module": "careflow-queue-service",
+      "suite": "com.careflow.queue.service.QueueNumberAllocationTest",
+      "tests": [
+        {
+          "name": "missingCounterStartsAboveSeededEntries",
+          "status": "PASS"
+        },
+        {
+          "name": "higherCounterNeverMovesBackwards",
+          "status": "PASS"
+        },
+        {
+          "name": "staleCounterDoesNotReuseImportedNumbers",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "module": "careflow-queue-service",
+      "suite": "com.careflow.queue.service.HospitalCheckInConfigServiceTest",
+      "tests": [
+        {
+          "name": "returnsConfiguredValuesAndPersistsAdminUpdates",
+          "status": "PASS"
+        },
+        {
+          "name": "seedsDefaultsWhenNoConfigExists",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "module": "careflow-queue-service",
+      "suite": "com.careflow.queue.service.QueueManagementServiceTest",
+      "tests": [
+        {
+          "name": "prescriptionIssuedCreatesQueuedPharmacyEntryWithoutSecondCheckIn",
+          "status": "PASS"
+        },
+        {
+          "name": "patientCurrentAllowsQueuedServicePointEntryWithoutEstimatedWait",
+          "status": "PASS"
+        },
+        {
+          "name": "labOrderReadyCreatesQueuedLabExecutionEntryWithoutSecondCheckIn",
+          "status": "PASS"
+        },
+        {
+          "name": "patientCheckInRejectsDeviceOutsideHospitalGeofence",
+          "status": "PASS"
+        },
+        {
+          "name": "appointmentEntryStoresSlotStartInBusinessTimezone",
+          "status": "PASS"
+        },
+        {
+          "name": "pharmacyEntryCanOnlyCompleteFromDispensedEventWhileInProgress",
+          "status": "PASS"
+        },
+        {
+          "name": "callNextReplaysPersistedIdempotentResult",
+          "status": "PASS"
+        },
+        {
+          "name": "callNextAtServicePointAcquiresAdvisoryLockForServicePointAndDate",
+          "status": "PASS"
+        },
+        {
+          "name": "doctorCannotCallEntryThatIsNotWaitingInTheActiveQueue",
+          "status": "PASS"
+        },
+        {
+          "name": "callNextUsesPriorityLaneBeforeNormalLaneRegardlessOfAppointmentTime",
+          "status": "PASS"
+        },
+        {
+          "name": "patientCannotReadAnotherAccountsVisitTicket",
+          "status": "PASS"
+        },
+        {
+          "name": "callNextCallsPriorityPatientAndPersistsIdempotentOutcome",
+          "status": "PASS"
+        },
+        {
+          "name": "callNextAllowsAnotherPatientWhilePatientsAreAlreadyCalledOrInProgress",
+          "status": "PASS"
+        },
+        {
+          "name": "requeueFrontMovesEntryAheadOfCurrentPriorityHead",
+          "status": "PASS"
+        },
+        {
+          "name": "missedResultReviewAlwaysRequeuesAtBackOfItsLane",
+          "status": "PASS"
+        },
+        {
+          "name": "completesLegacyInProgressEntryWithoutStartTimestamp",
+          "status": "PASS"
+        },
+        {
+          "name": "doctorCanCallAnyCheckedInEntryInsteadOfTheRecommendation",
+          "status": "PASS"
+        },
+        {
+          "name": "staffCheckInRejectsQrAtAnotherRoom",
+          "status": "PASS"
+        },
+        {
+          "name": "patientStatusEtaUsesRemainingCurrentAndAlreadyCalledVisits",
+          "status": "PASS"
+        },
+        {
+          "name": "changingRatioResetsSchedulerState",
+          "status": "PASS"
+        },
+        {
+          "name": "staffCheckInActivatesTicketByManualCodeAtTheAssignedRoom",
+          "status": "PASS"
+        },
+        {
+          "name": "servicePointCallNextUsesStrictFifo",
+          "status": "PASS"
+        },
+        {
+          "name": "missRequiresThreeCallAttempts",
+          "status": "PASS"
+        },
+        {
+          "name": "thirdCallCanTransitionToMissed",
+          "status": "PASS"
+        },
+        {
+          "name": "staffCheckInActivatesTicketAtTheAssignedRoom",
+          "status": "PASS"
+        },
+        {
+          "name": "allRequiredResultsCreatesQueuedResultReviewFromInitialConsultation",
+          "status": "PASS"
+        },
+        {
+          "name": "patientCheckInUsesHospitalQrAndGeofence",
+          "status": "PASS"
+        },
+        {
+          "name": "callNextRejectsIdempotencyKeyReusedForDifferentRequestFingerprint",
+          "status": "PASS"
+        },
+        {
+          "name": "hospitalQrUsesTheCurrentAdminGeofenceConfiguration",
+          "status": "PASS"
+        },
+        {
+          "name": "dashboardReturnsSchedulerOrderInsteadOfRawEligibilityOrder",
+          "status": "PASS"
+        },
+        {
+          "name": "patientCurrentFlagsAnActiveConsultationThatExceedsItsEstimate",
+          "status": "PASS"
+        },
+        {
+          "name": "recallIncrementsAttemptWithoutChangingQueueState",
+          "status": "PASS"
+        },
+        {
+          "name": "resultReviewCreationIsIdempotentByConsultation",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "module": "careflow-queue-service",
+      "suite": "com.careflow.queue.config.QueueAnonymousCatalogTest",
+      "tests": [
+        {
+          "name": "backgroundEventCanResolveOnlyThePublicDirectoryCatalog",
+          "status": "PASS"
+        },
+        {
+          "name": "samePathOnPrivateClientAndPrivateServiceCatalogStillRequireAnAuthenticatedRequest",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "module": "careflow-queue-service",
+      "suite": "com.careflow.queue.service.QueueAccessRegressionTest",
+      "tests": [
+        {
+          "name": "unavailableDirectoryDoesNotReturnAQueueEntry",
+          "status": "PASS"
+        },
+        {
+          "name": "pointSelectorChecksAssignmentBeforeReadingOrder",
+          "status": "PASS"
+        },
+        {
+          "name": "pointSelectorDoesNotUseAnotherPointsLatestEntry",
+          "status": "PASS"
+        },
+        {
+          "name": "patientCurrentDoesNotGiveUnassignedDoctorAnotherRoomsEntry",
+          "status": "PASS"
+        },
+        {
+          "name": "missingDirectoryCannotEnableRoomOrPointAccess",
+          "status": "PASS"
+        },
+        {
+          "name": "departmentAliasesCannotBypassRoomAssignment(String)[1]",
+          "status": "PASS"
+        },
+        {
+          "name": "departmentAliasesCannotBypassRoomAssignment(String)[2]",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "module": "careflow-queue-service",
+      "suite": "com.careflow.queue.service.ResultReviewSourceTest",
+      "tests": [
+        {
+          "name": "anotherPatientOrAnotherVisitCannotSupplySource",
+          "status": "PASS"
+        },
+        {
+          "name": "exactSourceRetainsPatientAndServiceSnapshots",
+          "status": "PASS"
+        },
+        {
+          "name": "missingSourceNeverGuessesLatestVisitForPatient",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "module": "careflow-queue-service",
+      "suite": "com.careflow.queue.service.ReceptionIntakeServiceTest",
+      "tests": [
+        {
+          "name": "nonReceptionRoleCannotCreateEntry",
+          "status": "PASS"
+        },
+        {
+          "name": "unassignedStaffCannotLoadPatientProfileOrCreateEntry",
+          "status": "PASS"
+        },
+        {
+          "name": "emptyCapacityOptionsStillRetryTheIdempotentReservation",
+          "status": "PASS"
+        },
+        {
+          "name": "clientCannotAssignAnUnrelatedOwner",
+          "status": "PASS"
+        },
+        {
+          "name": "noAccountStaysNullAndCreatorIsSeparate",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "module": "careflow-queue-service",
+      "suite": "com.careflow.queue.messaging.LabResultEventConsumerTest",
+      "tests": [
+        {
+          "name": "redeliveredEventIdIsIgnored",
+          "status": "PASS"
+        },
+        {
+          "name": "secondBusinessEventForSameConsultationDoesNotCreateDuplicate",
+          "status": "PASS"
+        },
+        {
+          "name": "allRequiredResultsAutomaticallyCreatesActiveResultReviewEntry",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "module": "careflow-queue-service",
+      "suite": "com.careflow.queue.service.QrTokenServiceTest",
+      "tests": [
+        {
+          "name": "rejectsTamperedToken",
+          "status": "PASS"
+        },
+        {
+          "name": "hospitalQrRoundTripsSiteAndSessionWithoutPatientIdentity",
+          "status": "PASS"
+        },
+        {
+          "name": "signedTokenRoundTripsRequiredClaims",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "module": "careflow-queue-service",
+      "suite": "com.careflow.queue.config.QueueDataInitializerTest",
+      "tests": [
+        {
+          "name": "seededAppointmentQueueMatchesPatientOnAppointmentFixture",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "module": "careflow-analytics-service",
+      "suite": "com.careflow.analytics.AnalyticsPostgresTest",
+      "tests": [
+        {
+          "name": "reportFiltersUseSourceDepartmentAndRoom",
+          "status": "PASS"
+        },
+        {
+          "name": "sameRevisionTimestampConflictDoesNotSilentlyRewrite",
+          "status": "PASS"
+        },
+        {
+          "name": "actualDatabaseProducesKnownCohortAndDoesNotMixSynthetic",
+          "status": "PASS"
+        },
+        {
+          "name": "retryAndConcurrentDeliveryHaveOneReceiptAndProjection",
+          "status": "PASS"
+        },
+        {
+          "name": "sameDepartmentAndRoomStayInOneGroupWhenSourceOmitsDepartmentCode",
+          "status": "PASS"
+        },
+        {
+          "name": "failedSecondPageResumesCursorWithoutDoubleCounting",
+          "status": "PASS"
+        },
+        {
+          "name": "demoInitializerIsIdempotentAndRealModeNeverSeeds",
+          "status": "PASS"
+        },
+        {
+          "name": "sourceOutageKeepsHistoricalProjectionAndReportsDegraded",
+          "status": "PASS"
+        },
+        {
+          "name": "consultationBelongsToInitialVisitDayEvenAcrossMidnight",
+          "status": "PASS"
+        },
+        {
+          "name": "restartAndRebuildPreserveExpectedMetrics",
+          "status": "PASS"
+        },
+        {
+          "name": "missingSourceRecordDoesNotDeletePreviouslyObservedVisit",
+          "status": "PASS"
+        },
+        {
+          "name": "oldSnapshotCannotUndoCancelledBooking",
+          "status": "PASS"
+        },
+        {
+          "name": "fullReconciliationUsesPagedApiAndMarksOnlyCompleteSourcesSynced",
+          "status": "PASS"
+        },
+        {
+          "name": "higherVersionWinsEvenWhenSourceClockMovesBackwards",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "module": "careflow-analytics-service",
+      "suite": "com.careflow.analytics.ReportCalculatorTest",
+      "tests": [
+        {
+          "name": "futureWaitingTicketDoesNotCountAsArrival",
+          "status": "PASS"
+        },
+        {
+          "name": "duplicateLegacyConsultationsForOneVisitCountOnlyLatestCompletion",
+          "status": "PASS"
+        },
+        {
+          "name": "emptyDenominatorsAreNullRatherThanInventedZeroMinutes",
+          "status": "PASS"
+        },
+        {
+          "name": "aReviewQueueDoesNotCountAsNewWalkInOrCompletedVisit",
+          "status": "PASS"
+        },
+        {
+          "name": "demoSeedIdsAreStableWithinDayAndDifferentNextDay",
+          "status": "PASS"
+        },
+        {
+          "name": "missingAndNegativeTimestampsAreExcludedWithExplicitCounts",
+          "status": "PASS"
+        },
+        {
+          "name": "knownDatasetCountsVisitsOnceAndUsesRequeueBaseline",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "module": "careflow-analytics-service",
+      "suite": "com.careflow.analytics.AnalyticsSecurityTest",
+      "tests": [
+        {
+          "name": "productionCannotEnableSyntheticReporting",
+          "status": "PASS"
+        },
+        {
+          "name": "allNonAdminRolesAreDeniedBeforeAnyDataReadOrMutation",
+          "status": "PASS"
+        },
+        {
+          "name": "adminReportsAreNonCacheable",
+          "status": "PASS"
+        },
+        {
+          "name": "missingAndMalformedReportFiltersReturn400",
+          "status": "PASS"
+        },
+        {
+          "name": "invalidDateRangesAndRoomIdentifiersAreRejected",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "module": "careflow-analytics-service",
+      "suite": "com.careflow.analytics.AnalyticsEventsTest",
+      "tests": [
+        {
+          "name": "wrongProducerIsRejectedBeforeSourceCall",
+          "status": "PASS"
+        },
+        {
+          "name": "nonClinicalQueueMessagesDoNotBecomeVisitCounts",
+          "status": "PASS"
+        },
+        {
+          "name": "consultationOutboxMessageIdSupportsLegacyDtoBodyWithoutPersistingClinicalFields",
+          "status": "PASS"
+        },
+        {
+          "name": "duplicateEventDoesNotReadSourceOrCreateAnotherProjection",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "module": "careflow-consultation-service",
+      "suite": "com.careflow.consultation.service.ConsultationVitalsAndZoneTest",
+      "tests": [
+        {
+          "name": "updateClinicalDataRejectsPhysiologicallyImpossibleVitalsWithBadRequest",
+          "status": "PASS"
+        },
+        {
+          "name": "getTodayConsultationsUsesHoChiMinhTimezoneEvenWhenJvmRunsInUtc",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "module": "careflow-consultation-service",
+      "suite": "com.careflow.consultation.service.ConsultationReadScopeTest",
+      "tests": [
+        {
+          "name": "operationalRolesDoNotReceiveFullConsultationsByRoleAlone(String)[1]",
+          "status": "PASS"
+        },
+        {
+          "name": "operationalRolesDoNotReceiveFullConsultationsByRoleAlone(String)[2]",
+          "status": "PASS"
+        },
+        {
+          "name": "operationalRolesDoNotReceiveFullConsultationsByRoleAlone(String)[3]",
+          "status": "PASS"
+        },
+        {
+          "name": "ownershipDenialIsDistinctFromAuthorityOutage(int, int)[1]",
+          "status": "PASS"
+        },
+        {
+          "name": "ownershipDenialIsDistinctFromAuthorityOutage(int, int)[2]",
+          "status": "PASS"
+        },
+        {
+          "name": "ownershipDenialIsDistinctFromAuthorityOutage(int, int)[3]",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "module": "careflow-consultation-service",
+      "suite": "com.careflow.consultation.service.ConsultationLabResultEventTest",
+      "tests": [
+        {
+          "name": "rejectsResultEventFromUnexpectedProducer",
+          "status": "PASS"
+        },
+        {
+          "name": "awaitingClsTransitionsToAwaitingReviewWhenAllLabResultsAvailable",
+          "status": "PASS"
+        },
+        {
+          "name": "duplicateOrLateEventDoesNotOverwriteCompletedOrInProgressConsultation",
+          "status": "PASS"
+        },
+        {
+          "name": "mismatchedPatientIdInEventRejectsTransition",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "module": "careflow-consultation-service",
+      "suite": "com.careflow.consultation.service.WalkInVisitPostgresTest",
+      "tests": [
+        {
+          "name": "samePatientDoesNotMakeDifferentVisitsEquivalent",
+          "status": "PASS"
+        },
+        {
+          "name": "twoDoctorsCannotClaimSameQueueEntry",
+          "status": "PASS"
+        },
+        {
+          "name": "twoRequestsForSameVisitReturnSamePersistedConsultation",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "module": "careflow-consultation-service",
+      "suite": "com.careflow.consultation.service.ClinicalHandoverTest",
+      "tests": [
+        {
+          "name": "revokedCoordinatorCannotCompleteExceptionalTakeover",
+          "status": "PASS"
+        },
+        {
+          "name": "onlyReceiverCanAccept",
+          "status": "PASS"
+        },
+        {
+          "name": "requestDoesNotTransferAndReplayDoesNotDuplicate",
+          "status": "PASS"
+        },
+        {
+          "name": "caseClosedWhilePendingCannotBeAccepted",
+          "status": "PASS"
+        },
+        {
+          "name": "rejectAndCancelDoNotChangeResponsibility",
+          "status": "PASS"
+        },
+        {
+          "name": "busyReceiverCannotAccept",
+          "status": "PASS"
+        },
+        {
+          "name": "rolesCannotSendOrReceive(String)[1]",
+          "status": "PASS"
+        },
+        {
+          "name": "rolesCannotSendOrReceive(String)[2]",
+          "status": "PASS"
+        },
+        {
+          "name": "rolesCannotSendOrReceive(String)[3]",
+          "status": "PASS"
+        },
+        {
+          "name": "rolesCannotSendOrReceive(String)[4]",
+          "status": "PASS"
+        },
+        {
+          "name": "coordinatorCanInitiateButCannotSignForReceiver",
+          "status": "PASS"
+        },
+        {
+          "name": "acceptMovesResponsibilityAndKeepsOriginalAuthor",
+          "status": "PASS"
+        },
+        {
+          "name": "unassignedDoctorCannotRequest",
+          "status": "PASS"
+        },
+        {
+          "name": "acceptanceReplayIsIdempotent",
+          "status": "PASS"
+        },
+        {
+          "name": "queueOutageDoesNotPermitHandover",
+          "status": "PASS"
+        },
+        {
+          "name": "changedOwnerCannotBeAccepted",
+          "status": "PASS"
+        },
+        {
+          "name": "profileChangeCannotMoveAVisitToAnotherQueueRoom",
+          "status": "PASS"
+        },
+        {
+          "name": "scopedCoordinatorCanCancelAnUnreachablePendingRequest",
+          "status": "PASS"
+        },
+        {
+          "name": "oldDoctorLosesClinicalReadAndWriteAfterAcceptance",
+          "status": "PASS"
+        },
+        {
+          "name": "missingDirectoryFailsClosed",
+          "status": "PASS"
+        },
+        {
+          "name": "cannotSendToSelf",
+          "status": "PASS"
+        },
+        {
+          "name": "administrativeGrantHasAuditAndDoesNotTransferCare",
+          "status": "PASS"
+        },
+        {
+          "name": "closedCaseCannotBeHandedOver(String)[1]",
+          "status": "PASS"
+        },
+        {
+          "name": "closedCaseCannotBeHandedOver(String)[2]",
+          "status": "PASS"
+        },
+        {
+          "name": "closedCaseCannotBeHandedOver(String)[3]",
+          "status": "PASS"
+        },
+        {
+          "name": "doctorCannotGrantOwnCoordinatorPrivilege",
+          "status": "PASS"
+        },
+        {
+          "name": "differentRoomIsRejected",
+          "status": "PASS"
+        },
+        {
+          "name": "inactiveReceiverIsRejected",
+          "status": "PASS"
+        },
+        {
+          "name": "cancelPreventsAcceptance",
+          "status": "PASS"
+        },
+        {
+          "name": "receiverCannotCancelInsteadOfReject",
+          "status": "PASS"
+        },
+        {
+          "name": "conflictingPendingRequestIsRejected",
+          "status": "PASS"
+        },
+        {
+          "name": "coordinatorCannotCancelAnotherRoomsRequest",
+          "status": "PASS"
+        },
+        {
+          "name": "changedAssignmentCannotBeAccepted",
+          "status": "PASS"
+        },
+        {
+          "name": "changedQueueRoomCannotBeAccepted",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "module": "careflow-consultation-service",
+      "suite": "com.careflow.consultation.service.ConsultationResumeGuardTest",
+      "tests": [
+        {
+          "name": "neitherResumeNorLegacyStatusCanSkipPendingResults",
+          "status": "PASS"
+        },
+        {
+          "name": "assignedDoctorCanResumeWhenResultsAreReadyForReview",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "module": "careflow-consultation-service",
+      "suite": "com.careflow.consultation.config.FeignIdentityPropagationTest",
+      "tests": [
+        {
+          "name": "missingHeadersDoNotFabricateDoctorIdentity",
+          "status": "PASS"
+        },
+        {
+          "name": "missingRequestDoesNotFabricateDoctorIdentity",
+          "status": "PASS"
+        },
+        {
+          "name": "bearerAndCorrelationAreForwardedWithCurrentIdentity",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "module": "careflow-consultation-service",
+      "suite": "com.careflow.consultation.security.MissingSubjectAuthenticationTest",
+      "tests": [
+        {
+          "name": "signedTokenWithoutSubjectReturns401AndDoesNotExecuteRequest",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "module": "careflow-consultation-service",
+      "suite": "com.careflow.consultation.service.ClinicalCompletionGuardTest",
+      "tests": [
+        {
+          "name": "ownDraftBlocksCompletion",
+          "status": "PASS"
+        },
+        {
+          "name": "inheritedUnreleasedDraftDoesNotRewriteAuthorshipOrBlockCurrentDoctorsSignedWork",
+          "status": "PASS"
+        },
+        {
+          "name": "noDiagnosisDoesNotBecomeACompletedVisit",
+          "status": "PASS"
+        },
+        {
+          "name": "foreignPatientOrUnavailableProviderFailsClosed",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "module": "careflow-consultation-service",
+      "suite": "com.careflow.consultation.service.ConsultationStartContextTest",
+      "tests": [
+        {
+          "name": "wrongDoctorNeverCreatesConsultation",
+          "status": "PASS"
+        },
+        {
+          "name": "assignedDoctorStartsCalledPatientWithoutChangingAppointmentToInvalidStatus",
+          "status": "PASS"
+        },
+        {
+          "name": "notCalledNeverCreatesConsultation(String)[1]",
+          "status": "PASS"
+        },
+        {
+          "name": "notCalledNeverCreatesConsultation(String)[2]",
+          "status": "PASS"
+        },
+        {
+          "name": "notCalledNeverCreatesConsultation(String)[3]",
+          "status": "PASS"
+        },
+        {
+          "name": "notCalledNeverCreatesConsultation(String)[4]",
+          "status": "PASS"
+        },
+        {
+          "name": "missingAppointmentAuthorityFailsClosed",
+          "status": "PASS"
+        },
+        {
+          "name": "missingQueueAuthorityFailsClosed",
+          "status": "PASS"
+        },
+        {
+          "name": "wrongPatientNeverCreatesConsultation",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "module": "careflow-consultation-service",
+      "suite": "com.careflow.consultation.controller.ConsultationAuthorizationRegressionTest",
+      "tests": [
+        {
+          "name": "noCompletionAliasCanBypassPendingResults(String)[1]",
+          "status": "PASS"
+        },
+        {
+          "name": "noCompletionAliasCanBypassPendingResults(String)[2]",
+          "status": "PASS"
+        },
+        {
+          "name": "noCompletionAliasCanBypassPendingResults(String)[3]",
+          "status": "PASS"
+        },
+        {
+          "name": "serverControlledReviewStatusCannotBeSetThroughLegacyRoute",
+          "status": "PASS"
+        },
+        {
+          "name": "anotherDoctorCannotChangeTheConsultation(String)[1]",
+          "status": "PASS"
+        },
+        {
+          "name": "anotherDoctorCannotChangeTheConsultation(String)[2]",
+          "status": "PASS"
+        },
+        {
+          "name": "anotherDoctorCannotChangeTheConsultation(String)[3]",
+          "status": "PASS"
+        },
+        {
+          "name": "anotherDoctorCannotChangeTheConsultation(String)[4]",
+          "status": "PASS"
+        },
+        {
+          "name": "anotherDoctorCannotChangeTheConsultation(String)[5]",
+          "status": "PASS"
+        },
+        {
+          "name": "assignedDoctorCanReadStatus",
+          "status": "PASS"
+        },
+        {
+          "name": "anotherDoctorCannotReadStatus",
+          "status": "PASS"
+        },
+        {
+          "name": "patientCannotUseLegacyOrModernClinicalCommands(String)[1]",
+          "status": "PASS"
+        },
+        {
+          "name": "patientCannotUseLegacyOrModernClinicalCommands(String)[2]",
+          "status": "PASS"
+        },
+        {
+          "name": "patientCannotUseLegacyOrModernClinicalCommands(String)[3]",
+          "status": "PASS"
+        },
+        {
+          "name": "patientCannotUseLegacyOrModernClinicalCommands(String)[4]",
+          "status": "PASS"
+        },
+        {
+          "name": "patientCannotUseLegacyOrModernClinicalCommands(String)[5]",
+          "status": "PASS"
+        },
+        {
+          "name": "assignedDoctorCanSaveViaBothRoutes(String)[1]",
+          "status": "PASS"
+        },
+        {
+          "name": "assignedDoctorCanSaveViaBothRoutes(String)[2]",
+          "status": "PASS"
+        },
+        {
+          "name": "spoofedHeadersWithoutJwtNeverReachBusinessLogic(String)[1]",
+          "status": "PASS"
+        },
+        {
+          "name": "spoofedHeadersWithoutJwtNeverReachBusinessLogic(String)[2]",
+          "status": "PASS"
+        },
+        {
+          "name": "spoofedHeadersWithoutJwtNeverReachBusinessLogic(String)[3]",
+          "status": "PASS"
+        },
+        {
+          "name": "spoofedHeadersWithoutJwtNeverReachBusinessLogic(String)[4]",
+          "status": "PASS"
+        },
+        {
+          "name": "spoofedHeadersWithoutJwtNeverReachBusinessLogic(String)[5]",
+          "status": "PASS"
+        },
+        {
+          "name": "spoofedHeadersWithoutJwtNeverReachBusinessLogic(String)[6]",
+          "status": "PASS"
+        },
+        {
+          "name": "spoofedHeadersWithoutJwtNeverReachBusinessLogic(String)[7]",
+          "status": "PASS"
+        },
+        {
+          "name": "spoofedHeadersWithoutJwtNeverReachBusinessLogic(String)[8]",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "module": "careflow-consultation-service",
+      "suite": "com.careflow.consultation.service.ClinicalFinalizationTest",
+      "tests": [
+        {
+          "name": "rejectedClinicalAuthorityNeverReachesDownstreamSteps",
+          "status": "PASS"
+        },
+        {
+          "name": "resultReviewUsesItsPersistedEntryAndEveryIncompleteStepIsReported",
+          "status": "PASS"
+        },
+        {
+          "name": "closedClinicalStateIsReturnedWithExplicitQueueFailureThenRetried",
+          "status": "PASS"
+        },
+        {
+          "name": "mismatchedQueueIdentityNeverCompletesTheReturnedEntry",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "module": "careflow-consultation-service",
+      "suite": "com.careflow.consultation.service.ConsultationMigrationPostgresTest",
+      "tests": [
+        {
+          "name": "upgradesLegacyOnlyColumnsWithoutLosingDiagnosis",
+          "status": "PASS"
+        },
+        {
+          "name": "conflictingCanonicalAndLegacyDiagnosesStopUpgradeWithoutOverwriting",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "module": "careflow-consultation-service",
+      "suite": "com.careflow.consultation.controller.DoctorLegacyRetirementTest",
+      "tests": [
+        {
+          "name": "unknownIdNeverFallsBackToTheFirstDoctor",
+          "status": "PASS"
+        },
+        {
+          "name": "legacyListDoesNotReturnHardcodedDoctors",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "module": "careflow-consultation-service",
+      "suite": "com.careflow.consultation.service.WalkInConsultationTest",
+      "tests": [
+        {
+          "name": "noQueueContextFailsClosed",
+          "status": "PASS"
+        },
+        {
+          "name": "retryReturnsSameQueueBoundVisitAndAnotherDoctorCannotTakeIt",
+          "status": "PASS"
+        },
+        {
+          "name": "linkedOwnerCanReadWalkInAndRevokedOwnerCannot",
+          "status": "PASS"
+        },
+        {
+          "name": "walkInStartsAndCompletesWithoutInventingAppointment",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "module": "careflow-consultation-service",
+      "suite": "com.careflow.consultation.service.ConsultationOutboxPostgresTest",
+      "tests": [
+        {
+          "name": "rollbackLeavesTheClinicalVisitOpenAndNoOutboxMessage",
+          "status": "SKIP"
+        },
+        {
+          "name": "completionAndEventCommitTogetherAndMigrationPreservesClinicalSchema",
+          "status": "SKIP"
+        }
+      ]
+    },
+    {
+      "module": "careflow-consultation-service",
+      "suite": "com.careflow.consultation.controller.ConsultationControllerContractTest",
+      "tests": [
+        {
+          "name": "exposesTheDocumentedClinicalJourneyCommands",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "module": "careflow-consultation-service",
+      "suite": "com.careflow.consultation.service.WalkInHandoverTest",
+      "tests": [
+        {
+          "name": "waitingWalkInCanBeHandedOverWithoutInventingAppointment",
+          "status": "PASS"
+        },
+        {
+          "name": "wrongPatientOrVisitCannotAuthorizeHandover",
+          "status": "PASS"
+        },
+        {
+          "name": "sourceOutageAndMissingOriginalTicketFailClosed",
+          "status": "PASS"
+        },
+        {
+          "name": "legacyTicketWithoutDepartmentCodeStillRequiresVerifiedRoom",
+          "status": "PASS"
+        },
+        {
+          "name": "acceptanceRechecksSourceInsteadOfTrustingPendingRequest",
+          "status": "PASS"
+        },
+        {
+          "name": "departmentAndRoomAreVerifiedAgainstOriginalTicket",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "module": "careflow-consultation-service",
+      "suite": "com.careflow.consultation.config.DataInitializerTest",
+      "tests": [
+        {
+          "name": "historicalConsultationsAreNotLinkedToTodaysAppointments",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "module": "careflow-hospital-directory-service",
+      "suite": "com.careflow.directory.service.DirectoryServiceRoomFilterTest",
+      "tests": [
+        {
+          "name": "getAllRoomsAppliesDepartmentAndRoomTypeTogether",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "module": "careflow-hospital-directory-service",
+      "suite": "com.careflow.directory.controller.DirectorySessionSecurityTest",
+      "tests": [
+        {
+          "name": "staffCanCheckOwnRoomAssignment",
+          "status": "PASS"
+        },
+        {
+          "name": "patientCannotSpoofAdminForAssignmentList",
+          "status": "PASS"
+        },
+        {
+          "name": "adminCanCheckAnotherStaffRoomAssignment",
+          "status": "PASS"
+        },
+        {
+          "name": "staffCannotInspectOtherStaffWithForgedUserHeader",
+          "status": "PASS"
+        },
+        {
+          "name": "publicCatalogDoesNotRequireAuthority",
+          "status": "PASS"
+        },
+        {
+          "name": "adminCanInspectAssignments",
+          "status": "PASS"
+        },
+        {
+          "name": "authorityFailureStopsProtectedRead",
+          "status": "PASS"
+        },
+        {
+          "name": "rejectedSessionCannotUseForgedAdminHeaders",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "module": "careflow-hospital-directory-service",
+      "suite": "com.careflow.directory.service.StaffIdentityVerifierTest",
+      "tests": [
+        {
+          "name": "checksActualIdentityIdRoleAndStatusAndForwardsOnlyActorToken",
+          "status": "PASS"
+        },
+        {
+          "name": "identityOutageFailsClosed",
+          "status": "PASS"
+        },
+        {
+          "name": "wrongRoleOrInactiveUserCannotBeAssigned(String, String)[1]",
+          "status": "PASS"
+        },
+        {
+          "name": "wrongRoleOrInactiveUserCannotBeAssigned(String, String)[2]",
+          "status": "PASS"
+        },
+        {
+          "name": "wrongRoleOrInactiveUserCannotBeAssigned(String, String)[3]",
+          "status": "PASS"
+        },
+        {
+          "name": "anotherProfileIdCannotSubstituteForIdentityId",
+          "status": "PASS"
+        },
+        {
+          "name": "absentActorNeverCallsIdentity",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "module": "careflow-hospital-directory-service",
+      "suite": "com.careflow.directory.service.DirectoryServiceAssignmentValidationTest",
+      "tests": [
+        {
+          "name": "rejectsDoctorAssignedToRoomOwnedByAnotherDepartment",
+          "status": "PASS"
+        },
+        {
+          "name": "doctorProfileInheritsBaseEntityGeneratedIdWithoutShadowField",
+          "status": "PASS"
+        },
+        {
+          "name": "rejectsDoctorAssignedToInactiveDepartment",
+          "status": "PASS"
+        },
+        {
+          "name": "rejectsDuplicateLicenseNumberAcrossDoctors",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "module": "careflow-hospital-directory-service",
+      "suite": "com.careflow.directory.controller.StaffAssignmentControllerAuthTest",
+      "tests": [
+        {
+          "name": "assignmentCreationRequiresExactAdminRole",
+          "status": "PASS"
+        },
+        {
+          "name": "adminCanListAssignments",
+          "status": "PASS"
+        },
+        {
+          "name": "assignmentListingRequiresAdminRole",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "module": "careflow-hospital-directory-service",
+      "suite": "com.careflow.directory.controller.ServiceCatalogAuthorizationTest",
+      "tests": [
+        {
+          "name": "onlyAdminCanPublishOrReadAdministration(String)[1]",
+          "status": "PASS"
+        },
+        {
+          "name": "onlyAdminCanPublishOrReadAdministration(String)[2]",
+          "status": "PASS"
+        },
+        {
+          "name": "onlyAdminCanPublishOrReadAdministration(String)[3]",
+          "status": "PASS"
+        },
+        {
+          "name": "onlyAdminCanPublishOrReadAdministration(String)[4]",
+          "status": "PASS"
+        },
+        {
+          "name": "onlyAdminCanPublishOrReadAdministration(String)[5]",
+          "status": "PASS"
+        },
+        {
+          "name": "onlyAdminCanPublishOrReadAdministration(String)[6]",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "module": "careflow-hospital-directory-service",
+      "suite": "com.careflow.directory.HospitalDirectoryApplicationTest",
+      "tests": [
+        {
+          "name": "scansCommonComponentsSoBusinessErrorsUseApiExceptionHandler",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "module": "careflow-hospital-directory-service",
+      "suite": "com.careflow.directory.service.ServiceCatalogPostgresTest",
+      "tests": [
+        {
+          "name": "concurrentPublishingHasExactlyOneWinner",
+          "status": "PASS"
+        },
+        {
+          "name": "futureRevisionDoesNotReplaceCurrentQuoteEarly",
+          "status": "PASS"
+        },
+        {
+          "name": "inactiveLatestRevisionCannotExposePreviousActivePrice",
+          "status": "PASS"
+        },
+        {
+          "name": "revisionIsAppendOnlyAndStaleWriteFails",
+          "status": "PASS"
+        },
+        {
+          "name": "demoSeedIsIdempotent",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "module": "careflow-hospital-directory-service",
+      "suite": "com.careflow.directory.service.DoctorProfilePersistencePostgresTest",
+      "tests": [
+        {
+          "name": "databaseRejectsDuplicateTrimmedLicenseNumbers",
+          "status": "PASS"
+        },
+        {
+          "name": "createsGeneratedProfileIdThenReloadsAndResumesTheSameProfile",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "module": "careflow-hospital-directory-service",
+      "suite": "com.careflow.directory.controller.DepartmentControllerAuthTest",
+      "tests": [
+        {
+          "name": "createDepartmentRequiresAdminRole",
+          "status": "PASS"
+        },
+        {
+          "name": "createDepartmentRejectsRoleContainingAdminInsteadOfExactAdmin",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "module": "careflow-hospital-directory-service",
+      "suite": "com.careflow.directory.service.DirectoryServiceStaffAssignmentTest",
+      "tests": [
+        {
+          "name": "createsActiveStaffAssignmentForValidRoom",
+          "status": "PASS"
+        },
+        {
+          "name": "rejectsStaffAssignmentToRoomOwnedByAnotherDepartment",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "module": "careflow-ai-service",
+      "suite": "com.careflow.ai.clinical.ClinicalPostgresTest",
+      "tests": [
+        {
+          "name": "importerCannotApproveOwnSourceOrChangeHash",
+          "status": "PASS"
+        },
+        {
+          "name": "sourceReviewAndRetirementAreDurableAndVersioned",
+          "status": "PASS"
+        },
+        {
+          "name": "interactionContentIsEncryptedAndOwnerVisitBoundAcrossRestart",
+          "status": "PASS"
+        },
+        {
+          "name": "expiryDeletesContentAndPreventsRead",
+          "status": "PASS"
+        },
+        {
+          "name": "concurrentReviewAcceptsExactlyOneReviewer",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "module": "careflow-ai-service",
+      "suite": "com.careflow.ai.controller.AiControllerSecurityTest",
+      "tests": [
+        {
+          "name": "interactionStoreEvictsOldestEntriesBeyondLimit",
+          "status": "PASS"
+        },
+        {
+          "name": "voiceEndpointsRequireDoctorRole",
+          "status": "PASS"
+        },
+        {
+          "name": "clinicalEndpointsEnforceConsultationAccessAndInteractionOwnership",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "module": "careflow-ai-service",
+      "suite": "com.careflow.ai.clinical.AiAccessTest",
+      "tests": [
+        {
+          "name": "wrongPatientLinkAndChangedAssignmentFailClosed",
+          "status": "PASS"
+        },
+        {
+          "name": "contextReadsAuthoritativeSourcesAndExcludesIdentityAndContactFields",
+          "status": "PASS"
+        },
+        {
+          "name": "spoofedRoleHeadersDoNotCreateAValidPrincipal",
+          "status": "PASS"
+        },
+        {
+          "name": "dependencyOutageDoesNotBecomeAnEmptyMedicalHistory",
+          "status": "PASS"
+        }
+      ]
+    }
+  ]
+}

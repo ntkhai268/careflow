@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
 export default function HandoverPicker({
   label,
@@ -13,7 +13,9 @@ export default function HandoverPicker({
   value: string;
   onChange: (value: string) => void;
 }) {
+  const listId = useId();
   const root = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
 
@@ -27,16 +29,29 @@ export default function HandoverPicker({
 
   const selectedLabel = options.find((option) => option.value === value)?.label;
 
+  const filteredOptions = options.filter(option =>
+    option.label.toLocaleLowerCase("vi").includes(query.toLocaleLowerCase("vi"))
+  );
+
   return (
-    <div ref={root} className="relative space-y-1.5">
+    <div ref={root} className="relative space-y-1.5" onKeyDown={event => {
+      if (event.key === "Escape" && open) {
+        event.preventDefault();
+        event.stopPropagation();
+        setOpen(false);
+        trigger.current?.focus();
+      }
+    }}>
       <span className="block text-[11px] font-bold uppercase tracking-wider text-[#4D626E]">
         {label}
       </span>
       <button
+        ref={trigger}
         type="button"
         role="combobox"
         aria-label={label}
         aria-expanded={open}
+        aria-controls={listId}
         onClick={() => {
           setOpen(!open);
           setQuery("");
@@ -68,12 +83,8 @@ export default function HandoverPicker({
             className="h-9 w-full rounded-lg border border-[#D5E0E6] bg-[#F5F8FA] px-3 text-xs text-[#17242D] outline-none placeholder:text-[#667985] focus:border-[#0277A8] focus:bg-white"
             placeholder="Gõ để tìm trong danh sách..."
           />
-          <div role="listbox" aria-label={label} className="max-h-60 overflow-auto">
-            {options
-              .filter((option) =>
-                option.label.toLocaleLowerCase("vi").includes(query.toLocaleLowerCase("vi"))
-              )
-              .map((option) => (
+          <div id={listId} role="listbox" aria-label={label} className="max-h-60 overflow-auto">
+            {filteredOptions.map((option) => (
                 <button
                   key={option.value}
                   type="button"
@@ -92,8 +103,8 @@ export default function HandoverPicker({
                   {option.label}
                 </button>
               ))}
-            {options.length === 0 && (
-              <p className="p-2 text-xs text-[#667985]">Chưa có dữ liệu đủ điều kiện.</p>
+            {filteredOptions.length === 0 && (
+              <p role="status" className="p-2 text-xs text-[#667985]">{options.length === 0 ? "Chưa có dữ liệu đủ điều kiện." : "Không có kết quả."}</p>
             )}
           </div>
         </div>

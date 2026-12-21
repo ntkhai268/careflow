@@ -1,0 +1,9 @@
+{
+  "sha256": {
+    "receiver-note-saved.png": "92eb3af16d0cbdede794b255d71e7df327f3d9bac89831c687346a636bb3de8c",
+    "doctor-admin-denied.png": "dd8bb1f7b1ae309347678382166b4b21b53b94f43f0be6dc0f1e710b5a74608d",
+    "account-created.png": "898cd3b05d4f2bdfe31916bd75424a770586c9b48ce9212ab5788d23d4eb8cec",
+    "results.json": "85e8ba069b61a5291d93a01e25a3d90cc1ccfb500c0560dc46633cdc28ac3743",
+    "handover-accepted.png": "e223f9c07248d41d2028d0d004e6093bb52cc6597090f4049756b136972ea0e9"
+  }
+}

@@ -1,8 +1,10 @@
 "use client";
+import AdminDialog from "@/components/ui/AdminDialog";
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import HandoverPicker from "@/components/ui/HandoverPicker";
+import { staffApi } from "@/lib/staff-api";
 import {
   directoryApi,
   DepartmentItem,
@@ -62,11 +64,11 @@ export default function AdminFacilityPage() {
       const [deptList, roomList, docList] = await Promise.all([
         directoryApi.getDepartments(),
         directoryApi.getRooms(),
-        directoryApi.getDoctors(),
+        staffApi.doctors(),
       ]);
       setDepartments(deptList ?? []);
       setRooms(roomList ?? []);
-      setDoctors(docList ?? []);
+      setDoctors(docList.data ?? []);
     } catch {
       setError("Không thể tải dữ liệu cấu hình cơ sở y tế. Vui lòng thử lại.");
       setDepartments([]);
@@ -183,20 +185,6 @@ export default function AdminFacilityPage() {
   };
 
   // Doctor Profile Handler
-  const openCreateDoctor = () => {
-    setEditingDoctor(null);
-    setDocPrimary(false);
-    setDocUserId("");
-    setDocFullName("");
-    setDocTitle("BS. CKI");
-    setDocDeptCode(departments && departments.length > 0 ? departments[0].code : "");
-    setDocRoomId("");
-    setDocSpec("Nội tổng quát");
-    setDocLicense("CCHN-" + Math.floor(100000 + Math.random() * 900000));
-    setFormError(null);
-    setShowDoctorModal(true);
-  };
-
   const openEditDoctor = (doc: DoctorProfileItem) => {
     setEditingDoctor(doc);
     setDocPrimary(doc.primaryForBooking === true);
@@ -211,34 +199,33 @@ export default function AdminFacilityPage() {
     setShowDoctorModal(true);
   };
 
+  const doctorRooms = (rooms ?? []).filter((room) =>
+    room.isActive && room.roomType === "CONSULTATION" && room.departmentCode === docDeptCode
+  );
+
   const handleSaveDoctor = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!docFullName.trim() || (!editingDoctor && !docUserId.trim())) return;
+    if (!editingDoctor || !docFullName.trim()) return;
+    if (docDeptCode && !(departments ?? []).some((dept) => dept.code === docDeptCode && dept.isActive !== false)) {
+      setFormError("Chọn khoa đang hoạt động từ danh mục.");
+      return;
+    }
+    if (docRoomId && !doctorRooms.some((room) => room.id === docRoomId)) {
+      setFormError("Chọn phòng khám đang hoạt động thuộc khoa đã chọn.");
+      return;
+    }
     setIsSubmitting(true);
     setFormError(null);
     try {
-      if (editingDoctor) {
-        await directoryApi.updateDoctorProfile(editingDoctor.id, {
-          fullName: docFullName.trim(),
-          title: docTitle.trim(),
-          departmentCode: docDeptCode,
-          assignedRoomId: docRoomId.trim(),
-          specialization: docSpec.trim(),
-          licenseNumber: docLicense.trim(),
-          primaryForBooking: docPrimary,
-        });
-      } else {
-        await directoryApi.createDoctorProfile({
-          userId: docUserId.trim(),
-          fullName: docFullName.trim(),
-          title: docTitle.trim(),
-          departmentCode: docDeptCode,
-          assignedRoomId: docRoomId.trim(),
-          specialization: docSpec.trim(),
-          licenseNumber: docLicense.trim(),
-          primaryForBooking: docPrimary,
-        });
-      }
+      await directoryApi.updateDoctorProfile(editingDoctor.id, {
+        fullName: docFullName.trim(),
+        title: docTitle.trim(),
+        departmentCode: docDeptCode,
+        assignedRoomId: docRoomId.trim(),
+        specialization: docSpec.trim(),
+        licenseNumber: docLicense.trim(),
+        primaryForBooking: docPrimary,
+      });
       setShowDoctorModal(false);
       await fetchData();
     } catch (err: unknown) {
@@ -289,15 +276,18 @@ export default function AdminFacilityPage() {
           >
             + Thêm phòng
           </button>
-          <button
-            onClick={openCreateDoctor}
-            disabled={isLoading}
+          <Link
+            href="/admin/accounts"
             className="cursor-pointer rounded-xl border border-[#087F6A]/30 bg-[#D9F3EC] px-3.5 py-2 text-xs font-bold text-[#087F6A] shadow-xs transition-all hover:bg-[#087F6A] hover:text-white disabled:opacity-50"
           >
-            + Thêm hồ sơ Bác sĩ
-          </button>
+            Thêm bác sĩ
+          </Link>
         </div>
       </div>
+
+      <p className="text-sm text-[#4D626E]">
+        Thêm bác sĩ tại <Link href="/admin/accounts" className="font-semibold text-[#0277A8] underline">Quản lý tài khoản</Link>: tạo tài khoản vai trò Bác sĩ, phân công khoa/phòng, rồi cấp passkey. Trang này chỉnh sửa hồ sơ chuyên môn và danh mục khoa/phòng.
+      </p>
 
       {error && (
         <div className="rounded-xl border border-[#BA1A1A]/30 bg-[#BA1A1A]/10 p-4 text-xs font-semibold text-[#BA1A1A]">
@@ -482,8 +472,7 @@ export default function AdminFacilityPage() {
       </div>
 
       {/* Modal Department */}
-      {showDeptModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B2534]/50 p-4 backdrop-blur-xs">
+        <AdminDialog open={showDeptModal} title={editingDept ? "Sửa khoa" : "Thêm khoa"} busy={isSubmitting} onClose={() => setShowDeptModal(false)}>
           <div className="w-full max-w-md space-y-4 rounded-xl border border-[#D5E0E6] bg-white p-6 shadow-2xl">
             <h3 className="text-lg font-extrabold text-[#17242D]">
               {editingDept ? "Chỉnh sửa Khoa chuyên môn" : "Thêm Khoa chuyên môn mới"}
@@ -496,9 +485,11 @@ export default function AdminFacilityPage() {
             )}
 
             <form onSubmit={handleSaveDept} className="space-y-3 text-xs">
+              <fieldset disabled={isSubmitting} className="space-y-3">
               <div>
-                <label className="mb-1 block font-bold text-[#17242D]">Mã Khoa</label>
+                <label htmlFor="deptCode" className="mb-1 block font-bold text-[#17242D]">Mã Khoa</label>
                 <input
+                  id="deptCode"
                   type="text"
                   disabled={!!editingDept}
                   value={deptCode}
@@ -509,8 +500,9 @@ export default function AdminFacilityPage() {
                 />
               </div>
               <div>
-                <label className="mb-1 block font-bold text-[#17242D]">Tên Khoa chuyên môn</label>
+                <label htmlFor="deptName" className="mb-1 block font-bold text-[#17242D]">Tên Khoa chuyên môn</label>
                 <input
+                  id="deptName"
                   type="text"
                   value={deptName}
                   onChange={(e) => setDeptName(e.target.value)}
@@ -520,8 +512,9 @@ export default function AdminFacilityPage() {
                 />
               </div>
               <div>
-                <label className="mb-1 block font-bold text-[#17242D]">Mô tả / Ghi chú</label>
+                <label htmlFor="deptDesc" className="mb-1 block font-bold text-[#17242D]">Mô tả / Ghi chú</label>
                 <textarea
+                  id="deptDesc"
                   value={deptDesc}
                   onChange={(e) => setDeptDesc(e.target.value)}
                   placeholder="Mô tả nhiệm vụ khoa..."
@@ -546,14 +539,13 @@ export default function AdminFacilityPage() {
                   {isSubmitting ? "Đang lưu..." : "Lưu lại"}
                 </button>
               </div>
+              </fieldset>
             </form>
           </div>
-        </div>
-      )}
+        </AdminDialog>
 
       {/* Modal Room */}
-      {showRoomModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B2534]/50 p-4 backdrop-blur-xs">
+        <AdminDialog open={showRoomModal} title={editingRoom ? "Sửa phòng" : "Thêm phòng"} busy={isSubmitting} onClose={() => setShowRoomModal(false)}>
           <div className="w-full max-w-md space-y-4 rounded-xl border border-[#D5E0E6] bg-white p-6 shadow-2xl">
             <h3 className="text-lg font-extrabold text-[#17242D]">
               {editingRoom ? "Chỉnh sửa Phòng" : "Thêm Phòng mới"}
@@ -566,9 +558,11 @@ export default function AdminFacilityPage() {
             )}
 
             <form onSubmit={handleSaveRoom} className="space-y-3 text-xs">
+              <fieldset disabled={isSubmitting} className="space-y-3">
               <div>
-                <label className="mb-1 block font-bold text-[#17242D]">Mã Phòng</label>
+                <label htmlFor="roomId" className="mb-1 block font-bold text-[#17242D]">Mã Phòng</label>
                 <input
+                  id="roomId"
                   type="text"
                   disabled={!!editingRoom}
                   value={roomId}
@@ -588,8 +582,9 @@ export default function AdminFacilityPage() {
                 }))}
               />
               <div>
-                <label className="mb-1 block font-bold text-[#17242D]">Tên phòng hiển thị</label>
+                <label htmlFor="roomDisplayName" className="mb-1 block font-bold text-[#17242D]">Tên phòng hiển thị</label>
                 <input
+                  id="roomDisplayName"
                   type="text"
                   value={roomDisplayName}
                   onChange={(e) => setRoomDisplayName(e.target.value)}
@@ -626,20 +621,15 @@ export default function AdminFacilityPage() {
                   {isSubmitting ? "Đang lưu..." : "Lưu lại"}
                 </button>
               </div>
+              </fieldset>
             </form>
           </div>
-        </div>
-      )}
+        </AdminDialog>
 
       {/* Modal Doctor Profile */}
-      {showDoctorModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B2534]/50 p-4 backdrop-blur-xs">
+        <AdminDialog open={showDoctorModal} title={"Hồ sơ bác sĩ"} busy={isSubmitting} onClose={() => setShowDoctorModal(false)}>
           <div className="w-full max-w-md space-y-4 rounded-xl border border-[#D5E0E6] bg-white p-6 shadow-2xl">
-            <h3 className="text-lg font-extrabold text-[#17242D]">
-              {editingDoctor
-                ? "Chỉnh sửa Hồ sơ Bác sĩ"
-                : "Gán Hồ sơ Bác sĩ mới (Sau khi tạo Account)"}
-            </h3>
+            <h3 className="text-lg font-extrabold text-[#17242D]">Hồ sơ bác sĩ</h3>
 
             {formError && (
               <div className="rounded-xl border border-[#BA1A1A]/30 bg-[#BA1A1A]/10 p-3 text-xs font-semibold text-[#BA1A1A]">
@@ -648,23 +638,24 @@ export default function AdminFacilityPage() {
             )}
 
             <form onSubmit={handleSaveDoctor} className="space-y-3 text-xs">
+              <fieldset disabled={isSubmitting} className="space-y-3">
               <div>
-                <label className="mb-1 block font-bold text-[#17242D]">
+                <label htmlFor="docUserId" className="mb-1 block font-bold text-[#17242D]">
                   Mã Tài khoản (User ID từ Identity)
                 </label>
                 <input
+                  id="docUserId"
                   type="text"
-                  disabled={!!editingDoctor}
+                  readOnly
                   value={docUserId}
-                  onChange={(e) => setDocUserId(e.target.value)}
-                  placeholder="VD: d0000001-0000-0000-0000-000000000001"
                   className="w-full rounded-xl border border-[#D5E0E6] bg-[#F5F8FA] p-2.5 font-mono text-[11px] focus:border-[#0277A8] focus:ring-2 focus:ring-[#0277A8]/15 disabled:opacity-60"
                   required
                 />
               </div>
               <div>
-                <label className="mb-1 block font-bold text-[#17242D]">Họ và Tên Bác sĩ</label>
+                <label htmlFor="docFullName" className="mb-1 block font-bold text-[#17242D]">Họ và Tên Bác sĩ</label>
                 <input
+                  id="docFullName"
                   type="text"
                   value={docFullName}
                   onChange={(e) => setDocFullName(e.target.value)}
@@ -675,8 +666,9 @@ export default function AdminFacilityPage() {
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="mb-1 block font-bold text-[#17242D]">Học hàm / Học vị</label>
+                  <label htmlFor="docTitle" className="mb-1 block font-bold text-[#17242D]">Học hàm / Học vị</label>
                   <input
+                    id="docTitle"
                     type="text"
                     value={docTitle}
                     onChange={(e) => setDocTitle(e.target.value)}
@@ -685,8 +677,9 @@ export default function AdminFacilityPage() {
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block font-bold text-[#17242D]">Số CCHN</label>
+                  <label htmlFor="docLicense" className="mb-1 block font-bold text-[#17242D]">Số CCHN</label>
                   <input
+                    id="docLicense"
                     type="text"
                     value={docLicense}
                     onChange={(e) => setDocLicense(e.target.value)}
@@ -699,8 +692,8 @@ export default function AdminFacilityPage() {
                 <HandoverPicker
                   label="Khoa làm việc"
                   value={docDeptCode}
-                  onChange={setDocDeptCode}
-                  options={(departments ?? []).map((d) => ({
+                  onChange={(value) => { setDocDeptCode(value); setDocRoomId(""); }}
+                  options={(departments ?? []).filter((d) => d.isActive !== false).map((d) => ({
                     value: d.code,
                     label: d.name,
                   }))}
@@ -709,15 +702,17 @@ export default function AdminFacilityPage() {
                   label="Phòng khám gán"
                   value={docRoomId}
                   onChange={setDocRoomId}
-                  options={(rooms ?? []).map((r) => ({
+                  options={doctorRooms.map((r) => ({
                     value: r.id,
                     label: `${r.displayName} (${r.id})`,
                   }))}
                 />
               </div>
+              {docDeptCode && doctorRooms.length === 0 && <p className="text-xs text-[#A86100]">Khoa chưa có phòng khám hoạt động. Thêm phòng trong danh mục trước khi phân công.</p>}
               <div>
-                <label className="mb-1 block font-bold text-[#17242D]">Chuyên khoa sâu</label>
+                <label htmlFor="docSpec" className="mb-1 block font-bold text-[#17242D]">Chuyên khoa sâu</label>
                 <input
+                  id="docSpec"
                   type="text"
                   value={docSpec}
                   onChange={(e) => setDocSpec(e.target.value)}
@@ -726,8 +721,9 @@ export default function AdminFacilityPage() {
                 />
               </div>
 
-              <label className="flex items-start gap-2 text-xs text-[#4D626E]">
+              <label htmlFor="docPrimary" className="flex items-start gap-2 text-xs text-[#4D626E]">
                 <input
+                  id="docPrimary"
                   type="checkbox"
                   checked={docPrimary}
                   onChange={(e) => setDocPrimary(e.target.checked)}
@@ -752,10 +748,10 @@ export default function AdminFacilityPage() {
                   {isSubmitting ? "Đang lưu..." : "Lưu hồ sơ"}
                 </button>
               </div>
+              </fieldset>
             </form>
           </div>
-        </div>
-      )}
+        </AdminDialog>
     </div>
   );
 }

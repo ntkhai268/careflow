@@ -1,0 +1,94 @@
+TAP version 13
+# Subtest: changing doctor department clears the old room and only offers active consultation rooms in that department
+ok 1 - changing doctor department clears the old room and only offers active consultation rooms in that department
+  ---
+  duration_ms: 3625.494233
+  type: 'test'
+  ...
+# Subtest: creating a doctor continues with a profile linked to the returned Identity account
+ok 2 - creating a doctor continues with a profile linked to the returned Identity account
+  ---
+  duration_ms: 2670.076634
+  type: 'test'
+  ...
+# Subtest: new doctor starts from account management instead of requiring a manually entered user ID
+ok 3 - new doctor starts from account management instead of requiring a manually entered user ID
+  ---
+  duration_ms: 1347.058632
+  type: 'test'
+  ...
+# Subtest: passkey rejection preserves the account form without reporting creation success
+ok 4 - passkey rejection preserves the account form without reporting creation success
+  ---
+  duration_ms: 1870.729805
+  type: 'test'
+  ...
+# Subtest: đổi ca: hủy giữ nguyên, xác nhận xóa SBAR và người nhận trước khi gửi Beta
+ok 5 - đổi ca: hủy giữ nguyên, xác nhận xóa SBAR và người nhận trước khi gửi Beta
+  ---
+  duration_ms: 4323.514977
+  type: 'test'
+  ...
+# Subtest: yêu cầu chờ trước form/lịch sử, nút nhận trong màn đầu 1440px
+ok 6 - yêu cầu chờ trước form/lịch sử, nút nhận trong màn đầu 1440px
+  ---
+  duration_ms: 1676.681632
+  type: 'test'
+  ...
+# Subtest: yêu cầu chờ trước form/lịch sử, nút nhận trong màn đầu 390px
+ok 7 - yêu cầu chờ trước form/lịch sử, nút nhận trong màn đầu 390px
+  ---
+  duration_ms: 1648.589664
+  type: 'test'
+  ...
+# Subtest: lỗi 409 ở dialog, có bệnh nhân và giữ ghi nhận; lỗi cũ không sang yêu cầu khác
+ok 8 - lỗi 409 ở dialog, có bệnh nhân và giữ ghi nhận; lỗi cũ không sang yêu cầu khác
+  ---
+  duration_ms: 1857.591382
+  type: 'test'
+  ...
+# Subtest: nháp: Tải lại giữ nội dung, liên kết và reload hỏi trước khi bỏ
+ok 9 - nháp: Tải lại giữ nội dung, liên kết và reload hỏi trước khi bỏ
+  ---
+  duration_ms: 6388.740216
+  type: 'test'
+  ...
+# Subtest: picker: trạng thái tiếng Việt, báo không có kết quả, Escape trả focus, click ngoài đóng
+ok 10 - picker: trạng thái tiếng Việt, báo không có kết quả, Escape trả focus, click ngoài đóng
+  ---
+  duration_ms: 1751.675374
+  type: 'test'
+  ...
+# Subtest: lịch sử thu gọn và lọc; nhận thành công vẫn có liên kết tiếp tục
+ok 11 - lịch sử thu gọn và lọc; nhận thành công vẫn có liên kết tiếp tục
+  ---
+  duration_ms: 2220.202019
+  type: 'test'
+  ...
+# Subtest: gửi lỗi giữ nháp; gửi thành công xóa cảnh báo reload
+ok 12 - gửi lỗi giữ nháp; gửi thành công xóa cảnh báo reload
+  ---
+  duration_ms: 6206.028132
+  type: 'test'
+  ...
+# Subtest: quyết định reject giữ đúng quyền và ghi nhận
+ok 13 - quyết định reject giữ đúng quyền và ghi nhận
+  ---
+  duration_ms: 2163.026206
+  type: 'test'
+  ...
+# Subtest: quyết định cancel giữ đúng quyền và ghi nhận
+ok 14 - quyết định cancel giữ đúng quyền và ghi nhận
+  ---
+  duration_ms: 1643.229557
+  type: 'test'
+  ...
+1..14
+# tests 14
+# suites 0
+# pass 14
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 30379.250242

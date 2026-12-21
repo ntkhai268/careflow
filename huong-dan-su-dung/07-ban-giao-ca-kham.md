@@ -12,6 +12,18 @@ Ca CXK-002 hiện COMPLETED nên không dùng lại để gửi bàn giao. Muố
 
 ## Chuẩn bị
 
+Mốc local 20/12/2026, nhánh `vi/fix/admin`: đã tạo bác sĩ mới theo [trang17](17-tai-khoan-va-quan-tri-r1.md), cấp passkey, gán cùng Nội tổng quát/ROOM-01 và thử bàn giao trên API/DB thật. UI hỗ trợ gửi SBAR, từ chối, hủy, xác nhận nhận, mở tiếp ca và cấp/thu hồi quyền điều phối. Tác giả gốc giữ nguyên; bác sĩ cũ bị chặn đọc/sửa sau nhận. Đây là dữ liệu thử local riêng, không cập nhật trạng thái các bộ DAL/CXK lịch sử bên dưới. [Biên bản](../.planning/identity-service/admin-handover-local-verification-2026-12-20.md).
+
+Bản sửa UX ngày 21/12/2026 trên nhánh `vi/fix/admin`: yêu cầu chờ ở **Cần xử lý** đầu trang; biểu mẫu **Gửi bàn giao** thu gọn; lịch sử có lọc trạng thái và **Chi tiết bàn giao**. Hộp xác nhận hiện bệnh nhân, bác sĩ giao/nhận và lỗi xử lý ngay tại chỗ, giữ ghi nhận khi API lỗi. Bộ chọn hiển thị trạng thái ca bằng tiếng Việt, báo **Không có kết quả**, Escape đóng menu và đưa focus về bộ chọn.
+
+Đổi sang ca khác khi đã nhập lý do/SBAR sẽ hỏi xác nhận. **Giữ ca hiện tại** giữ ca, người nhận và nội dung; **Đổi ca** xóa toàn bộ nội dung cũ, người nhận và lỗi kiểm tra để nhập lại đúng bệnh nhân. Không sao chép SBAR giữa hai ca.
+
+**Tải lại** trong trang giữ nội dung chưa gửi. Tải lại trình duyệt hoặc nhấn liên kết sang trang khác có cảnh báo khi đang có nội dung chưa gửi; hủy rời trang để tiếp tục nhập. Đây không phải lưu nháp: chấp nhận rời trang sẽ mất nội dung. Chưa nghiệm thu nút Back/Forward và đóng ứng dụng trên thiết bị di động; không dựa vào cảnh báo để lưu hồ sơ.
+
+Phạm vi nghiệm thu bản sửa: Chrome local, API fixture chặn mọi API, desktop1440×900 và mobile giả lập390×844 cho bố cục yêu cầu chờ; chưa chạy lại backend/DB thật hoặc phát hành server. [Biên bản trước sửa](../.planning/consultation-service/handover-ux-review-2026-12-21.md) giữ nguyên làm mốc; `audit.mjs` trong biên bản đó là harness ghi nhận lỗi của bản trước, không phải kiểm thử hồi quy của bản sửa.
+
+Để kiểm thử bản sửa, chạy Doctor Web local tại cổng3100, rồi từ gốc repo dùng `node --test frontend/doctor-web/tests/handover-ux.e2e.test.mjs frontend/doctor-web/tests/admin-accounts.e2e.test.mjs`. Có thể đặt `E2E_WEB_URL` cho địa chỉ web khác. Các kiểm thử dùng dữ liệu tổng hợp, không xác nhận lưu DB hoặc đăng nhập thật.
+
 1. Mở đúng runtime tích hợp theo trang 00; dùng các tài khoản bộ bàn giao tại trang 01.
 2. Tách ba hồ sơ Chrome cho B, C và ADMIN khi cần; mobile đăng nhập bệnh nhân bàn giao 01.
 3. Đọc trạng thái mới nhất. Mốc sau kiểm tra: B phụ trách ca demo 01, C có quyền điều phối; cùng Da liễu ROOM-08. Có bộ test cũ cùng tên hiển thị ở phòng khác, chọn đúng tài khoản/phòng.
@@ -21,7 +33,7 @@ Ca CXK-002 hiện COMPLETED nên không dùng lại để gửi bàn giao. Muố
 ## B gửi, C tiếp nhận
 
 1. B vào **Bàn giao ca khám** tại `/dashboard/handovers`.
-2. Chọn **Bệnh nhân bàn giao 01** trong **Ca khám cần bàn giao**; đối chiếu người đang phụ trách B và mã ca.
+2. Mở **Gửi bàn giao**, chọn **Bệnh nhân bàn giao 01** trong **Ca khám cần bàn giao**; đối chiếu người đang phụ trách B và mã ca.
 3. Chọn **BS Bàn giao C** ở **Bác sĩ nhận bàn giao**. Bộ chọn tìm trên danh mục thật, không nhập bác sĩ tự do.
 4. Điền lý do và đủ bốn phần SBAR. Nội dung mẫu cho bệnh nhân demo:
 
@@ -34,10 +46,10 @@ Ca CXK-002 hiện COMPLETED nên không dùng lại để gửi bàn giao. Muố
    | R — Kế hoạch | Đọc lại hồ sơ, kiểm tra chỉ định/toa và kết luận khi đủ điều kiện |
 
 5. Bấm **Gửi yêu cầu bàn giao**. Yêu cầu chuyển **Chờ tiếp nhận**; trách nhiệm vẫn thuộc B.
-6. Trong phiên C, mở cùng trang và bấm **Tải lại**. Kiểm tra đúng bệnh nhân, SBAR, nguồn B và đích C.
+6. Trong phiên C, mở cùng trang và bấm **Tải lại**. Tại **Cần xử lý**, kiểm tra đúng bệnh nhân, SBAR, nguồn B và đích C.
 7. Trước khi nhận, C chỉ xem tóm tắt được gửi cho mình; mở toàn bộ ca bị 403 là đúng.
-8. C bấm **Tiếp nhận bàn giao**, đọc nội dung hộp xác nhận, nhập **Ghi nhận quyết định**, bấm **Xác nhận**.
-9. Khi thành công, yêu cầu **Đã tiếp nhận**. C bấm **Tiếp tục ca đã nhận**.
+8. C bấm **Tiếp nhận bàn giao**, đối chiếu bệnh nhân và ca trong hộp xác nhận, nhập **Ghi nhận quyết định**, bấm **Xác nhận**. Nếu xử lý lỗi, nguyên nhân hiện trong hộp; ghi nhận vẫn giữ để đối chiếu hoặc thử lại.
+9. Khi thành công, yêu cầu chuyển vào **Lịch sử**, trạng thái **Đã tiếp nhận**. C bấm **Tiếp tục ca đã nhận** ngay trên thẻ; không cần mở chi tiết. Nếu đang lọc trạng thái khác, chọn **Tất cả** hoặc **Đã tiếp nhận**.
 10. Trang khám phải hiện **Bác sĩ phụ trách: BS Bàn giao C · Khởi tạo: BS Bàn giao A**. B mở/sửa ca sau thời điểm này bị từ chối.
 
 ## Tiếp tục làm việc sau khi nhận
@@ -46,6 +58,7 @@ Ca CXK-002 hiện COMPLETED nên không dùng lại để gửi bàn giao. Muố
 2. Toa nháp của A chỉ đọc, có nút **Xem toa nháp**. Toa riêng đã có của C được thao tác theo quyền/trạng thái; C không ký/sửa/hủy thay A.
 3. Nếu cần toa mới, chọn thuốc từ danh mục thật và lưu dưới tên bác sĩ đang phụ trách; không đổi tác giả toa cũ.
 4. Lưu ghi chú/toa nháp, tải lại để đối chiếu DB đã lưu thật.
+   Với UI hiện tại, mở **Lâm sàng**, nhập nhận định rồi chọn **LƯU TOA NHÁP**; nút này cũng lưu thông tin khám khi chưa có thuốc. Tải lại ca và mở lại Lâm sàng để kiểm tra nội dung. Không thêm thuốc chỉ để lưu ghi chú. Nhánh này đã được kiểm trên DB local ngày 20/12/2026.
 5. Mobile mở **Hành trình đang diễn ra**: vẫn cùng phiếu DAL-001, không đặt lại lịch/check-in. Màn Đang khám đối chiếu bác sĩ hiện tại và Phòng 08 - Da liễu; tải lại nếu cần.
 6. Chỉ khi đủ điều kiện chuyên môn mới hoàn tất theo luồng khám. Bệnh nhân bàn giao 02 là ví dụ ca không CLS đã hoàn tất sau nhận bàn giao.
 
@@ -63,7 +76,7 @@ Ca CXK-002 hiện COMPLETED nên không dùng lại để gửi bàn giao. Muố
 3. Khi B không thể tự gửi, C chọn ca đang thuộc B, chọn bác sĩ đủ điều kiện khác, nhập lý do/SBAR và gửi.
 4. Hệ thống ghi rõ **Tiếp quản ngoại lệ do điều phối chuyên môn khởi tạo**, nguồn B, người khởi tạo C; không giả danh B.
 5. Bác sĩ nhận vẫn phải tự xác nhận như luồng thường. ADMIN/C không nhận thay người đó.
-6. ADMIN có thể **Thu hồi quyền** kèm lý do. Nếu quyền bị thu hồi trước khi nhận yêu cầu ngoại lệ, yêu cầu đó không được chấp nhận; hủy và tạo lại từ người có thẩm quyền.
+6. ADMIN chọn **Thu hồi quyền**, đối chiếu bác sĩ/khoa/phòng trong dialog riêng, nhập **Lý do thu hồi** rồi xác nhận. Hủy không gửi yêu cầu; lỗi máy chủ giữ lý do để thử lại. Nếu quyền bị thu hồi trước khi nhận yêu cầu ngoại lệ, yêu cầu đó không được chấp nhận; hủy và tạo lại từ người có thẩm quyền.
 
 Đổi phân công phòng ở quản lý cơ sở không chuyển chủ ca. Server đối chiếu phòng thật của phiếu Queue cả lúc gửi và nhận. Một phòng nhiều bác sĩ cần cấu hình đúng một bác sĩ chính nhận lịch mới; cấu hình đó không thay lịch/ca đang có.
 
