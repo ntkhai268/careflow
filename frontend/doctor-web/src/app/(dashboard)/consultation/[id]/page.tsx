@@ -148,6 +148,8 @@ export default function ConsultationPage({ params }: { params: Promise<{ id: str
     editPrescriptionItems,
     prescriptionNotes,
     setPrescriptionNotes,
+    externalPurchase,
+    setExternalPurchase,
     followUpDate,
     setFollowUpDate,
     followUpDepartment,
@@ -927,6 +929,8 @@ export default function ConsultationPage({ params }: { params: Promise<{ id: str
           editPrescriptionItems={editPrescriptionItems}
           prescriptionNotes={prescriptionNotes}
           setPrescriptionNotes={setPrescriptionNotes}
+          externalPurchase={externalPurchase}
+          setExternalPurchase={setExternalPurchase}
           showPrescriptionNotes={showPrescriptionNotes}
           setShowPrescriptionNotes={setShowPrescriptionNotes}
           followUpDate={followUpDate}

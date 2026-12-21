@@ -104,23 +104,27 @@ class Prescription {
     required this.id,
     required DateTime issuedAt,
     required List<PrescriptionItem> items,
+    this.externalPurchase = false,
   }) : issuedAt = issuedAt.toUtc(),
        items = List.unmodifiable(items);
 
   final String id;
   final DateTime issuedAt;
   final List<PrescriptionItem> items;
+  final bool externalPurchase;
 
   Map<String, dynamic> toJson() => {
     'id': id,
     'issuedAt': _iso(issuedAt),
     'items': items.map((item) => item.toJson()).toList(),
+    'externalPurchase': externalPurchase,
   };
 
   factory Prescription.fromJson(Map<String, dynamic> json) => Prescription(
     id: json['id'] as String,
     issuedAt: _utc(json['issuedAt'] as String),
     items: _objects(json['items'], PrescriptionItem.fromJson),
+    externalPurchase: json['externalPurchase'] == true,
   );
 
   @override
@@ -128,10 +132,12 @@ class Prescription {
       other is Prescription &&
       id == other.id &&
       issuedAt == other.issuedAt &&
+      externalPurchase == other.externalPurchase &&
       _sameList(items, other.items);
 
   @override
-  int get hashCode => Object.hash(id, issuedAt, Object.hashAll(items));
+  int get hashCode =>
+      Object.hash(id, issuedAt, externalPurchase, Object.hashAll(items));
 }
 
 class FollowUpAppointment {

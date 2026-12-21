@@ -248,9 +248,9 @@ final class QueueCheckInSupport {
         }
         var admission = admissionFor(entry, config);
         Instant now = admission == null ? Instant.now() : admission.checkedInAt();
-        boolean lateCheckIn = admission == null ? isLateAppointmentCheckIn(entry, now)
-                : admission.reservationId() != null;
-        if (lateCheckIn && admission != null) {
+        boolean lateCheckIn = isLateAppointmentCheckIn(entry, now)
+                || (admission != null && admission.reservationId() != null);
+        if (admission != null && admission.reservationId() != null) {
             roomConfigurations.requireOpenReservation(admission.reservationId());
             entry.setCapacityReservationId(admission.reservationId());
             entry.setScheduledStartAt(admission.scheduledStartAt());

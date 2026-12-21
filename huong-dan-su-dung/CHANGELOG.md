@@ -1,5 +1,21 @@
 # Lịch sử hướng dẫn sử dụng
 
+- 21/12/2026: Thêm hướng dẫn chuyển demo Mac M4, giới hạn snapshot và hàng đợi.
+
+- 21/12/2026: Thêm hướng dẫn cấu hình tùy chọn Hugging Face TEI; chưa nghiệm thu endpoint thật hoặc Mac.
+
+- Thêm kịch bản demo ba chức năng dạng Markdown, kèm lời dẫn và điều kiện kiểm thử trước.
+
+- 21/12/2026: cập nhật demo cho check-in mọi giờ trong ngày khám và chốt vắng sau ngày khám; chưa nghiệm thu E2E bản này.
+
+- 21/12/2026: cập nhật demo với quy tắc check-in trong giờ phòng mở và gọi trước giờ hẹn; chưa nghiệm thu E2E phiên bản này.
+
+- 21/12/2026: đổi màu thông báo check-in muộn trên mobile sang vàng nhạt; nội dung và điều kiện hiển thị không đổi.
+
+- 21/12/2026: cập nhật bản demo Windows/Android có lựa chọn mua thuốc bên ngoài; chưa nghiệm thu E2E.
+
+- 21/12/2026: bổ sung hướng dẫn chọn nhận thuốc tại quầy hoặc mua bên ngoài khi ký toa; chưa nghiệm thu end-to-end hay triển khai demo.
+
 - Căn trái tiêu đề và các nút thao tác trong bảng tiếp nhận; các bước thao tác không thay đổi.
 
 - Thêm trang 30, kịch bản demo gọn cho điện thoại, gồm phương án tiếp nhận không hẹn và giới hạn nghiệm thu.

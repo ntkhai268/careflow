@@ -1,5 +1,51 @@
 # Rà soát bảo vệ — 13/12/2026
 
+- 21/12: Đã push bốn commit chức năng và tài liệu lên feature/khai/followup-journey. Bản ZIP dữ liệu v2 ở local-dev/CareFlow-du-lieu-Mac-20261221-205009/CareFlow-du-lieu-Mac-private-v2.zip đã loại tệp MHTML không liên quan khỏi bản trước, kiểm CRC đạt; cả hai ZIP đều chứa bí mật và không mã hóa. Các tệp xóa sẵn, ảnh/bằng chứng và PDF phác đồ bị ignore vẫn chưa đưa lên Git.
+
+- 21/12: Chuẩn bị commit/push nhánh feature/khai/followup-journey theo yêu cầu. GitNexus detect-changes scope all báo CRITICAL, 33 execution flows; kiểm thử đã ghi tại các mục dưới, endpoint Hugging Face và Mac chưa nghiệm thu thực tế. Không đưa dump, bí mật, PDF phác đồ bị ignore, ảnh bằng chứng và các tệp xóa có sẵn vào commit; bộ chuyển dữ liệu riêng đã cung cấp.
+
+- 21/12 20:50: Tạo gói dữ liệu riêng local-dev/CareFlow-du-lieu-Mac-20261221-205009/CareFlow-du-lieu-Mac-private.zip (82.703.510 byte, 116 mục), gồm 13 dump mới, PDF/Markdown/ảnh phác đồ, khóa/cấu hình riêng và script/hướng dẫn, không có toàn bộ mã hoặc APK. Đã khôi phục thử 13 DB tách biệt, AI 12 tài liệu/1.882 đoạn; ZIP CRC đạt và có file SHA-256. Snapshot tuần tự online; RabbitMQ chưa sao lưu, vẫn có 1 message chờ và 27 message trong DLQ analytics. ZIP không mã hóa, chỉ lưu Drive riêng. Mã Windows vẫn chưa commit/push; Mac chưa nghiệm thu.
+
+- 21/12: Đã đóng gói local-dev/mac-transfer-20261221/CareFlow-Mac-M4-private.zip (581.131.774 byte), kiểm CRC toàn bộ 3.244 mục và ghi SHA-256 trong file cùng tên .sha256. ZIP chứa cả Git và khóa riêng, chỉ chuyển qua kênh tin cậy; chưa được kiểm thử thực tế trên Mac.
+
+- 21/12: Chuẩn bị chuyển Mac M4 tại local-dev/mac-transfer-20261221. Đã pg_dump 13 DB đang chạy trong khoảng vài giây, sau đó khôi phục thử toàn bộ trong container PostgreSQL/pgvector tách biệt; AI có 12 documents, 1.882 chunks, pgvector 0.8.7. Snapshot online tuần tự, không đồng thời liên DB. RabbitMQ không được sao lưu: một message ready consultation.completed.queue và DLQ analytics tổng 27, cần đối soát. Thêm scripts/start-demo-mac.py, profile qa, --check/--firebase/--huggingface và hướng dẫn 33; Compose config hai chế độ kiểm tra đạt trên Windows, image nền hỗ trợ arm64, chưa chạy Mac hoặc nghiệm thu E2E/cloud. Bộ chuyển chứa mã thay đổi chưa commit, PDF/ảnh, APK, khóa và cấu hình riêng, không đưa lên Git.
+
+- 21/12: Thêm tùy chọn RAG_INFERENCE_PROVIDER=huggingface cho AI service, dùng hai endpoint TEI HTTPS có token cho embedding bge-m3 và reranker-v2-m3; DB AI giữ tại CareFlow, worker cũ vẫn mặc định. Có overlay docker-compose.demo-huggingface.yml và hướng dẫn 32. Kiểm thử JDK 21: RagInferenceClientHuggingFaceTest 4/4, ClinicalHybridSearchServiceTest 4/4; docker compose config --quiet đạt. Chưa tạo endpoint, chưa nghiệm thu Hugging Face thật/Mac hoặc tương thích embedding; chưa build/cập nhật container đang chạy. Bộ test AI đầy đủ đã dừng vì một bài Spring đăng ký vào Eureka đang chạy, chưa có kết quả toàn bộ.
+
+- Bổ sung kịch bản demo ba chức năng dạng Markdown tại `huong-dan-su-dung/31-kich-ban-demo-ba-chuc-nang.md`; nội dung AI và toa nêu rõ điều kiện kiểm thử trước.
+
+- 21/12: Người dùng xác nhận máy đích là Mac mini M4 và hỏi phương án chạy AI/RAG trên cloud. Mới trao đổi kiến trúc, chưa chọn nhà cung cấp, triển khai hay chuyển dữ liệu.
+
+- 21/12: Rà soát chuyển Mac, chưa chuyển hay khôi phục dữ liệu: PostgreSQL Docker đang có 13 DB demo; demo_ai có 12 tài liệu và 1.882 đoạn, extension pgvector 0.8.7. Bộ demo-snapshot đủ 13 dump nhưng ngày 18/12; backup đầy đủ ngày 19/12 và các backup ngày 21/12 chỉ một số DB, chưa có snapshot đầy đủ mới nhất. Phác đồ gồm 15 Markdown theo dõi Git, 12 PDF bị ignore và 48 ảnh chưa theo dõi. Mã đang có thay đổi chưa commit, start-mac-demo.command đang bị xóa trong working tree. Demo Mac chưa nghiệm thu; RAG hiện dùng CUDA/NVIDIA và cache model, cần phương án Mac. R2, cấu hình và khóa riêng cần chuyển an toàn nếu dùng; PostgreSQL volume không tự đi theo repo.
+
+- 21/12: Theo yêu cầu thay quy tắc “phòng đang mở”: lịch hợp lệ được check-in mọi giờ trong đúng ngày khám, kể cả nghỉ trưa; bác sĩ vẫn gọi được khi phòng hoạt động. Chốt `NO_SHOW` chuyển sang mỗi phút 00:00–00:59 giờ Việt Nam cho lịch `WAITING` của ngày trước, không phụ thuộc giờ đóng phòng; nếu Queue dừng suốt khoảng này thì cần đối soát thủ công. Nội dung thông báo vắng mặt đã sửa theo mốc hết ngày. Không thay đổi QR, geofence hoặc phân quyền.
+- Đã cập nhật Queue, Appointment và Notification lên `careflow-demo`; giữ profile `qa` của Queue/Appointment và cấu hình Firebase Notification. Hai service và Notification health UP; lịch 21/12 13:30–14:00 vẫn `CONFIRMED`, phiếu NOI-001 `WAITING`, ADB reverse còn hoạt động. Backup DB trước cập nhật ở `local-dev/demo-backups/before-allday-checkin-20261221`, image cũ giữ tag `before-allday-checkin`. Không build lại APK vì chỉ sửa backend; chưa nghiệm thu quét QR E2E trên thiết bị.
+- Kiểm thử JDK 21: Common 53/53, Appointment 99/99, Queue 132/132 với PostgreSQL cô lập; Notification 35 đạt, 6 bài PostgreSQL bỏ qua. Đã dừng DB thử. Cần kiểm thử lại lời gọi ở 00:00–00:59 nếu thay đổi scheduler và theo dõi rủi ro sức chứa do cho đến muộn mà không cấp lại suất.
+
+- 21/12 lúc 11:37: Người dùng quét QR gặp thông báo gộp “Phòng đã đóng, hết suất hoặc lịch không còn hợp lệ”. Đối chiếu chỉ đọc: ROOM-01 nghỉ 11:30–13:30, lịch 13:30–14:00 vẫn `CONFIRMED`. Nhiều khả năng bị chặn do giờ nghỉ; chưa có log phân biệt trực tiếp lý do 409. Chưa thay đổi dữ liệu hay cấu hình.
+
+- 21/12: Theo yêu cầu bỏ chặn check-in trước 30 phút và gọi trước giờ hẹn. Chỉ cho check-in đúng ngày trong khoảng phòng đang mở, gồm các ca trước/sau khung; không cấp lại suất khi đến muộn, có thể vượt sức chứa dự kiến của khung hiện tại. Queue vẫn đánh dấu trễ và xếp theo giờ đến; kiểm tra QR/vị trí/phân quyền giữ nguyên. Lời mời sớm chỉ là tùy chọn, không quyết định điều kiện gọi. Đã bỏ dòng giải thích vị trí trên màn quét.
+- Đã cập nhật Appointment/Queue/web Docker profile `qa` và cài APK debug lên Motorola, ADB reverse 8080 còn hoạt động. Web 200, hai service UP; lịch ngày 21/12 13:30–14:00 và phiếu WAITING còn nguyên. ROOM-01 mở 07:30–11:30 và 13:30–16:30 nên hiện nghỉ trưa. Backup DB trước cập nhật tại `local-dev/demo-backups/before-flexible-checkin-20261221`, giữ image tag `before-flexible-checkin`.
+- Maven trên PostgreSQL cô lập: Common 53, Appointment 99, Queue 131 không lỗi/skip; bổ sung riêng check-in trễ khi khung sau đã đầy. Web build, Dart analyze và Android build đạt. Chưa nghiệm thu E2E QR thực tế hoặc trực quan trên thiết bị sau cài; index GitNexus báo CRITICAL cho điều kiện gọi, đồng hồ chờ và thứ tự. Đã dừng container DB thử.
+
+- 21/12: Sau xóa NOI-004, app bệnh nhân vẫn hiện thẻ “Đã xác nhận đến khám”. DB xác nhận không còn ca đang khám của bệnh nhân và chỉ còn hai lịch `CONFIRMED` ngày 20/12 cùng một lịch `COMPLETED`; app giữ hành trình hiện tại trong bộ nhớ và không đối soát lại khi đã có hành trình. Điện thoại để múi giờ `America/New_York`, tại thời điểm kiểm tra vẫn là 20/12 theo máy, trong khi giờ Việt Nam đã 21/12; bộ khôi phục dùng ngày máy. Chưa xác nhận chính xác thẻ đang trỏ lượt nào, chưa đổi múi giờ hay xóa dữ liệu app.
+
+- 21/12: Theo yêu cầu đã xóa đúng ca Nguyễn Thị Mai ngày 20/12 11:00–11:30 (consultation `42e1c4b5…`, lượt NOI-004 `fe3b79c3…`, lịch `c0636f80…`) và hai bản ghi idempotency/booking tham chiếu. Không có toa, CLS hoặc bàn giao gắn ca; giữ thông báo và sự kiện đã phát hành. Đã sao lưu 3 DB tại `local-dev/demo-backups/before-delete-noi004-20261221`. Kiểm tra bác sĩ không còn ca `IN_PROGRESS`; ca NOI-003 hoàn tất và lịch khác vẫn còn.
+
+- 21/12: Đối chiếu chỉ đọc cho thấy ca demo Nguyễn Thị Mai NOI-004 ngày 20/12 khung 11:00–11:30 vẫn `IN_PROGRESS`, gắn BS. Nguyễn Văn An; NOI-003 khung 10:00–10:30 đã `COMPLETED`. Hàng đợi bác sĩ lọc theo ngày hiện tại nên không hiện NOI-004 ngày trước; kiểm tra ca đang mở khi gọi tiếp có thể vẫn gặp ca này. Chưa thay đổi dữ liệu.
+
+- 21/12: Đổi thông báo check-in muộn ở hàng đợi mobile từ nền đỏ sang vàng nhạt, chữ tối; giữ nguyên nội dung. Dart analyze đạt, APK debug Firebase build và cài cập nhật trên Motorola thành công, ADB reverse 8080 còn hoạt động. Chưa xem lại trực quan màn thông báo sau cài.
+
+## 21/12/2026 · Lựa chọn mua thuốc bên ngoài
+
+- Đã build và triển khai Queue trước Prescription rồi web lên stack `careflow-demo`; Queue/Appointment/Consultation giữ profile `qa`. PostgreSQL Prescription migrate V5→V6 thành công, ba toa cũ còn trong DB; sao lưu trước migration tại `local-dev/demo-backups/before-external-purchase-20261221/prescription.dump`. Image cũ giữ tag `before-outside-purchase`; không tự rollback schema từ V6.
+- Build APK debug Firebase, cài `adb install -r` thành công lên Motorola `ZY22JRZ9GT`, đã reverse 8080. Web `/login` HTTP 200, gateway và 13 API health UP. Chưa đăng nhập hoặc tạo toa mới để xác minh UI, hàng đợi, thông báo và E2E; cần người dùng thử. RAG container đã khởi động lại, chưa thử truy vấn AI.
+
+- Theo lựa chọn người dùng, làm trên `feature/khai/followup-journey`; đã `git pull origin main` và nhánh đã cập nhật. Không stage, commit, push hay sửa các tệp xóa/untracked có sẵn.
+- Bác sĩ ghi nhận bệnh nhân mua ngoài khi ký toa; `externalPurchase` lưu bằng migration Prescription V6, phát sự kiện và Queue bỏ qua tạo lượt cấp thuốc. Mặc định cũ vẫn là quầy bệnh viện. Web và mobile hiển thị lựa chọn; hướng dẫn ở `huong-dan-su-dung/README.md`. Triển khai Queue trước Prescription để consumer cũ không nhận sự kiện mới.
+- Maven JDK 21: Common 53/53, Queue 101 đạt/26 bỏ qua, Prescription 111 đạt/23 bỏ qua; kiểm thử API lựa chọn riêng 1/1. Web build đạt; Flutter analyze sạch, test mapper 11/11. Docker daemon không chạy nên chưa kiểm migration PostgreSQL, broker hoặc E2E trên UI/thiết bị; chưa triển khai bản mới vào demo.
+- GitNexus rebuilt; phân tích báo HIGH cho mapper toa backend, kiểu toa web và mobile, một số điểm UNKNOWN. FTS không khả dụng, các flow bị cắt; đối chiếu tham chiếu bằng text search. Không coi đây là xác nhận đầy đủ phụ thuộc.
+
 - Căn trái tiêu đề và cụm nút thao tác ở bảng tiếp nhận để dễ đối chiếu khi cuộn ngang.
 
 ## 19/12/2026 · Push Android

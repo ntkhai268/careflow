@@ -31,6 +31,7 @@ public class PrescriptionResponse {
     private String followUpStatus;
 
     private String dispensingServicePointId;
+    private boolean externalPurchase;
     private LocalDateTime confirmedAt;
     private LocalDateTime dispensedAt;
     private UUID dispensedByUserId;

@@ -143,10 +143,23 @@ class ConsultationQueueSchedulerTest {
     }
 
     @Test
+    void lateAppointmentQueuesAfterPatientWhoArrivedEarlier() {
+        var late = laneEntry(SchedulingLane.NORMAL, 1, NOW);
+        late.setAppointmentId(UUID.randomUUID());
+        late.setScheduledStartAt(NOW.minusSeconds(3600));
+        late.setLateCheckIn(true);
+        var earlier = laneEntry(SchedulingLane.NORMAL, 2, NOW.minusSeconds(60));
+        earlier.setScheduledStartAt(NOW.minusSeconds(60));
+
+        assertThat(ConsultationQueueScheduler.previewNext(List.of(late, earlier), config(false), NOW))
+                .isSameAs(earlier);
+    }
+
+    @Test
     void futureAppointmentDoesNotBlockEarlyInvitation() {
         var future = laneEntry(SchedulingLane.NORMAL, 1, NOW);
         future.setScheduledStartAt(NOW.plusSeconds(360));
-        assertThat(ConsultationQueueScheduler.previewNext(List.of(future), config(false), NOW)).isNull();
+        assertThat(ConsultationQueueScheduler.previewNext(List.of(future), config(false), NOW)).isSameAs(future);
     }
 
     @Test
@@ -169,7 +182,7 @@ class ConsultationQueueSchedulerTest {
         var entry = laneEntry(SchedulingLane.NORMAL, 7, NOW.minusSeconds(3600));
         entry.setScheduledStartAt(NOW.minusSeconds(1800));
         entry.setAppointmentId(UUID.randomUUID());
-        assertThat(ConsultationQueueScheduler.waitFrom(entry)).isEqualTo(NOW.minusSeconds(1800));
+        assertThat(ConsultationQueueScheduler.waitFrom(entry)).isEqualTo(NOW.minusSeconds(3600));
         entry.setLateCheckIn(true);
         entry.setAwaySince(NOW.minusSeconds(2400));
         assertThat(ConsultationQueueScheduler.waitFrom(entry)).isEqualTo(NOW.minusSeconds(3000));

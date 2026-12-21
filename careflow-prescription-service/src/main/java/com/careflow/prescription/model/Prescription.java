@@ -54,6 +54,10 @@ public class Prescription extends BaseEntity {
     @Column(length = 80)
     private String dispensingServicePointId;
 
+    @Builder.Default
+    @Column(nullable = false)
+    private boolean externalPurchase = false;
+
     private java.time.Instant confirmedAt;
 
     private java.time.Instant dispensedAt;

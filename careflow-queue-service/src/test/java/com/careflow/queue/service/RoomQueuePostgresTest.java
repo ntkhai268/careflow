@@ -32,6 +32,29 @@ import static org.mockito.ArgumentMatchers.any;
 @EnabledIfEnvironmentVariable(named="R2_DB_TESTS",matches="1")
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class RoomQueuePostgresTest {
+    @Test void doctorCanCallNextBeforeAssignedTime() {
+        var entry = issue("R2-ROOM-01");
+        jdbc.update("UPDATE queue.queue_entries SET scheduled_start_at=now()+interval '2 hours' WHERE id=?", entry.entryId());
+        var called = queues.callNextInRoom("R2-ROOM-01", ACTOR, "DOCTOR", UUID.randomUUID().toString(), null).orElseThrow();
+        assertThat(called.entryId()).isEqualTo(entry.entryId());
+        assertThat(called.queueStatus()).isEqualTo(QueueStatus.CALLED);
+    }
+
+    @Test void doctorCanCallSpecificEntryBeforeAssignedTime() {
+        var entry = issue("R2-ROOM-01");
+        jdbc.update("UPDATE queue.queue_entries SET scheduled_start_at=now()+interval '2 hours' WHERE id=?", entry.entryId());
+        assertThat(queues.call(entry.entryId(), ACTOR, "DOCTOR", UUID.randomUUID().toString(), null).queueStatus())
+                .isEqualTo(QueueStatus.CALLED);
+    }
+
+    @Test void lateArrivalRemainsMarkedWhenAdmissionUsesOriginalBooking() {
+        var entry = scheduled(UUID.randomUUID(), "R2-ROOM-01");
+        jdbc.update("UPDATE queue.queue_entries SET scheduled_start_at=now()-interval '1 hour', time_slot='10:00-10:30' WHERE id=?", entry.getId());
+        var qr = context.getBean(QrTokenService.class).issueHospitalQr("HOSPITAL-MAIN", queues.businessDate(), "MORNING").token();
+        assertThat(check(entry, qr)).isEqualTo(200);
+        assertThat(jdbc.queryForObject("SELECT late_check_in FROM queue.queue_entries WHERE id=?", Boolean.class, entry.getId())).isTrue();
+    }
+
     private List<Integer> race(Runnable left, Runnable right) throws Exception {
         var gate = new CyclicBarrier(2);
         var pool = Executors.newFixedThreadPool(2);

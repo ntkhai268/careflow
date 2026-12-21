@@ -80,6 +80,7 @@ export function usePrescriptionForm({
   const [prescriptionId, setPrescriptionId] = useState<string | null>(null);
   const [prescriptionItems, setPrescriptionItems] = useState<PrescriptionItemRequest[]>([]);
   const [prescriptionNotes, setPrescriptionNotes] = useState("");
+  const [externalPurchase, setExternalPurchase] = useState(false);
   const [followUpDate, setFollowUpDate] = useState("");
   const [followUpDepartment, setFollowUpDepartment] = useState("");
   const [followUpTimeSlot, setFollowUpTimeSlot] = useState("");
@@ -361,13 +362,13 @@ export function usePrescriptionForm({
     if (!(await saveDraft())) return;
     setIsSaving(true);
     try {
-      const res = await prescriptionApi.confirmPrescription(prescriptionId);
+      const res = await prescriptionApi.confirmPrescription(prescriptionId, externalPurchase);
       setPrescriptionStatus(res.data.status);
       setFollowUpDelivery(res.data);
       showToast(
         res.data.followUpDate && res.data.followUpStatus !== "SCHEDULED"
           ? "Toa đã ký. Lịch tái khám chưa được xác nhận; kiểm tra trạng thái và thử lại."
-          : "Toa đã ký; hệ thống đang chuyển thông tin đến quầy thuốc.",
+          : res.data.externalPurchase ? "Toa đã ký; bệnh nhân mua thuốc bên ngoài." : "Toa đã ký; hệ thống đang chuyển thông tin đến quầy thuốc.",
         res.data.followUpDate && res.data.followUpStatus !== "SCHEDULED" ? "warning" : "success"
       );
     } catch (err) {
@@ -421,7 +422,9 @@ export function usePrescriptionForm({
       isOpen: true,
       title: "Ký & Xác nhận Đơn thuốc",
       message:
-        "Bác sĩ có chắc chắn muốn KÝ và XÁC NHẬN đơn thuốc này? Sau khi xác nhận, đơn thuốc sẽ được chuyển tới Quầy thuốc và không thể sửa đổi.",
+        externalPurchase
+          ? "Xác nhận ký toa cho bệnh nhân mua thuốc bên ngoài? Toa không thể sửa đổi sau khi ký."
+          : "Xác nhận ký toa và chuyển tới quầy thuốc? Toa không thể sửa đổi sau khi ký.",
       variant: "purple",
       showItemList: true,
       onConfirm: executeConfirmPrescription,
@@ -439,6 +442,8 @@ export function usePrescriptionForm({
     editPrescriptionItems,
     prescriptionNotes,
     setPrescriptionNotes,
+    externalPurchase,
+    setExternalPurchase,
     followUpDate,
     setFollowUpDate,
     followUpDepartment,

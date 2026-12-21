@@ -26,6 +26,8 @@ interface PrescriptionRightPanelProps {
   editPrescriptionItems: (items: PrescriptionItemRequest[]) => void;
   prescriptionNotes: string;
   setPrescriptionNotes: (val: string) => void;
+  externalPurchase: boolean;
+  setExternalPurchase: (val: boolean) => void;
   showPrescriptionNotes: boolean;
   setShowPrescriptionNotes: (val: boolean) => void;
   followUpDate: string;
@@ -62,6 +64,8 @@ export default function PrescriptionRightPanel({
   editPrescriptionItems,
   prescriptionNotes,
   setPrescriptionNotes,
+  externalPurchase,
+  setExternalPurchase,
   showPrescriptionNotes,
   setShowPrescriptionNotes,
   followUpDelivery,
@@ -163,6 +167,16 @@ export default function PrescriptionRightPanel({
                 disabled={isSaving}
                 onChange={setPrescriptionItems}
               />
+            )}
+            {prescriptionItems.length > 0 && !isPrescriptionLocked && (
+              <fieldset className="mt-4 space-y-2 text-xs text-[#17242D]" disabled={isSaving}>
+                <legend className="mb-2 font-bold">Nơi nhận thuốc</legend>
+                <label className="flex items-center gap-2"><input type="radio" name="dispensing" checked={!externalPurchase} onChange={() => setExternalPurchase(false)} /> Quầy thuốc bệnh viện</label>
+                <label className="flex items-center gap-2"><input type="radio" name="dispensing" checked={externalPurchase} onChange={() => setExternalPurchase(true)} /> Mua thuốc bên ngoài</label>
+              </fieldset>
+            )}
+            {isPrescriptionLocked && followUpDelivery && (
+              <p className="mt-4 text-xs text-[#4D626E]">{followUpDelivery.externalPurchase ? "Mua thuốc bên ngoài" : "Nhận tại quầy thuốc bệnh viện"}</p>
             )}
           </div>
 

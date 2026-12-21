@@ -1,6 +1,7 @@
 package com.careflow.prescription.service;
 
 import com.careflow.common.exception.BusinessException;
+import com.careflow.common.event.EventEnvelope;
 import com.careflow.prescription.config.*;
 import com.careflow.prescription.mapper.PrescriptionMapper;
 import com.careflow.prescription.model.*;
@@ -50,6 +51,24 @@ class PrescriptionConfirmationRetryTest {
         assertThat(service.confirmPrescription(id, doctor, "DOCTOR").getStatus()).isEqualTo(status);
         verify(repository, never()).save(any());
         verifyNoInteractions(appointments, directory, queue, outbox);
+    }
+
+    @Test
+    void externalPurchaseSignsAndEmitsEventWithoutPharmacyLookup() {
+        prescription.setStatus(PrescriptionStatus.DRAFT);
+        prescription.addItem(PrescriptionItem.builder().medicineName("Test").build());
+        when(consultations.getConsultation(consultation)).thenReturn(new ConsultationClient.ConsultationContext(
+                consultation, patient, doctor, "IN_PROGRESS"));
+        when(repository.save(prescription)).thenReturn(prescription);
+
+        var response = service.confirmPrescription(id, doctor, "DOCTOR", true);
+
+        assertThat(response.isExternalPurchase()).isTrue();
+        assertThat(response.getDispensingServicePointId()).isNull();
+        verifyNoInteractions(directory, queue);
+        var event = org.mockito.ArgumentCaptor.forClass(EventEnvelope.class);
+        verify(outbox).append(eq(id), eq("PrescriptionIssued"), anyString(), event.capture());
+        assertThat(event.getValue().payload().get("externalPurchase").asBoolean()).isTrue();
     }
 
     @Test

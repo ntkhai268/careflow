@@ -1,0 +1,1185 @@
+erDiagram
+    %% database__table. ? = nullable, ! or no suffix = required
+    %% PK = primary key, FK = foreign key, UK = unique column
+    %% Solid lines = PostgreSQL FKs, dotted lines = selected logical references
+  identity__auth_rate_windows {
+    varchar bucket PK "character varying(120)!"
+    integer hits
+    timestamptz expires_at "timestamp with time zone!"
+  }
+  identity__biometric_devices {
+    uuid id PK
+    uuid user_id FK
+    varchar secret_hash "character varying(64)!"
+    varchar dpop_jkt "character varying(43)!"
+    timestamptz created_at "timestamp with time zone!"
+    timestamptz last_used_at "timestamp with time zone?"
+    timestamptz expires_at "timestamp with time zone!"
+    timestamptz revoked_at "timestamp with time zone?"
+  }
+  identity__document_checks {
+    uuid id PK
+    uuid user_id FK
+    uuid request_key
+    varchar payload_fingerprint "character varying(64)!"
+    bytea sealed_fields "?"
+    varchar masked_document_number "character varying(20)!"
+    varchar status "character varying(24)!"
+    varchar reason "character varying(40)?"
+    varchar consent_version "character varying(16)!"
+    timestamptz created_at "timestamp with time zone!"
+    timestamptz reviewed_at "timestamp with time zone?"
+    uuid reviewed_by FK "?"
+    varchar review_reference "character varying(80)?"
+  }
+  identity__dpop_replays {
+    varchar proof_hash PK "character varying(64)!"
+    timestamptz expires_at "timestamp with time zone!"
+  }
+  identity__ekyc_request_budget {
+    date month_start PK
+    integer requests_used
+  }
+  identity__ekyc_verifications {
+    uuid id PK
+    uuid user_id FK
+    uuid request_key
+    varchar payload_fingerprint "character varying(64)!"
+    varchar status "character varying(24)!"
+    varchar consent_version "character varying(16)!"
+    varchar masked_document_number "character varying(20)?"
+    varchar reason "character varying(40)?"
+    timestamptz created_at "timestamp with time zone!"
+    timestamptz processed_at "timestamp with time zone?"
+  }
+  identity__login_challenges {
+    uuid id PK
+    uuid user_id FK
+    varchar kind "character varying(20)!"
+    text request_json
+    varchar dpop_jkt "character varying(43)!"
+    timestamptz expires_at "timestamp with time zone!"
+    uuid staff_grant_id FK "?"
+  }
+  identity__login_questions {
+    uuid user_id PK, FK
+    varchar question_id "character varying(20)!"
+    varchar answer_hash "character varying(100)!"
+  }
+  identity__mail_delivery_events {
+    varchar event_id PK "character varying(150)!"
+    varchar provider_message_id "character varying(100)!"
+    varchar delivery_status "character varying(24)!"
+    timestamptz occurred_at "timestamp with time zone!"
+    timestamptz received_at "timestamp with time zone!"
+  }
+  identity__mfa_credentials {
+    uuid user_id PK, FK
+    text secret_ciphertext
+    boolean enabled
+    timestamptz pending_expires_at "timestamp with time zone?"
+    bigint last_counter
+    integer failed_attempts
+    timestamptz locked_until "timestamp with time zone?"
+  }
+  identity__mfa_recovery_codes {
+    uuid user_id PK, FK
+    varchar code_hash PK "character varying(64)!"
+  }
+  identity__passkeys {
+    text credential_id PK
+    uuid user_id FK
+    text public_key_cose
+    bigint signature_count
+    timestamptz created_at "timestamp with time zone!"
+  }
+  identity__password_reset_codes {
+    varchar email_fingerprint PK "character varying(64)!"
+    uuid challenge_id UK "?"
+    uuid user_id FK "?"
+    varchar code_hash "character varying(100)?"
+    varchar dpop_jkt "character varying(43)?"
+    timestamptz created_at "timestamp with time zone!"
+    timestamptz last_sent_at "timestamp with time zone!"
+    timestamptz expires_at "timestamp with time zone?"
+    timestamptz used_at "timestamp with time zone?"
+    integer failed_attempts
+    timestamptz window_started_at "timestamp with time zone!"
+    integer send_count
+    varchar delivery_state "character varying(16)!"
+    timestamptz verified_at "timestamp with time zone?"
+    varchar reset_token_hash "character varying(64)?"
+    timestamptz reset_expires_at "timestamp with time zone?"
+  }
+  identity__recovery_mail_outbox {
+    uuid id PK
+    uuid challenge_id
+    varchar kind "character varying(16)!"
+    bytea payload "?"
+    integer attempts
+    timestamptz available_at "timestamp with time zone!"
+    timestamptz expires_at "timestamp with time zone!"
+    varchar state "character varying(16)!"
+    timestamptz created_at "timestamp with time zone!"
+    varchar provider_message_id "character varying(100)?"
+    varchar delivery_status "character varying(24)!"
+  }
+  identity__refresh_tokens {
+    uuid id PK
+    uuid user_id FK
+    varchar token_hash UK "character varying(64)!"
+    timestamptz expires_at "timestamp with time zone!"
+    timestamptz revoked_at "timestamp with time zone?"
+    varchar replaced_by_token_hash "character varying(64)?"
+    timestamptz created_at "timestamp with time zone!"
+    varchar dpop_jkt "character varying(43)?"
+    timestamptz absolute_expires_at "timestamp with time zone!"
+    varchar authentication_method "character varying(16)!"
+    timestamptz authenticated_at "timestamp with time zone!"
+    timestamptz last_interactive_at "timestamp with time zone!"
+  }
+  identity__security_events {
+    uuid id PK
+    uuid user_id FK
+    varchar event_type "character varying(48)!"
+    timestamptz occurred_at "timestamp with time zone!"
+  }
+  identity__signup_challenges {
+    varchar email_fingerprint PK "character varying(64)!"
+    uuid request_id UK "?"
+    varchar email "character varying(255)?"
+    varchar username "character varying(50)?"
+    varchar password_hash "character varying(255)?"
+    varchar code_hash "character varying(100)?"
+    varchar dpop_jkt "character varying(43)?"
+    boolean eligible
+    timestamptz expires_at "timestamp with time zone?"
+    timestamptz used_at "timestamp with time zone?"
+    integer failed_attempts
+    varchar delivery_state "character varying(16)!"
+    timestamptz last_sent_at "timestamp with time zone?"
+    timestamptz window_started_at "timestamp with time zone!"
+    integer send_count
+  }
+  identity__staff_account_audit {
+    uuid id PK
+    uuid actor_id FK
+    uuid user_id FK
+    varchar action "character varying(24)!"
+    varchar previous_value "character varying(20)?"
+    varchar new_value "character varying(20)!"
+    timestamptz created_at "timestamp with time zone!"
+  }
+  identity__staff_account_provisioning {
+    uuid user_id PK, FK
+    uuid created_by FK
+    uuid request_id
+    varchar request_fingerprint "character varying(64)!"
+    varchar display_name "character varying(100)!"
+    timestamptz created_at "timestamp with time zone!"
+  }
+  identity__staff_passkey_grants {
+    uuid id PK
+    uuid user_id FK
+    varchar token_hash UK "character varying(64)!"
+    varchar activation_hash "character varying(64)!"
+    integer failed_attempts
+    varchar kind "character varying(12)!"
+    uuid issued_by FK "?"
+    varchar identity_check_reference "character varying(300)!"
+    timestamptz created_at "timestamp with time zone!"
+    timestamptz expires_at "timestamp with time zone!"
+    timestamptz used_at "timestamp with time zone?"
+  }
+  identity__users {
+    uuid id PK
+    varchar username "character varying(50)!"
+    varchar email "character varying(255)!"
+    varchar password_hash "character varying(255)!"
+    varchar role "character varying(20)!"
+    varchar status "character varying(20)!"
+    integer failed_login_attempts
+    timestamptz locked_until "timestamp with time zone?"
+    timestamptz last_login_at "timestamp with time zone?"
+    bigint version
+    timestamptz created_at "timestamp with time zone!"
+    timestamptz updated_at "timestamp with time zone!"
+    timestamptz email_verified_at "timestamp with time zone?"
+  }
+  hospital_directory__departments {
+    varchar code PK "character varying(50)!"
+    timestamptz created_at "timestamp(6) with time zone!"
+    varchar description "character varying(500)?"
+    uuid id UK
+    boolean is_active
+    varchar name "character varying(100)!"
+    timestamptz updated_at "timestamp(6) with time zone!"
+  }
+  hospital_directory__doctor_profiles {
+    uuid id PK
+    timestamptz created_at "timestamp(6) with time zone!"
+    timestamptz updated_at "timestamp(6) with time zone!"
+    varchar department_code "character varying(50)?"
+    varchar assigned_room_id "character varying(50)?"
+    varchar full_name "character varying(150)!"
+    boolean is_active
+    varchar license_number "character varying(50)?"
+    boolean primary_for_booking "?"
+    varchar specialization "character varying(100)?"
+    varchar title "character varying(50)?"
+    uuid user_id UK
+  }
+  hospital_directory__medical_service_prices {
+    uuid id PK
+    varchar code "character varying(50)!"
+    varchar name "character varying(150)!"
+    varchar description "character varying(500)?"
+    bigint amount
+    varchar currency "character varying(3)!"
+    bigint version
+    timestamptz effective_at "timestamp with time zone!"
+    boolean active
+    integer estimated_minutes
+    uuid created_by "?"
+    timestamptz created_at "timestamp with time zone!"
+  }
+  hospital_directory__rooms {
+    varchar id PK "character varying(50)!"
+    timestamptz created_at "timestamp(6) with time zone!"
+    varchar department_code "character varying(50)!"
+    varchar display_name "character varying(150)!"
+    boolean is_active
+    varchar room_type "character varying(30)!"
+    timestamptz updated_at "timestamp(6) with time zone!"
+  }
+  hospital_directory__staff_assignments {
+    uuid id PK
+    timestamptz created_at "timestamp(6) with time zone!"
+    timestamptz updated_at "timestamp(6) with time zone!"
+    varchar department_code "character varying(50)!"
+    boolean is_active
+    varchar room_id "character varying(50)!"
+    uuid user_id
+  }
+  patient__health_record_files {
+    uuid id PK
+    uuid health_record_id FK
+    varchar file_name "character varying(255)!"
+    varchar stored_path "character varying(500)!"
+    bigint file_size "?"
+    varchar content_type "character varying(100)?"
+    timestamptz created_at "timestamp with time zone!"
+    timestamptz updated_at "timestamp with time zone!"
+  }
+  patient__health_records {
+    uuid id PK
+    uuid patient_id FK
+    varchar title "character varying(255)!"
+    date record_date
+    varchar facility_name "character varying(255)!"
+    text notes "?"
+    numeric blood_sugar "numeric(5,2)?"
+    varchar blood_pressure "character varying(10)?"
+    numeric height_cm "numeric(5,1)?"
+    numeric weight_kg "numeric(5,1)?"
+    numeric bmi "numeric(4,1)?"
+    numeric waist_cm "numeric(5,1)?"
+    varchar blood_type "character varying(5)?"
+    integer pulse "?"
+    numeric temperature "numeric(4,1)?"
+    integer respiratory_rate "?"
+    varchar drug_allergy "character varying(15)?"
+    varchar chemical_allergy "character varying(15)?"
+    varchar food_allergy "character varying(15)?"
+    varchar heart_disease "character varying(15)?"
+    varchar hypertension "character varying(15)?"
+    varchar mental_illness "character varying(15)?"
+    varchar cancer "character varying(15)?"
+    varchar asthma "character varying(15)?"
+    varchar epilepsy "character varying(15)?"
+    varchar tuberculosis "character varying(15)?"
+    timestamptz created_at "timestamp with time zone!"
+    timestamptz updated_at "timestamp with time zone!"
+  }
+  patient__patient_allergies {
+    uuid id PK
+    uuid patient_id FK
+    varchar allergy_name "character varying(100)!"
+    varchar allergy_group "character varying(100)?"
+    varchar severity "character varying(20)!"
+    varchar reaction "character varying(255)?"
+    varchar confirmed_by "character varying(100)?"
+    timestamptz created_at "timestamp with time zone?"
+    timestamptz updated_at "timestamp with time zone?"
+  }
+  patient__patient_link_authorizations {
+    uuid id PK
+    uuid user_id
+    character token_hash UK "character(64)!"
+    timestamptz expires_at "timestamp with time zone!"
+    timestamptz used_at "timestamp with time zone?"
+    timestamptz created_at "timestamp with time zone!"
+  }
+  patient__patient_profile_link_audit {
+    uuid id PK
+    uuid link_id FK "?"
+    uuid actor_id
+    varchar action "character varying(40)!"
+    timestamptz created_at "timestamp with time zone!"
+  }
+  patient__patient_profile_links {
+    uuid id PK
+    uuid patient_id FK
+    uuid owner_id
+    varchar room_id "character varying(50)!"
+    uuid requested_by
+    uuid identity_check_id
+    varchar reference "character varying(80)!"
+    varchar status "character varying(30)!"
+    timestamptz expires_at "timestamp with time zone!"
+    uuid decided_by "?"
+    timestamptz decided_at "timestamp with time zone?"
+    timestamptz created_at "timestamp with time zone!"
+  }
+  patient__patient_reception_audit {
+    uuid id PK
+    uuid actor_id
+    varchar room_id "character varying(50)!"
+    varchar action "character varying(32)!"
+    uuid patient_id FK "?"
+    timestamptz created_at "timestamp with time zone!"
+  }
+  patient__patient_reception_commands {
+    uuid actor_id PK
+    uuid request_id PK
+    varchar fingerprint "character varying(64)!"
+    uuid patient_id FK
+    timestamptz created_at "timestamp with time zone!"
+  }
+  patient__patient_reception_search_rate {
+    uuid actor_id PK
+    timestamptz window_at PK "timestamp with time zone!"
+    integer attempts
+  }
+  patient__patients {
+    uuid id PK
+    uuid user_id "?"
+    varchar full_name "character varying(100)!"
+    date date_of_birth "?"
+    varchar gender "character varying(10)?"
+    varchar phone "character varying(15)?"
+    varchar id_card_number "character varying(20)?"
+    varchar insurance_number "character varying(20)?"
+    varchar occupation "character varying(100)?"
+    varchar address "character varying(500)?"
+    varchar avatar_url "character varying(255)?"
+    timestamptz created_at "timestamp with time zone!"
+    timestamptz updated_at "timestamp with time zone!"
+    varchar allergy_notes "character varying(500)?"
+    varchar medical_history "character varying(1000)?"
+    uuid reception_created_by_user_id "?"
+    varchar reception_room_id "character varying(50)?"
+  }
+  appointment__appointment_booking_commands {
+    varchar scope_key PK "character varying(255)!"
+    varchar fingerprint "character varying(64)!"
+    uuid appointment_id FK
+    timestamptz created_at "timestamp with time zone!"
+  }
+  appointment__appointment_outbox_events {
+    uuid event_id PK
+    uuid aggregate_id
+    varchar event_type "character varying(100)!"
+    varchar routing_key "character varying(100)!"
+    jsonb payload
+    varchar status "character varying(20)!"
+    integer attempts
+    timestamptz next_attempt_at "timestamp with time zone!"
+    timestamptz published_at "timestamp with time zone?"
+    text last_error "?"
+    timestamptz created_at "timestamp with time zone!"
+  }
+  appointment__appointment_room_schedules {
+    varchar room_id PK "character varying(50)!"
+    bigint version
+    date effective_from
+    jsonb definition
+    uuid updated_by "?"
+    timestamptz updated_at "timestamp with time zone!"
+  }
+  appointment__appointment_schedule_revisions {
+    varchar room_id PK, FK "character varying(50)!"
+    bigint version PK
+    date effective_from
+    jsonb definition
+    uuid created_by "?"
+    timestamptz created_at "timestamp with time zone!"
+  }
+  appointment__appointment_slot_locks {
+    varchar slot_key PK "character varying(200)!"
+    timestamptz created_at "timestamp with time zone!"
+  }
+  appointment__appointments {
+    uuid id PK
+    uuid patient_id
+    varchar patient_name "character varying(150)?"
+    varchar department "character varying(30)!"
+    uuid doctor_id "?"
+    varchar doctor_name "character varying(150)?"
+    date appointment_date
+    varchar time_slot "character varying(20)!"
+    varchar status "character varying(20)!"
+    varchar reason "character varying(500)?"
+    varchar notes "character varying(1000)?"
+    varchar queue_number "character varying(20)?"
+    timestamptz created_at "timestamp with time zone!"
+    timestamptz updated_at "timestamp with time zone!"
+    uuid owner_user_id
+    uuid department_id
+    varchar room_id "character varying(50)!"
+    varchar room_display_name "character varying(150)!"
+    uuid source_consultation_id "?"
+    varchar service_code "character varying(50)?"
+    varchar service_name "character varying(150)?"
+    bigint price_version "?"
+    bigint quoted_amount "?"
+    varchar quoted_currency "character varying(3)?"
+    timestamptz price_effective_at "timestamp with time zone?"
+  }
+  queue__appointment_cancellations {
+    uuid appointment_id PK
+    uuid cancellation_event_id "?"
+    timestamptz cancelled_at "timestamp with time zone!"
+  }
+  queue__hospital_check_in_configs {
+    uuid id PK
+    varchar facility_code UK "character varying(50)!"
+    varchar facility_name "character varying(160)!"
+    double_precision latitude "double precision!"
+    double_precision longitude "double precision!"
+    double_precision allowed_radius_meters "double precision!"
+    double_precision max_accuracy_meters "double precision!"
+    bigint version
+    timestamptz created_at "timestamp with time zone!"
+    timestamptz updated_at "timestamp with time zone!"
+  }
+  queue__idempotency_records {
+    uuid id PK
+    varchar command_name "character varying(50)!"
+    uuid scope_id
+    varchar idempotency_key "character varying(100)!"
+    varchar request_fingerprint "character varying(64)!"
+    uuid result_entry_id FK "?"
+    boolean empty_result
+    timestamptz created_at "timestamp with time zone!"
+  }
+  queue__outbox_events {
+    uuid event_id PK
+    varchar aggregate_type "character varying(50)!"
+    uuid aggregate_id
+    varchar event_type "character varying(100)!"
+    integer event_version
+    bigint aggregate_version
+    varchar exchange_name "character varying(100)!"
+    varchar routing_key "character varying(100)!"
+    jsonb payload
+    varchar status "character varying(20)!"
+    integer attempts
+    timestamptz occurred_at "timestamp with time zone!"
+    timestamptz next_attempt_at "timestamp with time zone!"
+    timestamptz published_at "timestamp with time zone?"
+    text last_error "?"
+    timestamptz created_at "timestamp with time zone!"
+  }
+  queue__processed_events {
+    uuid event_id PK
+    varchar consumer_name PK "character varying(100)!"
+    varchar event_type "character varying(100)!"
+    timestamptz processed_at "timestamp with time zone!"
+  }
+  queue__queue_configs {
+    uuid id PK
+    uuid department_id
+    varchar department_name_snapshot "character varying(100)!"
+    varchar queue_prefix "character varying(10)!"
+    varchar room_code "character varying(50)?"
+    integer priority_ratio_n
+    integer normal_ratio_m
+    integer avg_consultation_minutes
+    integer near_turn_threshold
+    varchar missed_policy "character varying(30)!"
+    date scheduler_date "?"
+    varchar cycle_phase "character varying(20)!"
+    integer served_in_phase
+    varchar normal_cursor "character varying(20)!"
+    boolean is_active
+    bigint version
+    timestamptz created_at "timestamp with time zone!"
+    timestamptz updated_at "timestamp with time zone!"
+    varchar last_served_lane "character varying(30)?"
+    bigint policy_version
+  }
+  queue__queue_entries {
+    uuid id PK
+    uuid queue_config_id FK "?"
+    uuid department_id FK "?"
+    uuid appointment_id UK "?"
+    uuid patient_id
+    uuid user_id "?"
+    date queue_date
+    integer sequence_number
+    varchar queue_number "character varying(20)!"
+    varchar priority_level "character varying(20)!"
+    varchar status "character varying(20)!"
+    timestamptz checked_in_at "timestamp with time zone?"
+    timestamptz eligible_since_at "timestamp with time zone?"
+    timestamptz called_at "timestamp with time zone?"
+    timestamptz started_at "timestamp with time zone?"
+    timestamptz completed_at "timestamp with time zone?"
+    timestamptz missed_at "timestamp with time zone?"
+    timestamptz cancelled_at "timestamp with time zone?"
+    integer missed_count
+    integer estimated_wait_minutes "?"
+    bigint version
+    timestamptz created_at "timestamp with time zone!"
+    timestamptz updated_at "timestamp with time zone!"
+    integer call_attempts
+    timestamptz near_turn_notified_at "timestamp with time zone?"
+    timestamptz scheduled_start_at "timestamp with time zone?"
+    uuid checked_in_by_user_id "?"
+    varchar priority_reason_code "character varying(50)?"
+    varchar department_code "character varying(50)?"
+    varchar time_slot "character varying(20)?"
+    varchar room_display_name_snapshot "character varying(150)?"
+    uuid called_by_user_id "?"
+    varchar queue_type "character varying(30)!"
+    varchar consultation_phase "character varying(30)?"
+    varchar queue_class "character varying(20)?"
+    varchar service_point_id "character varying(80)?"
+    uuid consultation_id "?"
+    uuid lab_order_id "?"
+    uuid prescription_id "?"
+    varchar check_in_method "character varying(40)?"
+    double_precision check_in_distance_meters "double precision?"
+    double_precision check_in_accuracy_meters "double precision?"
+    double_precision check_in_latitude "double precision?"
+    double_precision check_in_longitude "double precision?"
+    varchar patient_name_snapshot "character varying(150)?"
+    varchar service_code "character varying(50)?"
+  }
+  queue__queue_number_sequences {
+    uuid id PK
+    uuid queue_config_id FK
+    date queue_date
+    integer last_number
+    bigint version
+    timestamptz updated_at "timestamp with time zone!"
+  }
+  queue__room_policy_audit {
+    uuid id PK
+    uuid queue_config_id FK
+    uuid actor_id
+    bigint policy_version
+    jsonb settings
+    timestamptz created_at "timestamp with time zone!"
+  }
+  queue__service_point_sequences {
+    uuid id PK
+    varchar service_point_id "character varying(80)!"
+    date queue_date
+    integer last_number
+    bigint version
+    timestamptz updated_at "timestamp with time zone!"
+  }
+  consultation__consultation_doctor_locks {
+    uuid doctor_id PK
+  }
+  consultation__consultation_event_outbox {
+    uuid event_id PK
+    uuid aggregate_id
+    varchar event_type "character varying(80)!"
+    varchar exchange_name "character varying(100)!"
+    varchar routing_key "character varying(100)!"
+    jsonb payload
+    timestamptz created_at "timestamp with time zone!"
+    timestamptz published_at "timestamp with time zone?"
+    integer attempts
+    timestamptz next_attempt_at "timestamp with time zone!"
+  }
+  consultation__consultation_handovers {
+    uuid id PK
+    timestamptz created_at "timestamp with time zone!"
+    timestamptz updated_at "timestamp with time zone!"
+    uuid consultation_id FK
+    uuid patient_id
+    uuid from_doctor_id
+    uuid to_doctor_id
+    uuid initiated_by
+    varchar from_doctor_name "character varying(255)?"
+    varchar to_doctor_name "character varying(255)?"
+    varchar department_code "character varying(255)!"
+    varchar room_id "character varying(255)!"
+    text reason
+    text situation
+    text background
+    text assessment
+    text recommendation
+    boolean exceptional
+    varchar status "character varying(255)!"
+    bigint version
+    uuid decided_by "?"
+    timestamptz decided_at "timestamp with time zone?"
+    text decision_note "?"
+    varchar patient_name "character varying(150)?"
+    text clinical_snapshot "?"
+  }
+  consultation__consultations {
+    uuid id PK
+    timestamptz created_at "timestamp with time zone!"
+    timestamptz updated_at "timestamp with time zone!"
+    uuid appointment_id "?"
+    uuid patient_id
+    uuid doctor_id
+    varchar doctor_name "character varying(150)?"
+    varchar department_code "character varying(50)?"
+    varchar department_name "character varying(100)?"
+    numeric temperature "numeric(4,1)?"
+    varchar blood_pressure "character varying(20)?"
+    integer heart_rate "?"
+    integer spo2 "?"
+    numeric height "numeric(5,1)?"
+    numeric weight "numeric(5,1)?"
+    text symptoms "?"
+    text clinical_notes "?"
+    varchar icd10_code "character varying(10)?"
+    varchar icd10_name "character varying(500)?"
+    text diagnosis "?"
+    varchar status "character varying(20)!"
+    timestamp started_at "timestamp without time zone?"
+    timestamp completed_at "timestamp without time zone?"
+    uuid responsible_doctor_id "?"
+    varchar responsible_doctor_name "character varying(150)?"
+    bigint version
+    varchar patient_name "character varying(150)?"
+    uuid queue_entry_id "?"
+  }
+  consultation__handover_coordinator_audit {
+    uuid id PK
+    timestamptz created_at "timestamp with time zone!"
+    timestamptz updated_at "timestamp with time zone!"
+    uuid doctor_id
+    uuid actor_id
+    boolean granted
+    text reason
+  }
+  consultation__handover_coordinators {
+    uuid doctor_id PK
+    boolean active
+    uuid granted_by
+    timestamptz granted_at "timestamp with time zone!"
+    text grant_reason
+    uuid revoked_by "?"
+    timestamptz revoked_at "timestamp with time zone?"
+    text revoke_reason "?"
+  }
+  lab__lab_event_outbox {
+    uuid event_id PK
+    uuid aggregate_id
+    varchar event_type "character varying(80)!"
+    varchar exchange_name "character varying(100)!"
+    varchar routing_key "character varying(100)!"
+    jsonb payload
+    timestamptz created_at "timestamp with time zone!"
+    timestamptz published_at "timestamp with time zone?"
+    integer attempts
+    timestamptz next_attempt_at "timestamp with time zone!"
+  }
+  lab__lab_order_items {
+    uuid id PK
+    uuid lab_order_id FK
+    varchar service_code "character varying(50)!"
+    varchar service_name "character varying(255)!"
+    varchar service_point_id "character varying(80)!"
+    boolean required
+    varchar status "character varying(30)!"
+    varchar result_value "character varying(255)?"
+    varchar result_unit "character varying(50)?"
+    varchar reference_range "character varying(100)?"
+    varchar result_flag "character varying(30)?"
+    text comment "?"
+    uuid performed_by_staff_id "?"
+    timestamptz performed_at "timestamp with time zone?"
+    timestamptz created_at "timestamp with time zone!"
+    timestamptz updated_at "timestamp with time zone!"
+  }
+  lab__lab_orders {
+    uuid id PK
+    uuid consultation_id
+    uuid patient_id
+    uuid ordered_by_doctor_id
+    uuid department_id "?"
+    text clinical_note "?"
+    varchar status "character varying(30)!"
+    varchar payment_status "character varying(30)!"
+    timestamptz created_at "timestamp with time zone!"
+    timestamptz updated_at "timestamp with time zone!"
+    uuid source_queue_entry_id "?"
+    uuid source_verified_by "?"
+    timestamptz source_verified_at "timestamp with time zone?"
+    bigint version
+  }
+  lab__lab_service_catalog {
+    varchar service_code PK "character varying(50)!"
+    varchar service_name "character varying(255)!"
+    varchar service_point_id "character varying(100)!"
+    varchar preparation_instruction "character varying(500)?"
+    boolean is_active
+  }
+  prescription__drugs_dictionary {
+    uuid id PK
+    timestamptz created_at "timestamp with time zone!"
+    timestamptz updated_at "timestamp with time zone!"
+    varchar code UK "character varying(50)!"
+    varchar name "character varying(200)!"
+    varchar unit "character varying(50)?"
+    text description "?"
+    boolean active
+  }
+  prescription__prescription_ai_sources {
+    uuid job_id PK
+    integer transcript_revision PK
+    uuid prescription_id FK
+    uuid consultation_id
+    uuid actor_id
+    varchar result_hash "character varying(64)!"
+    timestamptz created_at "timestamp with time zone!"
+  }
+  prescription__prescription_event_outbox {
+    uuid event_id PK
+    uuid aggregate_id
+    varchar event_type "character varying(80)!"
+    varchar exchange_name "character varying(100)!"
+    varchar routing_key "character varying(100)!"
+    jsonb payload
+    timestamptz created_at "timestamp with time zone!"
+    timestamptz published_at "timestamp with time zone?"
+    integer attempts
+    timestamptz next_attempt_at "timestamp with time zone!"
+  }
+  prescription__prescription_items {
+    uuid id PK
+    timestamptz created_at "timestamp with time zone!"
+    timestamptz updated_at "timestamp with time zone!"
+    uuid prescription_id FK
+    varchar medicine_name "character varying(255)!"
+    varchar medicine_code "character varying(50)?"
+    varchar unit "character varying(50)?"
+    varchar dosage "character varying(100)?"
+    varchar frequency "character varying(100)?"
+    varchar timing "character varying(100)?"
+    integer duration "?"
+    integer quantity "?"
+    text notes "?"
+    jsonb details "?"
+  }
+  prescription__prescriptions {
+    uuid id PK
+    timestamptz created_at "timestamp with time zone!"
+    timestamptz updated_at "timestamp with time zone!"
+    uuid consultation_id
+    uuid patient_id
+    uuid doctor_id
+    varchar diagnosis "character varying(500)?"
+    text notes "?"
+    date follow_up_date "?"
+    varchar status "character varying(30)!"
+    varchar dispensing_service_point_id "character varying(80)?"
+    timestamptz confirmed_at "timestamp with time zone?"
+    timestamptz dispensed_at "timestamp with time zone?"
+    uuid dispensed_by_user_id "?"
+    uuid replaces_prescription_id "?"
+    varchar cancellation_reason "character varying(500)?"
+    timestamptz cancelled_at "timestamp with time zone?"
+    uuid cancelled_by_user_id "?"
+    varchar follow_up_department "character varying(50)?"
+    varchar follow_up_time_slot "character varying(30)?"
+    varchar follow_up_status "character varying(30)!"
+    uuid follow_up_appointment_id "?"
+    varchar follow_up_error_code "character varying(50)?"
+  }
+  emr__medical_records {
+    uuid id PK
+    timestamptz created_at "timestamp(6) with time zone!"
+    timestamptz updated_at "timestamp(6) with time zone!"
+    varchar blood_type "character varying(10)?"
+    text medical_history "?"
+    uuid patient_id UK
+    varchar record_number UK "character varying(50)!"
+  }
+  notification__device_installations {
+    uuid id PK
+    uuid user_id
+    varchar device_id "character varying(160)!"
+    varchar registration_token UK "character varying(512)!"
+    varchar platform "character varying(20)!"
+    varchar app_version "character varying(40)?"
+    boolean enabled
+    timestamptz created_at "timestamp with time zone!"
+    timestamptz updated_at "timestamp with time zone!"
+    timestamptz last_seen_at "timestamp with time zone!"
+    uuid session_id "?"
+    uuid binding_id "?"
+    bigint version
+  }
+  notification__notifications {
+    uuid id PK
+    uuid recipient_user_id
+    uuid source_event_id
+    varchar source_event_type "character varying(100)!"
+    varchar notification_type "character varying(50)!"
+    varchar title "character varying(160)!"
+    varchar body "character varying(500)!"
+    varchar action_type "character varying(50)?"
+    varchar resource_id "character varying(100)?"
+    varchar status "character varying(20)!"
+    timestamptz created_at "timestamp with time zone!"
+    timestamptz read_at "timestamp with time zone?"
+    uuid patient_id "?"
+  }
+  notification__outbox_events {
+    uuid event_id PK
+    uuid aggregate_id
+    varchar event_type "character varying(100)!"
+    varchar exchange_name "character varying(100)!"
+    varchar routing_key "character varying(100)!"
+    jsonb payload
+    varchar status "character varying(20)!"
+    integer attempts
+    timestamptz occurred_at "timestamp with time zone!"
+    timestamptz next_attempt_at "timestamp with time zone!"
+    timestamptz published_at "timestamp with time zone?"
+    text last_error "?"
+    timestamptz created_at "timestamp with time zone!"
+  }
+  notification__patient_recipients {
+    uuid patient_id PK
+    uuid user_id
+    timestamptz updated_at "timestamp with time zone!"
+  }
+  notification__push_deliveries {
+    uuid id PK
+    uuid notification_id FK
+    uuid device_installation_id FK
+    varchar registration_token "character varying(512)!"
+    varchar status "character varying(20)!"
+    integer attempts
+    timestamptz next_attempt_at "timestamp with time zone!"
+    timestamptz created_at "timestamp with time zone!"
+    timestamptz sent_at "timestamp with time zone?"
+    text last_error "?"
+    uuid binding_id "?"
+    timestamptz expires_at "timestamp with time zone!"
+  }
+  analytics__event_receipts {
+    varchar source PK "character varying(20)!"
+    uuid event_id PK
+    uuid source_id
+    varchar outcome "character varying(40)!"
+    timestamptz received_at "timestamp with time zone!"
+  }
+  analytics__operation_audit {
+    uuid id PK
+    uuid actor_user_id "?"
+    varchar operation "character varying(30)!"
+    bigint affected_rows
+    timestamptz occurred_at "timestamp with time zone!"
+  }
+  analytics__snapshot_history {
+    bigint id PK
+    varchar source "character varying(20)!"
+    uuid source_id
+    boolean synthetic
+    character fingerprint "character(64)!"
+    jsonb payload
+    boolean accepted
+    timestamptz observed_at "timestamp with time zone!"
+  }
+  analytics__source_projection {
+    varchar source PK "character varying(20)!"
+    uuid source_id PK
+    boolean synthetic PK
+    bigint history_id FK
+    jsonb payload
+    date business_date
+    uuid department_id "?"
+    varchar department_code "character varying(50)?"
+    varchar room_id "character varying(80)?"
+    uuid appointment_id "?"
+    uuid initial_entry_id "?"
+    uuid consultation_id "?"
+    bigint source_version
+    timestamptz source_updated_at "timestamp with time zone!"
+  }
+  analytics__sync_state {
+    varchar source PK "character varying(20)!"
+    uuid cursor_id "?"
+    bigint cycle_rows
+    timestamptz started_at "timestamp with time zone?"
+    timestamptz last_success_at "timestamp with time zone?"
+    bigint last_row_count "?"
+    varchar status "character varying(20)!"
+    varchar last_error_code "character varying(50)?"
+    timestamptz updated_at "timestamp with time zone!"
+  }
+  ai__ai_clinical_interactions {
+    uuid id PK
+    uuid consultation_id
+    uuid doctor_id
+    uuid patient_id "?"
+    varchar service_mode "character varying(50)!"
+    text user_question
+    jsonb prompt_snapshot
+    text ai_response_summary "?"
+    jsonb suggestions "?"
+    jsonb evidence_refs "?"
+    varchar feedback_status "character varying(50)?"
+    text doctor_comment "?"
+    integer latency_ms "?"
+    timestamp created_at "timestamp without time zone?"
+  }
+  ai__clinical_allergy_groups {
+    uuid id PK
+    varchar group_code UK "character varying(80)!"
+    text group_name
+    text source_reference
+    varchar cross_reactivity_severity "character varying(80)!"
+    jsonb allergy_triggers
+    jsonb direct_contraindicated_drugs
+    jsonb cross_reactive_drugs
+    jsonb safe_alternatives
+    jsonb vn_en_aliases
+    text clinical_guidance
+    text triggers_search_text
+    timestamp created_at "timestamp without time zone?"
+  }
+  ai__clinical_ddi_rules {
+    uuid id PK
+    integer stt
+    text table_type
+    text drug_1_raw
+    text drug_2_raw
+    text drug_1_norm
+    text drug_2_norm
+    jsonb drug_1_aliases
+    jsonb drug_2_aliases
+    varchar severity "character varying(50)!"
+    text mechanism "?"
+    text consequence
+    text management
+    varchar source_code "character varying(80)!"
+    timestamp created_at "timestamp without time zone?"
+  }
+  ai__clinical_guideline_chunks {
+    uuid id PK
+    uuid document_id FK
+    uuid parent_chunk_id
+    varchar section_title "character varying(500)?"
+    text content
+    text parent_content
+    text embedding_content
+    text content_unaccent
+    jsonb metadata
+    vector embedding "vector(1024)!"
+    tsvector tsv_content "?"
+    timestamp created_at "timestamp without time zone?"
+  }
+  ai__clinical_guideline_documents {
+    uuid id PK
+    varchar code UK "character varying(100)!"
+    varchar title "character varying(500)!"
+    varchar issuer "character varying(255)!"
+    integer published_year
+    varchar specialty "character varying(100)!"
+    varchar source_url "character varying(1000)?"
+    boolean is_active
+    timestamp created_at "timestamp without time zone?"
+  }
+  ai__clinical_icd10_dictionary {
+    varchar icd10_code PK "character varying(20)!"
+    text disease_name_vi
+    text disease_name_vi_unaccent
+    text disease_name_en "?"
+    text chapter "?"
+    text block "?"
+    text search_text
+    timestamp created_at "timestamp without time zone?"
+  }
+  ai_voice__ai_clinical_interactions {
+    uuid id PK
+    uuid actor_id
+    uuid consultation_id
+    uuid parent_id "?"
+    varchar context_hash "character varying(64)!"
+    text content_cipher
+    varchar engine_id "character varying(100)!"
+    timestamptz created_at "timestamp with time zone!"
+    timestamptz expires_at "timestamp with time zone!"
+    uuid doctor_id "?"
+    text user_question "?"
+    text prompt_snapshot "?"
+    varchar service_mode "character varying(50)?"
+  }
+  ai_voice__ai_guideline_sources {
+    uuid id PK
+    varchar title "character varying(200)!"
+    varchar revision "character varying(80)!"
+    varchar department_code "character varying(50)!"
+    varchar source_url "character varying(1000)!"
+    text content
+    varchar content_hash "character varying(64)!"
+    varchar status "character varying(20)!"
+    boolean synthetic
+    uuid imported_by
+    uuid reviewer_id "?"
+    timestamptz reviewed_at "timestamp with time zone?"
+    timestamptz created_at "timestamp with time zone!"
+  }
+  ai_voice__voice_prescription_audit {
+    bigint id PK
+    uuid job_id
+    uuid actor_id
+    varchar action "character varying(40)!"
+    bigint version
+    varchar correlation_id "character varying(36)!"
+    varchar input_hash "character varying(64)!"
+    varchar schema_version "character varying(80)!"
+    varchar catalog_version "character varying(64)?"
+    text model_info_json "?"
+    timestamptz created_at "timestamp with time zone!"
+  }
+  ai_voice__voice_prescription_capacity {
+    integer id PK
+  }
+  ai_voice__voice_prescription_jobs {
+    uuid id PK
+    uuid consultation_id
+    uuid actor_id
+    bigint version
+    integer transcript_revision
+    varchar state "character varying(20)!"
+    varchar idempotency_key "character varying(128)!"
+    varchar request_hash "character varying(64)!"
+    text input_json "?"
+    text result_json "?"
+    varchar error_code "character varying(80)?"
+    varchar correlation_id "character varying(36)!"
+    uuid lease_owner "?"
+    timestamptz lease_until "timestamp with time zone?"
+    timestamptz created_at "timestamp with time zone!"
+    timestamptz expires_at "timestamp with time zone!"
+  }
+    identity__users ||--o{ identity__biometric_devices : "user_id -> id"
+    identity__users ||--o{ identity__document_checks : "user_id -> id"
+    identity__users |o--o{ identity__document_checks : "reviewed_by -> id"
+    identity__users ||--o{ identity__ekyc_verifications : "user_id -> id"
+    identity__users ||--o{ identity__login_challenges : "user_id -> id"
+    identity__staff_passkey_grants |o--o{ identity__login_challenges : "staff_grant_id -> id"
+    identity__users ||--o| identity__login_questions : "user_id -> id"
+    identity__users ||--o| identity__mfa_credentials : "user_id -> id"
+    identity__users ||--o{ identity__mfa_recovery_codes : "user_id -> id"
+    identity__users ||--o{ identity__passkeys : "user_id -> id"
+    identity__users |o--o{ identity__password_reset_codes : "user_id -> id"
+    identity__users ||--o{ identity__refresh_tokens : "user_id -> id"
+    identity__users ||--o{ identity__security_events : "user_id -> id"
+    identity__users ||--o{ identity__staff_account_audit : "actor_id -> id"
+    identity__users ||--o{ identity__staff_account_audit : "user_id -> id"
+    identity__users ||--o| identity__staff_account_provisioning : "user_id -> id"
+    identity__users ||--o{ identity__staff_account_provisioning : "created_by -> id"
+    identity__users ||--o{ identity__staff_passkey_grants : "user_id -> id"
+    identity__users |o--o{ identity__staff_passkey_grants : "issued_by -> id"
+    patient__health_records ||--o{ patient__health_record_files : "health_record_id -> id"
+    patient__patients ||--o{ patient__health_records : "patient_id -> id"
+    patient__patients ||--o{ patient__patient_allergies : "patient_id -> id"
+    patient__patient_profile_links |o--o{ patient__patient_profile_link_audit : "link_id -> id"
+    patient__patients ||--o{ patient__patient_profile_links : "patient_id -> id"
+    patient__patients |o--o{ patient__patient_reception_audit : "patient_id -> id"
+    patient__patients ||--o{ patient__patient_reception_commands : "patient_id -> id"
+    appointment__appointments ||--o{ appointment__appointment_booking_commands : "appointment_id -> id"
+    appointment__appointment_room_schedules ||--o{ appointment__appointment_schedule_revisions : "room_id -> room_id"
+    queue__queue_entries |o--o{ queue__idempotency_records : "result_entry_id -> id"
+    queue__queue_configs |o--o{ queue__queue_entries : "queue_config_id, department_id -> id, department_id"
+    queue__queue_configs ||--o{ queue__queue_number_sequences : "queue_config_id -> id"
+    queue__queue_configs ||--o{ queue__room_policy_audit : "queue_config_id -> id"
+    consultation__consultations ||--o{ consultation__consultation_handovers : "consultation_id -> id"
+    lab__lab_orders ||--o{ lab__lab_order_items : "lab_order_id -> id"
+    prescription__prescriptions ||--o{ prescription__prescription_ai_sources : "prescription_id -> id"
+    prescription__prescriptions ||--o{ prescription__prescription_items : "prescription_id -> id"
+    notification__notifications ||--o{ notification__push_deliveries : "notification_id -> id"
+    notification__device_installations ||--o{ notification__push_deliveries : "device_installation_id -> id"
+    analytics__snapshot_history ||--o{ analytics__source_projection : "history_id -> id"
+    ai__clinical_guideline_documents ||--o{ ai__clinical_guideline_chunks : "document_id -> id"
+    identity__users ||..o| hospital_directory__doctor_profiles : "user_id -> id"
+    identity__users ||..o{ hospital_directory__staff_assignments : "user_id -> id"
+    identity__users |o..o{ patient__patients : "user_id -> id"
+    identity__users ||..o{ patient__patient_link_authorizations : "user_id -> id"
+    identity__users ||..o{ patient__patient_profile_links : "owner_id -> id"
+    identity__users ||..o{ appointment__appointments : "owner_user_id -> id"
+    identity__users |o..o{ appointment__appointments : "doctor_id -> id"
+    identity__users ||..o{ consultation__consultations : "doctor_id -> id"
+    identity__users |o..o{ consultation__consultations : "responsible_doctor_id -> id"
+    identity__users ||..o{ consultation__consultation_handovers : "from_doctor_id -> id"
+    identity__users ||..o{ consultation__consultation_handovers : "to_doctor_id -> id"
+    identity__users ||..o| consultation__handover_coordinators : "doctor_id -> id"
+    identity__users ||..o| consultation__consultation_doctor_locks : "doctor_id -> id"
+    identity__users |o..o{ queue__queue_entries : "user_id -> id"
+    identity__users ||..o{ notification__notifications : "recipient_user_id -> id"
+    identity__users ||..o{ notification__device_installations : "user_id -> id"
+    identity__users ||..o{ notification__patient_recipients : "user_id -> id"
+    identity__users ||..o{ prescription__prescriptions : "doctor_id -> id"
+    identity__users ||..o{ lab__lab_orders : "ordered_by_doctor_id -> id"
+    identity__users ||..o{ ai_voice__voice_prescription_jobs : "actor_id -> id"
+    hospital_directory__departments ||..o{ hospital_directory__rooms : "department_code -> code"
+    hospital_directory__departments |o..o{ hospital_directory__doctor_profiles : "department_code -> code"
+    hospital_directory__departments ||..o{ hospital_directory__staff_assignments : "department_code -> code"
+    hospital_directory__departments |o..o{ consultation__consultations : "department_code -> code"
+    hospital_directory__departments ||..o{ appointment__appointments : "department_id -> id"
+    hospital_directory__departments ||..o{ queue__queue_configs : "department_id -> id"
+    hospital_directory__departments |o..o{ queue__queue_entries : "department_id -> id"
+    hospital_directory__rooms |o..o{ hospital_directory__doctor_profiles : "assigned_room_id -> id"
+    hospital_directory__rooms ||..o{ hospital_directory__staff_assignments : "room_id -> id"
+    hospital_directory__rooms ||..o| appointment__appointment_room_schedules : "room_id -> id"
+    hospital_directory__rooms ||..o{ appointment__appointments : "room_id -> id"
+    hospital_directory__rooms |o..o{ queue__queue_configs : "room_code -> id"
+    hospital_directory__rooms ||..o{ consultation__consultation_handovers : "room_id -> id"
+    patient__patients ||..o| emr__medical_records : "patient_id -> id"
+    patient__patients ||..o{ appointment__appointments : "patient_id -> id"
+    patient__patients ||..o{ queue__queue_entries : "patient_id -> id"
+    patient__patients ||..o{ consultation__consultations : "patient_id -> id"
+    patient__patients ||..o{ consultation__consultation_handovers : "patient_id -> id"
+    patient__patients ||..o{ lab__lab_orders : "patient_id -> id"
+    patient__patients ||..o{ prescription__prescriptions : "patient_id -> id"
+    patient__patients |o..o{ notification__notifications : "patient_id -> id"
+    patient__patients ||..o| notification__patient_recipients : "patient_id -> id"
+    appointment__appointments ||..o| queue__appointment_cancellations : "appointment_id -> id"
+    appointment__appointments |o..o| queue__queue_entries : "appointment_id -> id"
+    appointment__appointments |o..o{ consultation__consultations : "appointment_id -> id"
+    appointment__appointments |o..o{ prescription__prescriptions : "follow_up_appointment_id -> id"
+    appointment__appointments |o..o{ analytics__source_projection : "appointment_id -> id"
+    queue__queue_entries |o..o| consultation__consultations : "queue_entry_id -> id"
+    queue__queue_entries |o..o{ lab__lab_orders : "source_queue_entry_id -> id"
+    queue__queue_entries |o..o{ analytics__source_projection : "initial_entry_id -> id"
+    consultation__consultations |o..o{ appointment__appointments : "source_consultation_id -> id"
+    consultation__consultations |o..o{ queue__queue_entries : "consultation_id -> id"
+    consultation__consultations ||..o{ lab__lab_orders : "consultation_id -> id"
+    consultation__consultations ||..o{ prescription__prescriptions : "consultation_id -> id"
+    consultation__consultations ||..o{ prescription__prescription_ai_sources : "consultation_id -> id"
+    consultation__consultations |o..o{ analytics__source_projection : "consultation_id -> id"
+    consultation__consultations ||..o{ ai_voice__voice_prescription_jobs : "consultation_id -> id"
+    consultation__consultations ||..o{ ai_voice__ai_clinical_interactions : "consultation_id -> id"
+    lab__lab_orders |o..o{ queue__queue_entries : "lab_order_id -> id"
+    prescription__prescriptions |o..o{ queue__queue_entries : "prescription_id -> id"
+    prescription__prescriptions |o..o{ prescription__prescriptions : "replaces_prescription_id -> id"
+    prescription__drugs_dictionary |o..o{ prescription__prescription_items : "medicine_code -> code"
+    lab__lab_service_catalog ||..o{ lab__lab_order_items : "service_code -> service_code"
+    ai_voice__voice_prescription_jobs ||..o{ ai_voice__voice_prescription_audit : "job_id -> id"
+    ai_voice__voice_prescription_jobs ||..o{ prescription__prescription_ai_sources : "job_id -> id"

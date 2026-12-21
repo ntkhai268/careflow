@@ -1,0 +1,11 @@
+# Optional Hugging Face TEI endpoints; use instead of docker-compose.demo-rag.yml.
+services:
+  careflow-ai-service:
+    environment:
+      CLINICAL_AI_ENABLED: "true"
+      RAG_ENABLED: "true"
+      RAG_INFERENCE_PROVIDER: huggingface
+      HF_RAG_EMBED_URL: ${HF_RAG_EMBED_URL:?Set the private Hugging Face embedding endpoint URL}
+      HF_RAG_RERANK_URL: ${HF_RAG_RERANK_URL:?Set the private Hugging Face reranker endpoint URL}
+      HF_TOKEN: ${HF_TOKEN:?Set a Hugging Face inference token}
+      AI_CONTENT_KEY: ${CAREFLOW_DEMO_AI_CONTENT_KEY:?Set the existing AI content key}

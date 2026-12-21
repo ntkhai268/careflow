@@ -108,7 +108,7 @@ class RoomSchedulingPostgresTest {
         var start = LocalTime.of(7, 0);
         var definition = new RoomScheduleService.Definition(today, RoomScheduleService.ZONE.getId(),
                 List.of(1,2,3,4,5,6,7), List.of(new RoomScheduleService.Window(
-                        start.toString(), start.plusHours(1).toString(), 30, 1)), List.of());
+                        start.minusHours(1).toString(), start.plusHours(1).toString(), 30, 1)), List.of());
         schedules.save("ROOM-01", new RoomScheduleService.Update(0, definition), UUID.randomUUID());
         UUID owner = UUID.randomUUID(), patient = UUID.randomUUID(), entry = UUID.randomUUID();
         var request = CreateAppointmentRequest.builder().patientId(patient).patientName("Synthetic patient")
@@ -118,37 +118,34 @@ class RoomSchedulingPostgresTest {
         var onTime = Clock.fixed(date.atTime(7,25).atZone(zone).toInstant(), zone);
         var beforeOpening = Clock.fixed(date.atTime(6,29).atZone(zone).toInstant(), zone);
         var opening = Clock.fixed(date.atTime(6,30).atZone(zone).toInstant(), zone);
+        var roomClosed = Clock.fixed(date.atTime(5,59).atZone(zone).toInstant(), zone);
+        assertThatCode(() -> bookings.admitAt(id, patient, entry, "ROOM-01", owner, "PATIENT", roomClosed))
+                .doesNotThrowAnyException();
+        assertThat(bookings.admitAt(id, patient, entry, "ROOM-01", owner, "PATIENT", roomClosed).checkedInAt())
+                .isEqualTo(roomClosed.instant());
         var early = bookings.admitAt(id, patient, entry, "ROOM-01", owner, "PATIENT", beforeOpening);
-        assertThat(early.opensAt()).isEqualTo("06:30");
-        assertThat(early.checkedInAt()).isNull();
+        assertThat(early.opensAt()).isNull();
+        assertThat(early.checkedInAt()).isEqualTo(beforeOpening.instant());
         assertThat(bookings.admitAt(id, patient, entry, "ROOM-01", owner, "PATIENT", opening).checkedInAt())
                 .isEqualTo(opening.instant());
         var boundary = Clock.fixed(date.atTime(7,30).atZone(zone).toInstant(), zone);
         var closed = Clock.fixed(date.atTime(22,9).atZone(zone).toInstant(), zone);
-        assertThatThrownBy(() -> bookings.admitAt(id, patient, entry, "ROOM-01", owner, "PATIENT", closed))
+        assertThat(bookings.admitAt(id, patient, entry, "ROOM-01", owner, "PATIENT", closed).checkedInAt())
+                .isEqualTo(closed.instant());
+        var nextDay = Clock.fixed(date.plusDays(1).atTime(0, 1).atZone(zone).toInstant(), zone);
+        assertThatThrownBy(() -> bookings.admitAt(id, patient, entry, "ROOM-01", owner, "PATIENT", nextDay))
                 .isInstanceOfSatisfying(BusinessException.class, error -> assertThat(error.getStatus()).isEqualTo(409));
         assertThat(bookings.admitAt(id, patient, entry, "ROOM-01", owner, "PATIENT", onTime).reservationId()).isNull();
         assertThat(jdbc.queryForObject("SELECT count(*) FROM appointment_walk_in_reservations", Integer.class)).isZero();
+        var nextSlot = CreateAppointmentRequest.builder().patientId(UUID.randomUUID()).patientName("Other synthetic patient")
+                .department("NOI_TONG_QUAT").appointmentDate(today).timeSlot("07:30-08:00").build();
+        bookings.createAppointment(nextSlot, UUID.randomUUID(), "next-slot", null, DOCTOR1);
         var late = bookings.admitAt(id, patient, entry, "ROOM-01", owner, "PATIENT", boundary);
-        assertThat(late.scheduledStartAt()).isEqualTo(boundary.instant());
+        assertThat(late.checkedInAt()).isEqualTo(boundary.instant());
         var retry = bookings.admitAt(id, patient, entry, "ROOM-01", UUID.randomUUID(), "STAFF", boundary);
-        assertThat(late.reservationId()).isNotNull().isEqualTo(retry.reservationId());
-        var rabbit = mock(org.springframework.amqp.rabbit.core.RabbitTemplate.class);
-        var reconciler = new ReservationReconciliation(context.getBean(WalkInReservationRepository.class), rabbit);
-        when(rabbit.convertSendAndReceive("", "queue.capacity.reconcile", late.reservationId().toString()))
-                .thenReturn(null, "UNUSED");
-        assertThat(reconciler.reconcile(late.reservationId())).isFalse();
-        assertThat(jdbc.queryForObject("SELECT status FROM appointment_walk_in_reservations", String.class))
-                .isEqualTo("HELD");
-        assertThat(reconciler.reconcile(late.reservationId())).isTrue();
-        assertThat(jdbc.queryForObject("SELECT status FROM appointment_walk_in_reservations", String.class))
-                .isEqualTo("RELEASED");
-        var replacement = bookings.admitAt(id, patient, entry, "ROOM-01", owner, "PATIENT", boundary);
-        assertThat(replacement.reservationId()).isNotEqualTo(late.reservationId());
-        when(rabbit.convertSendAndReceive("", "queue.capacity.reconcile", replacement.reservationId().toString()))
-                .thenReturn(entry.toString());
-        assertThat(reconciler.reconcile(replacement.reservationId())).isTrue();
-        assertThat(jdbc.queryForObject("SELECT count(*) FROM appointment_walk_in_reservations WHERE status='COMMITTED' AND queue_entry_id=?", Integer.class, entry)).isOne();
+        assertThat(late.reservationId()).isNull();
+        assertThat(retry.reservationId()).isNull();
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM appointment_walk_in_reservations", Integer.class)).isZero();
     }
 
     @Test void walkInReservationSharesSlotCapacityWithAppointmentBookings()throws Exception{

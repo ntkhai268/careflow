@@ -122,6 +122,10 @@ class _PrescriptionCard extends StatelessWidget {
     title: 'Đơn thuốc',
     child: Column(
       children: [
+        if (prescription.externalPurchase) ...[
+          const Text('Mua thuốc bên ngoài'),
+          const SizedBox(height: 12),
+        ],
         for (var index = 0; index < prescription.items.length; index++) ...[
           _PrescriptionItem(item: prescription.items[index]),
           if (index < prescription.items.length - 1) const Divider(height: 24),

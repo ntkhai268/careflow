@@ -8,6 +8,7 @@ import com.careflow.prescription.service.PrescriptionService;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestHeader;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -26,13 +27,22 @@ public class PrescriptionReleaseController {
         this.followUps = followUps;
     }
 
+    public ApiResponse<PrescriptionResponse> release(
+            UUID id, UUID actor, String role) {
+        return release(id, actor, role, null);
+    }
+
+    public record ReleaseRequest(boolean externalPurchase) {}
+
     @PostMapping("/{id}/release")
     public ApiResponse<PrescriptionResponse> release(
             @PathVariable UUID id,
             @RequestHeader("X-User-Id") UUID actor,
-            @RequestHeader("X-User-Role") String role) {
+            @RequestHeader("X-User-Role") String role,
+            @RequestBody(required = false) ReleaseRequest request) {
         // This controller has no spanning transaction: signature commits before appointment delivery.
-        PrescriptionResponse signed = prescriptions.confirmPrescription(id, actor, role);
+        PrescriptionResponse signed = prescriptions.confirmPrescription(id, actor, role,
+                request != null && request.externalPurchase());
         if (signed.getFollowUpDate() == null) {
             return ApiResponse.success(signed);
         }
