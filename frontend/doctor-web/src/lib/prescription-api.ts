@@ -64,6 +64,7 @@ export interface PrescriptionResponse {
   followUpAppointmentId?: string;
   followUpErrorCode?: string;
   dispensingServicePointId?: string;
+  externalPurchase?: boolean;
   confirmedAt?: string;
   dispensedAt?: string;
   dispensedByUserId?: string;
@@ -122,8 +123,8 @@ export const prescriptionApi = {
   updatePrescription: (id: string, data: CreatePrescriptionRequest) => 
     api.put<PrescriptionResponse>(`/api/prescriptions/${id}`, data),
     
-  confirmPrescription: (id: string) =>
-    api.post<PrescriptionResponse>(`/api/prescriptions/${id}/release`, {}),
+  confirmPrescription: (id: string, externalPurchase = false) =>
+    api.post<PrescriptionResponse>(`/api/prescriptions/${id}/release`, { externalPurchase }),
 
   retryFollowUp: (id: string) => api.post<PrescriptionResponse>(`/api/prescriptions/${id}/follow-up/retry`, {}),
 

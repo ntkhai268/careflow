@@ -62,6 +62,19 @@ class PrescriptionEventConsumerTest {
     }
 
     @Test
+    void externalPurchaseDoesNotCreatePharmacyEntry() {
+        UUID prescriptionId = UUID.randomUUID();
+        ObjectNode payload = objectMapper.createObjectNode();
+        payload.put("prescriptionId", prescriptionId.toString());
+        payload.put("externalPurchase", true);
+
+        consumer.consume(envelope("PrescriptionIssued", prescriptionId, payload));
+
+        verifyNoInteractions(entries, queueService, events);
+        verify(processedEvents).save(any());
+    }
+
+    @Test
     void redeliveredEventDoesNothing() {
         UUID prescriptionId = UUID.randomUUID();
         ObjectNode payload = objectMapper.createObjectNode();

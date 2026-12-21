@@ -37,6 +37,7 @@ public class PrescriptionMapper {
                 .followUpStatus(entity.getFollowUpStatus()).followUpAppointmentId(entity.getFollowUpAppointmentId())
                 .followUpErrorCode(entity.getFollowUpErrorCode())
                 .dispensingServicePointId(entity.getDispensingServicePointId())
+                .externalPurchase(entity.isExternalPurchase())
                 .confirmedAt(toLocalDateTime(entity.getConfirmedAt()))
                 .dispensedAt(toLocalDateTime(entity.getDispensedAt()))
                 .dispensedByUserId(entity.getDispensedByUserId())

@@ -64,6 +64,7 @@ public class PrescriptionEventConsumer {
     private void issue(EventEnvelope envelope) {
         JsonNode payload = envelope.payload();
         UUID prescriptionId = requiredUuid(payload, "prescriptionId");
+        if (payload.path("externalPurchase").asBoolean(false)) return;
         if (entries.findByPrescriptionId(prescriptionId).isPresent()) return;
         Instant issuedAt = optionalInstant(payload, "issuedAt", envelope.occurredAt());
         QueueEntry entry = queueService.createPharmacyEntry(

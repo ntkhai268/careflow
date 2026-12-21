@@ -281,6 +281,10 @@ class ClinicalVisitOutcomeScreen extends ConsumerWidget {
                               ),
                             ),
                             const SizedBox(height: 8),
+                            if (prescription['externalPurchase'] == true) ...[
+                              const Text('Mua thuốc bên ngoài'),
+                              const SizedBox(height: 8),
+                            ],
                             for (final item
                                 in (prescription['items'] as List? ?? const []))
                               if (item is Map)

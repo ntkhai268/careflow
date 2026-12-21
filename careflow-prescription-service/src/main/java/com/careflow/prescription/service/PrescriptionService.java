@@ -164,6 +164,11 @@ public class PrescriptionService {
      */
     @Transactional
     public PrescriptionResponse confirmPrescription(UUID id, UUID actorUserId, String actorRole) {
+        return confirmPrescription(id, actorUserId, actorRole, false);
+    }
+
+    @Transactional
+    public PrescriptionResponse confirmPrescription(UUID id, UUID actorUserId, String actorRole, boolean externalPurchase) {
         requireDoctor(actorUserId, actorRole);
         Prescription prescription = findPrescriptionForUpdateOrThrow(id);
         if (!actorUserId.equals(prescription.getDoctorId())) {
@@ -194,7 +199,8 @@ public class PrescriptionService {
 
         aiReleaseGuard.validate(prescription);
         prescription.setStatus(PrescriptionStatus.CONFIRMED);
-        prescription.setDispensingServicePointId(directoryClient.getActivePharmacyServicePointId());
+        prescription.setExternalPurchase(externalPurchase);
+        prescription.setDispensingServicePointId(externalPurchase ? null : directoryClient.getActivePharmacyServicePointId());
         prescription.setConfirmedAt(Instant.now());
         Prescription saved = prescriptionRepository.save(prescription);
 
@@ -208,6 +214,7 @@ public class PrescriptionService {
         eventPayload.put("patientId", saved.getPatientId());
         eventPayload.put("doctorId", saved.getDoctorId());
         eventPayload.put("dispensingServicePointId", saved.getDispensingServicePointId());
+        eventPayload.put("externalPurchase", saved.isExternalPurchase());
         eventPayload.put("itemCount", saved.getItems().size());
         eventPayload.put("issuedAt", Instant.now());
         var payload = objectMapper.valueToTree(eventPayload);

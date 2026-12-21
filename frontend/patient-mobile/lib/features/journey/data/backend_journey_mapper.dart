@@ -349,6 +349,7 @@ class BackendJourneyMapper {
     if (items.isEmpty) return null;
     return Prescription(
       id: _nonEmpty(json['id']) ?? '',
+      externalPurchase: json['externalPurchase'] == true,
       issuedAt:
           _dateTime(json['confirmedAt']) ??
           _dateTime(json['createdAt']) ??
