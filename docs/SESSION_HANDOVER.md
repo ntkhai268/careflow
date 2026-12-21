@@ -1,5 +1,7 @@
 # Rà soát bảo vệ — 13/12/2026
 
+- 21/12: Đã push bốn commit chức năng và tài liệu lên feature/khai/followup-journey. Bản ZIP dữ liệu v2 ở local-dev/CareFlow-du-lieu-Mac-20261221-205009/CareFlow-du-lieu-Mac-private-v2.zip đã loại tệp MHTML không liên quan khỏi bản trước, kiểm CRC đạt; cả hai ZIP đều chứa bí mật và không mã hóa. Các tệp xóa sẵn, ảnh/bằng chứng và PDF phác đồ bị ignore vẫn chưa đưa lên Git.
+
 - 21/12: Chuẩn bị commit/push nhánh feature/khai/followup-journey theo yêu cầu. GitNexus detect-changes scope all báo CRITICAL, 33 execution flows; kiểm thử đã ghi tại các mục dưới, endpoint Hugging Face và Mac chưa nghiệm thu thực tế. Không đưa dump, bí mật, PDF phác đồ bị ignore, ảnh bằng chứng và các tệp xóa có sẵn vào commit; bộ chuyển dữ liệu riêng đã cung cấp.
 
 - 21/12 20:50: Tạo gói dữ liệu riêng local-dev/CareFlow-du-lieu-Mac-20261221-205009/CareFlow-du-lieu-Mac-private.zip (82.703.510 byte, 116 mục), gồm 13 dump mới, PDF/Markdown/ảnh phác đồ, khóa/cấu hình riêng và script/hướng dẫn, không có toàn bộ mã hoặc APK. Đã khôi phục thử 13 DB tách biệt, AI 12 tài liệu/1.882 đoạn; ZIP CRC đạt và có file SHA-256. Snapshot tuần tự online; RabbitMQ chưa sao lưu, vẫn có 1 message chờ và 27 message trong DLQ analytics. ZIP không mã hóa, chỉ lưu Drive riêng. Mã Windows vẫn chưa commit/push; Mac chưa nghiệm thu.
