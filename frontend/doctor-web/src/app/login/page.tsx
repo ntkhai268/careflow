@@ -197,38 +197,6 @@ export default function LoginPage() {
 
       <nav aria-label="Hỗ trợ đăng nhập" className="space-y-1 border-t border-[#D5E0E6] pt-3">
         <Link
-          href="/login/methods"
-          className="group flex min-h-10 items-center gap-2.5 rounded-xl px-2.5 text-[13px] font-medium text-[#4D626E] transition-colors hover:bg-[#DDF3FC]/60 hover:text-[#00577E] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0277A8]"
-        >
-          <svg
-            aria-hidden="true"
-            className="h-4 w-4 shrink-0 text-[#0277A8]"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.7"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <circle cx="8" cy="7" r="3" />
-            <path d="M2 20v-3a6 6 0 0 1 11-3M19 14v7m0-3h3" />
-            <circle cx="19" cy="10" r="4" />
-          </svg>
-          <span className="flex-1">Đổi hình thức đăng nhập</span>
-          <svg
-            aria-hidden="true"
-            className="h-3.5 w-3.5 text-[#667985] group-hover:text-[#00577E]"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="m9 5 7 7-7 7" />
-          </svg>
-        </Link>
-        <Link
           href="/forgot-password"
           className="group flex min-h-10 items-center gap-2.5 rounded-xl px-2.5 text-[13px] font-medium text-[#4D626E] transition-colors hover:bg-[#DDF3FC]/60 hover:text-[#00577E] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0277A8]"
         >

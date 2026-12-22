@@ -11,7 +11,7 @@ export interface StaffAssignment {
   id: string; userId: string; roomId: string; departmentCode: string; isActive: boolean;
 }
 export interface StaffPage { items: StaffAccount[]; total: number; page: number; size: number }
-export interface CreateStaff { username: string; email: string; displayName: string; role: StaffRole }
+export interface CreateStaff { username: string; email: string; displayName: string; role: StaffRole; password: string }
 
 export const staffApi = {
   roles: () => api.get<StaffRole[]>("/api/users/staff/roles"),

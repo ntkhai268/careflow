@@ -69,21 +69,21 @@ class StaffAdministrationPostgresTest {
         var session=sessions.issuePasskey(user,binding);
         return new JwtService.AuthenticatedUser(user.getId(),UserRole.ADMIN,session.sessionId(),Instant.now().plusSeconds(300),binding);
     }
-    StaffAccountService.Create request(){return new StaffAccountService.Create("New.Staff","New.Staff@Example.Test","TEST STAFF",UserRole.STAFF);}
+    StaffAccountService.Create request(){return new StaffAccountService.Create("New.Staff","New.Staff@Example.Test","TEST STAFF",UserRole.STAFF,"TestPassword123!");}
     UUID create(){return (UUID)staff.create(administrator,UUID.randomUUID(),request()).get("id");}
 
-    @Test void createsRealNormalizedAccountWithoutTemporaryPasswordAndAuditsActor(){
+    @Test void createsRealNormalizedAccountWithPasswordAndAuditsActor(){
         UUID id=create();var result=staff.find(id);
         assertThat(result).containsEntry("username","new.staff").containsEntry("email","new.staff@example.test").containsEntry("displayName","TEST STAFF").containsEntry("role","STAFF");
         assertThat(((Number)result.get("passkeyCount")).longValue()).isZero();
         assertThat(jdbc.queryForObject("SELECT actor_id FROM identity.staff_account_audit WHERE user_id=?",UUID.class,id)).isEqualTo(administrator.userId());
         assertThat(users.isProvisionedStaff(id)).isTrue();
-        assertThat(passwords.matches("FixturePassword123!",users.findById(id).orElseThrow().getPasswordHash())).isFalse();
+        assertThat(passwords.matches("TestPassword123!",users.findById(id).orElseThrow().getPasswordHash())).isTrue();
     }
     @Test void replayReturnsSameAccountAndChangedPayloadConflicts(){
         UUID key=UUID.randomUUID();var first=staff.create(administrator,key,request());
         assertThat(staff.create(administrator,key,request()).get("id")).isEqualTo(first.get("id"));
-        assertThatThrownBy(()->staff.create(administrator,key,new StaffAccountService.Create("other","other@example.test","OTHER",UserRole.DOCTOR)))
+        assertThatThrownBy(()->staff.create(administrator,key,new StaffAccountService.Create("other","other@example.test","OTHER",UserRole.DOCTOR,"TestPassword123!")))
                 .isInstanceOf(BusinessException.class).extracting("status").isEqualTo(409);
         assertThat(jdbc.queryForObject("SELECT count(*) FROM identity.staff_account_provisioning",Integer.class)).isEqualTo(1);
     }
@@ -103,7 +103,7 @@ class StaffAdministrationPostgresTest {
         assertThat(jdbc.queryForObject("SELECT count(*) FROM identity.staff_account_provisioning",Integer.class)).isEqualTo(1);
     }
     @Test void patientRoleCannotBeProvisionedAsStaff(){
-        assertThatThrownBy(()->staff.create(administrator,UUID.randomUUID(),new StaffAccountService.Create("patient","p@example.test","PATIENT",UserRole.PATIENT)))
+        assertThatThrownBy(()->staff.create(administrator,UUID.randomUUID(),new StaffAccountService.Create("patient","p@example.test","PATIENT",UserRole.PATIENT,"TestPassword123!")))
                 .isInstanceOf(BusinessException.class).extracting("status").isEqualTo(400);
         assertThat(users.count()).isEqualTo(1);
     }
@@ -114,14 +114,12 @@ class StaffAdministrationPostgresTest {
         assertThat(staff.list("",null,null,0).total()).isEqualTo(2);
         assertThatThrownBy(()->staff.list("",UserRole.PATIENT,null,0)).isInstanceOf(BusinessException.class);
     }
-    @Test void passwordSessionCannotAdministerEvenWithAdminRole(){
+    @Test void passwordSessionCanAdministerWithAdminRole(){
         User user=users.findById(administrator.userId()).orElseThrow();var passwordSession=sessions.issue(user,binding);
         var actor=new JwtService.AuthenticatedUser(user.getId(),UserRole.ADMIN,passwordSession.sessionId(),Instant.now().plusSeconds(300),binding);
-        assertThatThrownBy(()->staff.create(actor,UUID.randomUUID(),request())).isInstanceOf(BusinessException.class).extracting("status").isEqualTo(403);
+        assertThat(staff.create(actor,UUID.randomUUID(),request())).containsEntry("username","new.staff");
     }
-    @Test void expiredOrRevokedStepUpIsCheckedInsideTheTransaction(){
-        jdbc.update("UPDATE identity.refresh_tokens SET authenticated_at=now()-interval '6 minutes' WHERE id=?",administrator.sessionId());
-        assertThatThrownBy(()->staff.create(administrator,UUID.randomUUID(),request())).isInstanceOf(BusinessException.class).extracting("status").isEqualTo(403);
+    @Test void revokedSessionIsCheckedInsideTheTransaction(){
         jdbc.update("UPDATE identity.refresh_tokens SET authenticated_at=now(),revoked_at=now() WHERE id=?",administrator.sessionId());
         assertThatThrownBy(()->staff.create(administrator,UUID.randomUUID(),request())).isInstanceOf(BusinessException.class);
     }
@@ -157,8 +155,9 @@ class StaffAdministrationPostgresTest {
         assertThat(users.findById(target.getId()).orElseThrow().getRole()).isEqualTo(UserRole.LAB_TECHNICIAN);
         assertThat(tokens.findById(session.sessionId()).orElseThrow().getRevokedAt()).isNotNull();
     }
-    @Test void newlyProvisionedStaffCannotUsePasswordEvenInLegacyDemoMode(){
-        UUID id=create();User target=users.findById(id).orElseThrow();target.setPasswordHash(passwords.encode("FixturePassword123!"));users.saveAndFlush(target);
-        assertThatThrownBy(()->auth.login(new LoginRequest("new.staff","FixturePassword123!"),binding)).isInstanceOf(BusinessException.class).extracting("status").isEqualTo(403);
+    @Test void newlyProvisionedStaffCanLoginWithAssignedPassword(){
+        UUID id=create();
+        assertThat(auth.login(new LoginRequest("new.staff","TestPassword123!"),binding).user().id()).isEqualTo(id);
+        assertThatThrownBy(()->auth.login(new LoginRequest("new.staff","wrong-password"),binding)).isInstanceOf(BusinessException.class).extracting("status").isEqualTo(401);
     }
 }

@@ -286,7 +286,7 @@ export default function AdminFacilityPage() {
       </div>
 
       <p className="text-sm text-[#4D626E]">
-        Thêm bác sĩ tại <Link href="/admin/accounts" className="font-semibold text-[#0277A8] underline">Quản lý tài khoản</Link>: tạo tài khoản vai trò Bác sĩ, phân công khoa/phòng, rồi cấp passkey. Trang này chỉnh sửa hồ sơ chuyên môn và danh mục khoa/phòng.
+        Thêm bác sĩ tại <Link href="/admin/accounts" className="font-semibold text-[#0277A8] underline">Quản lý tài khoản</Link>: tạo tài khoản vai trò Bác sĩ, và phân công khoa/phòng. Trang này chỉnh sửa hồ sơ chuyên môn và danh mục khoa/phòng.
       </p>
 
       {error && (

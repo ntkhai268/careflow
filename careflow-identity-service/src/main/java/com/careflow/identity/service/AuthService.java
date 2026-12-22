@@ -81,7 +81,7 @@ public class AuthService {
             throw new BusinessException(401, "Thông tin đăng nhập không hợp lệ");
         }
 
-        if (user.getRole() != UserRole.PATIENT && (requireStaffPasskey || users.isProvisionedStaff(user.getId()))) {
+        if (user.getRole() != UserRole.PATIENT && requireStaffPasskey) {
             throw new BusinessException(403, "Tài khoản nội bộ phải đăng nhập bằng passkey đã đăng ký.");
         }
         user.recordSuccessfulLogin(now);

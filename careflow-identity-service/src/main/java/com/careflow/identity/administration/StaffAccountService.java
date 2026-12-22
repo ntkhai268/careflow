@@ -57,7 +57,9 @@ public class StaffAccountService {
             @NotBlank @Pattern(regexp = "[A-Za-z0-9._-]{3,50}") String username,
             @NotBlank @Email @Size(max = 255) String email,
             @NotBlank @Size(min = 2, max = 100) String displayName,
-            @NotNull UserRole role) {
+            @NotNull UserRole role,
+            @NotBlank @Size(min = 8, max = 72) String password) {
+        @Override public String toString() { return "Create[password=REDACTED]"; }
     }
 
     public record Page(List<Map<String, Object>> items, long total, int page, int size) {
@@ -126,10 +128,9 @@ public class StaffAccountService {
         user.setUsername(username);
         user.setEmail(email);
         user.setRole(request.role());
-        byte[] random = new byte[32];
-        new SecureRandom().nextBytes(random);
-        // No temporary password is exposed; this account must complete trusted passkey enrollment.
-        user.setPasswordHash(passwords.encode(Base64.getUrlEncoder().withoutPadding().encodeToString(random)));
+        if (request.password() == null || request.password().length() < 8 || request.password().getBytes(StandardCharsets.UTF_8).length > 72)
+            throw new BusinessException(400, "Mật khẩu phải dài từ 8 ký tự và tối đa 72 byte.");
+        user.setPasswordHash(passwords.encode(request.password()));
         try {
             users.saveAndFlush(user);
         } catch (DataIntegrityViolationException conflict) {
@@ -176,10 +177,10 @@ public class StaffAccountService {
         jdbc.queryForList("SELECT pg_advisory_xact_lock(?)", ADMINISTRATION_LOCK);
         // Recheck after waiting for the lock: another administrator may have just revoked this actor.
         Boolean valid = jdbc.queryForObject(
-                "SELECT EXISTS(SELECT 1 FROM identity.users u JOIN identity.refresh_tokens s ON s.user_id=u.id WHERE u.id=? AND u.role='ADMIN' AND u.status='ACTIVE' AND s.id=? AND s.revoked_at IS NULL AND s.expires_at>CURRENT_TIMESTAMP AND s.authentication_method='PASSKEY' AND s.authenticated_at>CURRENT_TIMESTAMP-interval '5 minutes')",
+                "SELECT EXISTS(SELECT 1 FROM identity.users u JOIN identity.refresh_tokens s ON s.user_id=u.id WHERE u.id=? AND u.role='ADMIN' AND u.status='ACTIVE' AND s.id=? AND s.revoked_at IS NULL AND s.expires_at>CURRENT_TIMESTAMP)",
                 Boolean.class, actor.userId(), actor.sessionId());
         if (!Boolean.TRUE.equals(valid)) {
-            throw new BusinessException(403, "Vui lòng đăng nhập lại bằng passkey quản trị trước thao tác này.");
+            throw new BusinessException(403, "Phiên quản trị không còn hợp lệ. Vui lòng đăng nhập lại.");
         }
     }
 
@@ -189,10 +190,10 @@ public class StaffAccountService {
         }
         if (target.getRole() == UserRole.ADMIN && target.getStatus() == UserStatus.ACTIVE && !remainsActiveAdministrator) {
             Long others = jdbc.queryForObject(
-                    "SELECT count(*) FROM identity.users u WHERE u.role='ADMIN' AND u.status='ACTIVE' AND u.id<>? AND EXISTS(SELECT 1 FROM identity.passkeys p WHERE p.user_id=u.id)",
+                    "SELECT count(*) FROM identity.users u WHERE u.role='ADMIN' AND u.status='ACTIVE' AND u.id<>?",
                     Long.class, target.getId());
             if (others == null || others == 0) {
-                throw new BusinessException(409, "Phải giữ ít nhất một quản trị viên hoạt động có passkey.");
+                throw new BusinessException(409, "Phải giữ ít nhất một quản trị viên hoạt động.");
             }
         }
     }

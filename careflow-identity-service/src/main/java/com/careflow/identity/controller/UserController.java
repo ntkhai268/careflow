@@ -58,7 +58,7 @@ public class UserController {
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ApiResponse<Map<String,Object>>> createStaff(Authentication authentication,
             @RequestHeader("Idempotency-Key") UUID requestId, @Valid @RequestBody StaffAccountService.Create request) {
-        var actor=stepUp.requireFreshPasskey(authentication,true);
+        var actor=stepUp.requireAdmin(authentication);
         return ResponseEntity.status(201).cacheControl(CacheControl.noStore()).body(ApiResponse.success(staff.create(actor,requestId,request)));
     }
 
@@ -67,7 +67,7 @@ public class UserController {
     @Operation(summary = "Khóa, mở khóa hoặc vô hiệu hóa tài khoản")
     public ApiResponse<UserResponse> updateStatus(Authentication authentication, @PathVariable UUID id,
                                                    @Valid @RequestBody UpdateUserStatusRequest request) {
-        return ApiResponse.success(staff.status(stepUp.requireFreshPasskey(authentication,true),id,request.status()));
+        return ApiResponse.success(staff.status(stepUp.requireAdmin(authentication),id,request.status()));
     }
 
     @PatchMapping("/{id}/role")
@@ -75,6 +75,6 @@ public class UserController {
     @Operation(summary = "Gán vai trò cho tài khoản")
     public ApiResponse<UserResponse> updateRole(Authentication authentication, @PathVariable UUID id,
                                                 @Valid @RequestBody UpdateUserRoleRequest request) {
-        return ApiResponse.success(staff.role(stepUp.requireFreshPasskey(authentication,true),id,request.role()));
+        return ApiResponse.success(staff.role(stepUp.requireAdmin(authentication),id,request.role()));
     }
 }

@@ -9,6 +9,13 @@ import org.springframework.stereotype.Service;
 public class SessionStepUp {
     private final JdbcTemplate jdbc;
     public SessionStepUp(JdbcTemplate jdbc) { this.jdbc=jdbc; }
+    public JwtService.AuthenticatedUser requireAdmin(Authentication authentication) {
+        if (authentication == null || !(authentication.getDetails() instanceof JwtService.AuthenticatedUser user))
+            throw new BusinessException(401, "Vui lòng đăng nhập lại.");
+        if (user.role() != com.careflow.identity.domain.UserRole.ADMIN)
+            throw new BusinessException(403, "Chỉ quản trị viên được thực hiện thao tác này.");
+        return user;
+    }
     public JwtService.AuthenticatedUser requireFreshPasskey(Authentication authentication,boolean admin) {
         if(authentication==null || !(authentication.getDetails() instanceof JwtService.AuthenticatedUser user))
             throw new BusinessException(401,"Vui lòng đăng nhập lại.");

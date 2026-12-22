@@ -73,8 +73,7 @@ export default function AdminDashboardPage() {
         <p className="mt-1 text-sm text-[#667985]">Tiếp tục tạo tài khoản, hoàn thiện phân công hoặc cấu hình vận hành.</p>
         <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {[
-            ["Tài khoản", "/admin/accounts", "Tạo nhân viên, kiểm tra phân công và passkey"],
-            ["Cấp passkey", "/admin/security", "Cấp hoặc khôi phục đăng nhập nhân viên"],
+            ["Tài khoản", "/admin/accounts", "Tạo nhân viên và kiểm tra phân công"],
             ["Khoa và phòng", "/admin/facility", "Cập nhật cơ sở và hồ sơ bác sĩ"],
             ["Lịch phòng", "/admin/schedule", "Khung giờ, sức chứa và tiếp nhận"],
             ["Quyền bàn giao", "/admin/handovers", "Ủy quyền điều phối chuyên môn"],

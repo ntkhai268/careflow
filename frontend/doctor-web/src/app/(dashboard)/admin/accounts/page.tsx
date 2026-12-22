@@ -20,7 +20,7 @@ export default function AdminAccountsPage() {
   const applied = useRef<{query:string;role:StaffRole|"";status:AccountStatus|""}>({query:"",role:"",status:""});
   const [directory,setDirectory] = useState<DirectorySnapshot|null>(null), [directoryError,setDirectoryError] = useState("");
   const [error,setError] = useState(""), [notice,setNotice] = useState(""), [busy,setBusy] = useState(false);
-  const [creating,setCreating] = useState(false), [form,setForm] = useState<CreateStaff>({ username:"",email:"",displayName:"",role:"DOCTOR" });
+  const [creating,setCreating] = useState(false), [form,setForm] = useState<CreateStaff>({ username:"",email:"",displayName:"",role:"DOCTOR",password:"" });
   const [confirmation,setConfirmation] = useState<{account:StaffAccount;status:AccountStatus}|null>(null);
   const [selected,setSelected] = useState<StaffAccount|null>(null), [department,setDepartment] = useState(""), [room,setRoom] = useState(""), [license,setLicense] = useState("");
   const requestId = useRef<string|null>(null), loadVersion = useRef(0);
@@ -67,8 +67,7 @@ export default function AdminAccountsPage() {
         : directory.assignments.some(item=>item.userId===account.id && item.isActive && valid(item.departmentCode,item.roomId));
       if(!assigned)return {label:"Cần phân công",next:"Phân công",ready:false};
     }
-    if(account.passkeyCount<1)return {label:"Cần passkey",next:"Cấp passkey",ready:false};
-    return {label:"Sẵn sàng",next:"Đã hoàn tất",ready:true};
+    return {label:account.role==="ADMIN"?"Đang hoạt động":"Đã phân công",next:"Đã hoàn tất",ready:true};
   }
 
   async function create(event:React.FormEvent) {
@@ -76,8 +75,8 @@ export default function AdminAccountsPage() {
     try {
       requestId.current ??= crypto.randomUUID();
       const response=await staffApi.create(form,requestId.current);
-      setCreating(false);requestId.current=null;
-      setNotice(`Đã tạo tài khoản ${response.data.username} trong Identity. Hoàn thiện phân công và cấp passkey để nhân viên sử dụng.`);
+      setCreating(false);requestId.current=null;setForm(current=>({...current,password:""}));
+      setNotice(`Đã tạo tài khoản ${response.data.username} trong Identity. Hoàn thiện phân công để nhân viên sử dụng.`);
       await loadAccounts(applied.current.query,0);
       if(response.data.role!=="ADMIN")openAssignment(response.data);
     } catch (failure) {setError(getErrorMessage(failure,"Không tạo được tài khoản. Bạn có thể thử lại hoặc tìm tài khoản đã tạo."));}
@@ -132,19 +131,15 @@ export default function AdminAccountsPage() {
   return <div className="space-y-5 pb-12">
     <header className="rounded-xl border border-[#D5E0E6] bg-white p-5 shadow-xs">
       <h1 className="text-xl font-bold text-[#17242D]">Tài khoản nội bộ</h1>
-      <p className="mt-1 text-sm text-[#4D626E]">Tạo tài khoản, hoàn thiện phân công và cấp passkey để nhân viên đăng nhập.</p>
+      <p className="mt-1 text-sm text-[#4D626E]">Tạo tài khoản bằng mật khẩu và hoàn thiện phân công.</p>
       <details className="mt-3"><summary className="cursor-pointer text-sm font-semibold text-[#0277A8]">Hướng dẫn</summary>
       <ol className="mt-3 grid gap-2 text-sm text-[#4D626E] md:grid-cols-3">
-        <li><strong className="text-[#17242D]">1. Tạo tài khoản</strong><br/>Chọn Thêm tài khoản, nhập họ tên, email và vai trò. Không cấp mật khẩu tạm.</li>
+        <li><strong className="text-[#17242D]">1. Tạo tài khoản</strong><br/>Chọn Thêm tài khoản, nhập thông tin và đặt mật khẩu.</li>
         <li><strong className="text-[#17242D]">2. Phân công</strong><br/>Bác sĩ cần hồ sơ, khoa và phòng khám. Tài khoản đã tạo có thể tiếp tục qua nút Phân công.</li>
-        <li><strong className="text-[#17242D]">3. Cấp passkey</strong><br/>Mở Cấp / khôi phục passkey; nhân viên hoàn tất kích hoạt trước khi đăng nhập.</li>
       </ol>
-      <p className="mt-3 rounded-lg bg-[#FFEBCB] p-3 text-sm text-[#A86100]">Tạo tài khoản, khóa và mở khóa yêu cầu ADMIN đăng nhập bằng passkey trong vòng 5 phút. Phiên mật khẩu demo không đủ điều kiện cho các thao tác này. Nếu chưa có passkey quản trị, cần quản trị viên đã có passkey cấp theo quy trình hiện hành.</p>
       </details>
       <div className="mt-4 flex flex-wrap items-center gap-4">
-        <button className={primaryClass} disabled={!roles.length||busy} onClick={()=>{setCreating(true);setSelected(null);setConfirmation(null);setForm({username:"",email:"",displayName:"",role:roles.includes("DOCTOR")?"DOCTOR":roles[0]});requestId.current=crypto.randomUUID();setError("");}}>Thêm tài khoản</button>
-        <Link href="/admin/security" className="text-sm font-semibold text-[#0277A8] underline hover:text-[#00577E]">Cấp / khôi phục passkey</Link>
-        <Link href="/login/methods" className="text-sm font-medium text-[#0277A8] underline hover:text-[#00577E]">Đăng nhập bằng passkey</Link>
+        <button className={primaryClass} disabled={!roles.length||busy} onClick={()=>{setCreating(true);setSelected(null);setConfirmation(null);setForm({username:"",email:"",displayName:"",role:roles.includes("DOCTOR")?"DOCTOR":roles[0],password:""});requestId.current=crypto.randomUUID();setError("");}}>Thêm tài khoản</button>
         <Link href="/admin/facility" className="text-sm font-medium text-[#0277A8] underline hover:text-[#00577E]">Khoa, phòng, bác sĩ</Link>
       </div>
     </header>
@@ -164,11 +159,10 @@ export default function AdminAccountsPage() {
           <tbody className="block md:table-row-group">{result.items.map(account=><tr className="mb-3 block rounded-xl border border-[#D5E0E6]/60 p-2 last:mb-0 md:mb-0 md:table-row md:rounded-none md:border-x-0 md:border-t-0 md:p-0" key={account.id}>
             <td className="block p-2 md:table-cell md:p-3"><p className="font-semibold text-[#17242D]">{account.displayName || directory?.doctors.find(item=>item.userId===account.id)?.fullName || account.username}</p><p className="text-xs text-[#667985]">{account.username}</p></td>
             <td className="block p-2 md:table-cell md:p-3 break-all text-[#17242D]">{account.email}</td>
-            <td className="block p-2 md:table-cell md:p-3"><p className="text-[#17242D]">{roleLabels[account.role]}</p><p className="mt-1 text-xs text-[#4D626E]">{assignmentLabel(account)}</p><p className={`mt-1 inline-block rounded-lg px-2 py-1 text-xs font-semibold ${readiness(account).ready?"bg-[#DDF4E7] text-[#1B7F4B]":"bg-[#FFEBCB] text-[#A86100]"}`}>{readiness(account).label}</p><p className="mt-1 text-xs font-medium text-[#0277A8]">{account.passkeyCount>0?`${account.passkeyCount} passkey`:"Chưa có passkey"}</p></td>
+            <td className="block p-2 md:table-cell md:p-3"><p className="text-[#17242D]">{roleLabels[account.role]}</p><p className="mt-1 text-xs text-[#4D626E]">{assignmentLabel(account)}</p><p className={`mt-1 inline-block rounded-lg px-2 py-1 text-xs font-semibold ${readiness(account).ready?"bg-[#DDF4E7] text-[#1B7F4B]":"bg-[#FFEBCB] text-[#A86100]"}`}>{readiness(account).label}</p></td>
             <td className="block p-2 md:table-cell md:p-3 text-[#17242D]">{statusLabels[account.status]}</td>
             <td className="block p-2 md:table-cell md:p-3"><p className="mb-2 text-xs text-[#4D626E]">Tiếp theo: {readiness(account).next}</p><div className="flex flex-wrap gap-2">
               {account.role!=="ADMIN"&&<button disabled={!directory||busy||account.status!=="ACTIVE"} onClick={()=>openAssignment(account)} className="cursor-pointer rounded-xl bg-[#DDF3FC] px-3 py-2 text-xs font-semibold text-[#00577E] transition-colors hover:bg-[#B6E4F7] disabled:opacity-40">Phân công</button>}
-              {account.passkeyCount<1&&<Link href="/admin/security" className={outlineClass}>Cấp passkey</Link>}
               <button disabled={busy||account.id===user?.id} onClick={()=>{setConfirmation({account,status:account.status==="ACTIVE"?"LOCKED":"ACTIVE"});setError("");}} className={outlineClass}>{account.status==="ACTIVE"?"Khóa":account.status==="DISABLED"?"Khôi phục":"Mở khóa"}</button>
               {account.status!=="DISABLED"&&<button disabled={busy||account.id===user?.id} onClick={()=>{setConfirmation({account,status:"DISABLED"});setError("");}} className="cursor-pointer rounded-xl border border-[#BA1A1A]/30 bg-white px-3 py-2 text-xs font-semibold text-[#BA1A1A] transition-colors hover:bg-[#FFDAD6]/40 disabled:opacity-40">Vô hiệu hóa</button>}
             </div></td>
@@ -183,7 +177,7 @@ export default function AdminAccountsPage() {
       <label className="block text-xs font-bold uppercase tracking-wider text-[#4D626E]">Tên tài khoản<input className={`mt-1.5 ${fieldClass}`} required pattern="[A-Za-z0-9._-]{3,50}" maxLength={50} autoComplete="off" value={form.username} onChange={event=>setForm({...form,username:event.target.value})}/></label>
       <label className="block text-xs font-bold uppercase tracking-wider text-[#4D626E]">Email<input className={`mt-1.5 ${fieldClass}`} type="email" required maxLength={255} value={form.email} onChange={event=>setForm({...form,email:event.target.value})}/></label>
       <HandoverPicker label="Vai trò" value={form.role} onChange={value=>setForm({...form,role:value as StaffRole})} options={roles.map(value=>({value,label:roleLabels[value]}))}/>
-      <p className="text-sm text-[#4D626E]">Tài khoản mới cần được cấp passkey. Không tạo hoặc gửi mật khẩu tạm.</p>
+      <label className="block text-xs font-bold uppercase tracking-wider text-[#4D626E]">Mật khẩu<input className={`mt-1.5 ${fieldClass}`} type="password" required minLength={8} maxLength={72} autoComplete="new-password" value={form.password} onChange={event=>setForm({...form,password:event.target.value})}/></label>
       {error&&<p role="alert" className="text-sm font-semibold text-[#BA1A1A]">{error}</p>}
       <div className="flex justify-end gap-3"><button type="button" disabled={busy} className={outlineClass} onClick={()=>setCreating(false)}>Hủy</button><button disabled={busy} className={primaryClass}>{busy?"Đang lưu…":"Tạo tài khoản"}</button></div>
     </form></div>}

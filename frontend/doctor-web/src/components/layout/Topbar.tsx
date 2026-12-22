@@ -267,13 +267,6 @@ export default function Topbar({ onToggleMobile }: TopbarProps) {
 
                 {/* Menu items */}
                 <div className="py-1">
-                  <Link
-                    href="/account/security"
-                    onClick={() => setShowUserDropdown(false)}
-                    className="block px-4 py-2 text-xs text-[#17242D] hover:bg-[#DDF3FC]/60 hover:text-[#00577E]"
-                  >
-                    Hình thức đăng nhập
-                  </Link>
                   <button
                     onClick={() => {
                       setShowUserDropdown(false);

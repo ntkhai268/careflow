@@ -36,7 +36,6 @@ const getNavItems = (role?: string): NavItem[] => {
     return [
       { label: "Tổng quan", href: "/admin", group: "" },
       { label: "Tài khoản", href: "/admin/accounts", group: "Nhân sự" },
-      { label: "Bảo mật", href: "/admin/security", group: "Nhân sự" },
       { label: "Đối chiếu danh tính", href: "/admin/identity", group: "Nhân sự" },
       { label: "Khoa và phòng", href: "/admin/facility", group: "Cơ sở" },
       { label: "Bảng giá", href: "/admin/services", group: "Cơ sở", compactLabel: "BG" },
