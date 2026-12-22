@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect, useState } from "react";
+import { directoryApi } from "@/lib/directory-api";
 import FollowUpAppointmentPanel from "@/components/FollowUpAppointmentPanel";
 import UploadedHealthRecords from "@/components/UploadedHealthRecords";
 import { ConsultationResponse } from "@/lib/consultation-api";
@@ -34,6 +36,25 @@ export default function EmrSummaryTab({
   onSelectHistoryConsultation,
   onSelectHistoryPrescription,
 }: EmrSummaryTabProps) {
+  const [doctorNames, setDoctorNames] = useState<Record<string, string>>({});
+
+  useEffect(() => {
+    let active = true;
+    const ids = [...new Set((prescriptionHistory ?? []).map(item => item.doctorId).filter(Boolean))];
+    setDoctorNames({});
+    void Promise.all(ids.map(async id => {
+      try {
+        const doctor = await directoryApi.getDoctorByUserId(id);
+        return doctor.userId === id && doctor.fullName ? [id, doctor.fullName] as const : null;
+      } catch {
+        return null;
+      }
+    })).then(results => {
+      if (active) setDoctorNames(Object.fromEntries(results.filter((item): item is readonly [string, string] => item !== null)));
+    });
+    return () => { active = false; };
+  }, [prescriptionHistory]);
+
   return (
     <>
       {userId && (
@@ -139,6 +160,10 @@ export default function EmrSummaryTab({
                           </div>
                         </div>
 
+                        <p className="text-xs text-slate-600">
+                          Bác sĩ khám ban đầu: <strong className="text-slate-800">{c.authoredByDoctorName || (!c.authoredByDoctorId || c.authoredByDoctorId === c.doctorId ? c.doctorName : null) || "Chưa có thông tin"}</strong>
+                          {c.authoredByDoctorId && c.doctorId !== c.authoredByDoctorId && c.doctorName && <span className="ml-3">Bác sĩ phụ trách: <strong className="text-slate-800">{c.doctorName}</strong></span>}
+                        </p>
                         <div className="text-[11px] text-slate-500 flex flex-wrap gap-x-3 gap-y-0.5 items-center justify-between">
                           <div className="flex flex-wrap gap-x-3 gap-y-0.5">
                             {c.bloodPressure && (
@@ -180,7 +205,7 @@ export default function EmrSummaryTab({
             <div className="space-y-3">
               <div className="flex items-center justify-between border-b border-slate-200 pb-1.5">
                 <span className="text-xs font-bold text-slate-700 uppercase tracking-wider">
-                  Đơn thuốc đã dùng gần đây
+                  Đơn thuốc gần đây
                 </span>
                 <span className="text-[10px] text-slate-400 font-mono">
                   {(prescriptionHistory ?? []).length} đơn (Cuộn để xem thêm)
@@ -195,6 +220,10 @@ export default function EmrSummaryTab({
                 <div className="space-y-2.5 max-h-[260px] overflow-y-auto pr-1">
                   {(prescriptionHistory ?? []).map((p) => {
                     const linkedConsultation = (consultationHistory ?? []).find((c) => c.id === p.consultationId);
+                    const snapshotName = linkedConsultation && (p.doctorId === linkedConsultation.authoredByDoctorId
+                      ? linkedConsultation.authoredByDoctorName
+                      : p.doctorId === linkedConsultation.doctorId ? linkedConsultation.doctorName : undefined);
+                    const prescriber = doctorNames[p.doctorId] || snapshotName || "Chưa có thông tin";
                     return (
                       <div
                         key={p.id}
@@ -227,6 +256,7 @@ export default function EmrSummaryTab({
                             </span>
                           </div>
                         </div>
+                        <p className="text-xs text-slate-600">Bác sĩ kê đơn: <strong className="text-slate-800">{prescriber}</strong></p>
                         <ul className="space-y-1">
                           {(p.items || []).slice(0, 3).map((item, idx) => (
                             <li key={item.id || idx} className="text-xs text-slate-600 flex justify-between">

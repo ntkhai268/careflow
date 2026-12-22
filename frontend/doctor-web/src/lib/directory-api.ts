@@ -120,6 +120,10 @@ export const directoryApi = {
     const res = await api.get<DoctorProfileItem[]>(`/api/directory/doctors${queryString}`);
     return res.data ?? [];
   },
+  getDoctorByUserId: async (userId: string): Promise<DoctorProfileItem> => {
+    const res = await api.get<DoctorProfileItem>(`/api/directory/doctors/${encodeURIComponent(userId)}`);
+    return res.data;
+  },
   createDoctorProfile: async (payload: CreateDoctorProfilePayload): Promise<DoctorProfileItem> => {
     const res = await api.post<DoctorProfileItem>("/api/directory/doctors", payload);
     return res.data;
