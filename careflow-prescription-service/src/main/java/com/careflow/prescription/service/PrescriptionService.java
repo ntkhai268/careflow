@@ -473,9 +473,11 @@ public class PrescriptionService {
                     .map(prescriptionMapper::toResponse)
                     .toList();
         } else {
+            boolean currentDoctor = consultationClient.hasOpenResponsibility(patientId);
             return prescriptionRepository.findByPatientIdOrderByCreatedAtDesc(patientId)
                     .stream()
-                    .filter(value -> actorUserId.equals(value.getDoctorId()))
+                    .filter(value -> actorUserId.equals(value.getDoctorId()) || (currentDoctor
+                            && (value.getStatus() == PrescriptionStatus.CONFIRMED || value.getStatus() == PrescriptionStatus.DISPENSED)))
                     .map(prescriptionMapper::toResponse)
                     .toList();
         }

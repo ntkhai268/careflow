@@ -452,11 +452,28 @@ public class ConsultationService {
                 && actorUserId == null) {
             throw new BusinessException(403, "Patient identity is required");
         }
-        return consultationRepository.findByPatientIdOrderByCreatedAtDesc(patientId)
-                .stream()
+        List<Consultation> history = consultationRepository.findByPatientIdOrderByCreatedAtDesc(patientId);
+        if (hasOpenClinicalResponsibility(history, actorUserId, actorRole)) {
+            return history.stream().map(consultationMapper::toResponse).toList();
+        }
+        return history.stream()
                 .peek(value -> requireReadAccess(value, actorUserId, actorRole))
                 .map(consultationMapper::toResponse)
                 .toList();
+    }
+
+    public boolean hasOpenClinicalResponsibility(UUID patientId, UUID actorUserId, String actorRole) {
+        requireDoctor(actorUserId, actorRole);
+        return hasOpenClinicalResponsibility(consultationRepository.findByPatientIdOrderByCreatedAtDesc(patientId), actorUserId, actorRole);
+    }
+
+    private boolean hasOpenClinicalResponsibility(List<Consultation> history, UUID actorUserId, String actorRole) {
+        return actorUserId != null && AppConstants.ROLE_DOCTOR.equalsIgnoreCase(actorRole)
+                && history.stream().anyMatch(c -> actorUserId.equals(c.currentDoctorId())
+                && c.getStatus() != null && switch (c.getStatus()) {
+                    case IN_PROGRESS, AWAITING_CLS, AWAITING_REVIEW, READY_TO_COMPLETE -> true;
+                    default -> false;
+                });
     }
 
     public List<ConsultationResponse> getConsultationsByPatient(UUID patientId) {

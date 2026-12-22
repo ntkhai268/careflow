@@ -127,6 +127,15 @@ public class ConsultationController {
         return ResponseEntity.ok(ApiResponse.success(responses));
     }
 
+    @GetMapping("/patient/{patientId}/open-responsibility")
+    public ResponseEntity<ApiResponse<Boolean>> hasOpenResponsibility(
+            @PathVariable UUID patientId,
+            @RequestHeader(value = AppConstants.HEADER_USER_ID, required = false) UUID actorUserId,
+            @RequestHeader(value = AppConstants.HEADER_USER_ROLE, required = false) String actorRole) {
+        return ResponseEntity.ok(ApiResponse.success(
+                consultationService.hasOpenClinicalResponsibility(patientId, actorUserId, actorRole)));
+    }
+
     @GetMapping("/doctor/{doctorId}")
     public ResponseEntity<ApiResponse<List<ConsultationResponse>>> getByDoctor(
             @PathVariable UUID doctorId,

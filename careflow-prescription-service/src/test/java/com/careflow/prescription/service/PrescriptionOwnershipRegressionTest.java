@@ -139,6 +139,27 @@ class PrescriptionOwnershipRegressionTest {
     }
 
     @Test
+    void responsibleDoctorReadsPublishedHistoryButNotOthersDrafts() {
+        UUID priorDoctor = UUID.randomUUID();
+        Prescription published = Prescription.builder().patientId(patient).doctorId(priorDoctor).status(PrescriptionStatus.CONFIRMED).build();
+        published.setId(UUID.randomUUID());
+        Prescription otherDraft = Prescription.builder().patientId(patient).doctorId(priorDoctor).status(PrescriptionStatus.DRAFT).build();
+        otherDraft.setId(UUID.randomUUID());
+        when(repository.findByPatientIdOrderByCreatedAtDesc(patient)).thenReturn(List.of(record, published, otherDraft));
+        when(consultations.hasOpenResponsibility(patient)).thenReturn(true);
+        assertThat(service.getByPatient(patient, doctor, "DOCTOR")).extracting("id").containsExactly(id, published.getId());
+        when(consultations.hasOpenResponsibility(patient)).thenReturn(false);
+        assertThat(service.getByPatient(patient, doctor, "DOCTOR")).extracting("id").containsExactly(id);
+    }
+
+    @Test
+    void unavailableResponsibilityCheckDoesNotReturnPrescriptionHistory() {
+        when(consultations.hasOpenResponsibility(patient)).thenThrow(new BusinessException(503, "unavailable"));
+        assertDenied(503, () -> service.getByPatient(patient, doctor, "DOCTOR"));
+        verify(repository, never()).findByPatientIdOrderByCreatedAtDesc(any());
+    }
+
+    @Test
     void deniedPatientScopeIsCheckedBeforeReadingHistory() {
         doThrow(new BusinessException(403, "Denied")).when(patients).requirePatientAccess(patient, user, "PATIENT");
         assertDenied(403, () -> service.getByPatient(patient, user, "PATIENT"));

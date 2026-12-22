@@ -58,6 +58,23 @@ public class ConsultationClient {
         throw new BusinessException(503, "Consultation service returned incomplete identity or status");
     }
 
+    public boolean hasOpenResponsibility(UUID patientId) {
+        try {
+            ResponseEntity<ApiResponse<Boolean>> response = restTemplate.exchange(
+                    consultationServiceUrl + "/api/consultations/patient/" + patientId + "/open-responsibility",
+                    HttpMethod.GET, new HttpEntity<>(PrescriptionRequestHeaders.current()), new ParameterizedTypeReference<>() {});
+            Boolean allowed = response.getBody() == null ? null : response.getBody().getData();
+            if (allowed == null) throw new BusinessException(503, "Cannot verify clinical responsibility");
+            return allowed;
+        } catch (HttpStatusCodeException exception) {
+            if (exception.getStatusCode().value() == 403 || exception.getStatusCode().value() == 401)
+                throw new BusinessException(403, "Cannot verify clinical responsibility");
+            throw new BusinessException(503, "Consultation service is unavailable");
+        } catch (RestClientException exception) {
+            throw new BusinessException(503, "Consultation service is unavailable");
+        }
+    }
+
     @JsonIgnoreProperties(ignoreUnknown = true)
     public record ConsultationContext(UUID id, UUID patientId, UUID doctorId, String status) {}
 }

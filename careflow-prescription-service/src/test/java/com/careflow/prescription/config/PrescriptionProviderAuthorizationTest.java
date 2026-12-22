@@ -81,6 +81,23 @@ class PrescriptionProviderAuthorizationTest {
         patients.requirePatientAccess(PATIENT, USER, "PATIENT");
     }
 
+    @Test
+    void openResponsibilityForwardsDoctorIdentityAndChecksResponse() {
+        context("DOCTOR", DOCTOR);
+        consultationServer.expect(requestTo("http://consultation.test/api/consultations/patient/" + PATIENT + "/open-responsibility"))
+                .andExpect(method(HttpMethod.GET)).andExpect(header(HttpHeaders.AUTHORIZATION, "Bearer signed-fixture-token"))
+                .andExpect(header("X-User-Id", DOCTOR.toString())).andExpect(header("X-User-Role", "DOCTOR"))
+                .andRespond(withSuccess("{\"data\":true}", MediaType.APPLICATION_JSON));
+        assertThat(consultations.hasOpenResponsibility(PATIENT)).isTrue();
+    }
+
+    @Test
+    void missingResponsibilityResponseFailsClosed() {
+        context("DOCTOR", DOCTOR);
+        consultationServer.expect(anything()).andRespond(withSuccess("{}", MediaType.APPLICATION_JSON));
+        assertStatus(503, () -> consultations.hasOpenResponsibility(PATIENT));
+    }
+
     @ParameterizedTest
     @CsvSource({"401,401", "403,403", "404,404", "500,503", "503,503"})
     void consultationErrorsRemainDeniedOrUnavailable(int remote, int expected) throws Exception {
