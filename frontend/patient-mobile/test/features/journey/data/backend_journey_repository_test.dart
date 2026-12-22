@@ -6,6 +6,27 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   final mapper = BackendJourneyMapper(now: () => DateTime.utc(2026, 8, 18, 10));
 
+  test('preserves external purchase on a signed prescription', () {
+    final journey = mapper.mapResources(
+      BackendJourneyResources(
+        appointment: appointment(status: 'COMPLETED'),
+        patientId: 'patient-1',
+        prescriptions: [
+          {
+            'id': 'rx-outside',
+            'status': 'CONFIRMED',
+            'externalPurchase': true,
+            'items': [
+              {'medicineName': 'Test medicine'},
+            ],
+          },
+        ],
+      ),
+    );
+    expect(journey.prescription!.externalPurchase, isTrue);
+    expect(journey.prescription!.toJson()['externalPurchase'], isTrue);
+  });
+
   test('maps booked appointment and visit ticket without clinical data', () {
     final journey = mapper.mapResources(
       BackendJourneyResources(

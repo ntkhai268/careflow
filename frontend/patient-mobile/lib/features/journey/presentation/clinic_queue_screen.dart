@@ -272,11 +272,12 @@ class _RealQueueBody extends StatelessWidget {
             ),
           if (queue.lateCheckIn)
             Card(
-              color: Theme.of(context).colorScheme.errorContainer,
+              color: AppColors.warningLight,
               child: Padding(
                 padding: const EdgeInsets.all(AppSpacing.md),
                 child: Text(
                   'Bạn đã đến sau khung giờ${queue.timeSlot == null ? '' : ' ${queue.timeSlot}'}. Hệ thống vẫn ghi nhận check-in; lượt được xếp theo thời điểm bạn đến. Quyền ưu tiên đã xác minh vẫn được giữ.',
+                  style: const TextStyle(color: AppColors.textPrimary),
                 ),
               ),
             ),
@@ -295,7 +296,7 @@ class _RealQueueBody extends StatelessWidget {
                     ),
                     const SizedBox(height: AppSpacing.xs),
                     const Text(
-                      'Bạn có thể khám sớm nếu đồng ý. Đây là lời mời tùy chọn, chưa phải lệnh gọi vào khám. Lời mời hết hạn sau 2 phút.',
+                      'Phòng khám gửi lời mời khám sớm. Bạn có thể phản hồi trong 2 phút; đây chưa phải lệnh gọi vào khám.',
                     ),
                     const SizedBox(height: AppSpacing.md),
                     Wrap(

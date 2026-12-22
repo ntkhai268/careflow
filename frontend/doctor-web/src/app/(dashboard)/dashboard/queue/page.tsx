@@ -70,7 +70,7 @@ export default function DashboardQueuePage() {
     setEarlyInvitationNotice("");
     try {
       await queueApi.inviteEarly(roomId, earlyInvitationCandidate.entryId);
-      setEarlyInvitationNotice(`Đã gửi lời mời khám sớm cho số ${earlyInvitationCandidate.queueNumber}. Bệnh nhân cần chấp nhận; đây chưa phải lệnh gọi khám.`);
+      setEarlyInvitationNotice(`Đã gửi lời mời khám sớm cho số ${earlyInvitationCandidate.queueNumber}. Bệnh nhân có thể phản hồi; đây chưa phải lệnh gọi khám.`);
       await loadQueue(roomId, true);
     } catch (error: unknown) {
       setErrorMessage(getErrorMessage(error, "Không thể gửi lời mời khám sớm."));

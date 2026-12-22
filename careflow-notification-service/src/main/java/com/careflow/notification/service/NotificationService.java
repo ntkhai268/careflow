@@ -206,7 +206,7 @@ public class NotificationService {
             case "AppointmentNoShow" -> new Template(
                     NotificationType.QUEUE_NO_SHOW,
                     "Lịch khám ghi nhận vắng mặt",
-                    "Phòng đã kết thúc tiếp nhận hôm nay và chưa ghi nhận check-in cho phiếu "
+                    "Đã hết ngày khám và chưa ghi nhận check-in cho phiếu "
                             + queueNumber + ".",
                     "OPEN_QUEUE",
                     firstId(payload, "entryId", "queueEntryId"));

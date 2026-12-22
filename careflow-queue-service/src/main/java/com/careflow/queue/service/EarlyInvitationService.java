@@ -168,7 +168,11 @@ public class EarlyInvitationService {
                 .filter(entry -> entry.getQueueType() == QueueType.CONSULTATION)
                 .filter(QueueEntry::isWaitingForCall)
                 .toList();
-        if (ConsultationQueueScheduler.previewNext(waiting, config, now) != null) {
+        List<QueueEntry> due = waiting.stream()
+                .filter(entry -> entry.getEarlyInvitationStatus() == EarlyInvitationStatus.ACCEPTED
+                        || entry.getScheduledStartAt() == null || !entry.getScheduledStartAt().isAfter(now))
+                .toList();
+        if (ConsultationQueueScheduler.previewNext(due, config, now) != null) {
             return null;
         }
         return waiting.stream()

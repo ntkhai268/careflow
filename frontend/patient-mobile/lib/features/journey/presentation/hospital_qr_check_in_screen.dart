@@ -211,11 +211,6 @@ class _HospitalQrCheckInScreenState
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.titleMedium,
           ),
-          const SizedBox(height: AppSpacing.sm),
-          const Text(
-            'Sau khi quét, CareFlow sẽ xin quyền vị trí một lần để kiểm tra bạn đang ở bệnh viện. Ứng dụng không theo dõi vị trí liên tục.',
-            textAlign: TextAlign.center,
-          ),
           if (_errorMessage != null) ...[
             const SizedBox(height: AppSpacing.base),
             Card(

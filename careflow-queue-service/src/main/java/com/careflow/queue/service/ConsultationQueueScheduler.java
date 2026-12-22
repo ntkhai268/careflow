@@ -139,9 +139,6 @@ final class ConsultationQueueScheduler {
         Instant since = eligibleSince(entry);
         Instant slot = entry.getScheduledStartAt();
         if (slot == null || since == null) return since;
-        if (entry.getAppointmentId() != null && !entry.isLateCheckIn()) {
-            return slot.isAfter(since) ? slot : since;
-        }
         if (entry.getAwaySince() != null && slot.isAfter(entry.getAwaySince())) {
             return since.plus(Duration.between(entry.getAwaySince(), slot));
         }
@@ -279,9 +276,7 @@ final class ConsultationQueueScheduler {
     }
 
     static boolean isCallEligible(QueueEntry entry, Instant at) {
-        return entry.isWaitingForCall()
-                && (entry.getEarlyInvitationStatus() == com.careflow.queue.domain.EarlyInvitationStatus.ACCEPTED
-                || entry.getScheduledStartAt() == null || !entry.getScheduledStartAt().isAfter(at));
+        return entry.isWaitingForCall();
     }
 
     private static Map<SchedulingLane, ArrayDeque<QueueEntry>> lanes(List<QueueEntry> waiting, Instant at) {
@@ -349,6 +344,7 @@ final class ConsultationQueueScheduler {
         if (entry.getRequeuedAt() != null) {
             return eligibleSince(entry).isBefore(entry.getRequeuedAt()) ? Instant.MIN : entry.getRequeuedAt();
         }
+        if (entry.isLateCheckIn()) return eligibleSince(entry);
         return entry.getScheduledStartAt() == null ? eligibleSince(entry) : entry.getScheduledStartAt();
     }
 
