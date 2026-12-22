@@ -1,6 +1,6 @@
 # Đặt lịch, check-in và hàng đợi
 
-**Bản demo 21/12/2026:** Lịch hợp lệ trong ngày có thể check-in cả khi ngoài giờ làm việc; lượt đã check-in có thể được gọi trước giờ hẹn. Chưa nghiệm thu E2E QR cho bản cập nhật này; các mốc kiểm thử cũ bên dưới chỉ áp dụng phiên bản trước.
+**Bản demo 21/12/2026:** Lịch hợp lệ trong ngày có thể check-in cả khi ngoài giờ làm việc; lượt đã check-in có thể được gọi trước giờ hẹn. Sau khi tải lại hàng đợi, lượt đủ trạng thái chờ không còn thông báo “Chưa đến khung giờ”; phòng vẫn phải đang hoạt động. Chưa nghiệm thu E2E QR cho bản cập nhật này; các mốc kiểm thử cũ bên dưới chỉ áp dụng phiên bản trước.
 
 **Phạm vi kiểm thử cập nhật ngày 17/12/2026** trên nhánh `feature/khai/followup-journey`. Queue 123/123, Common 53/53, Appointment 99/99, Consultation 116/116, Lab 82/82 và Notification 41/41 đều đạt trên PostgreSQL 16 cô lập. Doctor Web production build đạt; Flutter đạt 285 test, 15 bài được đánh dấu bỏ qua, `flutter analyze` sạch. Docker E2E kiểm tra hai vòng CLS, tranh chấp hai bác sĩ gọi cùng phiếu, cấu hình điều phối và chốt `NO_SHOW`. Đã sửa lỗi sự kiện kết quả CLS khiến Consultation kẹt `AWAITING_CLS`. DB demo không bị thay đổi. Chưa xác nhận trực quan cảnh báo ETA trên Motorola; quét QR bằng camera được để kiểm tra sau và ETA chưa hiệu chỉnh bằng dữ liệu bệnh viện. AI service không chạy trong cụm thử. Xem mục “Phạm vi chưa nghiệm thu”.
 

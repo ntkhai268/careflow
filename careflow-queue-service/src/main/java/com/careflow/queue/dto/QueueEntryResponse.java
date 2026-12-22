@@ -52,12 +52,14 @@ public record QueueEntryResponse(
 
     private static boolean isCallEligible(QueueEntry entry) {
         return entry.isWaitingForCall()
-                && (entry.getEarlyInvitationStatus() == EarlyInvitationStatus.ACCEPTED
+                && (entry.getQueueType() == QueueType.CONSULTATION
+                || entry.getEarlyInvitationStatus() == EarlyInvitationStatus.ACCEPTED
                 || entry.getScheduledStartAt() == null || !entry.getScheduledStartAt().isAfter(Instant.now()));
     }
 
     private static String callEligibilityReason(QueueEntry entry) {
         return entry.isWaitingForCall()
+                && entry.getQueueType() != QueueType.CONSULTATION
                 && entry.getScheduledStartAt() != null
                 && entry.getEarlyInvitationStatus() != EarlyInvitationStatus.ACCEPTED
                 && entry.getScheduledStartAt().isAfter(Instant.now())

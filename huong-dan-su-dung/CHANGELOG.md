@@ -1,10 +1,13 @@
 # Lịch sử hướng dẫn sử dụng
 
+- 22/12/2026: Sửa trạng thái đủ điều kiện gọi trên hàng đợi khám trước giờ hẹn; chưa xác nhận gọi qua giao diện.
+
 ## 21/12/2026 · Sửa UX quản trị
 
 - Nhánh `vi/fix/admin` bổ sung nhóm điều hướng, lối tắt tổng quan, lọc vai trò/trạng thái và mức sẵn sàng theo từng tài khoản.
 - Thêm xác nhận rời biểu mẫu chưa lưu và xem lại trước khi công bố lịch/bảng giá; tách dialog thu hồi quyền, xác nhận ngừng dùng nguồn, Việt hóa trạng thái nguồn.
 - Cập nhật trang07,14,17,19,24. Kiểm thử UI dùng API fixture; chưa nghiệm thu server triển khai.
+
 - 21/12/2026: Thêm hướng dẫn chuyển demo Mac M4, giới hạn snapshot và hàng đợi.
 
 - 21/12/2026: Thêm hướng dẫn cấu hình tùy chọn Hugging Face TEI; chưa nghiệm thu endpoint thật hoặc Mac.
