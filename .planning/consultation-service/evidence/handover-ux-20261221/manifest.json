@@ -1,0 +1,16 @@
+{
+  "baseCommit": "f6b5501d1891bb38a310144447255d87e267c1ce",
+  "sources": {
+    "frontend/doctor-web/src/app/(dashboard)/dashboard/handovers/page.tsx": "715395c109dfff95663967381fe927fed8f8faeb486e03f96eb6fa23b716009d",
+    "frontend/doctor-web/src/components/ui/HandoverPicker.tsx": "c7baa86f60caa90c6d175d2b252af01c9fca14799c733989e8dd107e2aeca358"
+  },
+  "evidence": {
+    "audit.mjs": "9226135178fcd45203cabf314ee3f1ca6f29c4d5ddc5b2d7ac845d4d76f6355d",
+    "incoming-390.png": "e908964440d1ff8fafe048180f9989f7278943621ca027ff7e3bfb2c471a77fb",
+    "decision-error-hidden.png": "67bad9f43c178b8991b4b79325a9b80dab46e2a07e7a9720d0cf7bf64026c576",
+    "switched-case-before-submit.png": "0bc2097a3172ef38e93b50d7e6ae8db430ace3e75cab43adb0f886d74879a0e8",
+    "picker-no-matches.png": "a371a2cb4e5bd2268316ab500376014ae80749660a3690096eda749eef2a0fc8",
+    "results.json": "6079b73b9c51383edf56dc1d9d0354aa990d2f758ce0f9b86957f2894e261ab6",
+    "incoming-1440.png": "330538b81e62254d614144196d29247da268bec034c285da575fa048558b0e23"
+  }
+}

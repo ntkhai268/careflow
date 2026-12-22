@@ -1,0 +1,129 @@
+{
+  "checkedAt": "2026-12-20T10:04:09.952646+00:00",
+  "branch": "vi/fix/admin",
+  "baseCommit": "f6b5501",
+  "apiMocked": false,
+  "database": "Dedicated local PostgreSQL container careflow-admin-e2e-db; no shared DB writes",
+  "web": "Next.js 16.4.6 development runtime, Chrome desktop 1440x1000",
+  "authenticator": "Chrome CDP virtual CTAP2; actual server WebAuthn verification",
+  "email": "Encrypted local test outbox consumed by owned fixture; no real inbox delivery verified",
+  "accountChecks": [
+    "ADMIN bootstrap enrolled by real WebAuthn verification",
+    "ADMIN signs in with passkey through UI and real Identity session",
+    "New DOCTOR created through account UI and persisted by Identity",
+    "Doctor profile linked to real Identity user and assigned ROOM-01 via UI",
+    "Account and assignment remain after reloading UI",
+    "ADMIN issues actual enrollment grant; new doctor enrolls passkey through UI",
+    "New doctor signs in with enrolled passkey and reaches doctor UI",
+    "New doctor can open handover workspace backed by real API"
+  ],
+  "handoverChecks": [
+    "New doctor appears in real recipient picker for same department and ROOM-01",
+    "Source sends structured SBAR through UI; real API stores PENDING",
+    "Pending receiver cannot read full consultation before accepting",
+    "Reject through UI keeps source doctor responsible",
+    "Source can cancel pending request through UI",
+    "New doctor explicitly accepts through decision dialog; API stores ACCEPTED",
+    "Current authority moves to new doctor while original author stays unchanged",
+    "Former doctor is denied both reading and changing handed-over consultation",
+    "Continue link opens consultation UI with new responsible doctor and original author",
+    "New responsible doctor saves clinical note and rereads persisted content",
+    "New doctor edits clinical note through UI, saves and reloads persisted content",
+    "ADMIN changes new doctor to NHI/ROOM-02 via Facility UI; server and reload retain assignment",
+    "ADMIN restores ROOM-01 through UI so the accepted consultation remains in its original room",
+    "ADMIN grants coordination through UI and doctor workspace reflects active permission",
+    "ADMIN revokes coordination through UI and doctor workspace loses that permission",
+    "DOCTOR sees 403 on admin UI and is rejected by account API"
+  ],
+  "databaseSnapshot": {
+    "identity": [
+      {
+        "id": "d102e756-3276-4e16-a919-91974f3626a6",
+        "username": "admin_doctor_20261220",
+        "role": "DOCTOR",
+        "status": "ACTIVE",
+        "passkeys": 1,
+        "creation_audits": 1
+      }
+    ],
+    "profile": [
+      {
+        "id": "d7e758ce-9b74-4ee3-a37d-51497ca83e29",
+        "user_id": "d102e756-3276-4e16-a919-91974f3626a6",
+        "department_code": "NOI_TONG_QUAT",
+        "assigned_room_id": "ROOM-01",
+        "is_active": true,
+        "primary_for_booking": false
+      }
+    ],
+    "consultation": [
+      {
+        "id": "c0000001-0000-0000-0000-000000000099",
+        "doctor_id": "d0000001-0000-0000-0000-000000000001",
+        "responsible_doctor_id": "d102e756-3276-4e16-a919-91974f3626a6",
+        "patient_id": "f0000001-0000-0000-0000-000000000004",
+        "appointment_id": "a0000001-0000-0000-0000-000000000001",
+        "status": "IN_PROGRESS",
+        "clinical_notes": "Ghi nhận kiểm thử local qua UI bởi bác sĩ mới; không phải tư vấn y tế."
+      }
+    ],
+    "handovers": [
+      {
+        "id": "721d65a8-49c9-44e5-8a00-409ad7c2027c",
+        "consultation_id": "c0000001-0000-0000-0000-000000000099",
+        "status": "REJECTED",
+        "from_doctor_id": "d0000001-0000-0000-0000-000000000001",
+        "to_doctor_id": "d102e756-3276-4e16-a919-91974f3626a6",
+        "decided_by": "d102e756-3276-4e16-a919-91974f3626a6"
+      },
+      {
+        "id": "20459474-718e-41fe-90b8-ea7f28eb80be",
+        "consultation_id": "c0000001-0000-0000-0000-000000000099",
+        "status": "CANCELLED",
+        "from_doctor_id": "d0000001-0000-0000-0000-000000000001",
+        "to_doctor_id": "d102e756-3276-4e16-a919-91974f3626a6",
+        "decided_by": "d0000001-0000-0000-0000-000000000001"
+      },
+      {
+        "id": "845cfe51-5b3e-448a-a4b6-598035cc7fe5",
+        "consultation_id": "c0000001-0000-0000-0000-000000000099",
+        "status": "ACCEPTED",
+        "from_doctor_id": "d0000001-0000-0000-0000-000000000001",
+        "to_doctor_id": "d102e756-3276-4e16-a919-91974f3626a6",
+        "decided_by": "d102e756-3276-4e16-a919-91974f3626a6"
+      }
+    ],
+    "coordinator": [
+      {
+        "doctor_id": "d102e756-3276-4e16-a919-91974f3626a6",
+        "active": false
+      }
+    ],
+    "coordinatorAudit": [
+      {
+        "doctor_id": "d102e756-3276-4e16-a919-91974f3626a6",
+        "granted": true
+      },
+      {
+        "doctor_id": "d102e756-3276-4e16-a919-91974f3626a6",
+        "granted": false
+      }
+    ],
+    "queue": [
+      {
+        "id": "fed3125e-8dd5-42ff-ba68-07c2cde73d0e",
+        "appointment_id": "a0000001-0000-0000-0000-000000000001",
+        "patient_id": "f0000001-0000-0000-0000-000000000004",
+        "queue_number": "NOI-001",
+        "status": "IN_PROGRESS"
+      }
+    ]
+  },
+  "limits": [
+    "AI/voice service not running; capabilities endpoint 404 remains in consultation panel.",
+    "Rapid full-page navigation during automation produced some 401 redirects; settled-page rerun passed, root cause not resolved.",
+    "No physical passkey or mobile/hardware acceptance.",
+    "No full treatment, Lab, prescription signing or visit completion test.",
+    "Same configured room/department only."
+  ]
+}

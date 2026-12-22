@@ -1,0 +1,20 @@
+{
+  "scope": "Chrome UI with synthetic API fixtures; no live backend/DB writes; vi/fix/admin uncommitted source",
+  "tests": {
+    "total": 14,
+    "passed": 14,
+    "handover": 10,
+    "admin": 4
+  },
+  "sha256": {
+    ".planning/consultation-service/evidence/handover-ux-fix-20261221/build.txt": "05bed7e9c911ca2aa0902dd3170427233d0c86f64da73652629e75f499b6e81c",
+    ".planning/consultation-service/evidence/handover-ux-fix-20261221/decision-error.png": "0dd5f922822adb77d5c0ccbe3d94ab258532d246e7ba70676ddb7c7670ce159f",
+    ".planning/consultation-service/evidence/handover-ux-fix-20261221/pending-1440.png": "50751c39295b4e87dd6a568e33d2a90c79568cb87e41e3b5123e07233d903dd6",
+    ".planning/consultation-service/evidence/handover-ux-fix-20261221/graph.json": "aea440d59215f396662d8956b47e03cd28f1f3c67cd4e11f3de1a81e5e311f08",
+    ".planning/consultation-service/evidence/handover-ux-fix-20261221/tests.tap": "f374fb4ff4da52ef1c8c5faa7662e59d9f807acc3934870932a78c43a1f4d25f",
+    ".planning/consultation-service/evidence/handover-ux-fix-20261221/pending-390.png": "157bf72d1d1d78438a9f12917bcf17c9e64304e4f33fb0bdcd9d185cf7807b7b",
+    "frontend/doctor-web/src/app/(dashboard)/dashboard/handovers/page.tsx": "111d164911c8fd0c763ce873e1dd984dcda33755f936b2630c0f541bdded831c",
+    "frontend/doctor-web/src/components/ui/HandoverPicker.tsx": "d96e5a506b63fd07a8d65d1b5df2fd4bcae90ed9cb2b22e9f513e1579ee5901c",
+    "frontend/doctor-web/tests/handover-ux.e2e.test.mjs": "a16ff60e4cef8f45359acdcb4a03fbc7bf4255af03ffab9d0dd40c91ce5d0bed"
+  }
+}

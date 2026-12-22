@@ -35,7 +35,7 @@ Kết quả mong đợi: mở đúng nội dung/tên tệp; tài khoản khác b
 1. Trên web `http://localhost:5173`, đăng nhập ADMIN. Vào **Cấu hình Cơ sở Y tế → Dịch vụ & bảng giá**, hoặc mở `/admin/services`.
 2. Chọn **Thêm dịch vụ**, nhập mã, tên, giá VND, thời lượng dự kiến và mô tả. Mã dùng chữ hoa/số/gạch dưới, ví dụ `GENERAL_CONSULTATION`; mã không đổi khi cập nhật dịch vụ cũ.
 3. Để trống **Hiệu lực từ** nếu áp dụng ngay; hoặc chọn thời điểm tương lai. Chọn trạng thái **Hoạt động / nhận lịch mới**.
-4. Chọn **Công bố bảng giá**. Mỗi lần lưu tạo phiên bản mới; giá của lịch đã đặt giữ nguyên. Nếu có người khác vừa sửa, tải lại và mở lại bản mới nhất trước khi tiếp tục.
+4. Chọn **Công bố bảng giá** để mở phần xem lại tên, mô tả, giá, thời lượng, trạng thái và hiệu lực. Chọn **Xác nhận** để tạo phiên bản; **Quay lại** để tiếp tục sửa. Khi máy chủ báo xung đột 409, nháp được giữ; đóng phần xem lại rồi chọn **Tải lại** nếu muốn bỏ nháp và lấy dữ liệu mới. Mỗi lần xác nhận tạo phiên bản mới; giá của lịch đã đặt giữ nguyên.
 5. Muốn ngừng nhận lịch, mở **Cập nhật**, bỏ chọn Hoạt động và công bố. Không xóa lịch sử để ngừng dịch vụ.
 
 Chỉ ADMIN quản lý bảng giá; PATIENT/STAFF/DOCTOR không được công bố. Màn danh sách quản trị hiển thị phiên bản công bố gần nhất; phiên bản tương lai được ghi rõ chưa tới thời điểm hiệu lực. Bản mới hơn thay thế lịch công bố trước của cùng dịch vụ khi nó có hiệu lực. Trên cửa sổ hẹp, dùng nút **Thu gọn** thanh bên và cuộn ngang bảng khi cần.

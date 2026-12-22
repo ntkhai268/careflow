@@ -1,0 +1,34 @@
+TAP version 13
+# Subtest: changing doctor department clears the old room and only offers active consultation rooms in that department
+ok 1 - changing doctor department clears the old room and only offers active consultation rooms in that department
+  ---
+  duration_ms: 2694.078365
+  type: 'test'
+  ...
+# Subtest: creating a doctor continues with a profile linked to the returned Identity account
+ok 2 - creating a doctor continues with a profile linked to the returned Identity account
+  ---
+  duration_ms: 2146.714382
+  type: 'test'
+  ...
+# Subtest: new doctor starts from account management instead of requiring a manually entered user ID
+ok 3 - new doctor starts from account management instead of requiring a manually entered user ID
+  ---
+  duration_ms: 1327.204298
+  type: 'test'
+  ...
+# Subtest: passkey rejection preserves the account form without reporting creation success
+ok 4 - passkey rejection preserves the account form without reporting creation success
+  ---
+  duration_ms: 1446.487701
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 7982.423695

@@ -9,7 +9,7 @@
 1. Đăng nhập ADMIN, mở **Lịch phòng và hàng đợi** (`/admin/schedule`). Chọn khoa và phòng từ danh mục. Nếu chưa có phòng, tạo trong quản lý cơ sở, phân công bác sĩ rồi quay lại.
 2. Chọn ngày hiệu lực từ hôm nay theo giờ Việt Nam; chọn các thứ làm việc, khoảng giờ, phút mỗi ca và số chỗ mỗi ca. Các khoảng giờ phải không chồng nhau và chia hết cho thời lượng ca.
 3. Thêm ngày nghỉ hoặc ngoại lệ. Ngoại lệ mở cửa có thể dùng khung giờ riêng; nếu để trống sẽ dùng khung giờ thường.
-4. Bấm **Lưu lịch phục vụ**, kiểm tra phiên bản mới; tải lại trang và xem lịch sử. Trên mobile, mở lại bước chọn ngày/ca để lấy slot mới từ máy chủ.
+4. Bấm **Lưu lịch phục vụ** để mở bảng xem lại. Đối chiếu lịch đang lưu với lịch sửa rồi chọn **Xác nhận** để công bố hoặc **Quay lại** để tiếp tục chỉnh. Khi có lỗi xung đột 409, nháp được giữ; đóng xem lại rồi chọn **Tải bản mới** nếu muốn bỏ nháp và tải cấu hình hiện hành. Sau khi lưu, tải lại trang và xem lịch sử. Trên mobile, mở lại bước chọn ngày/ca để lấy slot mới từ máy chủ.
 5. Nếu đổi lịch làm mất slot đã đặt hoặc giảm sức chứa xuống dưới số đã đặt, hệ thống từ chối. Chọn ngày hiệu lực khác hoặc giữ ca/sức chứa. Không có thao tác âm thầm chuyển/hủy lịch cũ.
 6. Hai quản trị viên cùng lưu: người dùng phiên bản cũ sẽ bị yêu cầu tải lại. Đọc lại cấu hình trước khi chỉnh tiếp.
 

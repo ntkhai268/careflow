@@ -4,6 +4,34 @@
 
 Mốc 20/10/2026: backend/web từ worktree `security-integration`, nền `5a8c6e5` kèm thay đổi chưa commit. Native vẫn là bản16 từ `patient-mobile-ios-login`; đợt này không thay mã native. Phạm vi và bằng chứng xem [biên bản R1](../.planning/identity-service/r1-verification-2026-10-20.md). Môi trường này là máy chủ test trên Mac, không phải production hoặc DB remote. Chưa đóng nghiệm thu Face ID/camera/giấy tờ thật trên iPhone.
 
+## Các chức năng
+
+Mốc rà soát21/12/2026 trên `vi/fix/admin`: đã mở11trang quản trị và thử các thao tác chính bằng Chrome với API fixture; backend được kiểm thử riêng trên PostgreSQL local. Không phải nghiệm thu E2E đầy đủ của11trang trên hệ thống triển khai. [Báo cáo và giới hạn](../.planning/identity-service/admin-ux-audit-2026-12-21.md).
+
+| Khu vực | Đường dẫn | Công việc |
+|---|---|---|
+| Tổng quan | `/admin` | Xem số lượng và danh mục khoa/phòng/bác sĩ |
+| Tài khoản | `/admin/accounts` | Tạo nhân viên, phân công, khóa/mở khóa/vô hiệu hóa |
+| Bảo mật | `/admin/security` | Cấp hoặc khôi phục passkey sau kiểm tra danh tính nhân viên; xem tình trạng email |
+| Đối chiếu | `/admin/identity` | Kiểm tra giấy tờ gốc của bệnh nhân tại quầy; xác nhận hoặc từ chối yêu cầu |
+| Cơ sở | `/admin/facility` | Quản lý khoa, phòng và hồ sơ/phân công bác sĩ |
+| Bảng giá | `/admin/services` | Tạo dịch vụ, công bố phiên bản giá và thời điểm hiệu lực; mở qua liên kết trong Cơ sở |
+| Lịch phòng | `/admin/schedule` | Khung giờ, sức chứa, ngoại lệ, chính sách hàng đợi và khu vực check-in |
+| Quyền bàn giao | `/admin/handovers` | Cấp/thu hồi điều phối chuyên môn; ADMIN không nhận ca thay bác sĩ |
+| Thống kê | `/admin/analytics` | Lọc lượt khám theo thời gian/khoa/phòng, đối soát và dựng lại báo cáo |
+| Nguồn AI | `/admin/ai-sources` | Nhập phiên bản hướng dẫn, ngừng dùng nguồn; bác sĩ thực hiện rà soát chuyên môn |
+| Đánh giá RAG | `/admin/rag-eval` | Xem/xuất báo cáo và chạy ca kiểm định khi dịch vụ sẵn sàng |
+
+## Luồng quản trị đã cải thiện
+
+Trên nhánh `vi/fix/admin` (mã nguồn chưa phát hành), trang quản trị có nhóm điều hướng **Nhân sự / Cơ sở / Vận hành / AI** và các lối tắt ở tổng quan. Trang tài khoản hỗ trợ lọc vai trò/trạng thái, xem phân công và bước tiếp theo cho từng tài khoản. **Sẵn sàng** chỉ có nghĩa là hồ sơ có thể dùng theo điều kiện cấu hình hiện tại; chưa thay thế việc thử đăng nhập.
+
+Khi tạo hoặc sửa cấu hình lịch phòng/bảng giá, thao tác lưu mở bảng xem lại trước khi ghi. Chọn **Xác nhận** để công bố; **Quay lại** tiếp tục sửa. Lỗi xung đột 409 giữ bản nháp để xem lại. Điều hướng khỏi biểu mẫu chưa lưu sẽ hỏi trước khi bỏ; hộp thoại trình duyệt áp dụng cho liên kết cùng ứng dụng và tải lại, chưa chặn nút Back/Forward của SPA trong mọi trình duyệt.
+
+Thu hồi quyền bàn giao có lý do riêng trong dialog. Ngừng dùng nguồn có bước xác nhận và giữ lỗi ngay trong dialog; nhập nguồn thành công sẽ xóa form và dẫn tới phiên bản vừa tạo. Trạng thái nguồn từ API được hiển thị bằng tiếng Việt. Bác sĩ vẫn là người rà soát chuyên môn.
+
+Để lặp lại các kiểm tra giao diện bằng API fixture, chạy Doctor Web production trên cổng3100 rồi từ `frontend/doctor-web` dùng `node --test --test-concurrency=1 tests/admin-accounts.e2e.test.mjs tests/handover-ux.e2e.test.mjs tests/admin-accounts-ux.e2e.test.mjs tests/admin-configuration-ux.e2e.test.mjs tests/admin-actions-ux.e2e.test.mjs tests/admin-navigation-ux.e2e.test.mjs`. Fixture không ghi DB thật, không gửi email/passkey và không nghiệm thu môi trường triển khai.
+
 ## Tạo tài khoản nội bộ và tiếp tục phần còn dở
 
 Điều kiện: ADMIN đã có passkey hợp lệ; khoa/phòng đang hoạt động có sẵn trong danh mục. Tài khoản demo chỉ xem tại [trang01](01-tai-khoan-va-du-lieu.md). Phiên mật khẩu demo không đủ quyền tạo/khóa/đổi vai trò/cấp passkey.
@@ -18,6 +46,22 @@ Mốc 20/10/2026: backend/web từ worktree `security-integration`, nền `5a8c6
 8. Mở **Cấp / khôi phục passkey** tại `/admin/security`; tiếp tục quy trình hai kênh ở [trang16](16-bao-mat-dot-2.md#cấp-passkey-nhân-viên-lần-đầu). Nhân viên hoàn tất tại `/staff-enrollment`, sau đó đăng nhập bằng passkey và kiểm tra đúng vai trò/phòng. Không gửi mã kích hoạt cùng kênh email chứa mã cấp quyền.
 
 Nếu hiện403 cần passkey mới: giữ thông tin đã nhập riêng trên máy hoặc tìm lại tài khoản sau khi đăng nhập lại. Không đổi cấu hình để cho phép mật khẩu quản trị vượt bước xác thực. Tài khoản tạo từ form mới luôn yêu cầu passkey, kể cả môi trường demo còn cho tài khoản nội bộ cũ đăng nhập mật khẩu.
+
+## Tài khoản và hồ sơ
+
+Bản sửa tại nhánh `vi/fix/admin` ngày 20/12/2026, chưa triển khai server: `/admin/accounts` hiển thị ba bước **Tạo tài khoản → Phân công → Cấp passkey** và điều kiện passkey quản trị. Tạo xong tài khoản chưa đồng nghĩa nhân viên đăng nhập được. Đăng nhập mật khẩu demo có thể xem tài khoản nhưng không tạo/khóa/mở khóa theo policy hiện tại. Nếu ADMIN chưa có passkey, cần quy trình cấp lần đầu bởi quản trị viên đã có passkey; xem [trang16](16-bao-mat-dot-2.md#cấp-passkey-nhân-viên-lần-đầu). Không tự cấp bằng form tạo tài khoản.
+
+1. Để thêm bác sĩ từ `/admin/facility`, chọn **Thêm bác sĩ**. Hệ thống đưa về `/admin/accounts`; chọn **Thêm tài khoản**, vai trò **Bác sĩ** và tiếp tục các bước tạo/phân công/cấp passkey ở trên. Không nhập UUID thủ công hoặc dùng số chứng chỉ tự sinh.
+2. Để sửa khoa/phòng của bác sĩ đã có, vào `/admin/facility`, tìm đúng hồ sơ rồi chọn **Sửa hồ sơ**. Danh sách quản trị lấy cả hồ sơ đang ngừng hoạt động; sửa hồ sơ không tự kích hoạt tài khoản Identity hoặc hồ sơ bác sĩ.
+3. Chọn **Khoa làm việc** đang hoạt động. Khi đổi khoa, lựa chọn phòng cũ được xóa. Mở **Phòng khám gán** và chọn phòng khám đang hoạt động thuộc khoa mới. Phòng xét nghiệm, phòng đã ngừng và phòng khác khoa không nằm trong danh sách này. Nếu khoa chưa có phòng khám hoạt động, thêm phòng trong danh mục trước khi phân công.
+4. Chọn **Lưu hồ sơ**. Nếu backend trả lỗi xác minh tài khoản Identity, trùng chứng chỉ hoặc trùng bác sĩ nhận lịch mặc định, đọc thông báo và xử lý đúng điều kiện; việc lọc khoa/phòng không bỏ qua các kiểm tra này. Mỗi phòng chỉ có một bác sĩ nhận lịch mặc định đang hoạt động.
+5. Tải lại trang và kiểm tra khoa/phòng đã lưu. Có thể sửa lại về khoa/phòng ban đầu để lặp lại kịch bản. Nếu cập nhật thông tin chuyên môn không cần đổi khoa, giữ nguyên khoa và phòng hiện tại.
+
+Kiểm thử hồi quy UI dùng API giả lập: chạy web tại `http://127.0.0.1:3100`, sau đó trong `frontend/doctor-web` chạy `node --test tests/admin-accounts.e2e.test.mjs`; nếu dùng địa chỉ khác đặt `E2E_WEB_URL` tương ứng.
+
+Ngày 20/12/2026 đã kiểm thêm trên API và PostgreSQL local riêng: tạo bác sĩ qua UI, phân công, cấp passkey, đăng nhập, đổi khoa/phòng rồi tải lại, bàn giao và lưu ghi chú sau khi nhận. Không dùng API giả lập trong lượt này. Bác sĩ mới có một passkey; các thao tác passkey dùng CTAP2 ảo, email đọc từ outbox thử. Chưa nghiệm thu hộp thư thật, khóa vật lý hoặc server. Xem [biên bản và ảnh](../.planning/identity-service/admin-handover-local-verification-2026-12-20.md).
+
+Để chạy lại luồng thật, dùng bộ local tách biệt đã khởi động đủ Identity, Directory, Consultation, Queue và các phụ thuộc; chuẩn bị ADMIN passkey theo [trang16](16-bao-mat-dot-2.md#khởi-tạo-admin-đầu-tiên--thao-tác-vận-hành), rồi tạo tài khoản thử mới theo các bước ở trên. Không lấy các mã cấp khóa/passkey từ bằng chứng hoặc bỏ qua policy. Có quan sát 401 khi tự động điều hướng/tải lại liên tiếp; phạm vi ổn định phiên này chưa nghiệm thu.
 
 ## Khóa, mở khóa và vô hiệu hóa
 

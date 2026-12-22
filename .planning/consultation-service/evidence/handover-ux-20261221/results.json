@@ -1,0 +1,101 @@
+{
+  "checkedAt": "2026-12-21T06:32:06.628Z",
+  "branch": "vi/fix/admin",
+  "scope": "UX audit of actual Next.js UI with controlled API fixtures; no live backend or DB writes",
+  "viewports": [
+    {
+      "width": 1440,
+      "height": 900,
+      "acceptButtonTop": 1434,
+      "acceptButtonBelowInitialViewport": true,
+      "createFormVisible": true,
+      "sendDisabled": true
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "acceptButtonTop": 1566,
+      "acceptButtonBelowInitialViewport": true,
+      "createFormVisible": true,
+      "sendDisabled": true
+    }
+  ],
+  "observations": [
+    {
+      "id": "UX01-1440",
+      "title": "Yêu cầu cần nhận nằm dưới form tạo mới dù người nhận không có ca để giao",
+      "width": 1440,
+      "height": 900,
+      "acceptButtonTop": 1434,
+      "acceptButtonBelowInitialViewport": true,
+      "createFormVisible": true,
+      "sendDisabled": true
+    },
+    {
+      "id": "UX01-390",
+      "title": "Yêu cầu cần nhận nằm dưới form tạo mới dù người nhận không có ca để giao",
+      "width": 390,
+      "height": 844,
+      "acceptButtonTop": 1566,
+      "acceptButtonBelowInitialViewport": true,
+      "createFormVisible": true,
+      "sendDisabled": true
+    },
+    {
+      "id": "UX02",
+      "title": "Đổi ca vẫn giữ SBAR của ca trước và có thể gửi cho ca mới",
+      "selectedCase": "c0000001-0000-0000-0000-000000000102",
+      "retainedReason": "Nội dung chỉ thuộc ca Alpha",
+      "confirmationDialogs": 0,
+      "submittedCaseId": "c0000001-0000-0000-0000-000000000102",
+      "submittedReason": "Nội dung chỉ thuộc ca Alpha",
+      "observed": true
+    },
+    {
+      "id": "UX03",
+      "title": "Tải lại trình duyệt làm mất nội dung chưa gửi",
+      "beforeReload": "Bản đang nhập của Alpha",
+      "afterReload": "",
+      "unsavedChangesWarning": false
+    },
+    {
+      "id": "UX04",
+      "title": "Lỗi máy chủ khi tiếp nhận hiện ngoài hộp xác nhận đang mở",
+      "status": 409,
+      "dialogStillOpen": true,
+      "errorsInsideDialog": 0,
+      "globalErrorTop": -629,
+      "dialogShowsPatientName": false,
+      "decisionTextPreserved": "Đã đọc nội dung, đề nghị tiếp nhận."
+    },
+    {
+      "id": "UX05",
+      "title": "Tìm không khớp để trống danh sách; Escape không đóng bộ chọn",
+      "optionLabels": [
+        "BS Người giao · Bệnh nhân Alpha · IN_PROGRESS",
+        "BS Người giao · Bệnh nhân Beta · AWAITING_CLS"
+      ],
+      "zeroMatches": 0,
+      "emptySearchFeedback": "",
+      "openAfterEscape": "true"
+    },
+    {
+      "id": "UX06",
+      "title": "Lịch sử mở hết làm yêu cầu chờ cũ khó tìm",
+      "historyCards": 12,
+      "allCards": 13,
+      "acceptButtonTop": 6882,
+      "filterInputs": 0,
+      "tabs": 0
+    }
+  ],
+  "positiveChecks": [
+    "Submit sends one request, clears SBAR after success and explains that responsibility remains with sender until acceptance",
+    "In-page Tải lại preserves an unsent form",
+    "Missing decision note is explained inside the confirmation dialog",
+    "Outside click dismisses picker",
+    "Successful acceptance closes dialog and offers Continue on the accepted consultation",
+    "No uncaught JavaScript errors during audited UI interactions"
+  ],
+  "errors": []
+}

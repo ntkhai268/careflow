@@ -11,7 +11,7 @@ Mốc21/10/2026, nguồn R6 được mang sang `feature/dangkhoii/release-r7`, n
 3. Một DOCTOR khác người nhập mở **Rà soát nguồn AI** (`/dashboard/ai-sources`), đối chiếu nội dung và URL, xác nhận checkbox rồi bấm **Xác nhận đã rà soát chuyên môn**. Chỉ thao tác sau khi đã rà soát thực tế. Bấm nút trên tài liệu tổng hợp chỉ kiểm tra phần mềm, không phải nghiệm thu chuyên môn.
 4. Bác sĩ mở ca đang phụ trách rồi mở biểu tượng trợ lý ở góc phải. Hỏi nội dung thuộc khoa có nguồn được duyệt. Server lấy ngữ cảnh từ Consultation/Patient, kiểm tra phân công; không lấy hồ sơ từ màn hình hay patientId do người hỏi tự gửi.
 5. Kết quả hiển thị trích đoạn, phiên bản, hash, thời điểm rà soát, link nguồn, thông tin thiếu và nhãn tổng hợp nếu có. Bác sĩ chủ động đối chiếu và quyết định. Lịch sử chỉ thuộc bác sĩ/ca đó và còn trong thời hạn lưu.
-6. ADMIN bấm **Ngừng dùng nguồn** để thu hồi. Hỏi lại không được dùng nguồn đã thu hồi. Lịch sử cũ vẫn giữ bản trích dẫn đến hết retention, không biến thành hướng dẫn hiện hành.
+6. ADMIN bấm **Ngừng dùng nguồn**, kiểm tra tên/phiên bản/khoa và phạm vi ảnh hưởng trong dialog rồi xác nhận. Hủy không gửi yêu cầu; lỗi giữ dialog để xử lý. Hỏi lại không được dùng nguồn đã ngừng. Lịch sử cũ vẫn giữ bản trích dẫn đến hết retention, không biến thành hướng dẫn hiện hành. Khi nhập nguồn mới, bấm **Nhập nguồn**; sau khi thành công form được xóa và có liên kết **Xem bản mới**. Bác sĩ vẫn thực hiện rà soát chuyên môn.
 
 Không có nguồn đã duyệt: báo chưa sẵn sàng. Có nguồn nhưng không phù hợp: báo chưa đủ căn cứ. Sai quyền/bàn giao/mất phiên/nguồn lỗi: báo lỗi; không trả phác đồ mẫu. Có thể tiếp tục khám và nhập toa thủ công.
 

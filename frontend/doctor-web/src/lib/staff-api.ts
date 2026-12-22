@@ -15,7 +15,7 @@ export interface CreateStaff { username: string; email: string; displayName: str
 
 export const staffApi = {
   roles: () => api.get<StaffRole[]>("/api/users/staff/roles"),
-  list: (query: string, page = 0) => api.get<StaffPage>(`/api/users/staff?query=${encodeURIComponent(query)}&page=${page}`),
+  list: (query: string, page = 0, role: StaffRole | "" = "", status: AccountStatus | "" = "") => api.get<StaffPage>(`/api/users/staff?query=${encodeURIComponent(query)}&page=${page}${role ? `&role=${role}` : ""}${status ? `&status=${status}` : ""}`),
   create: (body: CreateStaff, key: string) => api.post<StaffAccount>("/api/users/staff", body, { headers: { "Idempotency-Key": key } }),
   status: (id: string, status: AccountStatus) => request<Pick<StaffAccount,"id"|"username"|"email"|"role"|"status"|"lastLoginAt">>(`/api/users/${id}/status`, { method: "PATCH", body: JSON.stringify({ status }) }),
   doctors: () => api.get<DoctorProfileItem[]>("/api/directory/doctors/admin"),

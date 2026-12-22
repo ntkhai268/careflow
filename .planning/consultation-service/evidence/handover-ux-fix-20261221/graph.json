@@ -1,0 +1,236 @@
+{
+  "summary": {
+    "changed_count": 20,
+    "affected_count": 7,
+    "changed_files": 8,
+    "risk_level": "high"
+  },
+  "changed_symbols": [
+    {
+      "id": "Section:docs/SESSION_HANDOVER.md:L236:CareFlow Clinical RAG & AI Service — Session Handover & Memory Log",
+      "name": "CareFlow Clinical RAG & AI Service — Session Handover & Memory Log",
+      "type": "Section",
+      "filePath": "docs/SESSION_HANDOVER.md",
+      "change_type": "touched"
+    },
+    {
+      "id": "Section:docs/SESSION_HANDOVER.md:L1468:Chuẩn bị chuyển nhánh Admin — 20/12/2026",
+      "name": "Chuẩn bị chuyển nhánh Admin — 20/12/2026",
+      "type": "Section",
+      "filePath": "docs/SESSION_HANDOVER.md",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:frontend/doctor-web/src/app/(dashboard)/admin/accounts/page.tsx:AdminAccountsPage",
+      "name": "AdminAccountsPage",
+      "type": "Function",
+      "filePath": "frontend/doctor-web/src/app/(dashboard)/admin/accounts/page.tsx",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:frontend/doctor-web/src/app/(dashboard)/admin/facility/page.tsx:AdminFacilityPage",
+      "name": "AdminFacilityPage",
+      "type": "Function",
+      "filePath": "frontend/doctor-web/src/app/(dashboard)/admin/facility/page.tsx",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:frontend/doctor-web/src/app/(dashboard)/admin/facility/page.tsx:AdminFacilityPage.fetchData@58:2",
+      "name": "fetchData",
+      "type": "Function",
+      "filePath": "frontend/doctor-web/src/app/(dashboard)/admin/facility/page.tsx",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:frontend/doctor-web/src/app/(dashboard)/admin/facility/page.tsx:AdminFacilityPage.handleSaveDoctor@204:2",
+      "name": "handleSaveDoctor",
+      "type": "Function",
+      "filePath": "frontend/doctor-web/src/app/(dashboard)/admin/facility/page.tsx",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:frontend/doctor-web/src/app/(dashboard)/dashboard/handovers/page.tsx:HandoversPage",
+      "name": "HandoversPage",
+      "type": "Function",
+      "filePath": "frontend/doctor-web/src/app/(dashboard)/dashboard/handovers/page.tsx",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:frontend/doctor-web/src/app/(dashboard)/dashboard/handovers/page.tsx:HandoversPage.load@27:2",
+      "name": "load",
+      "type": "Function",
+      "filePath": "frontend/doctor-web/src/app/(dashboard)/dashboard/handovers/page.tsx",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:frontend/doctor-web/src/app/(dashboard)/dashboard/handovers/page.tsx:HandoversPage.submit@36:2",
+      "name": "submit",
+      "type": "Function",
+      "filePath": "frontend/doctor-web/src/app/(dashboard)/dashboard/handovers/page.tsx",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:frontend/doctor-web/src/app/(dashboard)/dashboard/handovers/page.tsx:HandoversPage.confirmDecision@57:2",
+      "name": "confirmDecision",
+      "type": "Function",
+      "filePath": "frontend/doctor-web/src/app/(dashboard)/dashboard/handovers/page.tsx",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:frontend/doctor-web/src/components/ui/HandoverPicker.tsx:HandoverPicker",
+      "name": "HandoverPicker",
+      "type": "Function",
+      "filePath": "frontend/doctor-web/src/components/ui/HandoverPicker.tsx",
+      "change_type": "touched"
+    },
+    {
+      "id": "Section:huong-dan-su-dung/07-ban-giao-ca-kham.md:L1:07 — Bàn giao ca khám giữa bác sĩ",
+      "name": "07 — Bàn giao ca khám giữa bác sĩ",
+      "type": "Section",
+      "filePath": "huong-dan-su-dung/07-ban-giao-ca-kham.md",
+      "change_type": "touched"
+    },
+    {
+      "id": "Section:huong-dan-su-dung/07-ban-giao-ca-kham.md:L13:Chuẩn bị",
+      "name": "Chuẩn bị",
+      "type": "Section",
+      "filePath": "huong-dan-su-dung/07-ban-giao-ca-kham.md",
+      "change_type": "touched"
+    },
+    {
+      "id": "Section:huong-dan-su-dung/07-ban-giao-ca-kham.md:L21:B gửi, C tiếp nhận",
+      "name": "B gửi, C tiếp nhận",
+      "type": "Section",
+      "filePath": "huong-dan-su-dung/07-ban-giao-ca-kham.md",
+      "change_type": "touched"
+    },
+    {
+      "id": "Section:huong-dan-su-dung/07-ban-giao-ca-kham.md:L43:Tiếp tục làm việc sau khi nhận",
+      "name": "Tiếp tục làm việc sau khi nhận",
+      "type": "Section",
+      "filePath": "huong-dan-su-dung/07-ban-giao-ca-kham.md",
+      "change_type": "touched"
+    },
+    {
+      "id": "Section:huong-dan-su-dung/07-ban-giao-ca-kham.md:L52:Từ chối hoặc hủy",
+      "name": "Từ chối hoặc hủy",
+      "type": "Section",
+      "filePath": "huong-dan-su-dung/07-ban-giao-ca-kham.md",
+      "change_type": "touched"
+    },
+    {
+      "id": "Section:huong-dan-su-dung/07-ban-giao-ca-kham.md:L59:ADMIN cấp quyền và điều phối ngoại lệ",
+      "name": "ADMIN cấp quyền và điều phối ngoại lệ",
+      "type": "Section",
+      "filePath": "huong-dan-su-dung/07-ban-giao-ca-kham.md",
+      "change_type": "touched"
+    },
+    {
+      "id": "Section:huong-dan-su-dung/17-tai-khoan-va-quan-tri-r1.md:L1:17 — Tài khoản và quản trị R1",
+      "name": "17 — Tài khoản và quản trị R1",
+      "type": "Section",
+      "filePath": "huong-dan-su-dung/17-tai-khoan-va-quan-tri-r1.md",
+      "change_type": "touched"
+    },
+    {
+      "id": "Section:huong-dan-su-dung/17-tai-khoan-va-quan-tri-r1.md:L22:Tài khoản và hồ sơ",
+      "name": "Tài khoản và hồ sơ",
+      "type": "Section",
+      "filePath": "huong-dan-su-dung/17-tai-khoan-va-quan-tri-r1.md",
+      "change_type": "touched"
+    },
+    {
+      "id": "Section:huong-dan-su-dung/17-tai-khoan-va-quan-tri-r1.md:L34:Khóa, mở khóa và vô hiệu hóa",
+      "name": "Khóa, mở khóa và vô hiệu hóa",
+      "type": "Section",
+      "filePath": "huong-dan-su-dung/17-tai-khoan-va-quan-tri-r1.md",
+      "change_type": "touched"
+    }
+  ],
+  "affected_processes": [
+    {
+      "id": "proc_465_adminaccountspage",
+      "name": "AdminAccountsPage → Execute",
+      "process_type": "cross_community",
+      "step_count": 6,
+      "changed_steps": [
+        {
+          "symbol": "AdminAccountsPage",
+          "step": 1
+        }
+      ]
+    },
+    {
+      "id": "proc_466_adminaccountspage",
+      "name": "AdminAccountsPage → Request",
+      "process_type": "cross_community",
+      "step_count": 4,
+      "changed_steps": [
+        {
+          "symbol": "AdminAccountsPage",
+          "step": 1
+        }
+      ]
+    },
+    {
+      "id": "proc_467_adminaccountspage",
+      "name": "AdminAccountsPage → Base64",
+      "process_type": "cross_community",
+      "step_count": 8,
+      "changed_steps": [
+        {
+          "symbol": "AdminAccountsPage",
+          "step": 1
+        }
+      ]
+    },
+    {
+      "id": "proc_468_adminaccountspage",
+      "name": "AdminAccountsPage → Bytes",
+      "process_type": "cross_community",
+      "step_count": 8,
+      "changed_steps": [
+        {
+          "symbol": "AdminAccountsPage",
+          "step": 1
+        }
+      ]
+    },
+    {
+      "id": "proc_469_adminaccountspage",
+      "name": "AdminAccountsPage → LoadKeys",
+      "process_type": "cross_community",
+      "step_count": 8,
+      "changed_steps": [
+        {
+          "symbol": "AdminAccountsPage",
+          "step": 1
+        }
+      ]
+    },
+    {
+      "id": "proc_479_adminaccountspage",
+      "name": "AdminAccountsPage → GetSessionEpoch",
+      "process_type": "cross_community",
+      "step_count": 6,
+      "changed_steps": [
+        {
+          "symbol": "AdminAccountsPage",
+          "step": 1
+        }
+      ]
+    },
+    {
+      "id": "proc_484_adminaccountspage",
+      "name": "AdminAccountsPage → GetAccessToken",
+      "process_type": "cross_community",
+      "step_count": 5,
+      "changed_steps": [
+        {
+          "symbol": "AdminAccountsPage",
+          "step": 1
+        }
+      ]
+    }
+  ]
+}
