@@ -1,5 +1,7 @@
 # Lịch sử hướng dẫn sử dụng
 
+- 22/12/2026: Đưa hộp cảnh báo dị ứng lên trên khung thêm thuốc khi kê toa.
+
 - 22/12/2026: Sửa trạng thái đủ điều kiện gọi trên hàng đợi khám trước giờ hẹn; chưa xác nhận gọi qua giao diện.
 
 ## 21/12/2026 · Sửa UX quản trị

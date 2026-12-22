@@ -115,7 +115,7 @@ export default function ConsultationActionBar({
         </div>
       </div>
 
-      {confirmModalConfig.isOpen && createPortal(<ConfirmModal
+      {confirmModalConfig.isOpen && createPortal(<div className="fixed inset-0 z-[100]"><ConfirmModal
         isOpen={confirmModalConfig.isOpen}
         title={confirmModalConfig.title}
         message={confirmModalConfig.message}
@@ -151,7 +151,7 @@ export default function ConsultationActionBar({
             </div>
           </div>
         )}
-      </ConfirmModal>, document.body)}
+      </ConfirmModal></div>, document.body)}
     </>
   );
 }
