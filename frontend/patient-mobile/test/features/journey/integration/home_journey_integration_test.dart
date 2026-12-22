@@ -60,6 +60,53 @@ void main() {
     expect(find.text('booking step 1'), findsOneWidget);
   });
 
+  testWidgets('prescribed journey opens outcome instead of settlement', (
+    tester,
+  ) async {
+    final controller =
+        JourneyController(
+            repository: const UnavailableJourneyRepository(),
+            demoMode: true,
+          )
+          ..state = AsyncData(
+            activeJourney.copyWith(status: JourneyStatus.prescribed),
+          );
+    final router = GoRouter(
+      initialLocation: '/',
+      routes: [
+        GoRoute(path: '/', builder: (_, _) => const HomeScreen()),
+        GoRoute(
+          path: '/journey/:appointmentId/outcome',
+          builder: (_, _) => const Text('outcome screen'),
+        ),
+        GoRoute(
+          path: '/journey/:appointmentId/settlement',
+          builder: (_, _) => const Text('settlement screen'),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          authProvider.overrideWith((ref) => HomeAuthNotifier()),
+          patientProvider.overrideWith((ref) => HomePatientNotifier(ref)),
+          journeyControllerProvider.overrideWith((ref) => controller),
+        ],
+        child: MaterialApp.router(routerConfig: router),
+      ),
+    );
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('active-journey-card')),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.byKey(const Key('active-journey-card')));
+    await tester.pumpAndSettle();
+    expect(find.text('outcome screen'), findsOneWidget);
+    expect(find.text('settlement screen'), findsNothing);
+  });
+
   testWidgets(
     'home replaces the mock appointment with the active contextual journey',
     (tester) async {

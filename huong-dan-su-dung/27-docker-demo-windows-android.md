@@ -70,3 +70,9 @@ pwsh -NoProfile -File scripts/stop-demo-docker.ps1
 ```
 
 Mở lại bằng lệnh khởi động. So mã phiếu trước và sau trong cùng ngày.
+
+## Hai APK demo
+
+Hai bản debug có thể cài đồng thời: **CareFlow Local** dùng USB/ADB reverse, **CareFlow Online** dùng địa chỉ server. Hai app có phiên và dữ liệu riêng. Logo Local có dấu L. Bật `FIREBASE_ENABLED=true` khi build; file `google-services.json` riêng phải chứa cả hai package. Chưa nghiệm thu push E2E cho Online.
+
+Trong `frontend/patient-mobile`, lần lượt đặt `$env:CAREFLOW_APK_VARIANT` là `local` hoặc `production`, rồi build với `--dart-define=DEMO_MODE=false --dart-define=FIREBASE_ENABLED=true`. Bản Local dùng `API_BASE_URL=http://127.0.0.1:8080/api` và `WS_BASE_URL=ws://127.0.0.1:8080/ws`; bản Online dùng `API_BASE_URL=https://api.careflow-demo.online/api` và `WS_BASE_URL=wss://api.careflow-demo.online/ws`. Chép APK ra tên riêng ngay sau từng build; sau đó xóa biến môi trường.

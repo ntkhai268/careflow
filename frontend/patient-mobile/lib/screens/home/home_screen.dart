@@ -439,7 +439,7 @@ String _destinationFor(PatientJourney journey) {
     JourneyStatus.labResultReady => '$base/laboratory',
     JourneyStatus.waitingResultReview ||
     JourneyStatus.resultReview => '$base/result-review',
-    JourneyStatus.prescribed ||
+    JourneyStatus.prescribed => '$base/outcome',
     JourneyStatus.settlementPending ||
     JourneyStatus.paymentDue ||
     JourneyStatus.settled ||

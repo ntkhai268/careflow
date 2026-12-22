@@ -7,6 +7,7 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+val careflowApkVariant = providers.environmentVariable("CAREFLOW_APK_VARIANT").orNull
 if (file("google-services.json").exists()) {
     apply(plugin = "com.google.gms.google-services")
 }
@@ -37,8 +38,19 @@ android {
     }
 
     defaultConfig {
+        val demoVariant = careflowApkVariant
+        manifestPlaceholders["careflowLabel"] = when (demoVariant) {
+            "local" -> "CareFlow Local"
+            "production" -> "CareFlow Online"
+            else -> "careflow_patient"
+        }
+        manifestPlaceholders["careflowIcon"] = when (demoVariant) {
+            "local" -> "@drawable/ic_careflow_local"
+            "production" -> "@drawable/ic_careflow_online"
+            else -> "@mipmap/ic_launcher"
+        }
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.careflow.careflow_patient"
+        applicationId = if (demoVariant == "production") "com.careflow.careflow_patient.online" else "com.careflow.careflow_patient"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion

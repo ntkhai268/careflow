@@ -45,7 +45,7 @@ class _VisitOutcomeBody extends StatelessWidget {
   Widget build(BuildContext context) => ListView(
     padding: const EdgeInsets.all(AppSpacing.base),
     children: [
-      const _OutcomeHeader(),
+      _OutcomeHeader(completed: journey.status == JourneyStatus.completed),
       if (journey.diagnosis case final diagnosis?) ...[
         const SizedBox(height: AppSpacing.base),
         _DiagnosisCard(diagnosis: diagnosis),
@@ -68,21 +68,27 @@ class _VisitOutcomeBody extends StatelessWidget {
 }
 
 class _OutcomeHeader extends StatelessWidget {
-  const _OutcomeHeader();
+  const _OutcomeHeader({required this.completed});
+
+  final bool completed;
 
   @override
   Widget build(BuildContext context) => Card(
     color: AppColors.successLight,
-    child: const Padding(
-      padding: EdgeInsets.all(AppSpacing.xl),
+    child: Padding(
+      padding: const EdgeInsets.all(AppSpacing.xl),
       child: Row(
         children: [
-          Icon(Icons.check_circle_rounded, color: AppColors.success, size: 40),
-          SizedBox(width: AppSpacing.md),
+          const Icon(
+            Icons.check_circle_rounded,
+            color: AppColors.success,
+            size: 40,
+          ),
+          const SizedBox(width: AppSpacing.md),
           Expanded(
             child: Text(
-              'Lượt khám đã hoàn tất',
-              style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
+              completed ? 'Lượt khám đã hoàn tất' : 'Đã có toa thuốc',
+              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
             ),
           ),
         ],

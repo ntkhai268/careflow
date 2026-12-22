@@ -1,5 +1,9 @@
 # Lịch sử hướng dẫn sử dụng
 
+- 22/12/2026: Làm rõ màn thông báo toa và cấu hình hai APK demo.
+
+- 22/12/2026: Thẻ đã có toa mở kết quả và toa, không chuyển sang quyết toán khi chưa có quyết toán.
+
 - 22/12/2026: Đưa hộp cảnh báo dị ứng lên trên khung thêm thuốc khi kê toa.
 
 - 22/12/2026: Sửa trạng thái đủ điều kiện gọi trên hàng đợi khám trước giờ hẹn; chưa xác nhận gọi qua giao diện.

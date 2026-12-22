@@ -147,7 +147,9 @@ class NotificationResourceScreen extends ConsumerWidget {
                   padding: const EdgeInsets.all(20),
                   physics: const AlwaysScrollableScrollPhysics(),
                   children: [
-                    if (resource.kind == 'queue') ...[
+                    if (resource.kind == 'prescription') ...[
+                      _PrescriptionDetails(resource: resource),
+                    ] else if (resource.kind == 'queue') ...[
                       Card(
                         margin: EdgeInsets.zero,
                         child: Padding(
@@ -303,34 +305,6 @@ class NotificationResourceScreen extends ConsumerWidget {
                               ),
                             const SizedBox(height: 12),
                           ],
-                      if (resource.kind == 'prescription') ...[
-                        if (data['externalPurchase'] == true)
-                          const Text('Mua thuốc bên ngoài'),
-                        for (final item in data['items'] as List? ?? const [])
-                          if (item is Map) ...[
-                            Text(
-                              item['medicineName']?.toString() ?? '',
-                              style: Theme.of(context).textTheme.titleMedium,
-                            ),
-                            for (final field in const {
-                              'dosage': 'Liều dùng',
-                              'frequency': 'Tần suất',
-                              'timing': 'Thời điểm',
-                            }.entries)
-                              if ((item[field.key]?.toString().trim() ?? '')
-                                  .isNotEmpty)
-                                Text('${field.value}: ${item[field.key]}'),
-                            if (item['quantity'] != null)
-                              Text(
-                                'Số lượng: ${item['quantity']} ${item['unit'] ?? ''}',
-                              ),
-                            if (item['duration'] != null)
-                              Text('Số ngày: ${item['duration']}'),
-                            const SizedBox(height: 12),
-                          ],
-                        if (data['notes'] != null)
-                          Text(data['notes'].toString()),
-                      ],
                     ],
                   ],
                 ),
@@ -339,6 +313,160 @@ class NotificationResourceScreen extends ConsumerWidget {
           ),
     );
   }
+}
+
+class _PrescriptionDetails extends StatelessWidget {
+  const _PrescriptionDetails({required this.resource});
+  final NotificationResource resource;
+
+  @override
+  Widget build(BuildContext context) {
+    final data = resource.data;
+    final theme = Theme.of(context);
+    final status = data['status']?.toString();
+    final patient = resource.patient['fullName']?.toString().trim() ?? '';
+    final items = (data['items'] as List? ?? const [])
+        .whereType<Map>()
+        .toList();
+    final notes = data['notes']?.toString().trim() ?? '';
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(18),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    CircleAvatar(
+                      backgroundColor: theme.colorScheme.primaryContainer,
+                      child: Icon(
+                        Icons.medication_outlined,
+                        color: theme.colorScheme.primary,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        resource.notification['title']?.toString() ??
+                            'Toa thuốc',
+                        style: theme.textTheme.titleLarge,
+                      ),
+                    ),
+                  ],
+                ),
+                if (patient.isNotEmpty) ...[
+                  const SizedBox(height: 18),
+                  Text('Bệnh nhân', style: theme.textTheme.labelMedium),
+                  const SizedBox(height: 4),
+                  Text(patient, style: theme.textTheme.bodyLarge),
+                ],
+                if (status != null && status.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  Text('Trạng thái', style: theme.textTheme.labelMedium),
+                  const SizedBox(height: 4),
+                  Text(
+                    NotificationResourceScreen.labels[status] ?? status,
+                    style: theme.textTheme.bodyLarge,
+                  ),
+                ],
+                if (data['externalPurchase'] == true) ...[
+                  const SizedBox(height: 12),
+                  const Text('Mua thuốc bên ngoài'),
+                ],
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 16),
+        Text('Thuốc trong toa', style: theme.textTheme.titleMedium),
+        const SizedBox(height: 8),
+        if (items.isEmpty)
+          const Card(
+            child: Padding(
+              padding: EdgeInsets.all(18),
+              child: Text('Chưa có thuốc trong toa.'),
+            ),
+          ),
+        for (final item in items)
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(18),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    item['medicineName']?.toString() ?? 'Thuốc',
+                    style: theme.textTheme.titleMedium,
+                  ),
+                  const SizedBox(height: 12),
+                  for (final field in const {
+                    'dosage': 'Liều dùng',
+                    'frequency': 'Tần suất',
+                    'timing': 'Thời điểm',
+                  }.entries)
+                    if ((item[field.key]?.toString().trim() ?? '').isNotEmpty)
+                      _PrescriptionDetailRow(
+                        label: field.value,
+                        value: item[field.key].toString(),
+                      ),
+                  if (item['quantity'] != null)
+                    _PrescriptionDetailRow(
+                      label: 'Số lượng',
+                      value: '${item['quantity']} ${item['unit'] ?? ''}'.trim(),
+                    ),
+                  if (item['duration'] != null)
+                    _PrescriptionDetailRow(
+                      label: 'Số ngày',
+                      value: item['duration'].toString(),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        if (notes.isNotEmpty) ...[
+          const SizedBox(height: 16),
+          Text('Ghi chú', style: theme.textTheme.titleMedium),
+          const SizedBox(height: 8),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(18),
+              child: Text(notes),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+class _PrescriptionDetailRow extends StatelessWidget {
+  const _PrescriptionDetailRow({required this.label, required this.value});
+  final String label;
+  final String value;
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: 6),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(
+          width: 88,
+          child: Text(label, style: Theme.of(context).textTheme.bodyMedium),
+        ),
+        Expanded(
+          child: Text(
+            value,
+            style: Theme.of(
+              context,
+            ).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+          ),
+        ),
+      ],
+    ),
+  );
 }
 
 class NotificationConnectionTile extends ConsumerWidget {

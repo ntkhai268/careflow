@@ -54,6 +54,28 @@ void main() {
     expect(find.text('Paracetamol 500 mg'), findsOneWidget);
   });
 
+  testWidgets('prescription can be viewed before visit completion', (
+    tester,
+  ) async {
+    final journey = completedVisitResult().journey.copyWith(
+      status: JourneyStatus.prescribed,
+    );
+    await tester.pumpWidget(
+      ProviderScope(
+        child: MaterialApp(
+          home: VisitOutcomeScreen(
+            appointmentId: journey.appointmentId,
+            initialJourney: journey,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Đã có toa thuốc'), findsOneWidget);
+    expect(find.text('Lượt khám đã hoàn tất'), findsNothing);
+    expect(find.text('Paracetamol 500 mg'), findsOneWidget);
+  });
+
   testWidgets('shows an actionable empty state when there are no results', (
     tester,
   ) async {

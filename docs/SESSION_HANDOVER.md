@@ -1,5 +1,13 @@
 # Rà soát bảo vệ — 13/12/2026
 
+- 22/12: Đã build và cài cập nhật cả CareFlow Local và Online từ develop lên Motorola, giữ ID riêng/Firebase; adb reverse 8080 hoạt động. Đã kiểm tra nhãn, ID và tài nguyên Firebase Online; chưa nghiệm thu hiển thị thực tế hoặc push E2E. APK ở frontend/patient-mobile/CareFlow-local.apk và CareFlow-production-api.apk (không commit).
+
+- 22/12: Sửa thẻ trạng thái prescribed mở trang kết quả/toa thay vì quyết toán; màn kết quả không báo hoàn tất khi mới có toa. Màn chi tiết toa từ thông báo hiển thị thẻ bệnh nhân, trạng thái, thuốc và ghi chú. Đã đưa cấu hình hai biến thể Android/Firebase từ worktree cũ sang develop; kiểm thử 7/7 và flutter analyze đạt. Chưa nghiệm thu E2E; build và push theo yêu cầu.
+
+- 22/12: Sửa trên worktree develop lỗi thẻ “Đã có toa thuốc” mở màn quyết toán: trạng thái prescribed chuyển sang outcome; header chỉ ghi hoàn tất khi journey completed. Flutter test 6/6, flutter analyze 4 tệp đạt. Chưa build/cài APK hoặc nghiệm thu E2E trên Motorola; thay đổi chưa commit.
+
+- 22/12: Theo yêu cầu đã cập nhật worktree develop tại C:/Users/KHAI/.codex/worktrees/defense-review/CareFlow lên origin/develop bằng fast-forward. Bản sửa handover cũ của worktree được giữ trong stash careflow-develop-handover-before-update-20261222; các tệp defense chưa theo dõi vẫn giữ nguyên. Worktree D:/PTIT/CareFlow vẫn ở feature/khai/followup-journey và giữ các thay đổi, APK, cấu hình riêng chưa commit.
+
 ## 21/12/2026 · Sửa UX quản trị trên `vi/fix/admin`
 
 - Đã triển khai UI cho tài khoản, Facility, quyền bàn giao, nguồn lâm sàng, lịch phòng, bảng giá, Sidebar và `/admin`. Tài khoản có lọc vai trò/trạng thái và bước tiếp theo theo readiness; thay đổi lịch/bảng giá có xem trước; thao tác nhạy cảm dùng dialog riêng. Không đổi backend, DB schema, passkey hoặc policy quyền.
