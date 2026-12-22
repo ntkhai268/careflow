@@ -28,6 +28,7 @@ public class CreatePrescriptionRequest {
 
     private String diagnosis;
     private String notes;
+    private Boolean externalPurchase;
     @jakarta.validation.constraints.FutureOrPresent
     private LocalDate followUpDate;
     @jakarta.validation.constraints.Pattern(regexp="[A-Z][A-Z0-9_]{2,49}")

@@ -33,6 +33,7 @@ import MedicineDrawerModal from "@/components/consultation/MedicineDrawerModal";
 import HistoryDetailModals from "@/components/consultation/HistoryDetailModals";
 import ConsultationActionBar from "@/components/consultation/ConsultationActionBar";
 import { useClinicalAi } from "@/components/consultation/useClinicalAi";
+import { useUnsavedChanges } from "@/hooks/useUnsavedChanges";
 import { usePrescriptionForm } from "@/components/consultation/usePrescriptionForm";
 
 export default function ConsultationPage({ params }: { params: Promise<{ id: string }> }) {
@@ -50,6 +51,7 @@ export default function ConsultationPage({ params }: { params: Promise<{ id: str
   const [selectedLabServices, setSelectedLabServices] = useState<LabCatalogItem[]>([]);
   const [labClinicalNote, setLabClinicalNote] = useState("");
   const [existingLabOrders, setExistingLabOrders] = useState<LabOrderResponse[]>([]);
+  const [labOrdersError, setLabOrdersError] = useState(false);
   const [isSubmittingLabOrder, setIsSubmittingLabOrder] = useState(false);
 
   // Allergy banner eager-load state
@@ -137,6 +139,8 @@ export default function ConsultationPage({ params }: { params: Promise<{ id: str
     []
   );
 
+  const onDraftSaved = useRef<() => void>(() => {});
+
   const {
     voiceDraft,
     medDetails,
@@ -194,7 +198,8 @@ export default function ConsultationPage({ params }: { params: Promise<{ id: str
     saveMedicineToPrescription,
     removeMedicine,
     clearAllMedicines,
-    saveDraft,
+    cancelDraft,
+    saveDraft: saveDraftInternal,
     confirmPrescription,
   } = usePrescriptionForm({
     consultationId,
@@ -214,9 +219,28 @@ export default function ConsultationPage({ params }: { params: Promise<{ id: str
     diagnosis,
     isSaving,
     setIsSaving,
+    onDraftSaved: () => onDraftSaved.current(),
     showToast,
     setConfirmModalConfig,
   });
+
+  const draftSnapshot = JSON.stringify({ temperature, bloodPressure, heartRate, spo2, height, weight,
+    symptoms, clinicalNotes, icd10Code, icd10Name, diagnosis, prescriptionItems, prescriptionNotes,
+    externalPurchase, followUpDate, followUpDepartment, followUpTimeSlot, labClinicalNote, selectedLabServices,
+    medicineDraft: isMedicineDrawerOpen ? { medSearchQuery, medDosage, medFrequency, medTiming, medDuration, medQuantity, medNotes, medDetails } : null });
+  const [savedDraftSnapshot, setSavedDraftSnapshot] = useState<string | null>(null);
+  useEffect(() => {
+    if (!isLoading && consultation && savedDraftSnapshot === null) setSavedDraftSnapshot(draftSnapshot);
+  }, [isLoading, consultation, savedDraftSnapshot, draftSnapshot]);
+  useEffect(() => {
+    onDraftSaved.current = () => setSavedDraftSnapshot(draftSnapshot);
+  }, [draftSnapshot]);
+  const { confirmDiscard } = useUnsavedChanges(!isLoading && savedDraftSnapshot !== null && draftSnapshot !== savedDraftSnapshot);
+  const saveDraft = async () => {
+    const saved = await saveDraftInternal();
+    if (saved) setSavedDraftSnapshot(draftSnapshot);
+    return saved;
+  };
 
   const {
     aiLoading,
@@ -334,6 +358,7 @@ export default function ConsultationPage({ params }: { params: Promise<{ id: str
     async function loadData() {
       try {
         setIsLoading(true);
+        setSavedDraftSnapshot(null);
         if (consultationId === "demo" || consultationId === "demo-01") {
           setupDemoFallbackConsultation();
           showToast(
@@ -392,10 +417,12 @@ export default function ConsultationPage({ params }: { params: Promise<{ id: str
           if (medRes.data && medRes.data.length > 0) {
             setMedicines(medRes.data);
           } else {
-            setMedicines(DEFAULT_MEDICINE_CATALOG);
+            setMedicines([]);
+            showToast("Danh mục thuốc chưa có dữ liệu. Vui lòng kiểm tra lại.", "warning");
           }
         } catch {
-          setMedicines(DEFAULT_MEDICINE_CATALOG);
+          setMedicines([]);
+          showToast("Không tải được danh mục thuốc. Vui lòng tải lại trang.", "danger");
         }
 
         const prescRes = await prescriptionApi.getByConsultation(consultationId);
@@ -415,6 +442,7 @@ export default function ConsultationPage({ params }: { params: Promise<{ id: str
             setPrescriptionId(presc.id);
             setPrescriptionStatus(presc.status);
             setPrescriptionNotes(presc.notes || "");
+            setExternalPurchase(presc.externalPurchase ?? false);
             if (presc.notes) setShowPrescriptionNotes(true);
             setFollowUpDate(presc.followUpDate || "");
             setFollowUpDepartment(presc.followUpDepartment || "");
@@ -441,10 +469,11 @@ export default function ConsultationPage({ params }: { params: Promise<{ id: str
           const labRes = await labApi.getByConsultation(consultationId);
           if (labRes.data) {
             setExistingLabOrders(labRes.data);
+            setLabOrdersError(false);
           }
         } catch (failure) {
           console.warn("Lab orders query failed or service unavailable:", failure);
-          setExistingLabOrders([]);
+          setLabOrdersError(true);
         }
       } catch (err) {
         if (consultationId.startsWith("demo")) {
@@ -479,6 +508,7 @@ export default function ConsultationPage({ params }: { params: Promise<{ id: str
     setPrescriptionId,
     setPrescriptionStatus,
     setPrescriptionNotes,
+    setExternalPurchase,
     setShowPrescriptionNotes,
     setFollowUpDate,
     setFollowUpDepartment,
@@ -706,7 +736,7 @@ export default function ConsultationPage({ params }: { params: Promise<{ id: str
         patientAllergies={patientAllergies}
         allergyNotes={allergyNotes}
         isConsultationLocked={isConsultationLocked}
-        onNavigateDashboard={() => router.push("/dashboard")}
+        onNavigateDashboard={() => { if (confirmDiscard()) router.push("/dashboard"); }}
         onResumeReview={async () => {
           try {
             await consultationApi.resume(consultationId);
@@ -865,6 +895,9 @@ export default function ConsultationPage({ params }: { params: Promise<{ id: str
               labClinicalNote={labClinicalNote}
               setLabClinicalNote={setLabClinicalNote}
               existingLabOrders={existingLabOrders}
+              labOrdersError={labOrdersError}
+              setLabOrdersError={setLabOrdersError}
+              saveDraft={saveDraft}
               setExistingLabOrders={setExistingLabOrders}
               isSubmittingLabOrder={isSubmittingLabOrder}
               setIsSubmittingLabOrder={setIsSubmittingLabOrder}
@@ -950,6 +983,7 @@ export default function ConsultationPage({ params }: { params: Promise<{ id: str
           openEditMedicineDrawer={openEditMedicineDrawer}
           removeMedicine={removeMedicine}
           clearAllMedicines={clearAllMedicines}
+          cancelDraft={cancelDraft}
           showToast={showToast}
         />
       </div>
@@ -969,7 +1003,7 @@ export default function ConsultationPage({ params }: { params: Promise<{ id: str
           confirmPrescription={confirmPrescription}
           completeConsultation={completeConsultation}
           executeCompleteConsultation={executeCompleteConsultation}
-          onNavigateDashboard={() => router.replace("/dashboard")}
+          onNavigateDashboard={() => { if (confirmDiscard()) router.replace("/dashboard"); }}
           confirmModalConfig={confirmModalConfig}
           onCancelConfirmModal={() =>
             setConfirmModalConfig((prev) => ({ ...prev, isOpen: false }))

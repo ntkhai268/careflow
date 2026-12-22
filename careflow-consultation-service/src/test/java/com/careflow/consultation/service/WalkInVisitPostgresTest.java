@@ -51,4 +51,14 @@ class WalkInVisitPostgresTest {
     @Test void twoRequestsForSameVisitReturnSamePersistedConsultation()throws Exception{UUID entry=UUID.randomUUID(),doctor=UUID.randomUUID();var pool=Executors.newFixedThreadPool(2);try{var results=pool.invokeAll(List.<Callable<UUID>>of(()->start(entry,doctor),()->start(entry,doctor)));assertThat(results.get(0).get()).isEqualTo(results.get(1).get());}finally{pool.shutdownNow();}assertThat(jdbc.queryForObject("SELECT count(*) FROM consultations",Integer.class)).isEqualTo(1);}
     @Test void twoDoctorsCannotClaimSameQueueEntry()throws Exception{UUID entry=UUID.randomUUID();var pool=Executors.newFixedThreadPool(2);try{Callable<Integer> task=()->{try{start(entry,UUID.randomUUID());return 201;}catch(BusinessException e){return e.getStatus();}};var results=pool.invokeAll(List.of(task,task));assertThat(List.of(results.get(0).get(),results.get(1).get())).containsExactlyInAnyOrder(201,403);}finally{pool.shutdownNow();}assertThat(jdbc.queryForObject("SELECT count(*) FROM consultations",Integer.class)).isEqualTo(1);}
     @Test void samePatientDoesNotMakeDifferentVisitsEquivalent(){UUID doctor=UUID.randomUUID();start(UUID.randomUUID(),doctor);assertThatThrownBy(()->start(UUID.randomUUID(),doctor)).isInstanceOfSatisfying(BusinessException.class,e->assertThat(e.getStatus()).isEqualTo(400));}
+    @Test void explicitVitalClearPersistsAndOtherVitalsRemain() {
+        UUID doctor=UUID.randomUUID(), id=start(UUID.randomUUID(),doctor);
+        var initial=com.careflow.consultation.dto.request.UpdateConsultationRequest.builder().temperature(new java.math.BigDecimal("37.5")).heartRate(80).build();
+        service.updateConsultation(id,initial);
+        var clear=com.careflow.consultation.dto.request.UpdateConsultationRequest.builder().clearVitals(java.util.Set.of(com.careflow.consultation.dto.request.UpdateConsultationRequest.VitalField.TEMPERATURE)).build();
+        service.updateConsultation(id,clear);
+        var result=jdbc.queryForMap("select temperature,heart_rate from consultations where id=?",id);
+        assertThat(result.get("temperature")).isNull();
+        assertThat(result.get("heart_rate")).isEqualTo(80);
+    }
 }

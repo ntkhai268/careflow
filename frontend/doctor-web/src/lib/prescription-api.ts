@@ -19,6 +19,7 @@ export interface CreatePrescriptionRequest {
   doctorId: string;
   diagnosis: string;
   notes?: string;
+  externalPurchase?: boolean;
   followUpDate?: string;
   followUpDepartment?: string;
   followUpTimeSlot?: string; // YYYY-MM-DD format
@@ -143,15 +144,5 @@ export const prescriptionApi = {
   getByPatient: (patientId: string) => 
     api.get<PrescriptionResponse[]>(`/api/prescriptions/patient/${patientId}`),
     
-  getMedicineCatalog: async () => {
-    try {
-      const res = await api.get<MedicineCatalogItem[]>("/api/prescriptions/medicines");
-      if (res.data && Array.isArray(res.data) && res.data.length > 0) {
-        return res;
-      }
-      return { data: DEFAULT_MEDICINE_CATALOG, status: 200 };
-    } catch {
-      return { data: DEFAULT_MEDICINE_CATALOG, status: 200 };
-    }
-  },
+  getMedicineCatalog: () => api.get<MedicineCatalogItem[]>("/api/prescriptions/medicines"),
 };

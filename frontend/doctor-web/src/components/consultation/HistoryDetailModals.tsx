@@ -132,7 +132,7 @@ export default function HistoryDetailModals({
                           ? "Đã ký"
                           : linkedP.status === "DISPENSED"
                             ? "Đã cấp phát"
-                            : "Nháp"}
+                            : linkedP.status === "CANCELLED" || linkedP.status === "CANCELLED_BY_AMENDMENT" ? "Đã hủy" : "Nháp"}
                       </span>
                     </div>
                     <ul className="space-y-1.5">
@@ -202,6 +202,8 @@ export default function HistoryDetailModals({
                   ✕
                 </button>
               </div>
+
+              {selectedHistoryPrescription.cancellationReason && <p className="text-xs text-red-700">Lý do hủy: {selectedHistoryPrescription.cancellationReason}</p>}
 
               {(() => {
                 const linkedC = (consultationHistory ?? []).find(

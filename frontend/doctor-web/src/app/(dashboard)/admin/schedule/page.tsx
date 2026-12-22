@@ -38,6 +38,26 @@ export default function AdminSchedulePage() {
   useEffect(() => { let active = true; void Promise.all([directoryApi.getDepartments(), directoryApi.getRooms(undefined, "CONSULTATION")]).then(([ds, rs]) => { if (active) { setDepartments(ds.filter(d => d.isActive !== false)); setRooms(rs.filter(r => r.isActive !== false)); } }).catch(e => { if (active) setError(e.message); }); return () => { active = false; }; }, []);
   useEffect(() => { let active = true; setSchedule(null); setPolicy(null); setSavedSchedule(null); setSavedPolicy(null); setError(""); setMessage(""); if (!room) return; setLoading(true); void Promise.all([scheduleApi.get(room), scheduleApi.policy(room)]).then(([s, p]) => { if (active) { setSchedule(s.data); setPolicy(p.data); setSavedSchedule(s.data); setSavedPolicy(p.data); } }).catch(e => { if (active) setError(e.message); }).finally(() => { if (active) setLoading(false); }); return () => { active = false; }; }, [room, reload]);
   const update = (definition: RoomSchedule['definition']) => { if (schedule) setSchedule({ ...schedule, definition }); };
+  const policyFields: { key: keyof RoomPolicy["config"]; label: string; unit?: string }[] = [
+    { key: "avgConsultationMinutes", label: "Thời gian khám", unit: "phút" },
+    { key: "avgResultReviewMinutes", label: "Thời gian đọc kết quả", unit: "phút" },
+    { key: "nearTurnThreshold", label: "Báo gần lượt", unit: "người" },
+    { key: "missedPolicy", label: "Xếp lại lượt lỡ" },
+    { key: "active", label: "Tiếp nhận lượt mới" },
+    { key: "dynamicWeightsEnabled", label: "Điều chỉnh trọng số động" },
+    { key: "priorityWaitThresholdMinutes", label: "Ngưỡng chờ ưu tiên", unit: "phút" },
+    { key: "normalWaitThresholdMinutes", label: "Ngưỡng chờ thông thường", unit: "phút" },
+    { key: "resultWaitThresholdMinutes", label: "Ngưỡng chờ đọc kết quả", unit: "phút" },
+  ];
+  const formatPolicy = (value: unknown, unit?: string) => {
+    if (value === true) return "Bật";
+    if (value === false) return "Tắt";
+    if (value === "REQUEUE_FRONT") return "Xếp đầu";
+    if (value === "REQUEUE_BACK") return "Xếp cuối";
+    if (value === "REQUIRE_MANUAL") return "Nhân viên chọn đầu hoặc cuối";
+    if (value == null) return "Chưa có";
+    return `${value}${unit ? ` ${unit}` : ""}`;
+  };
   return <div className="space-y-5 pb-12"><header className="rounded-xl border border-[#D5E0E6] bg-white p-5 shadow-xs"><h1 className="text-xl font-bold text-[#17242D]">Lịch phòng và hàng đợi</h1><p className="mt-1 text-sm text-[#4D626E]">Lịch lưu tại máy chủ, theo giờ Việt Nam. Máy chủ bảo vệ các lịch khám đã đặt khi đổi khung giờ hoặc sức chứa.</p></header>
     <fieldset disabled={busy || !!preview} className="grid gap-4 rounded-xl border border-[#D5E0E6] bg-white p-5 shadow-xs md:grid-cols-2"><HandoverPicker label="Khoa" options={departments.map(d => ({ value: d.code, label: d.name }))} value={department} onChange={v => { if (v !== department && confirmDiscard()) { setDepartment(v); setRoom(""); } }} /><HandoverPicker label="Phòng khám" options={rooms.filter(r => r.departmentCode === department).map(r => ({ value: r.id, label: `${r.id} · ${r.displayName}` }))} value={room} onChange={v => { if (v !== room && confirmDiscard()) setRoom(v); }} /></fieldset>
     {error && <p role="alert" className="rounded-xl border border-[#BA1A1A]/25 bg-[#FFDAD6] p-3.5 text-sm font-semibold text-[#BA1A1A]">{error}</p>}{message && <p role="status" className="rounded-xl border border-[#1B7F4B]/25 bg-[#DDF4E7] p-3.5 text-sm font-semibold text-[#1B7F4B]">{message}</p>}{loading && <p className="text-sm text-[#4D626E]">Đang tải cấu hình phòng…</p>}
@@ -70,10 +90,29 @@ export default function AdminSchedulePage() {
     </fieldset></form>}
     {room && <button className={outlineButton} disabled={busy || !!preview} onClick={() => { if (confirmDiscard()) setReload(v => v + 1); }}>Tải bản mới</button>}
     <AdminDialog open={!!preview} title="Xem lại cấu hình" busy={busy} onClose={() => setPreview(null)}>
-      <p>Phòng: {room}</p><p>Hiệu lực: {preview === 'schedule' ? schedule?.definition.effectiveFrom : 'Sau khi lưu; trọng số từ chu kỳ kế tiếp'}</p>
-      <table className="my-4 w-full text-sm"><thead><tr><th>Trường</th><th>Bản lưu</th><th>Bản sửa</th></tr></thead><tbody>{preview === 'schedule' ? ([['Ngày hiệu lực', savedSchedule?.definition.effectiveFrom, schedule?.definition.effectiveFrom], ['Ngày phục vụ', savedSchedule?.definition.weekdays.map(d => d === 7 ? 'Chủ nhật' : `Thứ ${d + 1}`).join(', '), schedule?.definition.weekdays.map(d => d === 7 ? 'Chủ nhật' : `Thứ ${d + 1}`).join(', ')], ['Khung giờ', savedSchedule?.definition.windows.map(w => `${w.start}–${w.end}, ${w.slotMinutes} phút/ca, ${w.capacity} chỗ, online ${w.onlineCapacity}`).join('; '), schedule?.definition.windows.map(w => `${w.start}–${w.end}, ${w.slotMinutes} phút/ca, ${w.capacity} chỗ, online ${w.onlineCapacity}`).join('; ')], ['Ngoại lệ', savedSchedule?.definition.exceptions.map(x => `${x.date}: ${x.closed ? 'Nghỉ' : x.windows.map(w => `${w.start}–${w.end}, ${w.slotMinutes} phút/ca, ${w.capacity} chỗ, online ${w.onlineCapacity}`).join('; ')}`).join('; '), schedule?.definition.exceptions.map(x => `${x.date}: ${x.closed ? 'Nghỉ' : x.windows.map(w => `${w.start}–${w.end}, ${w.slotMinutes} phút/ca, ${w.capacity} chỗ, online ${w.onlineCapacity}`).join('; ')}`).join('; ')]] as const).map(([label, before, after]) => <tr key={label}><th>{label}</th><td>{before || 'Không có'}</td><td>{after || 'Không có'}</td></tr>) : (Object.keys(policy?.config || {}) as (keyof RoomPolicy['config'])[]).map(key => <tr key={key}><th>{{avgConsultationMinutes:'Phút khám',avgResultReviewMinutes:'Phút đọc kết quả',nearTurnThreshold:'Ngưỡng gần lượt',dynamicWeightsEnabled:'Trọng số động',priorityWaitThresholdMinutes:'Ngưỡng ưu tiên',normalWaitThresholdMinutes:'Ngưỡng thường',resultWaitThresholdMinutes:'Ngưỡng đọc kết quả',missedPolicy:'Xếp lại lượt lỡ',active:'Tiếp nhận lượt mới'}[key]}</th>{[savedPolicy?.config[key], policy?.config[key]].map((value, i) => <td key={i}>{value === true ? 'Bật' : value === false ? 'Tắt' : value === 'REQUEUE_FRONT' ? 'Xếp đầu' : value === 'REQUEUE_BACK' ? 'Xếp cuối' : value === 'REQUIRE_MANUAL' ? 'Nhân viên chọn' : String(value)}</td>)}</tr>)}</tbody></table>
+      <div className="rounded-xl border border-[#D5E0E6] bg-[#F5F8FA] px-4 py-3 text-sm">
+        <p className="font-semibold text-[#17242D]">{rooms.find(item => item.id === room)?.displayName || "Phòng khám"}</p>
+        <p className="mt-1 text-[#4D626E]">{preview === "schedule" ? `Hiệu lực từ ${schedule?.definition.effectiveFrom || "chưa chọn"}` : "Áp dụng sau khi lưu; trọng số từ chu kỳ kế tiếp"}</p>
+      </div>
+      <p className="text-sm text-[#4D626E]">Kiểm tra thông tin hiện tại và nội dung thay đổi trước khi xác nhận.</p>
+      <div className="space-y-2">
+        {(preview === "schedule" ? [
+          ["Ngày hiệu lực", savedSchedule?.definition.effectiveFrom, schedule?.definition.effectiveFrom],
+          ["Ngày phục vụ", savedSchedule?.definition.weekdays.map(d => d === 7 ? "Chủ nhật" : `Thứ ${d + 1}`).join(", "), schedule?.definition.weekdays.map(d => d === 7 ? "Chủ nhật" : `Thứ ${d + 1}`).join(", ")],
+          ["Khung giờ", savedSchedule?.definition.windows.map(w => `${w.start}–${w.end}, ${w.slotMinutes} phút/ca, ${w.capacity} chỗ, online ${w.onlineCapacity}`).join("; "), schedule?.definition.windows.map(w => `${w.start}–${w.end}, ${w.slotMinutes} phút/ca, ${w.capacity} chỗ, online ${w.onlineCapacity}`).join("; ")],
+          ["Ngày ngoại lệ", savedSchedule?.definition.exceptions.map(x => `${x.date}: ${x.closed ? "Nghỉ" : x.windows.map(w => `${w.start}–${w.end}, ${w.slotMinutes} phút/ca, ${w.capacity} chỗ, online ${w.onlineCapacity}`).join("; ")}`).join("; "), schedule?.definition.exceptions.map(x => `${x.date}: ${x.closed ? "Nghỉ" : x.windows.map(w => `${w.start}–${w.end}, ${w.slotMinutes} phút/ca, ${w.capacity} chỗ, online ${w.onlineCapacity}`).join("; ")}`).join("; ")],
+        ] : policyFields.map(({ key, label, unit }) => [label, formatPolicy(savedPolicy?.config[key], unit), formatPolicy(policy?.config[key], unit)])).map(([label, before, after]) => (
+          <div key={label} className={`rounded-xl border p-3 ${before !== after ? "border-[#82BED5] bg-[#F0F9FD]" : "border-[#E4EAED] bg-white"}`}>
+            <p className="text-sm font-semibold text-[#17242D]">{label}{before !== after && <span className="ml-2 text-xs text-[#0277A8]">Đã thay đổi</span>}</p>
+            <div className="mt-2 grid grid-cols-2 gap-3 text-sm">
+              <div className="min-w-0"><span className="block text-xs text-[#667985]">Hiện tại</span><span className="block break-words text-[#4D626E]">{before || "Không có"}</span></div>
+              <div className="min-w-0"><span className="block text-xs text-[#667985]">Sau khi lưu</span><span className="block break-words font-medium text-[#17242D]">{after || "Không có"}</span></div>
+            </div>
+          </div>
+        ))}
+      </div>
       {error && <p role="alert">{error}</p>}
-      <div className="mt-4 flex gap-3"><button disabled={busy} onClick={() => setPreview(null)}>Quay lại</button><button disabled={busy} onClick={() => void publish()}>Xác nhận</button></div>
+      <div className="mt-4 flex justify-end gap-3"><button type="button" className={outlineButton} disabled={busy} onClick={() => setPreview(null)}>Quay lại</button><button type="button" className={button} disabled={busy} onClick={() => void publish()}>{busy ? "Đang lưu…" : "Xác nhận lưu"}</button></div>
     </AdminDialog>
     <HospitalGeofenceSettings />
   </div>;

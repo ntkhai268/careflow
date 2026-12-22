@@ -41,6 +41,7 @@ export default function DashboardQueuePage() {
   const [isInvitingEarly, setIsInvitingEarly] = useState(false);
   const [earlyInvitationNotice, setEarlyInvitationNotice] = useState("");
 
+  const [contextAttempt, setContextAttempt] = useState(0);
   const [roomId, setRoomId] = useState<string | null>(null);
   const [laneFilter, setLaneFilter] = useState<"ALL" | NonNullable<QueueEntry["schedulingLane"]>>("ALL");
   const [searchQuery, setSearchQuery] = useState("");
@@ -109,6 +110,7 @@ export default function DashboardQueuePage() {
   useEffect(() => {
     if (!user) return;
     let active = true;
+    let retryTimer: ReturnType<typeof setTimeout> | undefined;
     const loadClinicalContextAndQueue = async () => {
       setIsLoading(true);
       setFetchError(null);
@@ -126,13 +128,15 @@ export default function DashboardQueuePage() {
         setFetchError(getErrorMessage(err, "Không thể tải thông tin phân công phòng khám."));
         setDashboardData(null);
         setIsLoading(false);
+        retryTimer = setTimeout(() => setContextAttempt((n) => n + 1), 10000);
       }
     };
     void loadClinicalContextAndQueue();
     return () => {
       active = false;
+      if (retryTimer) clearTimeout(retryTimer);
     };
-  }, [user, loadQueue]);
+  }, [user, loadQueue, contextAttempt]);
 
   useEffect(() => {
     if (!user?.id) return;

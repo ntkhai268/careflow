@@ -220,7 +220,7 @@ export default function EmrSummaryTab({
                                   : "bg-amber-50 text-amber-700 border border-amber-200"
                               }`}
                             >
-                              {p.status === "CONFIRMED" ? "Đã ký" : p.status === "DISPENSED" ? "Đã cấp phát" : "Nháp"}
+                              {p.status === "CONFIRMED" ? "Đã ký" : p.status === "DISPENSED" ? "Đã cấp phát" : p.status === "CANCELLED" || p.status === "CANCELLED_BY_AMENDMENT" ? "Đã hủy" : "Nháp"}
                             </span>
                             <span className="text-[10px] text-primary-600 font-semibold opacity-0 group-hover:opacity-100 transition-opacity">
                               Chi tiết →

@@ -173,6 +173,20 @@ class PrescriptionOwnershipRegressionTest {
         assertDenied(503, () -> service.getByConsultation(consultation, user, "PATIENT"));
     }
 
+    @Test
+    void draftExternalPurchasePersistsAndLegacyUpdatesPreserveIt() {
+        when(consultations.getConsultation(consultation)).thenReturn(
+                new ConsultationClient.ConsultationContext(consultation, patient, doctor, "IN_PROGRESS"));
+        CreatePrescriptionRequest create = request();
+        create.setExternalPurchase(true);
+        assertThat(service.createPrescription(create, doctor, "DOCTOR").isExternalPurchase()).isTrue();
+        record.setExternalPurchase(true);
+        assertThat(service.updatePrescription(id, request(), doctor, "DOCTOR").isExternalPurchase()).isTrue();
+        CreatePrescriptionRequest change = request();
+        change.setExternalPurchase(false);
+        assertThat(service.updatePrescription(id, change, doctor, "DOCTOR").isExternalPurchase()).isFalse();
+    }
+
     private CreatePrescriptionRequest request() {
         return CreatePrescriptionRequest.builder().consultationId(consultation).patientId(patient).doctorId(doctor)
                 .items(List.of(PrescriptionItemRequest.builder().medicineCode("PARA500")

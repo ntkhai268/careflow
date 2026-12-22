@@ -16,7 +16,7 @@ function PrescriptionStatusBadge({ status }: { status: string }) {
       isCancelled ? "bg-rose-50 text-rose-700" : isDraft ? "bg-blue-50 text-blue-700" : "bg-emerald-50 text-emerald-700"
     }`}>
       <span className={`w-1.5 h-1.5 rounded-full inline-block ${isCancelled ? "bg-rose-400" : isDraft ? "bg-blue-400" : "bg-emerald-400"}`} />
-      {isDraft ? "Đơn nháp" : "Đã ký"}
+      {isCancelled ? "Đã hủy" : isDraft ? "Đơn nháp" : status === "DISPENSED" ? "Đã cấp phát" : "Đã ký"}
     </span>
   );
 }

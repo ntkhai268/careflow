@@ -8,9 +8,10 @@
 
 1. Mở đúng ca **đang khám**, chọn **+ THÊM THUỐC**, tìm/chọn thuốc có trong API. Khung thêm thuốc mở bên phải.
 2. Điền liều dùng, tần suất, thời điểm, số ngày, số lượng và lời dặn theo bộ dữ liệu demo. Nếu thuốc khớp cảnh báo dị ứng nặng, hộp xác nhận xuất hiện phía trên khung thuốc; đọc cảnh báo và chọn hủy hoặc xác nhận trước khi tiếp tục. Bấm **XÁC NHẬN THÊM** ở đáy khung bên phải; thuốc mới được đưa vào danh sách kê toa. Nội dung dài cuộn ở giữa khung, nút **HỦY BỎ / XÁC NHẬN THÊM** luôn nằm dưới. Nếu mở sửa thuốc đã thêm, nút tương ứng là **LƯU CẬP NHẬT**.
-3. Đóng khung thêm thuốc rồi bấm **LƯU NHÁP ĐƠN** trên thanh cố định phía dưới màn hình khám. Tải lại để xác nhận đã lưu trong DB. Thanh thao tác tự xuống dòng khi cửa sổ hẹp.
-4. Kiểm tra tác giả, bệnh nhân, thuốc và trạng thái DRAFT. Không ký/sửa thay toa nháp của bác sĩ trước khi nhận bàn giao; lập toa dưới tên mình.
-5. Sau khi đã lưu nháp, bấm **KÝ & XÁC NHẬN ĐƠN** trên cùng thanh phía dưới, kiểm tra danh sách thuốc trong hộp xác nhận rồi xác nhận. Toa phải CONFIRMED; chỉ lưu nháp không tạo điều kiện cấp phát. Sau đó mới **HOÀN TẤT PHIÊN KHÁM** khi đủ điều kiện.
+3. Với toa nháp cần bỏ, bấm **Hủy toa nháp** và xác nhận; khi hủy thành công có thể hoàn tất ca không có toa. **Thu gọn** ghi chú chỉ ẩn ô nhập, không xóa nội dung. Chọn nơi nhận thuốc trước khi lưu nháp; lựa chọn được giữ khi tải lại.
+4. Đóng khung thêm thuốc rồi bấm **LƯU NHÁP ĐƠN** trên thanh cố định phía dưới màn hình khám. Tải lại để xác nhận đã lưu trong DB. Thanh thao tác tự xuống dòng khi cửa sổ hẹp.
+5. Kiểm tra tác giả, bệnh nhân, thuốc và trạng thái DRAFT. Không ký/sửa thay toa nháp của bác sĩ trước khi nhận bàn giao; lập toa dưới tên mình.
+6. Sau khi đã lưu nháp, bấm **KÝ & XÁC NHẬN ĐƠN** trên cùng thanh phía dưới, kiểm tra danh sách thuốc trong hộp xác nhận rồi xác nhận. Toa phải CONFIRMED; chỉ lưu nháp không tạo điều kiện cấp phát. Sau đó mới **HOÀN TẤT PHIÊN KHÁM** khi đủ điều kiện.
 6. Ghi mã toa. Sự kiện PrescriptionIssued tạo lượt PHARMACY_DISPENSING tại điểm cấu hình.
 
 Ca COMPLETED/CANCELLED chỉ xem lại, không còn nút thêm/lưu/ký/hoàn tất. Khi toa đã CONFIRMED, nút ký và thêm thuốc bị khóa/ẩn để giữ toa đã phát hành. Đây là kiểm tra trạng thái, không phải nút bị mất do bố cục; dùng ca mới hợp lệ khi muốn trình diễn từ đầu.

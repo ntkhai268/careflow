@@ -8,6 +8,7 @@ export interface CreateConsultationRequest {
 }
 
 export interface UpdateConsultationRequest {
+  clearVitals?: ("TEMPERATURE" | "BLOOD_PRESSURE" | "HEART_RATE" | "SPO2" | "HEIGHT" | "WEIGHT")[];
   temperature?: number;
   bloodPressure?: string;
   heartRate?: number;

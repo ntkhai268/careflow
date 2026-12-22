@@ -8,7 +8,7 @@
 2. Đối chiếu bệnh nhân/mã phiếu, bấm **Gọi số** hoặc nút gọi tương ứng. Lượt chuyển CALLED, mobile nhận thay đổi.
 3. Khi bệnh nhân tới, bấm **Bắt đầu khám**. Hệ thống tạo/khôi phục đúng Consultation và lượt phục vụ IN_PROGRESS.
 4. Kiểm tra tên bệnh nhân, phòng, trạng thái và bác sĩ phụ trách. Không mở ca người khác bằng cách thay URL.
-5. Nhập sinh hiệu, triệu chứng, nhận định khám, chẩn đoán. Nếu cần thuốc, chọn thuốc từ danh mục API và điền cách dùng/số lượng.
+5. Nhập sinh hiệu, triệu chứng, nhận định khám, chẩn đoán. Nếu cần thuốc, chọn thuốc từ danh mục API và điền cách dùng/số lượng. Xóa một chỉ số sinh hiệu rồi lưu để xóa chỉ số đó; khi có thay đổi chưa lưu, trình duyệt cảnh báo trước khi tải lại hoặc đóng trang. Nếu danh mục thuốc không tải được, tải lại và kiểm tra kết nối trước khi chọn thuốc.
 6. Bấm **LƯU NHÁP ĐƠN** để lưu dữ liệu đang nhập; tải lại và kiểm tra các trường vừa lưu. Toa DRAFT chưa phải toa đã phát hành cho bệnh nhân.
 7. Nếu cần bàn giao trước khi kết luận, dùng [luồng 07](07-ban-giao-ca-kham.md). Nếu cần CLS, chuyển sang [luồng 05](05-can-lam-sang.md).
 8. Nếu có toa nháp của mình, sau khi lưu bấm **KÝ & XÁC NHẬN ĐƠN**, đối chiếu thuốc trong hộp thoại và xác nhận. Toa phải CONFIRMED trước khi hoàn tất; chỉ lưu nháp sẽ bị chặn.

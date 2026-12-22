@@ -47,6 +47,7 @@ interface PrescriptionRightPanelProps {
   openEditMedicineDrawer: (item: PrescriptionItemRequest) => void;
   removeMedicine: (index: number, name: string) => void;
   clearAllMedicines: () => void;
+  cancelDraft: () => void;
   showToast: (message: string, type?: "success" | "danger" | "warning") => void;
 }
 
@@ -79,6 +80,7 @@ export default function PrescriptionRightPanel({
   openEditMedicineDrawer,
   removeMedicine,
   clearAllMedicines,
+  cancelDraft,
   showToast,
 }: PrescriptionRightPanelProps) {
   const [bookingState, setBookingState] = useState<{ key: string; data: FollowUpAppointment[] | null; error: boolean } | null>(null);
@@ -136,6 +138,11 @@ export default function PrescriptionRightPanel({
                     <span>Xóa toàn bộ đơn</span>
                   </button>
                 )}
+                {!isPrescriptionLocked && prescriptionId && prescriptionStatus === "DRAFT" && (
+                  <button type="button" onClick={cancelDraft} disabled={isSaving} className="rounded-lg border border-[#BA1A1A] px-3 py-1.5 text-xs font-bold text-[#BA1A1A] disabled:opacity-50">
+                    Hủy toa nháp
+                  </button>
+                )}
                 {!isPrescriptionLocked && (
                   <button
                     type="button"
@@ -181,7 +188,7 @@ export default function PrescriptionRightPanel({
           </div>
 
           <div className="pt-4 border-t border-[#EDF2F5] mt-4">
-            {!showPrescriptionNotes && !prescriptionNotes ? (
+            {!showPrescriptionNotes ? (
               <button
                 type="button"
                 onClick={() => setShowPrescriptionNotes(true)}
@@ -200,7 +207,6 @@ export default function PrescriptionRightPanel({
                       type="button"
                       onClick={() => {
                         setShowPrescriptionNotes(false);
-                        setPrescriptionNotes("");
                       }}
                       className="text-[11px] font-medium text-[#667985] hover:text-[#BA1A1A] cursor-pointer"
                     >

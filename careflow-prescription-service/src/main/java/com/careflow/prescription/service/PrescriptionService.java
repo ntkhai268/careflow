@@ -68,6 +68,7 @@ public class PrescriptionService {
                 .doctorId(request.getDoctorId())
                 .diagnosis(request.getDiagnosis())
                 .notes(request.getNotes())
+                .externalPurchase(Boolean.TRUE.equals(request.getExternalPurchase()))
                 .status(PrescriptionStatus.DRAFT)
                 .build();
         prescription.requestFollowUp(request.getFollowUpDate(), request.getFollowUpDepartment(),
@@ -297,6 +298,7 @@ public class PrescriptionService {
         // Cập nhật thông tin chung
         prescription.setDiagnosis(request.getDiagnosis());
         prescription.setNotes(request.getNotes());
+        if (request.getExternalPurchase() != null) prescription.setExternalPurchase(request.getExternalPurchase());
         prescription.requestFollowUp(request.getFollowUpDate(), request.getFollowUpDepartment(),
                 request.getFollowUpTimeSlot());
 

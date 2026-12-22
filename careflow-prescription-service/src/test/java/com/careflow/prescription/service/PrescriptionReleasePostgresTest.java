@@ -103,4 +103,13 @@ class PrescriptionReleasePostgresTest {
         prescriptions.confirmPrescription(id,doctor,"DOCTOR");when(consultations.getConsultation(consultation)).thenReturn(new ConsultationClient.ConsultationContext(consultation,patient,UUID.randomUUID(),"IN_PROGRESS"));
         assertThatThrownBy(()->followUps.attempt(id,doctor,"DOCTOR")).isInstanceOfSatisfying(BusinessException.class,e->assertThat(e.getStatus()).isEqualTo(403));verifyNoInteractions(appointments);
     }
+    @Test void draftDeliveryChoicePersistsAcrossReadAndLegacyUpdate() {
+        var item=com.careflow.prescription.dto.request.PrescriptionItemRequest.builder().medicineName("Synthetic drug").unit("viên").quantity(1).build();
+        var change=com.careflow.prescription.dto.request.CreatePrescriptionRequest.builder().consultationId(consultation).patientId(patient).doctorId(doctor).items(java.util.List.of(item)).externalPurchase(true).build();
+        prescriptions.updatePrescription(id,change,doctor,"DOCTOR");
+        assertThat(prescriptions.getPrescription(id,doctor,"DOCTOR").isExternalPurchase()).isTrue();
+        change.setExternalPurchase(null);
+        prescriptions.updatePrescription(id,change,doctor,"DOCTOR");
+        assertThat(prescriptions.getPrescription(id,doctor,"DOCTOR").isExternalPurchase()).isTrue();
+    }
 }

@@ -19,6 +19,9 @@ interface LabOrdersTabProps {
   labClinicalNote: string;
   setLabClinicalNote: (val: string) => void;
   existingLabOrders: LabOrderResponse[];
+  labOrdersError: boolean;
+  setLabOrdersError: (value: boolean) => void;
+  saveDraft: () => Promise<boolean>;
   setExistingLabOrders: (orders: LabOrderResponse[]) => void;
   isSubmittingLabOrder: boolean;
   setIsSubmittingLabOrder: (val: boolean) => void;
@@ -40,6 +43,9 @@ export default function LabOrdersTab({
   labClinicalNote,
   setLabClinicalNote,
   existingLabOrders,
+  labOrdersError,
+  setLabOrdersError,
+  saveDraft,
   setExistingLabOrders,
   isSubmittingLabOrder,
   setIsSubmittingLabOrder,
@@ -63,6 +69,7 @@ export default function LabOrdersTab({
             disabled={isSubmittingLabOrder}
             onClick={async () => {
               if (!userId || !consultation) return;
+              if (!(await saveDraft())) return;
               setIsSubmittingLabOrder(true);
               try {
                 const items = selectedLabServices.map((s) => ({
@@ -100,8 +107,14 @@ export default function LabOrdersTab({
                 }
                 setSelectedLabServices([]);
                 setLabClinicalNote("");
-                const updatedOrders = await labApi.getByConsultation(consultationId);
-                setExistingLabOrders(updatedOrders.data);
+                try {
+                  const updatedOrders = await labApi.getByConsultation(consultationId);
+                  setExistingLabOrders(updatedOrders.data);
+                  setLabOrdersError(false);
+                } catch {
+                  setLabOrdersError(true);
+                  showToast("Đã tạo chỉ định, nhưng chưa tải lại được danh sách. Hãy thử tải lại danh sách.", "warning");
+                }
               } catch (err) {
                 showToast(
                   err instanceof Error ? err.message : "Không thể tạo chỉ định Cận lâm sàng.",
@@ -118,6 +131,14 @@ export default function LabOrdersTab({
         )}
       </div>
 
+      {labOrdersError && (
+        <div role="alert" className="rounded-lg border border-red-300 bg-red-50 p-3 text-sm text-red-800">
+          Không tải được chỉ định CLS. <button type="button" className="underline" onClick={async () => {
+            try { setExistingLabOrders((await labApi.getByConsultation(consultationId)).data); setLabOrdersError(false); }
+            catch { showToast("Chưa tải được chỉ định CLS.", "danger"); }
+          }}>Thử lại</button>
+        </div>
+      )}
       {existingLabOrders.some((order) => !["REVIEWED", "CANCELLED"].includes(order.status)) &&
         (consultation.status === "IN_PROGRESS" || consultation.status === "AWAITING_CLS") && (
           <button
@@ -178,6 +199,8 @@ export default function LabOrdersTab({
                       setIsSaving(true);
                       try {
                         await labApi.synchronizeReview(order.id);
+                        setExistingLabOrders((await labApi.getByConsultation(consultationId)).data);
+                        setLabOrdersError(false);
                         showToast("Đã đối chiếu lượt CLS. Nếu đủ kết quả, hệ thống sẽ đồng bộ lượt đọc kết quả.");
                       } catch (failure) {
                         showToast(getErrorMessage(failure, "Chưa đồng bộ được lượt CLS."), "warning");
@@ -221,6 +244,8 @@ export default function LabOrdersTab({
                           <span className="font-bold text-emerald-700">
                             {item.resultValue} {item.unit || ""}
                           </span>
+                          {item.resultFlag && <span className="block text-red-700">Cờ kết quả: {item.resultFlag}</span>}
+                          {item.comment && <span className="block whitespace-pre-wrap text-gray-700">Nhận xét KTV: {item.comment}</span>}
                           {item.referenceRange && (
                             <span className="text-[10px] text-gray-400 block">Chuẩn: {item.referenceRange}</span>
                           )}

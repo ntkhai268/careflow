@@ -11,12 +11,17 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
+import java.util.Set;
 
 @Data
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
 public class UpdateConsultationRequest {
+
+    public enum VitalField { TEMPERATURE, BLOOD_PRESSURE, HEART_RATE, SPO2, HEIGHT, WEIGHT }
+
+    private Set<VitalField> clearVitals;
 
     // Sinh hiệu (Vital Signs)
     @DecimalMin(value = "30.0", message = "Nhiệt độ cơ thể phải từ 30.0 đến 45.0 °C")

@@ -55,6 +55,18 @@ public class ConsultationMapper {
      * Chỉ cập nhật các field không null trong request (partial update).
      */
     public void updateEntityFromRequest(UpdateConsultationRequest request, Consultation entity) {
+        if (request.getClearVitals() != null) {
+            for (var field : request.getClearVitals()) {
+                switch (field) {
+                    case TEMPERATURE -> entity.setTemperature(null);
+                    case BLOOD_PRESSURE -> entity.setBloodPressure(null);
+                    case HEART_RATE -> entity.setHeartRate(null);
+                    case SPO2 -> entity.setSpo2(null);
+                    case HEIGHT -> entity.setHeight(null);
+                    case WEIGHT -> entity.setWeight(null);
+                }
+            }
+        }
         if (request.getTemperature() != null) entity.setTemperature(request.getTemperature());
         if (request.getBloodPressure() != null) entity.setBloodPressure(request.getBloodPressure());
         if (request.getHeartRate() != null) entity.setHeartRate(request.getHeartRate());

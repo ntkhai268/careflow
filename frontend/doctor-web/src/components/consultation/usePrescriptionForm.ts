@@ -9,7 +9,6 @@ import {
 } from "@/lib/consultation-api";
 import { PatientAllergyResponse } from "@/lib/patient-api";
 import {
-  DEFAULT_MEDICINE_CATALOG,
   MedicineCatalogItem,
   prescriptionApi,
   PrescriptionItemRequest,
@@ -39,6 +38,7 @@ interface UsePrescriptionFormParams {
   diagnosis: string;
   isSaving: boolean;
   setIsSaving: (val: boolean) => void;
+  onDraftSaved: () => void;
   showToast: (message: string, type?: "success" | "danger" | "warning") => void;
   setConfirmModalConfig: React.Dispatch<
     React.SetStateAction<{
@@ -70,6 +70,7 @@ export function usePrescriptionForm({
   diagnosis,
   isSaving,
   setIsSaving,
+  onDraftSaved,
   showToast,
   setConfirmModalConfig,
 }: UsePrescriptionFormParams) {
@@ -96,7 +97,7 @@ export function usePrescriptionForm({
   const [isMedicineDrawerOpen, setIsMedicineDrawerOpen] = useState(false);
   const [editingMedicineIndex, setEditingMedicineIndex] = useState<number | null>(null);
 
-  const [medicines, setMedicines] = useState<MedicineCatalogItem[]>(DEFAULT_MEDICINE_CATALOG);
+  const [medicines, setMedicines] = useState<MedicineCatalogItem[]>([]);
   const [medSearchQuery, setMedSearchQuery] = useState("");
   const [showMedDropdown, setShowMedDropdown] = useState(false);
   const [selectedMedicine, setSelectedMedicine] = useState<MedicineCatalogItem | null>(null);
@@ -238,6 +239,34 @@ export function usePrescriptionForm({
     showToast("Đã xóa toàn bộ đơn thuốc nháp", "warning");
   };
 
+  const cancelDraft = () => {
+    if (!prescriptionId || prescriptionStatus !== "DRAFT" || isSaving) return;
+    setConfirmModalConfig({
+      isOpen: true,
+      title: "Hủy toa nháp",
+      message: "Hủy toa nháp này? Toa sẽ không được phát hành và không thể chỉnh sửa lại.",
+      variant: "danger",
+      onConfirm: async () => {
+        setIsSaving(true);
+        try {
+          await prescriptionApi.cancelPrescription(prescriptionId, "Bác sĩ hủy toa nháp");
+          setPrescriptionId(null);
+          setPrescriptionStatus(null);
+          setPrescriptionItems([]);
+          setPrescriptionNotes("");
+          setExternalPurchase(false);
+          setFollowUpDelivery(null);
+          showToast("Đã hủy toa nháp.");
+        } catch (err) {
+          showToast(err instanceof Error ? err.message : "Không thể hủy toa nháp.", "danger");
+        } finally {
+          setIsSaving(false);
+          setConfirmModalConfig((prev) => ({ ...prev, isOpen: false }));
+        }
+      },
+    });
+  };
+
   const saveDraft = async () => {
     if (!userId || isSaving || savingDraft.current) return false;
     if (
@@ -255,10 +284,18 @@ export function usePrescriptionForm({
     try {
       await voiceDraft.current?.stop();
       const consultationUpdate: UpdateConsultationRequest = {
+        clearVitals: [
+          ...(!temperature.trim() ? ["TEMPERATURE" as const] : []),
+          ...(!bloodPressure.trim() ? ["BLOOD_PRESSURE" as const] : []),
+          ...(!heartRate.trim() ? ["HEART_RATE" as const] : []),
+          ...(!spo2.trim() ? ["SPO2" as const] : []),
+          ...(!height.trim() ? ["HEIGHT" as const] : []),
+          ...(!weight.trim() ? ["WEIGHT" as const] : []),
+        ],
         temperature: parseFloat(temperature) || undefined,
         bloodPressure: bloodPressure || undefined,
-        heartRate: parseInt(heartRate) || undefined,
-        spo2: parseInt(spo2) || undefined,
+        heartRate: heartRate.trim() ? Number(heartRate) : undefined,
+        spo2: spo2.trim() ? Number(spo2) : undefined,
         height: parseFloat(height) || undefined,
         weight: parseFloat(weight) || undefined,
         symptoms,
@@ -281,6 +318,7 @@ export function usePrescriptionForm({
           doctorId: userId,
           diagnosis,
           notes: prescriptionNotes,
+          externalPurchase,
           followUpDate: followUpDate || undefined,
           followUpDepartment: followUpDate ? followUpDepartment : undefined,
           followUpTimeSlot: followUpDate ? followUpTimeSlot : undefined,
@@ -309,6 +347,7 @@ export function usePrescriptionForm({
           doctorId: userId,
           diagnosis,
           notes: prescriptionNotes,
+          externalPurchase,
           followUpDate: followUpDate || undefined,
           followUpDepartment: followUpDate ? followUpDepartment : undefined,
           followUpTimeSlot: followUpDate ? followUpTimeSlot : undefined,
@@ -326,6 +365,7 @@ export function usePrescriptionForm({
       }
 
       showToast("Lưu thông tin nháp thành công.");
+      onDraftSaved();
       return true;
     } catch (err) {
       console.error(err);
@@ -488,6 +528,7 @@ export function usePrescriptionForm({
     saveMedicineToPrescription,
     removeMedicine,
     clearAllMedicines,
+    cancelDraft,
     saveDraft,
     confirmPrescription,
   };
